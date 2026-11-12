@@ -17,7 +17,7 @@ T = {
         "ph": "Incolla un link: le clip arrivano da sole", "go": "Crea le clip",
         "note": "Dal browser con una ricarica o un piano · Gratis nell’app",
         "kickB": "Nuovo", "kick": "Dalla live alle clip in pochi minuti, senza installare niente",
-        "how1": "Incolla il link", "how1d": "Un video YouTube o il VOD di una live, anche di ore.",
+        "how1": "Incolla il link", "how1d": "Un video di YouTube o Google Drive, o il VOD di una live, anche di ore.",
         "how2": "L'AI sceglie", "how2d": "I momenti più forti, con un punteggio per piattaforma.",
         "how3": "Scarica e pubblica", "how3d": "Clip verticali con sottotitoli, in pochi minuti.",
         "navLabel": "Navigazione",
@@ -50,7 +50,7 @@ T = {
         "ph": "Paste a link: the clips show up on their own", "go": "Create clips",
         "note": "In the browser with a top-up or a plan · Free in the app",
         "kickB": "New", "kick": "From stream to clips in minutes, nothing to install",
-        "how1": "Paste the link", "how1d": "A YouTube video or a stream VOD, even hours long.",
+        "how1": "Paste the link", "how1d": "A YouTube or Google Drive video, or a stream VOD, even hours long.",
         "how2": "AI picks", "how2d": "The strongest moments, scored for each platform.",
         "how3": "Download and post", "how3d": "Vertical clips with captions, in minutes.",
         "navLabel": "Navigation",
@@ -79,7 +79,7 @@ T = {
 # testi usati dal codice della pagina
 JS = {
     "it": {
-        "login": "Accedi con Google", "logout": "Esci", "credits": "crediti", "badLink": "Questo link non va bene: usa un video di YouTube, twitch.tv/videos/… o kick.com/canale/videos/….", "twChan": "Questo è il link del canale: su Twitch apri la live finita (nella sezione Video) e copia il link della replica, tipo twitch.tv/videos/….", "twClip": "Questa è una clip di Twitch: serve il link della live intera, tipo twitch.tv/videos/….", "kickChan": "Questo è il link del canale: su Kick apri la live finita tra i video del canale e copia il suo link, tipo kick.com/canale/videos/….", "kickClip": "Questa è una clip di Kick: serve il link della live intera, tipo kick.com/canale/videos/….", "checking": "Leggo il video…", "estT": "Userà {c} crediti", "estHave": "Ne hai {b}", "estGo": "Crea le clip", "estChange": "Cambia link", "estShort": "Non hai abbastanza crediti per questo video.", "hours": "h",
+        "login": "Accedi con Google", "logout": "Esci", "credits": "crediti", "badLink": "Questo link non va bene: usa un video di YouTube o Google Drive, twitch.tv/videos/… o kick.com/canale/videos/….", "gdFolder": "Questo è il link di una cartella di Google Drive: apri il video e copia il suo link (Condividi → Copia link).", "twChan": "Questo è il link del canale: su Twitch apri la live finita (nella sezione Video) e copia il link della replica, tipo twitch.tv/videos/….", "twClip": "Questa è una clip di Twitch: serve il link della live intera, tipo twitch.tv/videos/….", "kickChan": "Questo è il link del canale: su Kick apri la live finita tra i video del canale e copia il suo link, tipo kick.com/canale/videos/….", "kickClip": "Questa è una clip di Kick: serve il link della live intera, tipo kick.com/canale/videos/….", "checking": "Leggo il video…", "estT": "Userà {c} crediti", "estHave": "Ne hai {b}", "estGo": "Crea le clip", "estChange": "Cambia link", "estShort": "Non hai abbastanza crediti per questo video.", "hours": "h",
         "loginFirst": "Accedi con Google per continuare: la tua live parte subito dopo.",
         "inApp": "Google non permette l'accesso dentro l'app che stai usando. Tocca ⋯ in alto e scegli \"Apri nel browser\" (Safari o Chrome). Il link è già copiato: puoi anche incollarlo nel browser.",
         "stages": {"queued": "In coda", "start": "Preparo il lavoro", "download": "Scarico il video", "prepare": "Analizzo il video", "clips": "Trascrivo e scelgo i momenti", "render": "Monto le clip", "upload": "Quasi pronto", "done": "Pronte"},
@@ -114,7 +114,7 @@ JS = {
         "v2": {"peekPay": "Si sblocca da {p}, oppure gratis sul computer.", "sbOff": "Clip dal web con {p}, {e} il primo mese. Gratis sul computer.", "sbPlan": "Clip dal web con {p}, {e} al mese. Gratis sul computer.", "sbTry": "Prova {p} · {e}", "signin": "Accedi", "signup": "Registrati", "styleBtn": "Il mio stile", "styAuto": "Stile automatico", "styAutoC": "Automatico", "styNew": "Crea il tuo", "styPop": "Stile delle clip", "styManage": "Gestisci", "styFoot": "Momenti, tagli e zoom li sceglie sempre NoonFrame. Lo stile decide solo come appaiono le clip.", "styAutoD": "Ci pensa NoonFrame: sottotitoli gialli in stile Classico e titolo d'apertura. Va bene per quasi tutti i video.", "styNewBtn": "Crea il tuo stile", "styMineD": "Le modifiche si salvano da sole e valgono per le prossime clip, su questo dispositivo.", "styDel": "Elimina il mio stile", "webPrice": "Dal browser: da {p}, oppure con un piano · Gratis nell'app", "free": "Gratis", "hrs": "≈ {n} ore", "hr1": "≈ 1 ora", "mins": "≈ {n} min", "ofLive": "di live", "ofLiveMo": "di live al mese", "sbUp": "Passa a {p}", "sbTop": "Ricarica", "sbHrs": "{h} di live dal web", "recent": "Recenti", "nClips": "{n} clip", "newLink": "Nuovo link", "dlAll": "Scarica tutte", "sorted": "Ordinate per punteggio: quanto la clip può funzionare da sola", "expIn": "Scade tra {n} giorni", "expTom": "Scade domani", "expToday": "Scade oggi", "delIn": "Si cancella tra {n} giorni", "delTom": "Si cancella domani", "delToday": "Si cancella oggi", "projEmpty": "Qui trovi le live che trasformi in clip. Incolla il primo link dalla Home.", "projGo": "Vai alla Home", "projIn": "Accedi per vedere i tuoi progetti.", "stepDone": "fatto", "untitled": "Video senza titolo", "plansT": "Crediti e piani", "offTag": "Primo mese scontato", "offAllD": "Sconto sul primo mese su tutti i piani. Poi prezzo normale, disdici quando vuoi.", "plansD": "Sul web trovare le clip costa circa {n} crediti per ogni ora di live. Nell'app sul computer costa molto meno.", "meT": "Il tuo piano", "meFree": "Con un piano hai crediti nuovi ogni mese", "meNext": "Crediti nuovi ogni mese", "subsT": "Abbonamenti", "subsD": "Crediti nuovi ogni mese. Disdici quando vuoi.", "monthly": "Mensile", "yearly": "Annuale", "freeMo": "{n} mesi gratis", "crMo": "{n} crediti al mese", "billM": "Fatturato ogni mese", "billY": "{p} fatturati ogni anno", "firstMo": "il primo mese, poi {p}", "goTo": "Passa a {p}", "current": "Piano attuale", "popular": "Il più scelto", "mine": "Il tuo piano", "packsT": "Ricarica crediti", "packsD": "Una tantum, senza abbonamento. I crediti ricaricati non scadono.", "packCr": "{n} crediti · non scadono", "per100": "{p} ogni 100", "best": "Il migliore", "conv": "Conviene", "rule": "1 ora di live ≈ {n} crediti", "secure": "Pagamento sicuro con Stripe", "vat": "Prezzi IVA inclusa", "anytime": "Disdici quando vuoi", "manage": "Gestisci abbonamento", "perMo": "/mese", "pay": "Pagamento", "payFail": "Il pagamento non si è aperto", "payFailD": "Controlla la connessione e riprova: non ti abbiamo addebitato niente.", "close": "Chiudi", "payGot": "Pagamento ricevuto: i crediti arrivano tra qualche secondo", "planOn": "Piano attivo: {p}", "plusCr": "+{n} crediti", "paypalNo": "PayPal non è disponibile: paga con la carta", "payNo": "Pagamento non avviato: riprova"},
     },
     "en": {
-        "login": "Sign in with Google", "logout": "Sign out", "credits": "credits", "badLink": "This link won't work: use a YouTube video, twitch.tv/videos/… or kick.com/channel/videos/….", "twChan": "This is the channel link: on Twitch open the finished stream (in the Videos section) and copy the replay link, like twitch.tv/videos/….", "twClip": "This is a Twitch clip: we need the link to the whole stream, like twitch.tv/videos/….", "kickChan": "This is the channel link: on Kick open the finished stream among the channel's videos and copy its link, like kick.com/channel/videos/….", "kickClip": "This is a Kick clip: we need the link to the whole stream, like kick.com/channel/videos/….", "checking": "Reading the video…", "estT": "Will use {c} credits", "estHave": "You have {b}", "estGo": "Create clips", "estChange": "Change link", "estShort": "You don't have enough credits for this video.", "hours": "h",
+        "login": "Sign in with Google", "logout": "Sign out", "credits": "credits", "badLink": "This link won't work: use a YouTube or Google Drive video, twitch.tv/videos/… or kick.com/channel/videos/….", "gdFolder": "This is a Google Drive folder link: open the video and copy its link (Share → Copy link).", "twChan": "This is the channel link: on Twitch open the finished stream (in the Videos section) and copy the replay link, like twitch.tv/videos/….", "twClip": "This is a Twitch clip: we need the link to the whole stream, like twitch.tv/videos/….", "kickChan": "This is the channel link: on Kick open the finished stream among the channel's videos and copy its link, like kick.com/channel/videos/….", "kickClip": "This is a Kick clip: we need the link to the whole stream, like kick.com/channel/videos/….", "checking": "Reading the video…", "estT": "Will use {c} credits", "estHave": "You have {b}", "estGo": "Create clips", "estChange": "Change link", "estShort": "You don't have enough credits for this video.", "hours": "h",
         "loginFirst": "Sign in with Google to continue: your stream starts right after.",
         "inApp": "Google doesn't allow sign-in inside the app you're using. Tap ⋯ at the top and choose \"Open in browser\" (Safari or Chrome). The link is already copied: you can also paste it in your browser.",
         "stages": {"queued": "Queued", "start": "Getting ready", "download": "Downloading the video", "prepare": "Analyzing the video", "clips": "Transcribing and picking moments", "render": "Editing the clips", "upload": "Almost done", "done": "Ready"},
@@ -1175,6 +1175,7 @@ a.jcard:hover .jthumb { transform: translateY(-2px); box-shadow: 0 14px 30px -12
         <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 2 2.5 6v14h5v3h3l3-3h4L22 15.5V2H4zm16 12.5-3 3h-5l-3 3v-3H5V4h15v10.5zM16 7h2v6h-2V7zm-5 0h2v6h-2V7z"/></svg>Twitch</span>
         <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h6v4h2V5h2V3h8v6h-2v2h-2v2h2v2h2v6h-8v-2h-2v-2H9v4H3V3z"/></svg>Kick</span>
         <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3-5.8 3z"/></svg>YouTube</span>
+        <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.71 3.5 1.15 15l3.43 6 6.55-11.5L7.71 3.5zM9.73 15 6.3 21h13.12l3.43-6H9.73zm12.55-1L15.42 2H8.58l6.85 12h6.85z"/></svg>Google Drive</span>
       </div>
       <p class="proof hide" id="proof"><i aria-hidden="true"></i><span id="proofn"></span></p>
     </section>
@@ -1213,7 +1214,8 @@ const KEY = 'sb_publishable_vam6nGEE5qCrRCXknhoWqQ_GvrpnvzR';
 const FN = SB + '/functions/v1/webclip';
 const DLFN = SB + '/functions/v1/download-link';
 const LINKS = [/^https:\/\/(www\.|m\.)?twitch\.tv\/videos\/\d{5,14}(\?\S*)?$/, /^https:\/\/(www\.)?kick\.com\/[A-Za-z0-9_\-]{2,30}\/videos\/[0-9a-fA-F\-]{8,40}(\?\S*)?$/,
-  /^https:\/\/(www\.|m\.)?youtube\.com\/(watch\?v=|live\/)[\w\-]{11}([&?]\S*)?$/, /^https:\/\/youtu\.be\/[\w\-]{11}(\?\S*)?$/];
+  /^https:\/\/(www\.|m\.)?youtube\.com\/(watch\?v=|live\/)[\w\-]{11}([&?]\S*)?$/, /^https:\/\/youtu\.be\/[\w\-]{11}(\?\S*)?$/,
+  /^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_\-]{20,}\/view(\?resourcekey=[A-Za-z0-9_\-]{1,80})?$/];
 // i link incollati come capita (senza https, con /video/ o /v/, dal player, con testo intorno) diventano quello giusto
 function normLink(raw) {
   // come lo sistemerebbe il browser: barra rovesciata al posto di "/", "https:/" o "ttps://", spazi invisibili
@@ -1221,7 +1223,7 @@ function normLink(raw) {
   const inText = s.match(/(?:^|[^A-Za-z])(h?t?tps?:?\/{1,3}[^\s<>"']+)/i); if (inText) s = inText[1];
   const sch = s.match(/^([A-Za-z]{3,7})(:?\/*|:)/);
   if (sch && sch[2] && /^(https?|htps?|ttps?|htttps?|hhttps?|httsp|htpps|httpss|hhtps)$/i.test(sch[1])) s = 'https://' + s.slice(sch[0].length).replace(/^\/+/, '');
-  if (!/^https?:\/\//i.test(s) && /^(www\.|m\.)?(twitch\.tv|player\.twitch\.tv|clips\.twitch\.tv|kick\.com|youtube\.com|youtu\.be)\//i.test(s)) s = 'https://' + s;
+  if (!/^https?:\/\//i.test(s) && /^(www\.|m\.)?(twitch\.tv|player\.twitch\.tv|clips\.twitch\.tv|kick\.com|youtube\.com|youtu\.be|drive\.google\.com|docs\.google\.com)\//i.test(s)) s = 'https://' + s;
   let u; try { u = new URL(s.replace(/^http:/i, 'https:')); } catch (e) { return { url: String(raw || '').trim() }; }
   const h = u.hostname.toLowerCase().replace(/^(www|m|mobile)\./, ''), p = u.pathname.replace(/\/+$/, '');
   if (h === 'twitch.tv' || h === 'player.twitch.tv') {
@@ -1243,6 +1245,14 @@ function normLink(raw) {
     if (id) return { url: 'https://www.youtube.com/watch?v=' + id };
   }
   if (h === 'youtu.be') { const m = p.match(/^\/([\w\-]{11})$/); if (m) return { url: 'https://www.youtube.com/watch?v=' + m[1] }; }
+  // Google Drive: il link del file (condiviso con chiunque abbia il link), sempre nella forma /file/d/<id>/view
+  if (h === 'drive.google.com' || h === 'docs.google.com' || h === 'drive.usercontent.google.com') {
+    if (/^\/(a\/[^/]+\/)?drive\/(u\/\d+\/)?(mobile\/)?folders\//.test(p) || (/^\/(embedded)?folderview$/.test(p) && u.searchParams.get('id'))) return { err: 'gdFolder' };
+    const rk = /^[A-Za-z0-9_\-]{1,80}$/.test(u.searchParams.get('resourcekey') || '') ? u.searchParams.get('resourcekey') : '';
+    let id = (p.match(/^(?:\/a\/[^/]+)?\/file(?:\/u\/\d+)?\/d\/([A-Za-z0-9_\-]{20,})(?:\/|$)/) || [])[1] || '';
+    if (!id && /^\/(a\/[^/]+\/)?(open|uc|download)$/.test(p) && /^[A-Za-z0-9_\-]{20,}$/.test(u.searchParams.get('id') || '')) id = u.searchParams.get('id');
+    if (id) return { url: 'https://drive.google.com/file/d/' + id + '/view' + (rk ? '?resourcekey=' + rk : '') };
+  }
   return { url: s };
 }
 // legge il campo e lo sistema: restituisce il link buono, oppure null (e mostra cosa non va)
@@ -1540,8 +1550,8 @@ const ICO = {
   tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' };
 // piattaforma della live (dal server o dal link)
 function pfName(j) {
-  const p = String(j.platform || '') || ((String(j.url || '').match(/twitch|kick|youtu/i) || [''])[0]).toLowerCase();
-  return { twitch: 'Twitch', kick: 'Kick', youtube: 'YouTube', youtu: 'YouTube' }[p] || '';
+  const p = String(j.platform || '') || ((String(j.url || '').match(/twitch|kick|youtu|drive/i) || [''])[0]).toLowerCase();
+  return { twitch: 'Twitch', kick: 'Kick', youtube: 'YouTube', youtu: 'YouTube', drive: 'Google Drive' }[p] || '';
 }
 // quando si cancella un lavoro sul web: 7 giorni dalla fine (o dalla creazione)
 function expDays(j) {
@@ -2782,6 +2792,14 @@ SRV_EN = {
     # worker
     "Questo link non e' supportato: incolla il link di un video o di una live su YouTube, Twitch o Kick": "This link isn't supported: paste the link of a video or stream on YouTube, Twitch or Kick",
     "Questo link non e' supportato: incolla il link del VOD della live su Twitch, Kick o YouTube": "This link isn't supported: paste the stream VOD link from Twitch, Kick or YouTube",
+    # Google Drive (webclip, webclip-pub e il server delle clip)
+    "Incolla il link di un video o di una live su YouTube, Twitch, Kick o Google Drive": "Paste the link of a video or stream on YouTube, Twitch, Kick or Google Drive",
+    "Questo link non e' supportato: incolla il link di un video o di una live su YouTube, Twitch, Kick o Google Drive": "This link isn't supported: paste the link of a video or stream on YouTube, Twitch, Kick or Google Drive",
+    "Non riesco ad aprire questo file di Google Drive: controlla il link e che il file sia condiviso con «Chiunque abbia il link» (in Drive: Condividi → Accesso generale)": "I can't open this Google Drive file: check the link and that the file is shared with «Anyone with the link» (in Drive: Share → General access)",
+    "Google Drive ha bloccato i download di questo file per qualche ora perché è stato scaricato troppe volte. Riprova più tardi, oppure usa l'app NoonFrame sul computer": "Google Drive has blocked downloads of this file for a few hours because it was downloaded too many times. Try again later, or use the NoonFrame desktop app",
+    "Questo file di Google Drive non è un video: apri il video che vuoi e copia il suo link": "This Google Drive file isn't a video: open the video you want and copy its link",
+    "Questo file di Google Drive è troppo grande per le clip dal web: usa l'app NoonFrame sul computer": "This Google Drive file is too big for web clips: use the NoonFrame desktop app",
+    "Non riesco a leggere quanto dura questo video di Google Drive: prova con un file MP4, oppure usa l'app NoonFrame sul computer": "I can't read how long this Google Drive video is: try an MP4 file, or use the NoonFrame desktop app",
     "Non riesco a leggere questo video: controlla il link": "I can't read this video: check the link",
     "La live e' ancora in corso: riprova quando e' finita e il video e' disponibile": "The stream is still live: try again once it's over and the video is available",
     "La live e' ancora in corso: riprova quando e' finita e il VOD e' disponibile": "The stream is still live: try again once it's over and the VOD is available",
