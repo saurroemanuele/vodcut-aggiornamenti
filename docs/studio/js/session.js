@@ -125,6 +125,28 @@ export async function since() {
   return me.at;
 }
 
+// ---- funzioni del database con l'accesso dell'utente (le stesse dell'app per computer: app_profile, app_set_profile…)
+// Ognuna lavora solo sull'account di chi chiama (auth.uid() nel database).
+export async function rpc(name, body) {
+  const at = await token();
+  if (!at) throw Object.assign(new Error('auth'), { auth: true });
+  let r;
+  try {
+    r = await fetch(SB + '/rest/v1/rpc/' + name, {
+      method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + at, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}),
+    });
+  } catch (e) {
+    throw Object.assign(new Error('net'), { net: true });
+  }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) {
+    // missing: la funzione nel database non c'è ancora (per esempio la copertina prima della migrazione)
+    throw Object.assign(new Error('rpc'), { status: r.status, code: (j && j.code) || '', msg: String((j && j.message) || ''),
+      auth: r.status === 401, missing: r.status === 404 || (j && j.code === 'PGRST202') });
+  }
+  return j;
+}
+
 // ---- chiamate alle funzioni di Supabase
 // auth: true = serve l'accesso (senza, errore {auth:true}); false = anche da ospite
 export async function fn(name, body, opts) {

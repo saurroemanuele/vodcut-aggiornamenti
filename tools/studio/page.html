@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://lh3.googleusercontent.com; media-src 'self'; font-src 'self'; connect-src https://jhoidpugjjvvkjccyrxg.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.googleusercontent.com; media-src 'self'; font-src 'self'; connect-src https://jhoidpugjjvvkjccyrxg.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{{t:meta.title}}</title>
 <meta name="description" content="{{t:meta.desc}}">
@@ -184,6 +184,16 @@
     <button class="pw-x" type="button" data-close aria-label="{{t:a11y.close}}">✕</button>
     <div class="pw-h"><h2 class="pw-t" id="pw-t">{{t:pay.title}}</h2><p class="pw-s">{{t:pay.why}}</p></div>
     <div class="pw-body" id="pw-body"></div>
+  </div>
+</div>
+
+<!-- modifica profilo: il contenuto lo scrive lo script -->
+<div class="modal" id="pedit" hidden>
+  <div class="m-bg" data-close></div>
+  <div class="pw pe" role="dialog" aria-modal="true" aria-labelledby="pe-t">
+    <button class="pw-x" type="button" data-close aria-label="{{t:a11y.close}}">✕</button>
+    <div class="pw-h"><h2 class="pw-t" id="pe-t">{{t:prof.edit}}</h2></div>
+    <div class="pw-body" id="pe-body"></div>
   </div>
 </div>
 

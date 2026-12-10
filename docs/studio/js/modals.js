@@ -5,7 +5,7 @@ import { D, isPaid, offerForPlan, refresh, planOf, bestOffer } from './data.js';
 
 // ------------------------------------------------------------ apri e chiudi (con il fuoco che torna dove era)
 let lastFocus = null;
-function openModal(id) {
+export function openModal(id) {
   const m = $('#' + id);
   if (!m) return null;
   lastFocus = document.activeElement;

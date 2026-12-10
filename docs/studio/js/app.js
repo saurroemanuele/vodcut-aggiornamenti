@@ -6,6 +6,7 @@ import { initNav, setNav, paintNav, paintOffer, closeStrip, avatarClick, closePo
 import { initHome, setHomeActive, paintTab } from './home.js';
 import { initModals, openAuth, openPlans, drawPlans, closeModal, copyLink } from './modals.js';
 import { paintAccount, openPortal, forgetSub } from './account.js';
+import { openEdit, pickCover, removeCover, forgetCover } from './profile.js';
 
 const root = document.documentElement;
 const HOME_TITLE = document.title;
@@ -70,6 +71,9 @@ function act(a, elx, ev) {
     case 'strip-x': closeStrip(); break;
     case 'copylink': copyLink(); break;
     case 'portal': openPortal(elx); break;
+    case 'pedit': openEdit(); break;
+    case 'cover': pickCover(); break;
+    case 'cover-x': removeCover(); break;
     case 'reload': D.ready = false; paintAccount(); refresh(); break;
     case 'news': goView('home'); setTimeout(() => { const n = $('#news'); n && n.scrollIntoView({ behavior: 'smooth' }); }, 60); break;
     case 'logout':
@@ -111,6 +115,7 @@ on('session', () => {
   if (!D.user) { D.acct = null; D.offers = []; }
   setIn();
   forgetSub();
+  forgetCover();
   paint();
   refresh();
 });

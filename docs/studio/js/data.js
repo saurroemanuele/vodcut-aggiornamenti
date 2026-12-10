@@ -3,10 +3,11 @@
 // Con l'accesso: funzione ai, op catalog (saldo, piano e listino con le offerte valide per te).
 // Niente numeri inventati: se un dato non c'è, la pagina non lo mostra.
 import { LANG, emit } from './core.js';
-import { fn, signedIn, user } from './session.js';
+import { fn, rpc, signedIn, user } from './session.js';
 
 export const D = {
-  user: null,     // {id, email, name, avatar}
+  user: null,     // {id, email, name, avatar, username}: nome e foto del profilo NoonFrame se ci sono, altrimenti quelli di Google
+  prof: null,     // profilo NoonFrame (app_profile): nome, nome utente, foto caricata
   acct: null,     // saldo e piano (solo con l'accesso)
   plans: [],      // [{id, name, price, priceYear, monthly, tagline, perks}]
   packs: [],
@@ -48,8 +49,40 @@ function offersFrom(list) {
   })).filter((o) => o.id && o.price != null && (!o.endsAt || new Date(o.endsAt) > new Date()));
 }
 
-export function syncUser() { D.user = signedIn() ? user() : null; }
+export function syncUser() {
+  const u = signedIn() ? user() : null;
+  if (!u) D.prof = null;
+  else if (D.prof && D.prof.for === u.id) {
+    if (D.prof.name) u.name = D.prof.name;
+    if (D.prof.photo) u.avatar = D.prof.photo;
+    u.username = D.prof.username;
+  }
+  D.user = u;
+}
 syncUser();
+
+// profilo NoonFrame: lo stesso dell'app per computer (nome scelto, nome utente, foto caricata)
+const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
+export function setProf(p) {
+  const u = signedIn() ? user() : null;
+  if (!u || !p || typeof p !== 'object') return;
+  const a = p.avatar || {};
+  const photo = a.data && /^image\/(jpeg|png|webp)$/.test(a.mime) && B64.test(a.data) ? 'data:' + a.mime + ';base64,' + a.data : '';
+  D.prof = { for: u.id, name: txt(p.name).trim(), username: txt(p.username), photo, next: txt(p.username_next_change), since: txt(p.created_at) };
+  syncUser();
+}
+let profBusy = '', profFail = '';
+export async function loadProfile(force) {
+  const u = D.user;
+  if (!u || profBusy === u.id || (!force && ((D.prof && D.prof.for === u.id) || profFail === u.id))) return;
+  profBusy = u.id;
+  try {
+    const p = await rpc('app_profile');
+    profFail = '';
+    if (D.user && D.user.id === u.id) { setProf(p); emit('data', D); }
+  } catch (e) { profFail = u.id; /* senza profilo restano nome e foto di Google; si riprova quando ricarichi la pagina */ }
+  profBusy = '';
+}
 
 let seq = 0;
 export async function refresh() {
@@ -57,6 +90,7 @@ export async function refresh() {
   syncUser();
   try {
     if (D.user) {
+      loadProfile();
       const j = await fn('ai', { op: 'catalog', lang: LANG }, { auth: true });
       if (my !== seq) return;
       D.acct = {

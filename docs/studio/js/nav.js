@@ -338,7 +338,8 @@ export function paintNav() {
   const u = D.user;
   $$('.avatar').forEach((b) => {
     const x = $('.av-in', b);
-    if (x && u && x.dataset.who !== u.id + (u.avatar || '')) { x.dataset.who = u.id + (u.avatar || ''); fillAv(x, u); }
+    const who = u ? [u.id, u.name, u.avatar].join('|') : '';
+    if (x && u && x.dataset.who !== who) { x.dataset.who = who; fillAv(x, u); }
     // niente tooltip del browser (i crediti li mostra il menu): restano per chi usa il lettore di schermo
     b.setAttribute('aria-label', u && D.acct
       ? t('nav.account') + ' · ' + t('acc.credits_tip', { n: nfmt(D.acct.balance), p: isPaid() ? planLabel() : t('acc.free') })
