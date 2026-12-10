@@ -557,16 +557,9 @@ html.boot .view { opacity: 0; }
 .prof-n { margin: 6px 0 0; font-family: "Archivo", sans-serif; font-stretch: 112%; font-weight: 700; font-size: clamp(26px, 2.5vw, 31px); letter-spacing: -.035em; line-height: 1.05; overflow-wrap: anywhere; }
 .prof-e { margin: -8px 0 2px; font-size: 14px; color: #8E8E8E; overflow-wrap: anywhere; }
 .prof-edit { align-self: stretch; justify-content: center; height: 40px; font-size: 14px; }
-.prof-bio { align-self: stretch; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px dashed rgba(255,255,255,.16); border-radius: 16px; background: transparent; color: #fff; text-align: left; cursor: pointer; transition: border-color .2s, background .2s; }
-.prof-bio:hover { border-color: rgba(255,255,255,.32); background: rgba(255,255,255,.03); }
-.prof-bio b { font-size: 14px; font-weight: 600; }
-.prof-bio span { font-size: 13px; color: #8A8A8A; }
 .prof-meta { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 11px; font-size: 14px; color: #B8B8B8; }
 .prof-meta li { display: flex; align-items: center; gap: 10px; }
 .prof-meta .pi-ic { width: 18px; justify-content: center; color: #8A8A8A; }
-.prof-social { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 0; border-radius: 12px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1);
-  color: #D6D6D6; font-size: 13.5px; font-weight: 500; cursor: pointer; }
-.prof-social:hover { background: rgba(255,255,255,.1); color: #fff; }
 .prof-out { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 6px 0; border: 0; background: transparent; color: #7A7A7A; font-size: 13.5px; font-weight: 500; cursor: pointer; }
 .prof-out:hover { color: #fff; }
 @media (max-width: 999px) {
@@ -575,7 +568,6 @@ html.boot .view { opacity: 0; }
   .prof-side { margin-top: -60px; padding: 0; align-items: center; text-align: center; }
   .prof-ring { width: 112px; height: 112px; }
   .prof-meta li { justify-content: center; }
-  .prof-bio { text-align: center; align-items: center; }
   .prof-main { padding-top: 0; }
 }
 /* crediti e piano */

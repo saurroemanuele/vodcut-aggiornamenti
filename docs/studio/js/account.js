@@ -1,5 +1,5 @@
 // NoonFrame Studio · Il tuo profilo: copertina, chi sei, crediti e piano, i tuoi lavori. Solo dati veri.
-// Le parti che chiedono un salvataggio sul server (bio, copertina, social) per ora dicono "In arrivo".
+// Le parti che chiedono un salvataggio sul server (copertina, modifica del profilo) per ora dicono "In arrivo".
 import { t, $, el, nfmt, dfmt, toast, ICON, svg } from './core.js';
 import { fn, since } from './session.js';
 import { D, isPaid, planLabel, planOf } from './data.js';
@@ -90,7 +90,7 @@ function cover() {
     el('button', { class: 'pc-add', type: 'button', 'data-act': 'soon' }, ic(ICON.image, 16), t('prof.cover')));
 }
 
-// colonna a sinistra: foto, nome, piano, bio, da quando ci sei, social
+// colonna a sinistra: foto, nome, piano, da quando ci sei
 function side() {
   const u = D.user, a = D.acct, paid = isPaid();
   return [
@@ -100,11 +100,9 @@ function side() {
     el('h1', { class: 'prof-n', text: u.name || u.email }),
     u.name ? el('p', { class: 'prof-e', text: u.email }) : null,
     el('button', { class: 'b3 b3-dk prof-edit', type: 'button', 'data-act': 'soon' }, ic(ICON.pen, 16), t('prof.edit')),
-    el('button', { class: 'prof-bio', type: 'button', 'data-act': 'soon' }, el('b', { text: t('prof.bio') }), el('span', { text: t('prof.bio_s') })),
     el('ul', { class: 'prof-meta' },
       joined ? el('li', {}, ic(ICON.cal, 17), t('prof.since', { d: dfmt(joined, { month: 'long', year: 'numeric' }) })) : null,
       el('li', {}, el('span', { class: 'pi-ic', html: GOOGLE_S }), t('acc.google'))),
-    el('button', { class: 'prof-social', type: 'button', 'data-act': 'soon' }, ic(ICON.plus, 16), t('prof.social')),
     el('button', { class: 'prof-out', type: 'button', 'data-act': 'logout' }, ic(ICON.out, 16), t('acc.logout')),
   ];
 }
