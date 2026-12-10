@@ -2,7 +2,7 @@
 import { t, $, $$, on, toast } from './core.js';
 import { intake, signedIn, logout, user } from './session.js';
 import { D, refresh, syncUser } from './data.js';
-import { initNav, setNav, paintNav, paintOffer, closeStrip, togglePop, closePop, openSearch, toggleMenu, closeMenus, setHomeView } from './nav.js';
+import { initNav, setNav, paintNav, paintOffer, closeStrip, avatarClick, closePop, openSearch, toggleMenu, closeMenus, setHomeView } from './nav.js';
 import { initHome, setHomeActive, paintTab } from './home.js';
 import { initModals, openAuth, openPlans, drawPlans, closeModal, copyLink } from './modals.js';
 import { paintAccount, openPortal, forgetSub } from './account.js';
@@ -55,7 +55,7 @@ function goView(v) {
 }
 
 // ------------------------------------------------------------ azioni (data-act su pulsanti e link)
-function act(a, elx) {
+function act(a, elx, ev) {
   switch (a) {
     case 'home': goView('home'); break;
     case 'account': closeModal(); goView('account'); break;
@@ -66,7 +66,7 @@ function act(a, elx) {
     case 'soon': toast(t('js.soon')); break;
     case 'menu': if (elx && elx.dataset.menu) toggleMenu(elx.dataset.menu, elx); break;
     case 'search': openSearch(); break;
-    case 'avatar': togglePop(); break;
+    case 'avatar': avatarClick(ev); break;
     case 'strip-x': closeStrip(); break;
     case 'copylink': copyLink(); break;
     case 'portal': openPortal(elx); break;
@@ -84,7 +84,7 @@ document.addEventListener('click', (e) => {
   const x = e.target.closest('[data-act]');
   if (!x || x.disabled) return;
   if (x.tagName === 'A' && x.getAttribute('href') === '#') e.preventDefault();
-  act(x.dataset.act, x);
+  act(x.dataset.act, x, e);
 });
 
 // ------------------------------------------------------------ disegno dopo ogni aggiornamento dei dati

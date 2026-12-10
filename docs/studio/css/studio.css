@@ -132,9 +132,16 @@ html.has-offer .b-offer { display: flex; }
   background: linear-gradient(180deg, #3B3B3B 0%, #272727 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 0 0 1px #000, 0 2px 0 #0B0B0B; transition: color .2s, filter .2s; }
 .b-icon:hover { color: #fff; filter: brightness(1.15); }
 .b-icon + .b-icon { margin-left: 2px; }
-.avatar { flex: none; margin-left: 8px; width: 34px; height: 34px; box-sizing: border-box; border: 0; border-radius: 50%; padding: 2.5px; cursor: pointer; display: flex;
-  background: conic-gradient(var(--ac) var(--pct, 0%), rgba(255,255,255,.16) 0); }
-.av-in { flex: 1; border-radius: 50%; background: #2A2A2A center/cover no-repeat; box-shadow: 0 0 0 2.5px #050505; font-size: 11.5px; font-weight: 700; color: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+/* avatar: anello spesso e in rilievo come gli altri pulsanti; la parte colorata sono i crediti che restano */
+.avatar { position: relative; flex: none; margin: 0 0 3px 8px; width: 36px; height: 36px; box-sizing: border-box; border: 0; border-radius: 50%; padding: 4px; cursor: pointer; display: flex;
+  background: conic-gradient(var(--ac) var(--pct, 0%), #3A3A3A 0);
+  box-shadow: 0 0 0 1px #000, 0 3px 0 #000, 0 8px 14px -6px rgba(0,0,0,.8);
+  transition: transform .15s, box-shadow .15s, filter .2s; }
+.avatar::before { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.38) 0%, rgba(255,255,255,0) 42%, rgba(0,0,0,0) 60%, rgba(0,0,0,.32) 100%); }
+.avatar:hover, .avatar[aria-expanded="true"] { filter: brightness(1.12); }
+.avatar:active { transform: translateY(2px); box-shadow: 0 0 0 1px #000, 0 1px 0 #000; }
+.av-in { position: relative; z-index: 1; flex: 1; border-radius: 50%; background: #2A2A2A center/cover no-repeat; box-shadow: 0 0 0 2px #0A0A0A; font-size: 11.5px; font-weight: 700; color: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 
 /* telefono e finestre strette */
 .nnav { display: none; position: fixed; z-index: 20; left: 0; right: 0; top: var(--strip); height: 56px; box-sizing: border-box; padding: 0 8px; align-items: center; justify-content: space-between;
@@ -186,6 +193,8 @@ html.has-offer .b-offer { display: flex; }
   background: rgba(16,16,16,.94); -webkit-backdrop-filter: blur(28px) saturate(1.4); backdrop-filter: blur(28px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 40px 100px -30px rgba(0,0,0,.9);
   display: flex; flex-direction: column; gap: 2px; animation: popIn .22s var(--ease); }
 @keyframes popIn { from { opacity: 0; transform: translateY(-8px) scale(.985); } }
+/* ponte invisibile tra avatar e menu: passando col mouse nello spazio vuoto il menu non si chiude */
+.pop::before { content: ""; position: absolute; left: 0; right: 0; top: -16px; height: 16px; }
 .pop-h { display: flex; align-items: center; gap: 10px; padding: 8px 8px 10px; margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,.08); min-width: 0; }
 .pop-h .av-in { flex: none; width: 36px; height: 36px; box-shadow: none; }
 .pop-h b { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

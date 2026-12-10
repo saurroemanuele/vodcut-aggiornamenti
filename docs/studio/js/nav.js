@@ -79,6 +79,7 @@ export function openMenu(id, b) {
   const m = $('#menu-' + id);
   if (!m) return;
   if (openId && openId !== id) closeMenus();
+  closePop();
   // le immagini dei menu si caricano solo la prima volta che il menu si apre
   $$('[data-bg]', m).forEach((x) => { x.style.backgroundImage = `url("${x.dataset.bg}")`; x.removeAttribute('data-bg'); });
   const w = Number(m.dataset.w) || 520;
@@ -175,20 +176,52 @@ function logoSpin() {
 }
 
 // ------------------------------------------------------------ menu dell'account (avatar in alto a destra)
+// Col mouse si apre passandoci sopra e si chiude uscendo; il clic porta al tuo account.
+// Senza mouse (tablet) o da tastiera il menu si apre col tocco o con Invio.
+const canHover = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+let popT = 0;
 function avatarPop() {
+  const av = $('.nav .avatar'), pop = $('#avpop');
+  if (av && pop) {
+    const later = () => { clearTimeout(popT); popT = setTimeout(closePop, 180); };
+    av.addEventListener('mouseenter', () => { if (!canHover()) return; clearTimeout(popT); openPop(); });
+    av.addEventListener('mouseleave', () => { if (canHover()) later(); });
+    pop.addEventListener('mouseenter', () => clearTimeout(popT));
+    pop.addEventListener('mouseleave', () => { if (canHover()) later(); });
+    pop.addEventListener('click', (e) => { if (e.target.closest('a, button')) closePop(); });
+  }
   document.addEventListener('click', (e) => {
-    const pop = $('#avpop');
-    if (pop && !pop.hidden && !e.target.closest('#avpop') && !e.target.closest('[data-act="avatar"]')) closePop();
+    const p = $('#avpop');
+    if (p && !p.hidden && !e.target.closest('#avpop') && !e.target.closest('[data-act="avatar"]')) closePop();
   });
   document.addEventListener('keydown', (e) => {
-    const pop = $('#avpop');
-    if (e.key === 'Escape' && pop && !pop.hidden) { closePop(); const b = $('.nav .avatar'); b && b.focus(); }
+    const p = $('#avpop');
+    if (e.key === 'Escape' && p && !p.hidden) { closePop(); const b = $('.nav .avatar'); b && b.focus(); }
   });
+}
+// clic sull'avatar: col mouse si va al tuo account (il menu è già aperto dal passaggio), altrimenti apre e chiude il menu
+export function avatarClick(e) {
+  if (canHover() && e && e.detail > 0) { closePop(); ACT('account'); return; }
+  togglePop();
 }
 export function togglePop() {
   const pop = $('#avpop');
   if (!pop) return;
   if (!pop.hidden) { closePop(); return; }
+  openPop();
+}
+function openPop() {
+  const pop = $('#avpop');
+  if (!pop || !D.user) return;
+  clearTimeout(popT);
+  if (!pop.hidden) return;
+  closeMenus();
+  fillPop(pop);
+  pop.hidden = false;
+  const b = $('.nav .avatar');
+  b && b.setAttribute('aria-expanded', 'true');
+}
+function fillPop(pop) {
   const u = D.user || {};
   const a = D.acct;
   const head = el('div', { class: 'pop-h' }, avIn(u), el('div', { style: { minWidth: '0' } }, el('b', { text: u.name || u.email || '' }), u.name ? el('small', { text: u.email }) : null));
@@ -201,11 +234,9 @@ export function togglePop() {
     item(ICON.card, t('foot.plans'), 'plans'),
     item(ICON.mcp, t('acc.agents'), null, '/collega.html'),
     item(ICON.out, t('acc.logout'), 'logout'));
-  pop.hidden = false;
-  const b = $('.nav .avatar');
-  b && b.setAttribute('aria-expanded', 'true');
 }
 export function closePop() {
+  clearTimeout(popT);
   const pop = $('#avpop');
   if (pop) pop.hidden = true;
   const b = $('.nav .avatar');
@@ -242,10 +273,14 @@ export function paintNav() {
     b.style.setProperty('--pct', creditRing() + '%');
     const x = $('.av-in', b);
     if (x && u && x.dataset.who !== u.id + (u.avatar || '')) { x.dataset.who = u.id + (u.avatar || ''); fillAv(x, u); }
-    if (u && D.acct) b.title = t('acc.credits_tip', { n: nfmt(D.acct.balance), p: isPaid() ? planLabel() : t('acc.free') });
-    else b.removeAttribute('title');
+    // niente tooltip del browser (i crediti li mostra il menu): restano per chi usa il lettore di schermo
+    b.setAttribute('aria-label', u && D.acct
+      ? t('nav.account') + ' · ' + t('acc.credits_tip', { n: nfmt(D.acct.balance), p: isPaid() ? planLabel() : t('acc.free') })
+      : t('nav.account'));
   });
+  const pop = $('#avpop');
   if (!u) closePop();
+  else if (pop && !pop.hidden) fillPop(pop);   // menu aperto mentre arrivano i dati: si aggiorna
   gfloat();
 }
 
