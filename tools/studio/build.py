@@ -356,10 +356,6 @@ class Page:
             out.append("</div>")
         return "".join(out)
 
-    def lang_links(self) -> str:
-        return "".join(f'<a href="{path_of(l)}" hreflang="{l}" lang="{l}"' + (' aria-current="true"' if l == self.lang else "") + f'>{LANG_NAMES[l]}</a>'
-                       for l in LANGS)
-
     def hreflang(self) -> str:
         h = "".join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{path_of(l)}">' for l in LANGS)
         return h + f'<link rel="alternate" hreflang="x-default" href="{SITE}{path_of("en")}">'
@@ -382,7 +378,7 @@ class Page:
 def render(lang: str, T: dict, tpl: str) -> tuple[str, set]:
     P = Page(lang, T)
     blocks = {"nav_desktop": P.nav_desktop, "nav_narrow": P.nav_narrow, "menus": P.menus, "search": P.search_index, "news": P.news,
-              "tiles": P.tiles, "hero_slides": P.hero_slides, "hero_dash": P.hero_dash, "footer": P.footer, "langs": P.lang_links,
+              "tiles": P.tiles, "hero_slides": P.hero_slides, "hero_dash": P.hero_dash, "footer": P.footer,
               "hreflang": P.hreflang, "legal": P.legal_line, "config": P.config, "logo26": lambda: LOGO.format(s=26),
               "logo40": lambda: LOGO.format(s=40)}
     values = {"lang": lang, "locale": LOCALES[lang], "canonical": SITE + path_of(lang)}

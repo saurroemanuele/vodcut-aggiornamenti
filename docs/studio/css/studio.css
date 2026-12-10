@@ -440,9 +440,6 @@ html.boot .view { opacity: 0; }
 .fc a:hover { color: var(--ac); }
 .fword { overflow: hidden; font-family: "Archivo", sans-serif; font-stretch: 125%; font-size: clamp(48px, 15vw, 215px); font-weight: 600; letter-spacing: -.06em; line-height: .86; white-space: nowrap; color: #fff; user-select: none; }
 .fbot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; font-size: 13px; color: #A6A6A6; }
-.flang { display: flex; flex-wrap: wrap; gap: 4px 14px; }
-.flang a { color: #A6A6A6; }
-.flang a:hover, .flang a[aria-current] { color: #fff; }
 
 /* ------------------------------------------------------------ finestre (accesso, piani, pagamento) */
 .modal { position: fixed; inset: 0; z-index: 55; overflow: auto; display: flex; padding: 20px 14px; }

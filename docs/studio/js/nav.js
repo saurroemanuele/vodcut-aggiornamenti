@@ -380,6 +380,11 @@ export function paintOffer() {
     $$('[data-o="kick"],[data-o="pro"],[data-o="l2"],[data-o="promo"]').forEach((x) => { x.textContent = ''; });
   }
   $$('[data-o="promo-cta"]').forEach((x) => { x.textContent = o ? t('promo.cta', { n: o.pct }) : t('promo.plans'); });
+  // chi è già abbonato (e non ha offerte) non deve leggere "Abbonati": resta solo Prova HappyWan
+  const member = isPaid() && !o;
+  $$('[data-o="promo-cta"]').forEach((x) => { x.hidden = member; });
+  $$('[data-o="promo-sub"]').forEach((x) => { x.textContent = member ? t('tile.happywan') : t('promo.sub'); });
+  $$('[data-o="promo-try"]').forEach((x) => { x.classList.toggle('b3-ac', member); x.classList.toggle('b3-dk', !member); });
   startTimers(o && o.endsAt ? new Date(o.endsAt).getTime() : 0);
 }
 export function closeStrip() {
