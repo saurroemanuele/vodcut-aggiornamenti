@@ -1,0 +1,127 @@
+// NoonFrame Studio · avvio: ritorno da Google, viste (Home e Il tuo account), azioni dei pulsanti.
+import { t, $, $$, on, toast } from './core.js';
+import { intake, signedIn, logout, user } from './session.js';
+import { D, refresh, syncUser } from './data.js';
+import { initNav, setNav, paintNav, paintOffer, closeStrip, togglePop, closePop, openSearch, toggleMenu, closeMenus, setHomeView } from './nav.js';
+import { initHome, setHomeActive, paintTab } from './home.js';
+import { initModals, openAuth, openPlans, drawPlans, closeModal, copyLink } from './modals.js';
+import { paintAccount, openPortal, forgetSub } from './account.js';
+
+const root = document.documentElement;
+const HOME_TITLE = document.title;
+
+// ------------------------------------------------------------ ritorno da Google (prima di tutto il resto)
+const back = intake();
+let hello = back && back.ok;
+if (back && back.err) setTimeout(() => toast(t('auth.fail')), 400);
+
+function setIn() { root.classList.toggle('in', signedIn()); }
+setIn();
+
+// ------------------------------------------------------------ viste
+let view = '';
+function route() {
+  const h = location.hash;
+  if (h === '#plans') {
+    history.replaceState(null, '', location.pathname + location.search);
+    show('home');
+    if (signedIn()) openPlans();
+    return;
+  }
+  show(h === '#account' ? 'account' : 'home');
+}
+function show(v) {
+  if (v === view) return;
+  const first = !view;
+  view = v;
+  $$('.view').forEach((x) => { x.hidden = x.dataset.view !== v; });
+  setNav(v === 'home' ? 'home' : '');
+  setHomeView(v === 'home');
+  setHomeActive(v === 'home');
+  closeMenus();
+  closePop();
+  document.title = v === 'account' ? t('acc.title') + ' · NoonFrame' : HOME_TITLE;
+  if (v === 'account') { forgetSub(); paintAccount(); }
+  if (!first) {
+    scrollTo({ top: 0 });
+    const m = $('#main');
+    m && m.focus({ preventScroll: true });
+  }
+}
+function goView(v) {
+  const want = v === 'account' ? '#account' : '';
+  if (location.hash !== want) history.pushState(null, '', location.pathname + location.search + want);
+  show(v);
+}
+
+// ------------------------------------------------------------ azioni (data-act su pulsanti e link)
+function act(a, elx) {
+  switch (a) {
+    case 'home': goView('home'); break;
+    case 'account': closeModal(); goView('account'); break;
+    case 'plans': case 'pro': closePop(); openPlans(); break;
+    case 'login': openAuth('login'); break;
+    case 'signup': openAuth('sign'); break;
+    case 'login-account': openAuth('login', '#account'); break;
+    case 'soon': toast(t('js.soon')); break;
+    case 'menu': if (elx && elx.dataset.menu) toggleMenu(elx.dataset.menu, elx); break;
+    case 'search': openSearch(); break;
+    case 'avatar': togglePop(); break;
+    case 'strip-x': closeStrip(); break;
+    case 'copylink': copyLink(); break;
+    case 'portal': openPortal(elx); break;
+    case 'reload': D.ready = false; paintAccount(); refresh(); break;
+    case 'news': goView('home'); setTimeout(() => { const n = $('#news'); n && n.scrollIntoView({ behavior: 'smooth' }); }, 60); break;
+    case 'logout':
+      closePop();
+      logout();
+      toast(t('auth.bye'));
+      break;
+    default: break;
+  }
+}
+document.addEventListener('click', (e) => {
+  const x = e.target.closest('[data-act]');
+  if (!x || x.disabled) return;
+  if (x.tagName === 'A' && x.getAttribute('href') === '#') e.preventDefault();
+  act(x.dataset.act, x);
+});
+
+// ------------------------------------------------------------ disegno dopo ogni aggiornamento dei dati
+function paint() {
+  setIn();
+  paintNav();
+  paintOffer();
+  paintTab();
+  paintAccount();
+  drawPlans();
+}
+on('data', () => {
+  paint();
+  if (hello && D.user) {
+    hello = false;
+    const u = user() || {};
+    const name = (u.name || '').split(' ')[0] || (u.email || '').split('@')[0];
+    if (name) toast(t('auth.hello', { name }));
+  }
+});
+// accesso o uscita (anche da un'altra scheda, o sessione scaduta)
+on('session', () => {
+  syncUser();
+  if (!D.user) { D.acct = null; D.offers = []; }
+  setIn();
+  forgetSub();
+  paint();
+  refresh();
+});
+
+// ------------------------------------------------------------ avvio
+initNav(act);
+initHome();
+initModals();
+addEventListener('popstate', route);
+addEventListener('hashchange', route);
+route();
+paint();
+refresh();
+requestAnimationFrame(() => root.classList.remove('boot'));

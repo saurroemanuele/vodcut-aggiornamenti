@@ -1,0 +1,146 @@
+// NoonFrame Studio · accesso con Google e sessione.
+// La sessione è la stessa della pagina clip e di collega.html (localStorage "nf.sess" = {at, rt, exp}):
+// chi è già entrato da una di quelle pagine qui è già dentro, e viceversa.
+import { CFG, emit } from './core.js';
+
+const SB = CFG.sb, KEY = CFG.key;
+const SESS = 'nf.sess', ASKED = 'nf.login', ROUTE = 'nf.studio.route';
+
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+  set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* modalità privata: resta in memoria */ } },
+  raw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { /* niente */ } },
+};
+
+let S = valid(store.get(SESS));
+function valid(s) { return s && typeof s.at === 'string' && typeof s.rt === 'string' && Number(s.exp) > 0 ? s : null; }
+function save(s) { S = s; store.set(SESS, s); }
+
+// Google e i browser dentro le app (Instagram, TikTok…) non vanno d'accordo: lì l'accesso si blocca
+export const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|LinkedInApp|\bLine\//i.test(navigator.userAgent || '');
+
+// ---- ritorno da Google: i token arrivano nell'indirizzo dopo il #
+// Si accettano solo se l'accesso l'ha chiesto questo browser da meno di 15 minuti:
+// un link preparato da altri con i suoi token non ti fa entrare nel suo account.
+export function intake() {
+  const h = location.hash;
+  if (!h || h.length < 10 || !/(access_token|error)=/.test(h)) return null;
+  const p = new URLSearchParams(h.slice(1));
+  const asked = Number(store.raw(ASKED) || 0);
+  const route = store.raw(ROUTE) || '';
+  store.del(ASKED); store.del(ROUTE);
+  const fresh = asked && Date.now() - asked < 15 * 60000;
+  let res = null;
+  if (p.get('access_token') && fresh) {
+    save({ at: p.get('access_token'), rt: p.get('refresh_token') || '', exp: Date.now() / 1000 + Number(p.get('expires_in') || 3600) });
+    res = { ok: true };
+  } else if (p.get('error') && fresh) {
+    res = { err: true };
+  }
+  // via i token dall'indirizzo (e dalla cronologia), si torna dove eri
+  history.replaceState(null, '', location.pathname + location.search + (/^#[\w-]{1,30}$/.test(route) ? route : ''));
+  return res;
+}
+
+export function login(route) {
+  try {
+    localStorage.setItem(ASKED, String(Date.now()));
+    if (route) localStorage.setItem(ROUTE, route); else localStorage.removeItem(ROUTE);
+  } catch (e) { /* senza localStorage il ritorno non viene accettato: lo diciamo dopo */ }
+  location.href = SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname);
+}
+
+export async function logout() {
+  const at = S && S.at;
+  save(null);
+  emit('session', null);
+  if (!at) return;
+  // chiude la sessione anche sul server; se non risponde pazienza, qui sei già fuori
+  try {
+    await fetch(SB + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + at }, keepalive: true });
+  } catch (e) { /* niente */ }
+}
+
+export const signedIn = () => !!S;
+
+// token valido (lo rinnova da solo un minuto e mezzo prima che scada)
+let refreshing = null;
+export function token() {
+  if (!S) return Promise.resolve(null);
+  if (S.exp - 90 > Date.now() / 1000) return Promise.resolve(S.at);
+  if (refreshing) return refreshing;
+  const rt = S.rt;
+  refreshing = fetch(SB + '/auth/v1/token?grant_type=refresh_token', {
+    method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: rt }),
+  }).then(async (r) => {
+    if (r.ok) {
+      const j = await r.json();
+      save({ at: j.access_token, rt: j.refresh_token, exp: Date.now() / 1000 + Number(j.expires_in || 3600) });
+      return S.at;
+    }
+    // un'altra scheda può averlo già rinnovato: in quel caso il refresh vecchio non vale più, ma la sessione nuova sì
+    const other = valid(store.get(SESS));
+    if (other && other.rt !== rt) { S = other; return S.at; }
+    if (r.status >= 400 && r.status < 500) { save(null); emit('session', null); return null; }
+    throw new Error('refresh');
+  }).catch((e) => {
+    // rete o server giù: la sessione resta, si riprova alla prossima chiamata
+    throw Object.assign(e instanceof Error ? e : new Error('refresh'), { net: true });
+  }).finally(() => { refreshing = null; });
+  return refreshing;
+}
+
+// chi è entrato: dal token di accesso (nome e foto li manda Google)
+export function user() {
+  if (!S) return null;
+  try {
+    const b = S.at.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b + '==='.slice((b.length + 3) % 4));
+    const p = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+    const m = p.user_metadata || {};
+    const pic = String(m.avatar_url || m.picture || '');
+    return {
+      id: p.sub || '',
+      email: p.email || m.email || '',
+      name: String(m.full_name || m.name || '').trim(),
+      // solo foto https di Google (le altre la pagina non le carica comunque)
+      avatar: /^https:\/\/lh\d\.googleusercontent\.com\//.test(pic) ? pic : '',
+    };
+  } catch (e) { return null; }
+}
+
+// ---- chiamate alle funzioni di Supabase
+// auth: true = serve l'accesso (senza, errore {auth:true}); false = anche da ospite
+export async function fn(name, body, opts) {
+  const o = opts || {};
+  const headers = { apikey: KEY, 'Content-Type': 'application/json' };
+  if (o.auth) {
+    const at = await token();
+    if (!at) throw Object.assign(new Error('auth'), { auth: true });
+    headers.Authorization = 'Bearer ' + at;
+  }
+  let r;
+  try {
+    r = await fetch(SB + '/functions/v1/' + name, { method: 'POST', headers, body: JSON.stringify(body || {}) });
+  } catch (e) {
+    throw Object.assign(new Error('net'), { net: true });
+  }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && o.auth) { save(null); emit('session', null); throw Object.assign(new Error('auth'), { auth: true }); }
+  if (!r.ok || j.error) {
+    const er = j.error;
+    const code = (er && typeof er === 'object' ? er.code : null) || j.code || (typeof er === 'string' ? er : '') || 'http';
+    const msg = (er && typeof er === 'object' ? er.message : null) || j.msg || j.message || '';
+    throw Object.assign(new Error(code), { status: r.status, code, msg });
+  }
+  return j;
+}
+
+// accesso o uscita da un'altra scheda: la pagina si aggiorna da sola
+addEventListener('storage', (e) => {
+  if (e.key !== SESS && e.key !== null) return;
+  const was = !!S;
+  S = valid(store.get(SESS));
+  if (was !== !!S) emit('session', S ? 'in' : null);
+});
