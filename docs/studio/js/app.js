@@ -40,7 +40,7 @@ function show(v) {
   setHomeActive(v === 'home');
   closeMenus();
   closePop();
-  document.title = v === 'account' ? t('acc.title') + ' · NoonFrame' : HOME_TITLE;
+  document.title = v === 'account' ? t('pop.profile') + ' · NoonFrame' : HOME_TITLE;
   if (v === 'account') { forgetSub(); paintAccount(); }
   if (!first) {
     scrollTo({ top: 0 });

@@ -190,7 +190,7 @@ tab.free = Abbonati ora ||| Subscribe now ||| Abonne-toi ||| Jetzt abonnieren ||
 tab.free.cta = Attiva il {n}% ||| Get {n}% off ||| Activer −{n} % ||| {n} % aktivieren ||| Ativar {n}% ||| Activar el {n} %
 tab.credits = Crediti ||| Credits ||| Crédits ||| Credits ||| Créditos ||| Créditos
 tab.renew = Si rinnovano il {d} ||| They renew on {d} ||| Renouvelés le {d} ||| Werden am {d} erneuert ||| Renovam em {d} ||| Se renuevan el {d}
-tab.more = Abbonati per averne di più ogni mese ||| Subscribe to get more every month ||| Abonne-toi pour en avoir plus chaque mois ||| Abonnier für mehr jeden Monat ||| Assine para ter mais todo mês ||| Suscríbete para tener más cada mes
+tab.more = Abbonati per averne di più ogni mese ||| Subscribe to get more every month ||| Abonne-toi pour en avoir plus chaque mois ||| Mit einem Abo bekommst du jeden Monat mehr ||| Assine para ter mais todo mês ||| Suscríbete para tener más cada mes
 !tab.free_kick = Gratis ||| Free ||| Gratuit ||| Gratis ||| Grátis ||| Gratis
 tab.free_l2 = Un clic con Google, niente carta ||| One click with Google, no card ||| Un clic avec Google, sans carte ||| Ein Klick mit Google, keine Karte ||| Um clique com Google, sem cartão ||| Un clic con Google, sin tarjeta
 
@@ -265,7 +265,6 @@ pay.has_plan = Hai già un abbonamento: lo gestisci dal tuo account. ||| You alr
 
 # ---- il tuo account
 acc.title = Il tuo account ||| Your account ||| Ton compte ||| Dein Konto ||| Sua conta ||| Tu cuenta
-acc.profile = Profilo ||| Profile ||| Profil ||| Profil ||| Perfil ||| Perfil
 acc.google = Accesso con Google ||| Signed in with Google ||| Connexion avec Google ||| Angemeldet mit Google ||| Login com o Google ||| Acceso con Google
 !acc.plan = Piano ||| Plan ||| Abonnement ||| Plan ||| Plano ||| Plan
 !acc.free = Gratis ||| Free ||| Gratuit ||| Gratis ||| Grátis ||| Gratis
@@ -284,15 +283,6 @@ acc.err = Non riesco a caricare il tuo account. Riprova tra poco. ||| Couldn’t
 acc.need = Accedi per vedere il tuo account ||| Sign in to see your account ||| Connecte-toi pour voir ton compte ||| Melde dich an, um dein Konto zu sehen ||| Entre para ver sua conta ||| Inicia sesión para ver tu cuenta
 acc.need_s = Crediti, piano e agenti AI collegati, tutto qui. ||| Credits, plan and connected AI agents, all here. ||| Crédits, abonnement et agents IA connectés, tout est ici. ||| Credits, Plan und verbundene KI-Agenten, alles hier. ||| Créditos, plano e agentes de IA conectados, tudo aqui. ||| Créditos, plan y agentes de IA conectados, todo aquí.
 acc.agents = Agenti AI collegati ||| Connected AI agents ||| Agents IA connectés ||| Verbundene KI-Agenten ||| Agentes de IA conectados ||| Agentes de IA conectados
-acc.agents_s = Claude, ChatGPT e gli altri che usano NoonFrame per te ||| Claude, ChatGPT and the others using NoonFrame for you ||| Claude, ChatGPT et les autres qui utilisent NoonFrame pour toi ||| Claude, ChatGPT und andere, die NoonFrame für dich nutzen ||| Claude, ChatGPT e outros que usam o NoonFrame por você ||| Claude, ChatGPT y los demás que usan NoonFrame por ti
-acc.webclips = Clip dal web ||| Web clips ||| Clips depuis le web ||| Clips aus dem Web ||| Clipes pela web ||| Clips desde la web
-acc.webclips_s = Incolla un link, escono le clip verticali ||| Paste a link, get vertical clips ||| Colle un lien, les clips verticaux arrivent ||| Link einfügen, Hochformat-Clips erhalten ||| Cole um link e os clipes verticais saem prontos ||| Pega un enlace y salen los clips verticales
-acc.app = App per computer ||| Desktop app ||| App pour ordinateur ||| Desktop-App ||| App para computador ||| App para ordenador
-acc.app_s = Clip dalle live gratis, sul tuo computer ||| Free live stream clips, on your computer ||| Clips de lives gratuits, sur ton ordinateur ||| Gratis-Clips aus Livestreams, auf deinem Computer ||| Clipes de lives grátis, no seu computador ||| Clips de directos gratis, en tu ordenador
-acc.open = Apri ||| Open ||| Ouvrir ||| Öffnen ||| Abrir ||| Abrir
-acc.manage_short = Gestisci ||| Manage ||| Gérer ||| Verwalten ||| Gerenciar ||| Gestionar
-acc.download = Scarica ||| Download ||| Télécharger ||| Herunterladen ||| Baixar ||| Descargar
-acc.more = Altro ||| More ||| Plus ||| Mehr ||| Mais ||| Más
 acc.portal_err = Non riesco ad aprire la gestione dell’abbonamento. Riprova tra poco. ||| Couldn’t open subscription management. Try again in a moment. ||| Impossible d’ouvrir la gestion de l’abonnement. Réessaie dans un instant. ||| Die Abo-Verwaltung lässt sich nicht öffnen. Versuch es gleich noch mal. ||| Não foi possível abrir a gestão da assinatura. Tente de novo em instantes. ||| No se pudo abrir la gestión de la suscripción. Inténtalo de nuevo en un momento.
 acc.credits_tip = {n} crediti · {p} ||| {n} credits · {p} ||| {n} crédits · {p} ||| {n} Credits · {p} ||| {n} créditos · {p} ||| {n} créditos · {p}
 # menu dell'account (avatar in alto a destra)
@@ -310,6 +300,23 @@ pop.profile = Il tuo profilo ||| View profile ||| Voir le profil ||| Profil anse
 pop.manage = Gestisci account ||| Manage account ||| Gérer le compte ||| Konto verwalten ||| Gerenciar conta ||| Gestionar cuenta
 pop.help = Centro assistenza ||| Help center ||| Centre d’aide ||| Hilfe-Center ||| Central de ajuda ||| Centro de ayuda
 pop.discord = Unisciti alla community ||| Join the community ||| Rejoindre la communauté ||| Community beitreten ||| Entrar na comunidade ||| Únete a la comunidad
+# pagina del profilo
+prof.back = Torna alla Home ||| Back to Home ||| Retour à l’accueil ||| Zurück zur Startseite ||| Voltar para o início ||| Volver al inicio
+prof.cover = Aggiungi copertina ||| Add cover ||| Ajouter une couverture ||| Titelbild hinzufügen ||| Adicionar capa ||| Añadir portada
+prof.edit = Modifica profilo ||| Edit profile ||| Modifier le profil ||| Profil bearbeiten ||| Editar perfil ||| Editar perfil
+prof.bio = Raccontaci di te ||| Tell us about yourself ||| Parle-nous de toi ||| Erzähl uns von dir ||| Fale um pouco de você ||| Cuéntanos sobre ti
+prof.bio_s = Il tuo percorso e il tuo stile creativo ||| Your journey and your creative style ||| Ton parcours et ton style créatif ||| Dein Weg und dein kreativer Stil ||| Sua trajetória e seu estilo criativo ||| Tu trayectoria y tu estilo creativo
+prof.since = Su NoonFrame da {d} ||| On NoonFrame since {d} ||| Sur NoonFrame depuis {d} ||| Bei NoonFrame seit {d} ||| No NoonFrame desde {d} ||| En NoonFrame desde {d}
+prof.social = Aggiungi i tuoi social ||| Add your social links ||| Ajouter tes réseaux sociaux ||| Social-Media-Links hinzufügen ||| Adicionar suas redes sociais ||| Añadir tus redes sociales
+prof.works = I tuoi lavori ||| Your work ||| Tes créations ||| Deine Werke ||| Seus trabalhos ||| Tus trabajos
+prof.tab.all = Tutti i lavori ||| All work ||| Toutes les créations ||| Alle Werke ||| Todos os trabalhos ||| Todos los trabajos
+prof.empty.all = I tuoi lavori arriveranno qui ||| Your work will show up here ||| Tes créations apparaîtront ici ||| Deine Werke erscheinen hier ||| Seus trabalhos vão aparecer aqui ||| Tus trabajos aparecerán aquí
+prof.empty.video = Ancora nessun video ||| No videos yet ||| Pas encore de vidéos ||| Noch keine Videos ||| Ainda não há vídeos ||| Aún no hay vídeos
+prof.empty.image = Ancora nessuna immagine ||| No images yet ||| Pas encore d’images ||| Noch keine Bilder ||| Ainda não há imagens ||| Aún no hay imágenes
+prof.empty.audio = Ancora nessun audio ||| No audio yet ||| Pas encore d’audio ||| Noch kein Audio ||| Ainda não há áudios ||| Aún no hay audios
+prof.empty.clip = Ancora nessuna clip ||| No clips yet ||| Pas encore de clips ||| Noch keine Clips ||| Ainda não há clipes ||| Aún no hay clips
+prof.empty_s = Quello che crei con NoonFrame lo ritrovi qui, nel tuo profilo. ||| Everything you create with NoonFrame is kept here, in your profile. ||| Tout ce que tu crées avec NoonFrame se retrouve ici, dans ton profil. ||| Alles, was du mit NoonFrame erstellst, findest du hier in deinem Profil. ||| Tudo o que você cria com o NoonFrame fica aqui, no seu perfil. ||| Todo lo que creas con NoonFrame queda aquí, en tu perfil.
+prof.create = Inizia a creare ||| Start creating ||| Commencer à créer ||| Jetzt loslegen ||| Começar a criar ||| Empezar a crear
 
 # ---- messaggi brevi
 js.soon = In arrivo: ci stiamo lavorando. ||| Coming soon: we’re working on it. ||| Bientôt disponible : on y travaille. ||| Kommt bald: Wir arbeiten daran. ||| Em breve: estamos trabalhando nisso. ||| Muy pronto: estamos en ello.

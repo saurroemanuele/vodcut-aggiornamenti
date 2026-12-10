@@ -110,6 +110,21 @@ export function user() {
   } catch (e) { return null; }
 }
 
+// data di iscrizione (per "Su NoonFrame da…"): la dà Supabase Auth, non sta nel token
+let me = null;
+export async function since() {
+  const u = user();
+  if (!u) return '';
+  if (me && me.id === u.id) return me.at;
+  const at = await token();
+  if (!at) return '';
+  const r = await fetch(SB + '/auth/v1/user', { headers: { apikey: KEY, Authorization: 'Bearer ' + at } });
+  if (!r.ok) throw Object.assign(new Error('user'), { status: r.status });
+  const j = await r.json();
+  me = { id: u.id, at: typeof j.created_at === 'string' ? j.created_at : '' };
+  return me.at;
+}
+
 // ---- chiamate alle funzioni di Supabase
 // auth: true = serve l'accesso (senza, errore {auth:true}); false = anche da ospite
 export async function fn(name, body, opts) {

@@ -290,16 +290,17 @@ function credits(a, paid) {
   const [pre, post] = t('pop.left', { n: '\u0001' }).split('\u0001');
   const left = el('button', { class: 'pop-left', type: 'button', role: 'menuitem', 'data-act': 'plans' },
     pre || null, el('b', { text: nfmt(a.balance) }), post || null, el('span', { class: 'pi-ic', html: svg(ICON.chevR, 14) }));
-  let dots = null;
-  if (per) {
-    const m = Math.max(0, a.monthly || 0);
-    let on = Math.round(Math.min(1, m / per) * DOTS);
-    if (m > 0 && on === 0) on = 1;              // ne resta qualcuno: almeno un pallino acceso
-    if (m < per && on === DOTS) on = DOTS - 1;  // non tutti: almeno uno spento
-    dots = el('span', { class: 'pop-dots', 'aria-hidden': 'true' });
-    for (let i = 0; i < DOTS; i++) dots.append(el('i', { class: i < on ? 'on' : null }));
-  }
-  return el('div', { class: 'pop-cr' }, el('div', { class: 'pop-ct' }, lab, left), dots);
+  return el('div', { class: 'pop-cr' }, el('div', { class: 'pop-ct' }, lab, left), per ? dots(a.monthly, per) : null);
+}
+// barra a pallini: crediti del mese che restano (m) su quelli che il piano dà ogni mese (per)
+export function dots(m, per, n = DOTS) {
+  m = Math.max(0, m || 0);
+  let on = Math.round(Math.min(1, m / per) * n);
+  if (m > 0 && on === 0) on = 1;           // ne resta qualcuno: almeno un pallino acceso
+  if (m < per && on === n) on = n - 1;     // non tutti: almeno uno spento
+  const d = el('span', { class: 'pop-dots', 'aria-hidden': 'true' });
+  for (let i = 0; i < n; i++) d.append(el('i', { class: i < on ? 'on' : null }));
+  return d;
 }
 export function closePop() {
   clearTimeout(popT);
