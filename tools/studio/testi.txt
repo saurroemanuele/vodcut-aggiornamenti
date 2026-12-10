@@ -1,0 +1,306 @@
+# NoonFrame Studio · tutti i testi della pagina, nelle 6 lingue.
+# Una riga per testo:  chiave = italiano ||| english ||| français ||| deutsch ||| português (Brasil) ||| español
+# Regole (come in Traduzioni.md): si dà del tu; pulsanti di 2-3 parole senza punto finale; maiuscola solo a inizio frase;
+# NoonFrame, Pro e i nomi dei modelli non si traducono; {n}, {p}, {d}... restano uguali in tutte le lingue.
+# "!" davanti alla chiave: il testo può essere uguale all'italiano (nomi propri, parole internazionali).
+# Il francese prende da solo lo spazio fisso prima di : ! ? e % (lo mette il generatore).
+# Dopo ogni modifica: python tools/studio/build.py (controlla tutto e rigenera le pagine).
+
+# ---- pagina
+meta.title = NoonFrame Studio · Video, immagini e clip con l’AI ||| NoonFrame Studio · Videos, images and clips with AI ||| NoonFrame Studio · Vidéos, images et clips avec l’IA ||| NoonFrame Studio · Videos, Bilder und Clips mit KI ||| NoonFrame Studio · Vídeos, imagens e clipes com IA ||| NoonFrame Studio · Vídeos, imágenes y clips con IA
+meta.desc = Crea video, immagini e clip con l’AI, tutto in un posto. Entri con Google in un clic. ||| Create videos, images and clips with AI, all in one place. Sign in with Google in one click. ||| Crée des vidéos, des images et des clips avec l’IA, au même endroit. Connexion avec Google en un clic. ||| Erstell Videos, Bilder und Clips mit KI, alles an einem Ort. Anmeldung mit Google in einem Klick. ||| Crie vídeos, imagens e clipes com IA, tudo num só lugar. Entre com o Google em um clique. ||| Crea vídeos, imágenes y clips con IA, todo en un solo lugar. Entra con Google en un clic.
+a11y.skip = Vai al contenuto ||| Skip to content ||| Aller au contenu ||| Zum Inhalt ||| Ir para o conteúdo ||| Ir al contenido
+a11y.close = Chiudi ||| Close ||| Fermer ||| Schließen ||| Fechar ||| Cerrar
+
+# ---- striscia dell'offerta e barra in alto
+strip.cta = Attiva lo sconto ||| Get the discount ||| Activer la remise ||| Rabatt sichern ||| Ativar desconto ||| Activar descuento
+nav.main = Menu principale ||| Main menu ||| Menu principal ||| Hauptmenü ||| Menu principal ||| Menú principal
+!nav.home = Home ||| Home ||| Accueil ||| Start ||| Início ||| Inicio
+!nav.video = Video ||| Video ||| Vidéo ||| Video ||| Vídeo ||| Vídeo
+nav.images = Immagini ||| Images ||| Images ||| Bilder ||| Imagens ||| Imágenes
+!nav.audio = Audio ||| Audio ||| Audio ||| Audio ||| Áudio ||| Audio
+!nav.clip = Clip ||| Clips ||| Clips ||| Clips ||| Clipes ||| Clips
+!nav.studio = Studio ||| Studio ||| Studio ||| Studio ||| Studio ||| Studio
+!nav.mcp = MCP ||| MCP ||| MCP ||| MCP ||| MCP ||| MCP
+nav.search = Cerca modelli e strumenti ||| Search models and tools ||| Rechercher modèles et outils ||| Modelle und Tools suchen ||| Buscar modelos e ferramentas ||| Buscar modelos y herramientas
+nav.search_btn = Cerca ||| Search ||| Rechercher ||| Suchen ||| Buscar ||| Buscar
+nav.no_results = Nessun risultato ||| No results ||| Aucun résultat ||| Keine Ergebnisse ||| Nenhum resultado ||| Sin resultados
+!nav.enterprise = Enterprise ||| Enterprise ||| Entreprise ||| Enterprise ||| Empresas ||| Empresas
+nav.pro = Passa a Pro ||| Go Pro ||| Passer à Pro ||| Zu Pro wechseln ||| Mudar para o Pro ||| Pásate a Pro
+nav.offers = Offerte ||| Offers ||| Offres ||| Angebote ||| Ofertas ||| Ofertas
+nav.login = Accedi ||| Sign in ||| Se connecter ||| Anmelden ||| Entrar ||| Entrar
+nav.signup = Inizia gratis ||| Start free ||| Commencer gratuitement ||| Kostenlos starten ||| Comece grátis ||| Empieza gratis
+nav.notifications = Notifiche ||| Notifications ||| Notifications ||| Benachrichtigungen ||| Notificações ||| Notificaciones
+nav.library = Libreria ||| Library ||| Bibliothèque ||| Bibliothek ||| Biblioteca ||| Biblioteca
+nav.account = Il tuo account ||| Your account ||| Ton compte ||| Dein Konto ||| Sua conta ||| Tu cuenta
+
+# ---- menu a tendina
+!menu.modes = Modi ||| Modes ||| Modes ||| Modi ||| Modos ||| Modos
+menu.models = Modelli ||| Models ||| Modèles ||| Modelle ||| Modelos ||| Modelos
+menu.functions = Funzioni ||| Features ||| Fonctions ||| Funktionen ||| Funções ||| Funciones
+menu.create = Crea ||| Create ||| Créer ||| Erstellen ||| Criar ||| Crear
+menu.transform = Trasforma ||| Transform ||| Transformer ||| Umwandeln ||| Transformar ||| Transformar
+menu.from = Da dove ||| Source ||| Source ||| Quelle ||| Origem ||| Origen
+menu.boost = Potenzia ||| Boost ||| Booster ||| Aufwerten ||| Turbinar ||| Potenciar
+!menu.editor = Editor ||| Editor ||| Éditeur ||| Editor ||| Editor ||| Editor
+menu.connect = Collega ||| Connect ||| Connecter ||| Verbinden ||| Conectar ||| Conectar
+menu.resources = Risorse ||| Resources ||| Ressources ||| Ressourcen ||| Recursos ||| Recursos
+
+mode.text = Da testo ||| From text ||| À partir d’un texte ||| Aus Text ||| De texto ||| Desde texto
+mode.text.h = Scrivi la scena, esce il video ||| Describe the scene, get the video ||| Décris la scène, la vidéo arrive ||| Beschreib die Szene, das Video entsteht ||| Descreva a cena e o vídeo sai pronto ||| Describe la escena y sale el vídeo
+mode.photo = Da foto ||| From a photo ||| À partir d’une photo ||| Aus einem Foto ||| De uma foto ||| Desde una foto
+mode.photo.h = Anima una foto ||| Bring a photo to life ||| Anime une photo ||| Erweck ein Foto zum Leben ||| Dê vida a uma foto ||| Da vida a una foto
+mode.firstlast = Primo e ultimo ||| First and last frame ||| Première et dernière image ||| Erstes und letztes Bild ||| Primeiro e último quadro ||| Primer y último fotograma
+mode.firstlast.h = Due foto: il video va dall’una all’altra ||| Two photos: the video goes from one to the other ||| Deux photos : la vidéo passe de l’une à l’autre ||| Zwei Fotos: Das Video geht vom einen zum anderen ||| Duas fotos: o vídeo vai de uma à outra ||| Dos fotos: el vídeo va de una a la otra
+mode.refs = Riferimenti ||| References ||| Références ||| Referenzen ||| Referências ||| Referencias
+mode.refs.h = Lo stesso personaggio in più video ||| The same character across videos ||| Le même personnage dans plusieurs vidéos ||| Dieselbe Figur in mehreren Videos ||| O mesmo personagem em vários vídeos ||| El mismo personaje en varios vídeos
+mode.video = Da video ||| From a video ||| À partir d’une vidéo ||| Aus einem Video ||| De um vídeo ||| Desde un vídeo
+mode.video.h = Cambia stile a un video ||| Restyle a video ||| Change le style d’une vidéo ||| Gib einem Video einen neuen Stil ||| Mude o estilo de um vídeo ||| Cambia el estilo de un vídeo
+mode.extend = Estendi ||| Extend ||| Prolonger ||| Verlängern ||| Estender ||| Extender
+mode.extend.h = Continua una scena ||| Continue a scene ||| Continue une scène ||| Setz eine Szene fort ||| Continue uma cena ||| Continúa una escena
+!mode.avatar = Avatar parlante ||| Talking avatar ||| Avatar parlant ||| Sprechender Avatar ||| Avatar falante ||| Avatar parlante
+mode.avatar.h = Una persona che dice il tuo testo ||| A person who says your text ||| Une personne qui dit ton texte ||| Eine Person, die deinen Text spricht ||| Uma pessoa que fala o seu texto ||| Una persona que dice tu texto
+model.auto = Scelta automatica ||| Auto pick ||| Choix automatique ||| Automatische Wahl ||| Escolha automática ||| Elección automática
+model.auto.h = Sceglie il modello più adatto ||| Picks the best model for you ||| Choisit le modèle le plus adapté ||| Wählt das passende Modell ||| Escolhe o modelo mais adequado ||| Elige el modelo más adecuado
+tag.fast = Rapido ||| Fast ||| Rapide ||| Schnell ||| Rápido ||| Rápido
+tag.balanced = Bilanciato ||| Balanced ||| Équilibré ||| Ausgewogen ||| Equilibrado ||| Equilibrado
+!tag.top = Top ||| Top ||| Top ||| Top ||| Top ||| Top
+
+card.drops = Gocce su un vetro ||| Drops on glass ||| Gouttes sur une vitre ||| Tropfen auf Glas ||| Gotas no vidro ||| Gotas en un cristal
+card.product = Prodotto in studio ||| Studio product shot ||| Produit en studio ||| Produkt im Studio ||| Produto em estúdio ||| Producto en estudio
+!card.astronaut = Astronauta ||| Astronaut ||| Astronaute ||| Astronaut ||| Astronauta ||| Astronauta
+!card.jellyfish = Medusa ||| Jellyfish ||| Méduse ||| Qualle ||| Água-viva ||| Medusa
+img.text.h = Scrivi cosa vuoi vedere, esce l’immagine ||| Describe what you want to see, get the image ||| Décris ce que tu veux voir, l’image arrive ||| Beschreib, was du sehen willst, das Bild entsteht ||| Descreva o que quer ver e a imagem sai pronta ||| Describe lo que quieres ver y sale la imagen
+img.edit = Modifica ||| Edit ||| Modifier ||| Bearbeiten ||| Editar ||| Editar
+img.edit.h = Cambia una foto con una frase ||| Change a photo with one sentence ||| Change une photo avec une phrase ||| Änder ein Foto mit einem Satz ||| Mude uma foto com uma frase ||| Edita una foto con una frase
+img.vars = Varianti ||| Variations ||| Variantes ||| Varianten ||| Variações ||| Variantes
+img.vars.h = 4 versioni simili ||| 4 similar versions ||| 4 versions proches ||| 4 ähnliche Versionen ||| 4 versões parecidas ||| 4 versiones parecidas
+img.bg = Rimuovi sfondo ||| Remove background ||| Supprimer le fond ||| Hintergrund entfernen ||| Remover fundo ||| Quitar fondo
+img.bg.h = PNG trasparente ||| Transparent PNG ||| PNG transparent ||| Transparentes PNG ||| PNG transparente ||| PNG transparente
+img.expand = Allarga ||| Expand ||| Agrandir ||| Erweitern ||| Expandir ||| Ampliar
+img.expand.h = Da orizzontale a verticale ||| From landscape to portrait ||| De l’horizontal au vertical ||| Von quer zu hoch ||| Do horizontal ao vertical ||| De horizontal a vertical
+img.upscale = Migliora qualità ||| Upscale ||| Améliorer la qualité ||| Qualität verbessern ||| Melhorar qualidade ||| Mejorar calidad
+img.upscale.h = Più grande e più nitida ||| Bigger and sharper ||| Plus grande et plus nette ||| Größer und schärfer ||| Maior e mais nítida ||| Más grande y más nítida
+img.animate = Anima ||| Animate ||| Animer ||| Animieren ||| Animar ||| Animar
+img.animate.h = Trasforma l’immagine in video ||| Turn the image into a video ||| Transforme l’image en vidéo ||| Mach aus dem Bild ein Video ||| Transforme a imagem em vídeo ||| Convierte la imagen en vídeo
+
+au.tts = Voce da testo ||| Text to speech ||| Synthèse vocale ||| Text zu Sprache ||| Texto para voz ||| Texto a voz
+au.tts.h = Una voce legge il tuo testo ||| A voice reads your text ||| Une voix lit ton texte ||| Eine Stimme liest deinen Text ||| Uma voz lê o seu texto ||| Una voz lee tu texto
+au.clone = La tua voce ||| Your voice ||| Ta voix ||| Deine Stimme ||| Sua voz ||| Tu voz
+au.clone.h = Clona la tua voce ||| Clone your voice ||| Clone ta voix ||| Klon deine Stimme ||| Clone sua voz ||| Clona tu voz
+au.music = Musica ||| Music ||| Musique ||| Musik ||| Música ||| Música
+au.music.h = Una base da una descrizione ||| A track from a description ||| Une musique à partir d’une description ||| Ein Track aus einer Beschreibung ||| Uma trilha a partir de uma descrição ||| Una pista a partir de una descripción
+au.sfx = Effetti sonori ||| Sound effects ||| Effets sonores ||| Soundeffekte ||| Efeitos sonoros ||| Efectos de sonido
+au.sfx.h = Un suono da 1 a 10 secondi ||| A sound from 1 to 10 seconds ||| Un son de 1 à 10 secondes ||| Ein Sound von 1 bis 10 Sekunden ||| Um som de 1 a 10 segundos ||| Un sonido de 1 a 10 segundos
+au.dub = Doppiaggio ||| Dubbing ||| Doublage ||| Synchronisation ||| Dublagem ||| Doblaje
+au.dub.h = Traduce e ridice in un’altra lingua ||| Translates and re-voices in another language ||| Traduit et redit dans une autre langue ||| Übersetzt und spricht in einer anderen Sprache ||| Traduz e refala em outro idioma ||| Traduce y lo vuelve a decir en otro idioma
+au.change = Cambio voce ||| Voice changer ||| Changement de voix ||| Stimme ändern ||| Troca de voz ||| Cambio de voz
+au.change.h = Stesso parlato, voce diversa ||| Same speech, different voice ||| Même texte, autre voix ||| Gleicher Text, andere Stimme ||| Mesma fala, outra voz ||| Mismo texto, otra voz
+
+clip.link = Link di una live ||| Live stream link ||| Lien d’un live ||| Link zu einem Livestream ||| Link de uma live ||| Enlace de un directo
+!clip.link.h = Twitch, YouTube, Kick o Drive ||| Twitch, YouTube, Kick or Drive ||| Twitch, YouTube, Kick ou Drive ||| Twitch, YouTube, Kick oder Drive ||| Twitch, YouTube, Kick ou Drive ||| Twitch, YouTube, Kick o Drive
+clip.file = File dal computer ||| File from your computer ||| Fichier depuis ton ordinateur ||| Datei vom Computer ||| Arquivo do computador ||| Archivo del ordenador
+clip.file.h = Carica un video lungo ||| Upload a long video ||| Importe une longue vidéo ||| Lade ein langes Video hoch ||| Envie um vídeo longo ||| Sube un vídeo largo
+clip.live = Live in corso ||| Live right now ||| Live en cours ||| Laufender Livestream ||| Live em andamento ||| Directo en curso
+clip.live.h = Clip mentre sei in diretta ||| Clips while you’re live ||| Des clips pendant ton live ||| Clips, während du live bist ||| Clipes enquanto você está ao vivo ||| Clips mientras estás en directo
+clip.hook = Hook AI ||| AI hook ||| Hook IA ||| KI-Hook ||| Hook com IA ||| Hook con IA
+clip.hook.h = Un’apertura di 4 secondi ||| A 4-second opener ||| Une intro de 4 secondes ||| Ein 4-Sekunden-Einstieg ||| Uma abertura de 4 segundos ||| Una apertura de 4 segundos
+clip.broll = B-roll AI ||| AI B-roll ||| B-roll IA ||| KI-B-Roll ||| B-roll com IA ||| B-roll con IA
+clip.broll.h = Immagini che illustrano quello che dici ||| Visuals that illustrate what you say ||| Des images qui illustrent ce que tu dis ||| Bilder, die zeigen, was du sagst ||| Imagens que ilustram o que você diz ||| Imágenes que ilustran lo que dices
+clip.dub = Doppia la clip ||| Dub the clip ||| Doubler le clip ||| Clip synchronisieren ||| Dublar o clipe ||| Doblar el clip
+clip.dub.h = La stessa clip in più lingue ||| The same clip in more languages ||| Le même clip en plusieurs langues ||| Derselbe Clip in mehreren Sprachen ||| O mesmo clipe em vários idiomas ||| El mismo clip en varios idiomas
+
+st.open = Apri lo Studio ||| Open Studio ||| Ouvrir le Studio ||| Studio öffnen ||| Abrir o Studio ||| Abrir el Studio
+st.open.h = Monta video e clip sulla timeline ||| Edit videos and clips on the timeline ||| Monte vidéos et clips sur la timeline ||| Schneide Videos und Clips auf der Timeline ||| Edite vídeos e clipes na timeline ||| Edita vídeos y clips en la línea de tiempo
+st.new = Nuovo progetto ||| New project ||| Nouveau projet ||| Neues Projekt ||| Novo projeto ||| Nuevo proyecto
+st.new.h = Parti da zero o da un video generato ||| Start from scratch or from a generated video ||| Pars de zéro ou d’une vidéo générée ||| Starte bei null oder mit einem generierten Video ||| Comece do zero ou de um vídeo gerado ||| Empieza de cero o desde un vídeo generado
+
+mcp.claude.h = Da Claude Desktop o claude.ai ||| From Claude Desktop or claude.ai ||| Depuis Claude Desktop ou claude.ai ||| Über Claude Desktop oder claude.ai ||| Pelo Claude Desktop ou claude.ai ||| Desde Claude Desktop o claude.ai
+mcp.chatgpt.h = Come connettore nelle impostazioni ||| As a connector in settings ||| Comme connecteur dans les réglages ||| Als Connector in den Einstellungen ||| Como conector nas configurações ||| Como conector en los ajustes
+mcp.cursor.h = Genera media mentre scrivi codice ||| Generate media while you code ||| Génère des médias pendant que tu codes ||| Erstell Medien, während du programmierst ||| Gere mídias enquanto programa ||| Genera medios mientras programas
+mcp.other = Altro client MCP ||| Other MCP client ||| Autre client MCP ||| Anderer MCP-Client ||| Outro cliente MCP ||| Otro cliente MCP
+mcp.other.h = Qualsiasi app che supporta MCP ||| Any app that supports MCP ||| Toute app compatible MCP ||| Jede App, die MCP unterstützt ||| Qualquer app compatível com MCP ||| Cualquier app compatible con MCP
+mcp.guide = Guida all’installazione ||| Setup guide ||| Guide d’installation ||| Einrichtungsanleitung ||| Guia de instalação ||| Guía de instalación
+mcp.guide.h = Collega in un minuto ||| Connect in a minute ||| Connecte-toi en une minute ||| In einer Minute verbunden ||| Conecte em um minuto ||| Conecta en un minuto
+mcp.keys = Chiavi API ||| API keys ||| Clés API ||| API-Schlüssel ||| Chaves de API ||| Claves API
+mcp.keys.h = Per i tuoi script e automazioni ||| For your scripts and automations ||| Pour tes scripts et automatisations ||| Für deine Skripte und Automationen ||| Para seus scripts e automações ||| Para tus scripts y automatizaciones
+
+# ---- ricerca
+srch.tool = Strumento ||| Tool ||| Outil ||| Tool ||| Ferramenta ||| Herramienta
+srch.vmodel = Modello video ||| Video model ||| Modèle vidéo ||| Videomodell ||| Modelo de vídeo ||| Modelo de vídeo
+srch.imodel = Modello immagini ||| Image model ||| Modèle d’image ||| Bildmodell ||| Modelo de imagem ||| Modelo de imagen
+srch.editor = Editor video ||| Video editor ||| Éditeur vidéo ||| Videoeditor ||| Editor de vídeo ||| Editor de vídeo
+srch.mcp = Collega Claude e ChatGPT ||| Connect Claude and ChatGPT ||| Connecte Claude et ChatGPT ||| Claude und ChatGPT verbinden ||| Conecte Claude e ChatGPT ||| Conecta Claude y ChatGPT
+srch.news = Novità ||| News ||| Nouveautés ||| Neuigkeiten ||| Novidades ||| Novedades
+srch.contest = Contest di gennaio ||| January contest ||| Concours de janvier ||| Januar-Wettbewerb ||| Concurso de janeiro ||| Concurso de enero
+srch.projects = Progetti ||| Projects ||| Projets ||| Projekte ||| Projetos ||| Proyectos
+srch.projects.k = I tuoi lavori ||| Your work ||| Tes créations ||| Deine Arbeiten ||| Seus trabalhos ||| Tus trabajos
+srch.library.k = Media e personaggi ||| Media and characters ||| Médias et personnages ||| Medien und Figuren ||| Mídias e personagens ||| Medios y personajes
+srch.account.k = Crediti e piano ||| Credits and plan ||| Crédits et abonnement ||| Credits und Plan ||| Créditos e plano ||| Créditos y plan
+
+# ---- novità
+news.label = Novità ||| News ||| Nouveautés ||| Neuigkeiten ||| Novidades ||| Novedades
+news.contest.chip = Contest aperto ||| Contest open ||| Concours ouvert ||| Wettbewerb läuft ||| Concurso aberto ||| Concurso abierto
+news.contest.until = Fino al ||| Until ||| Jusqu’au ||| Bis ||| Até ||| Hasta el
+news.contest.date = 31 gen ||| Jan 31 ||| 31 janv. ||| 31. Jan. ||| 31 jan ||| 31 ene
+news.contest.l1 = In palio ||| Up for grabs ||| À gagner ||| Zu gewinnen ||| Prêmio ||| En juego
+!news.contest.big = 5.000 ||| 5,000 ||| 5 000 ||| 5.000 ||| 5.000 ||| 5.000
+news.contest.l3 = crediti ||| credits ||| crédits ||| Credits ||| créditos ||| créditos
+news.contest.cta = Partecipa ||| Join in ||| Participer ||| Mitmachen ||| Participar ||| Participar
+news.contest.title = Contest di gennaio: 5.000 crediti in palio ||| January contest: 5,000 credits up for grabs ||| Concours de janvier : 5 000 crédits à gagner ||| Januar-Wettbewerb: 5.000 Credits zu gewinnen ||| Concurso de janeiro: 5.000 créditos em prêmios ||| Concurso de enero: 5.000 créditos en juego
+news.ugc.chip = Casting aperto ||| Casting open ||| Casting ouvert ||| Casting läuft ||| Casting aberto ||| Casting abierto
+news.ugc.l1 = Cercasi ||| Wanted ||| On recrute ||| Gesucht ||| Procuramos ||| Buscamos
+news.ugc.l2 = creator UGC ||| UGC creators ||| créateurs UGC ||| UGC-Creator ||| creators UGC ||| creadores UGC
+news.ugc.cta = Candidati ||| Apply ||| Postuler ||| Bewerben ||| Inscreva-se ||| Inscríbete
+news.ugc.title = Cerchiamo creator UGC ||| We’re looking for UGC creators ||| On cherche des créateurs UGC ||| Wir suchen UGC-Creator ||| Procuramos creators UGC ||| Buscamos creadores UGC
+!news.discord.chip = Community ||| Community ||| Communauté ||| Community ||| Comunidade ||| Comunidad
+news.discord.l1 = Entra su ||| Join us on ||| Rejoins-nous sur ||| Komm zu uns auf ||| Entre no ||| Únete en
+news.discord.l3 = prompt e anteprime ||| prompts and previews ||| prompts et avant-premières ||| Prompts und Vorschauen ||| prompts e prévias ||| prompts y avances
+news.discord.cta = Entra ||| Join ||| Rejoindre ||| Beitreten ||| Entrar ||| Entrar
+news.discord.title = Entra nella community su Discord ||| Join the community on Discord ||| Rejoins la communauté sur Discord ||| Tritt der Community auf Discord bei ||| Entre na comunidade no Discord ||| Únete a la comunidad en Discord
+news.ugc.mail = Candidatura creator UGC ||| UGC creator application ||| Candidature créateur UGC ||| Bewerbung als UGC-Creator ||| Inscrição creator UGC ||| Solicitud creador UGC
+
+# ---- offerta HappyWan e strumenti
+offer.ends = Scade tra ||| Ends in ||| Se termine dans ||| Endet in ||| Termina em ||| Termina en
+promo.l1 = Nuovo HappyWan ||| New HappyWan ||| Nouveau HappyWan ||| Neu: HappyWan ||| Novo HappyWan ||| Nuevo HappyWan
+promo.l2 = e {n}% di sconto ||| and {n}% off ||| et {n} % de réduction ||| und {n} % Rabatt ||| e {n}% de desconto ||| y {n} % de descuento
+promo.sub = Abbonati e genera di più con HappyWan ||| Subscribe and generate more with HappyWan ||| Abonne-toi et génère plus avec HappyWan ||| Abonnier und erstell mehr mit HappyWan ||| Assine e gere mais com o HappyWan ||| Suscríbete y genera más con HappyWan
+promo.cta = Prendi il {n}% ||| Get {n}% off ||| Obtenir −{n} % ||| {n} % sichern ||| Garantir {n}% ||| Consigue el {n} %
+promo.try = Prova HappyWan ||| Try HappyWan ||| Essayer HappyWan ||| HappyWan testen ||| Testar o HappyWan ||| Probar HappyWan
+promo.plans = Vedi i piani ||| See plans ||| Voir les offres ||| Pläne ansehen ||| Ver planos ||| Ver planes
+tiles.label = Strumenti ||| Tools ||| Outils ||| Tools ||| Ferramentas ||| Herramientas
+tile.seedance = Il modello video più avanzato ||| The most advanced video model ||| Le modèle vidéo le plus avancé ||| Das fortschrittlichste Videomodell ||| O modelo de vídeo mais avançado ||| El modelo de vídeo más avanzado
+tile.happywan = Qualità alta, prezzo basso ||| High quality, low price ||| Haute qualité, petit prix ||| Hohe Qualität, kleiner Preis ||| Alta qualidade, preço baixo ||| Alta calidad, precio bajo
+tile.clipping = Da una live alle clip verticali ||| From a live stream to vertical clips ||| D’un live à des clips verticaux ||| Vom Livestream zu Hochformat-Clips ||| De uma live a clipes verticais ||| De un directo a clips verticales
+tile.clipping.badge = Gratis nell’app ||| Free in the app ||| Gratuit dans l’app ||| Gratis in der App ||| Grátis no app ||| Gratis en la app
+!tile.editor.t = Editor ||| Editor ||| Éditeur ||| Editor ||| Editor ||| Editor
+tile.editor = Taglia, sottotitoli e zoom ||| Cuts, subtitles and zoom ||| Coupes, sous-titres et zoom ||| Schnitte, Untertitel und Zoom ||| Cortes, legendas e zoom ||| Cortes, subtítulos y zoom
+tile.nano = Il modello per le immagini ||| The model for images ||| Le modèle pour les images ||| Das Modell für Bilder ||| O modelo para imagens ||| El modelo para imágenes
+tile.nano.badge = Modifica col testo ||| Edit with text ||| Retouche par texte ||| Mit Text bearbeiten ||| Edite com texto ||| Edita con texto
+tile.mcp = Usa NoonFrame dal tuo assistente AI ||| Use NoonFrame from your AI assistant ||| Utilise NoonFrame depuis ton assistant IA ||| Nutz NoonFrame in deinem KI-Assistenten ||| Use o NoonFrame no seu assistente de IA ||| Usa NoonFrame desde tu asistente de IA
+
+# ---- in evidenza (HappyWan) e linguetta dell'offerta
+hero.label = In evidenza ||| Featured ||| À la une ||| Im Fokus ||| Em destaque ||| Destacado
+hero.sub = Qualità da Seedance 2.5, a una frazione del prezzo. ||| Seedance 2.5 quality at a fraction of the price. ||| La qualité de Seedance 2.5, pour une fraction du prix. ||| Qualität wie Seedance 2.5, zu einem Bruchteil des Preises. ||| Qualidade de Seedance 2.5 por uma fração do preço. ||| Calidad de Seedance 2.5 por una fracción del precio.
+hero.slide = Vai alla scheda {n} ||| Go to slide {n} ||| Aller à la diapo {n} ||| Zu Folie {n} ||| Ir para o slide {n} ||| Ir a la diapositiva {n}
+offer.all = sul primo mese, su tutti i piani ||| on your first month, on every plan ||| sur le premier mois, sur toutes les offres ||| im ersten Monat, auf alle Pläne ||| no primeiro mês, em todos os planos ||| en el primer mes, en todos los planes
+offer.first = sul primo mese ||| on your first month ||| sur le premier mois ||| im ersten Monat ||| no primeiro mês ||| en el primer mes
+tab.guest = Crea un account ||| Create an account ||| Crée un compte ||| Erstell ein Konto ||| Crie uma conta ||| Crea una cuenta
+tab.free = Abbonati ora ||| Subscribe now ||| Abonne-toi ||| Jetzt abonnieren ||| Assine agora ||| Suscríbete ya
+tab.free.cta = Attiva il {n}% ||| Get {n}% off ||| Activer −{n} % ||| {n} % aktivieren ||| Ativar {n}% ||| Activar el {n} %
+tab.credits = Crediti ||| Credits ||| Crédits ||| Credits ||| Créditos ||| Créditos
+tab.renew = Si rinnovano il {d} ||| They renew on {d} ||| Renouvelés le {d} ||| Werden am {d} erneuert ||| Renovam em {d} ||| Se renuevan el {d}
+tab.more = Abbonati per averne di più ogni mese ||| Subscribe to get more every month ||| Abonne-toi pour en avoir plus chaque mois ||| Abonnier für mehr jeden Monat ||| Assine para ter mais todo mês ||| Suscríbete para tener más cada mes
+!tab.free_kick = Gratis ||| Free ||| Gratuit ||| Gratis ||| Grátis ||| Gratis
+tab.free_l2 = Un clic con Google, niente carta ||| One click with Google, no card ||| Un clic avec Google, sans carte ||| Ein Klick mit Google, keine Karte ||| Um clique com Google, sem cartão ||| Un clic con Google, sin tarjeta
+
+# ---- piè di pagina
+foot.tools = Strumenti ||| Tools ||| Outils ||| Tools ||| Ferramentas ||| Herramientas
+foot.clips = Clip dalle live ||| Clips from live streams ||| Clips de lives ||| Clips aus Livestreams ||| Clipes de lives ||| Clips de directos
+!foot.brand = NoonFrame ||| NoonFrame ||| NoonFrame ||| NoonFrame ||| NoonFrame ||| NoonFrame
+foot.legal = Legale ||| Legal ||| Mentions légales ||| Rechtliches ||| Jurídico ||| Legal
+foot.t2v = Testo → video ||| Text → video ||| Texte → vidéo ||| Text → Video ||| Texto → vídeo ||| Texto → vídeo
+foot.i2v = Immagine → video ||| Image → video ||| Image → vidéo ||| Bild → Video ||| Imagem → vídeo ||| Imagen → vídeo
+foot.camera = Movimenti di camera ||| Camera moves ||| Mouvements de caméra ||| Kamerabewegungen ||| Movimentos de câmera ||| Movimientos de cámara
+!foot.upscale = Upscale 4K ||| 4K upscale ||| Upscale 4K ||| 4K-Upscale ||| Upscale 4K ||| Escalado 4K
+foot.subs = Sottotitoli ed editing ||| Subtitles and editing ||| Sous-titres et montage ||| Untertitel und Schnitt ||| Legendas e edição ||| Subtítulos y edición
+foot.twitch = Da Twitch ||| From Twitch ||| Depuis Twitch ||| Von Twitch ||| Do Twitch ||| Desde Twitch
+foot.youtube = Da YouTube ||| From YouTube ||| Depuis YouTube ||| Von YouTube ||| Do YouTube ||| Desde YouTube
+foot.kick = Da Kick ||| From Kick ||| Depuis Kick ||| Von Kick ||| Do Kick ||| Desde Kick
+foot.plans = Piani e crediti ||| Plans and credits ||| Offres et crédits ||| Pläne und Credits ||| Planos e créditos ||| Planes y créditos
+foot.logout = Esci ||| Sign out ||| Se déconnecter ||| Abmelden ||| Sair ||| Cerrar sesión
+!foot.privacy = Privacy ||| Privacy ||| Confidentialité ||| Datenschutz ||| Privacidade ||| Privacidad
+foot.terms = Termini ||| Terms ||| Conditions ||| Bedingungen ||| Termos ||| Términos
+foot.contact = Contatti ||| Contact ||| Contact ||| Kontakt ||| Contato ||| Contacto
+!foot.copy = © 2026 NoonFrame ||| © 2026 NoonFrame ||| © 2026 NoonFrame ||| © 2026 NoonFrame ||| © 2026 NoonFrame ||| © 2026 NoonFrame
+foot.tag = Video, immagini e clip con l’AI. ||| Videos, images and clips with AI. ||| Vidéos, images et clips avec l’IA. ||| Videos, Bilder und Clips mit KI. ||| Vídeos, imagens e clipes com IA. ||| Vídeos, imágenes y clips con IA.
+foot.lang = Lingua ||| Language ||| Langue ||| Sprache ||| Idioma ||| Idioma
+
+# ---- accesso
+auth.media1 = Video, immagini e clip. ||| Videos, images and clips. ||| Vidéos, images et clips. ||| Videos, Bilder und Clips. ||| Vídeos, imagens e clipes. ||| Vídeos, imágenes y clips.
+auth.media2 = In un posto solo. ||| All in one place. ||| Au même endroit. ||| An einem Ort. ||| Num só lugar. ||| En un solo lugar.
+auth.made = Generato con HappyWan ||| Made with HappyWan ||| Généré avec HappyWan ||| Erstellt mit HappyWan ||| Gerado com o HappyWan ||| Generado con HappyWan
+auth.sign.t = Crea il tuo account ||| Create your account ||| Crée ton compte ||| Erstell dein Konto ||| Crie sua conta ||| Crea tu cuenta
+auth.sign.s = Un clic con Google e sei dentro. Niente carta. ||| One click with Google and you’re in. No card needed. ||| Un clic avec Google et c’est parti. Pas de carte. ||| Ein Klick mit Google und du bist drin. Keine Karte nötig. ||| Um clique com o Google e pronto. Sem cartão. ||| Un clic con Google y ya estás dentro. Sin tarjeta.
+auth.login.t = Bentornato ||| Welcome back ||| Content de te revoir ||| Willkommen zurück ||| Que bom te ver de novo ||| Hola de nuevo
+auth.login.s = Ritrovi progetti, clip e crediti dove li avevi lasciati. ||| Your projects, clips and credits are right where you left them. ||| Tes projets, clips et crédits t’attendent. ||| Deine Projekte, Clips und Credits warten auf dich. ||| Seus projetos, clipes e créditos estão onde você deixou. ||| Tus proyectos, clips y créditos siguen donde los dejaste.
+auth.perk.credits = {n} crediti gratis per iniziare ||| {n} free credits to start ||| {n} crédits offerts pour commencer ||| {n} Gratis-Credits zum Start ||| {n} créditos grátis para começar ||| {n} créditos gratis para empezar
+auth.perk.offer = {n}% di sconto sul primo mese ||| {n}% off your first month ||| {n} % de réduction le premier mois ||| {n} % Rabatt im ersten Monat ||| {n}% de desconto no primeiro mês ||| {n} % de descuento el primer mes
+auth.perk.clips = Clip dalle live gratis nell’app ||| Free live stream clips in the app ||| Clips de lives gratuits dans l’app ||| Gratis-Clips aus Livestreams in der App ||| Clipes de lives grátis no app ||| Clips de directos gratis en la app
+auth.google = Continua con Google ||| Continue with Google ||| Continuer avec Google ||| Weiter mit Google ||| Continuar com o Google ||| Continuar con Google
+auth.wait = Ti porto su Google… ||| Taking you to Google… ||| Direction Google… ||| Weiter zu Google… ||| Indo para o Google… ||| Te llevo a Google…
+auth.legal = Continuando accetti i {terms} e la {privacy}. ||| By continuing you accept the {terms} and the {privacy}. ||| En continuant, tu acceptes les {terms} et la {privacy}. ||| Wenn du fortfährst, akzeptierst du die {terms} und die {privacy}. ||| Ao continuar, você aceita os {terms} e a {privacy}. ||| Al continuar, aceptas los {terms} y la {privacy}.
+auth.terms = Termini ||| Terms ||| Conditions ||| Bedingungen ||| Termos ||| Términos
+auth.privacy = Privacy ||| Privacy Policy ||| Politique de confidentialité ||| Datenschutzerklärung ||| Política de Privacidade ||| Política de privacidad
+auth.inapp = Google non permette l’accesso da questa app. Apri la pagina nel browser. ||| Google doesn’t allow sign-in from this app. Open the page in your browser. ||| Google ne permet pas la connexion depuis cette app. Ouvre la page dans ton navigateur. ||| Google erlaubt die Anmeldung in dieser App nicht. Öffne die Seite im Browser. ||| O Google não permite entrar por este app. Abra a página no navegador. ||| Google no permite iniciar sesión desde esta app. Abre la página en el navegador.
+auth.copy = Copia il link ||| Copy link ||| Copier le lien ||| Link kopieren ||| Copiar link ||| Copiar enlace
+auth.copied = Link copiato ||| Link copied ||| Lien copié ||| Link kopiert ||| Link copiado ||| Enlace copiado
+auth.fail = L’accesso non è andato a buon fine. Riprova. ||| Sign-in didn’t work. Please try again. ||| La connexion n’a pas abouti. Réessaie. ||| Die Anmeldung hat nicht geklappt. Versuch es noch mal. ||| Não foi possível entrar. Tente de novo. ||| No se pudo iniciar sesión. Inténtalo de nuevo.
+auth.hello = Ciao {name}, sei dentro. ||| Hi {name}, you’re in. ||| Salut {name}, bienvenue ! ||| Hallo {name}, du bist drin. ||| Oi {name}, você entrou. ||| Hola {name}, ya estás dentro.
+auth.bye = Hai chiuso la sessione. ||| You’re signed out. ||| Session fermée. ||| Du bist abgemeldet. ||| Você saiu da conta. ||| Has cerrado sesión.
+
+# ---- piani (foglio semplice: prezzi e offerte arrivano dal catalogo vero)
+pay.title = Sblocca tutto lo studio. ||| Unlock the whole studio. ||| Débloque tout le studio. ||| Schalte das ganze Studio frei. ||| Desbloqueie o estúdio inteiro. ||| Desbloquea todo el estudio.
+pay.why = Più crediti ogni mese, più modelli, niente marchio. ||| More credits every month, more models, no watermark. ||| Plus de crédits chaque mois, plus de modèles, sans filigrane. ||| Mehr Credits jeden Monat, mehr Modelle, kein Wasserzeichen. ||| Mais créditos todo mês, mais modelos, sem marca d’água. ||| Más créditos cada mes, más modelos, sin marca de agua.
+pay.month = Mensile ||| Monthly ||| Mensuel ||| Monatlich ||| Mensal ||| Mensual
+pay.year = Annuale ||| Yearly ||| Annuel ||| Jährlich ||| Anual ||| Anual
+pay.popular = Il più scelto ||| Most popular ||| Le plus choisi ||| Am beliebtesten ||| O mais escolhido ||| El más elegido
+pay.credits = {n} crediti al mese ||| {n} credits a month ||| {n} crédits par mois ||| {n} Credits im Monat ||| {n} créditos por mês ||| {n} créditos al mes
+pay.per_month = al mese ||| a month ||| par mois ||| im Monat ||| por mês ||| al mes
+pay.per_year = l’anno ||| a year ||| par an ||| im Jahr ||| por ano ||| al año
+pay.first = il primo mese ||| first month ||| le premier mois ||| im ersten Monat ||| no primeiro mês ||| el primer mes
+pay.cta = Continua con {p} · {price} ||| Continue with {p} · {price} ||| Continuer avec {p} · {price} ||| Weiter mit {p} · {price} ||| Continuar com {p} · {price} ||| Continuar con {p} · {price}
+pay.cancel = Disdici quando vuoi ||| Cancel anytime ||| Résiliable à tout moment ||| Jederzeit kündbar ||| Cancele quando quiser ||| Cancela cuando quieras
+pay.loading = Carico i piani… ||| Loading plans… ||| Chargement des offres… ||| Pläne werden geladen… ||| Carregando planos… ||| Cargando planes…
+pay.error = Non riesco a caricare i piani. Riprova tra poco. ||| Couldn’t load the plans. Try again in a moment. ||| Impossible de charger les offres. Réessaie dans un instant. ||| Die Pläne konnten nicht geladen werden. Versuch es gleich noch mal. ||| Não foi possível carregar os planos. Tente de novo em instantes. ||| No se pudieron cargar los planes. Inténtalo de nuevo en un momento.
+pay.empty = I piani stanno per arrivare. ||| Plans are coming soon. ||| Les offres arrivent bientôt. ||| Die Pläne kommen bald. ||| Os planos chegam em breve. ||| Los planes llegan pronto.
+pay.retry = Riprova ||| Try again ||| Réessayer ||| Erneut versuchen ||| Tentar de novo ||| Reintentar
+!pay.sheet = Pagamento ||| Payment ||| Paiement ||| Zahlung ||| Pagamento ||| Pago
+pay.fail = Il pagamento non si apre ||| The payment won’t open ||| Le paiement ne s’ouvre pas ||| Die Zahlung öffnet sich nicht ||| O pagamento não abre ||| El pago no se abre
+pay.fail_d = Controlla la connessione e riprova. ||| Check your connection and try again. ||| Vérifie ta connexion et réessaie. ||| Prüf deine Verbindung und versuch es noch mal. ||| Verifique a conexão e tente de novo. ||| Revisa la conexión y vuelve a intentarlo.
+pay.got = Pagamento ricevuto: i crediti arrivano tra pochi secondi. ||| Payment received: your credits arrive in a few seconds. ||| Paiement reçu : tes crédits arrivent dans quelques secondes. ||| Zahlung erhalten: Deine Credits kommen in wenigen Sekunden. ||| Pagamento recebido: seus créditos chegam em alguns segundos. ||| Pago recibido: tus créditos llegan en unos segundos.
+pay.plan_on = Piano {p} attivo ||| {p} plan active ||| Abonnement {p} actif ||| {p}-Plan aktiv ||| Plano {p} ativo ||| Plan {p} activo
+pay.plus = +{n} crediti ||| +{n} credits ||| +{n} crédits ||| +{n} Credits ||| +{n} créditos ||| +{n} créditos
+pay.has_plan = Hai già un abbonamento: lo gestisci dal tuo account. ||| You already have a subscription: manage it from your account. ||| Tu as déjà un abonnement : gère-le depuis ton compte. ||| Du hast schon ein Abo: Verwalte es in deinem Konto. ||| Você já tem uma assinatura: gerencie na sua conta. ||| Ya tienes una suscripción: gestiónala desde tu cuenta.
+
+# ---- il tuo account
+acc.title = Il tuo account ||| Your account ||| Ton compte ||| Dein Konto ||| Sua conta ||| Tu cuenta
+acc.profile = Profilo ||| Profile ||| Profil ||| Profil ||| Perfil ||| Perfil
+acc.google = Accesso con Google ||| Signed in with Google ||| Connexion avec Google ||| Angemeldet mit Google ||| Login com o Google ||| Acceso con Google
+!acc.plan = Piano ||| Plan ||| Abonnement ||| Plan ||| Plano ||| Plan
+!acc.free = Gratis ||| Free ||| Gratuit ||| Gratis ||| Grátis ||| Gratis
+acc.free_s = Usi i crediti che hai, senza abbonamento ||| You use the credits you have, no subscription ||| Tu utilises tes crédits, sans abonnement ||| Du nutzt deine Credits, ohne Abo ||| Você usa os créditos que tem, sem assinatura ||| Usas los créditos que tienes, sin suscripción
+acc.monthly = Del piano ||| From your plan ||| De l’abonnement ||| Aus dem Plan ||| Do plano ||| Del plan
+acc.extra = Ricariche ||| Top-ups ||| Recharges ||| Aufladungen ||| Recargas ||| Recargas
+acc.until = Attivo fino al {d} ||| Active until {d} ||| Actif jusqu’au {d} ||| Aktiv bis {d} ||| Ativo até {d} ||| Activo hasta el {d}
+acc.ends = Finisce il {d} ||| Ends on {d} ||| Se termine le {d} ||| Endet am {d} ||| Termina em {d} ||| Termina el {d}
+acc.yearly = Annuale ||| Yearly ||| Annuel ||| Jährlich ||| Anual ||| Anual
+acc.monthly_plan = Mensile ||| Monthly ||| Mensuel ||| Monatlich ||| Mensal ||| Mensual
+acc.manage = Gestisci abbonamento ||| Manage subscription ||| Gérer l’abonnement ||| Abo verwalten ||| Gerenciar assinatura ||| Gestionar suscripción
+acc.choose = Scegli un piano ||| Choose a plan ||| Choisir une offre ||| Plan wählen ||| Escolher um plano ||| Elegir un plan
+acc.logout = Esci ||| Sign out ||| Se déconnecter ||| Abmelden ||| Sair ||| Cerrar sesión
+acc.loading = Carico il tuo account… ||| Loading your account… ||| Chargement de ton compte… ||| Dein Konto wird geladen… ||| Carregando sua conta… ||| Cargando tu cuenta…
+acc.err = Non riesco a caricare il tuo account. Riprova tra poco. ||| Couldn’t load your account. Try again in a moment. ||| Impossible de charger ton compte. Réessaie dans un instant. ||| Dein Konto konnte nicht geladen werden. Versuch es gleich noch mal. ||| Não foi possível carregar sua conta. Tente de novo em instantes. ||| No se pudo cargar tu cuenta. Inténtalo de nuevo en un momento.
+acc.need = Accedi per vedere il tuo account ||| Sign in to see your account ||| Connecte-toi pour voir ton compte ||| Melde dich an, um dein Konto zu sehen ||| Entre para ver sua conta ||| Inicia sesión para ver tu cuenta
+acc.need_s = Crediti, piano e agenti AI collegati, tutto qui. ||| Credits, plan and connected AI agents, all here. ||| Crédits, abonnement et agents IA connectés, tout est ici. ||| Credits, Plan und verbundene KI-Agenten, alles hier. ||| Créditos, plano e agentes de IA conectados, tudo aqui. ||| Créditos, plan y agentes de IA conectados, todo aquí.
+acc.agents = Agenti AI collegati ||| Connected AI agents ||| Agents IA connectés ||| Verbundene KI-Agenten ||| Agentes de IA conectados ||| Agentes de IA conectados
+acc.agents_s = Claude, ChatGPT e gli altri che usano NoonFrame per te ||| Claude, ChatGPT and the others using NoonFrame for you ||| Claude, ChatGPT et les autres qui utilisent NoonFrame pour toi ||| Claude, ChatGPT und andere, die NoonFrame für dich nutzen ||| Claude, ChatGPT e outros que usam o NoonFrame por você ||| Claude, ChatGPT y los demás que usan NoonFrame por ti
+acc.webclips = Clip dal web ||| Web clips ||| Clips depuis le web ||| Clips aus dem Web ||| Clipes pela web ||| Clips desde la web
+acc.webclips_s = Incolla un link, escono le clip verticali ||| Paste a link, get vertical clips ||| Colle un lien, les clips verticaux arrivent ||| Link einfügen, Hochformat-Clips erhalten ||| Cole um link e os clipes verticais saem prontos ||| Pega un enlace y salen los clips verticales
+acc.app = App per computer ||| Desktop app ||| App pour ordinateur ||| Desktop-App ||| App para computador ||| App para ordenador
+acc.app_s = Clip dalle live gratis, sul tuo computer ||| Free live stream clips, on your computer ||| Clips de lives gratuits, sur ton ordinateur ||| Gratis-Clips aus Livestreams, auf deinem Computer ||| Clipes de lives grátis, no seu computador ||| Clips de directos gratis, en tu ordenador
+acc.open = Apri ||| Open ||| Ouvrir ||| Öffnen ||| Abrir ||| Abrir
+acc.manage_short = Gestisci ||| Manage ||| Gérer ||| Verwalten ||| Gerenciar ||| Gestionar
+acc.download = Scarica ||| Download ||| Télécharger ||| Herunterladen ||| Baixar ||| Descargar
+acc.more = Altro ||| More ||| Plus ||| Mehr ||| Mais ||| Más
+acc.portal_err = Non riesco ad aprire la gestione dell’abbonamento. Riprova tra poco. ||| Couldn’t open subscription management. Try again in a moment. ||| Impossible d’ouvrir la gestion de l’abonnement. Réessaie dans un instant. ||| Die Abo-Verwaltung lässt sich nicht öffnen. Versuch es gleich noch mal. ||| Não foi possível abrir a gestão da assinatura. Tente de novo em instantes. ||| No se pudo abrir la gestión de la suscripción. Inténtalo de nuevo en un momento.
+acc.credits_tip = {n} crediti · {p} ||| {n} credits · {p} ||| {n} crédits · {p} ||| {n} Credits · {p} ||| {n} créditos · {p} ||| {n} créditos · {p}
+
+# ---- messaggi brevi
+js.soon = In arrivo: ci stiamo lavorando. ||| Coming soon: we’re working on it. ||| Bientôt disponible : on y travaille. ||| Kommt bald: Wir arbeiten daran. ||| Em breve: estamos trabalhando nisso. ||| Muy pronto: estamos en ello.
+js.offline = Sei offline: controlla la connessione. ||| You’re offline: check your connection. ||| Tu es hors ligne : vérifie ta connexion. ||| Du bist offline: Prüf deine Verbindung. ||| Você está offline: verifique a conexão. ||| Estás sin conexión: revisa tu red.
+js.err = Qualcosa non ha funzionato. Riprova tra poco. ||| Something went wrong. Try again in a moment. ||| Un problème est survenu. Réessaie dans un instant. ||| Etwas hat nicht geklappt. Versuch es gleich noch mal. ||| Algo deu errado. Tente de novo em instantes. ||| Algo ha fallado. Inténtalo de nuevo en un momento.
+js.u.d = g ||| d ||| j ||| T ||| d ||| d
+!js.u.h = h ||| h ||| h ||| h ||| h ||| h
+!js.u.m = m ||| m ||| m ||| m ||| m ||| m
+!js.u.s = s ||| s ||| s ||| s ||| s ||| s

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="{{v:lang}}" class="boot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://lh3.googleusercontent.com; media-src 'self'; font-src 'self'; connect-src https://jhoidpugjjvvkjccyrxg.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{{t:meta.title}}</title>
+<meta name="description" content="{{t:meta.desc}}">
+<link rel="canonical" href="{{v:canonical}}">
+{{b:hreflang}}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NoonFrame">
+<meta property="og:locale" content="{{v:locale}}">
+<meta property="og:title" content="{{t:meta.title}}">
+<meta property="og:description" content="{{t:meta.desc}}">
+<meta property="og:url" content="{{v:canonical}}">
+<meta property="og:image" content="https://noonframe.com/studio/media/hw-drago.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/logo.png">
+<link rel="preload" href="/studio/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/studio/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/studio/css/studio.css">
+<script type="module" src="/studio/js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">{{t:a11y.skip}}</a>
+
+<!-- offerta in alto: compare solo se il catalogo ha un'offerta vera -->
+<div class="strip" id="strip">
+  <div class="strip-l">
+    <span class="kick-y"><span data-o="kick"></span></span>
+    <span class="strip-mid" data-o="l2"></span>
+    <span class="strip-tm" data-timer="units"></span>
+  </div>
+  <div class="strip-r"><button class="b-dk30" type="button" data-act="plans">{{btn:strip.cta}}</button></div>
+  <button class="strip-x" type="button" data-act="strip-x" aria-label="{{t:a11y.close}}">✕</button>
+</div>
+
+<!-- barra in alto (computer) -->
+<nav class="nav" aria-label="{{t:nav.main}}">
+  <a class="logo" href="#" data-act="home" aria-label="NoonFrame">{{b:logo26}}</a>
+  <div class="navwrap" id="navwrap">
+    <span class="ind" id="ind"></span>
+    {{b:nav_desktop}}
+    <div class="srch" id="srch">
+      <div class="srch-box">
+        <button class="srch-b" type="button" data-act="search" aria-label="{{t:nav.search_btn}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.4 15.4 20 20"/></svg></button>
+        <input id="q" type="text" autocomplete="off" spellcheck="false" tabindex="-1" placeholder="{{t:nav.search}}" aria-label="{{t:nav.search}}" aria-controls="srch-res" aria-autocomplete="list">
+      </div>
+      <div class="srch-res" id="srch-res" role="listbox" hidden></div>
+    </div>
+  </div>
+  <div class="nav-r">
+    <a class="b-nav b-ent" {{a:@contact}}>{{t:nav.enterprise}}</a>
+    <button class="b-nav b-pro" type="button" data-act="pro"><span class="bolt"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2 4 14h7l-1.5 8L19 10h-7z"/></svg></span>{{t:nav.pro}}<span class="chip-pink" data-o="pro"></span></button>
+    <button class="b-offer" type="button" data-act="plans" aria-label="{{t:nav.offers}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8.5h18v3.5H3zM4.5 12h15v8.5h-15zM11 8.5h2v12h-2zM12 8.3C10.6 5.6 8.9 4 7.5 4.3 6.2 4.6 6.1 6.6 7.4 7.6c1 .7 2.9.9 4.6.7zm0 0c1.4-2.7 3.1-4.3 4.5-4 1.3.3 1.4 2.3.1 3.3-1 .7-2.9.9-4.6.7z"/></svg><span class="lbl">{{t:nav.offers}}</span><span class="chip-blk"><span data-o="kick"></span></span></button>
+    <button class="b-ghost g-only" type="button" data-act="login">{{btn:nav.login}}</button>
+    <button class="b-white g-only" type="button" data-act="signup">{{btn:nav.signup}}</button>
+    <button class="b-icon u-only" type="button" data-act="soon" aria-label="{{t:nav.notifications}}"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a5.5 5.5 0 0 0-5.5 5.5v3.6L5 15.5V17h14v-1.5l-1.5-3.4V8.5A5.5 5.5 0 0 0 12 3zm-2.2 15.5a2.3 2.3 0 0 0 4.4 0z"/></svg></button>
+    <button class="b-icon u-only" type="button" data-act="soon" aria-label="{{t:nav.library}}"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h5l2 2h8A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg></button>
+    <button class="avatar u-only" type="button" data-act="avatar" aria-label="{{t:nav.account}}" aria-haspopup="true" aria-expanded="false"><span class="av-in"></span></button>
+  </div>
+</nav>
+
+<!-- barra in alto (telefono e finestre strette) -->
+<nav class="nnav" aria-label="{{t:nav.main}}">
+  {{b:nav_narrow}}
+  <button class="avatar n-av u-only" type="button" data-act="account" aria-label="{{t:nav.account}}"><span class="av-in"></span></button>
+</nav>
+
+<div class="gfloat" id="gfloat">
+  <button class="gf-l" type="button" data-act="login">{{btn:nav.login}}</button>
+  <button class="gf-s" type="button" data-act="signup">{{btn:nav.signup}}</button>
+</div>
+
+{{b:menus}}
+<div class="pop" id="avpop" role="menu" hidden></div>
+<div class="scrim" aria-hidden="true"></div>
+
+<main id="main" tabindex="-1">
+  <div class="view home" data-view="home">
+    <div class="wrap">
+
+      <section class="news" id="news" aria-label="{{t:news.label}}">{{b:news}}</section>
+
+      <section class="promo">
+        <div class="pbox">
+          <div class="pbox-in">
+            <span class="ecl" aria-hidden="true"><span class="ecl-bg"></span><span class="ecl-st"></span><span class="ecl-arc"></span><span class="ecl-ln"></span></span>
+            <span class="pb-top">
+              <span class="pb-row o-only"><span class="chip-pk">{{t:offer.ends}}</span><span class="flip" data-timer="flip"></span></span>
+              <span class="pb-big"><span class="t3w">{{t:promo.l1}}</span><span class="t3a o-only" data-o="promo"></span></span>
+              <span class="pb-sub">{{t:promo.sub}}</span>
+            </span>
+            <span class="pb-btns">
+              <button class="b3 b3-ac" type="button" data-act="plans" data-o="promo-cta">{{btn:promo.plans}}</button>
+              <button class="b3 b3-dk" type="button" data-act="soon">{{btn:promo.try}}</button>
+            </span>
+          </div>
+        </div>
+        <div class="tiles" role="group" aria-label="{{t:tiles.label}}">{{b:tiles}}</div>
+      </section>
+
+      <section class="hero" aria-label="{{t:hero.label}}">
+        <div class="hero-in">
+          <div class="hero-track" id="hero-track">{{b:hero_slides}}</div>
+          <div class="hero-shade" aria-hidden="true"></div>
+          <div class="hero-glitch" id="hero-glitch" aria-hidden="true">
+            <span data-gbar style="top:9%;height:6%;background:rgba(0,229,255,.6);mix-blend-mode:screen"></span>
+            <span data-gbar style="top:27%;height:2.5%;background:rgba(255,40,150,.7);mix-blend-mode:screen"></span>
+            <span data-gbar style="top:44%;height:12%;background:rgba(255,255,255,.9);mix-blend-mode:difference"></span>
+            <span data-gbar style="top:63%;height:4%;background:rgba(61,91,255,.75);mix-blend-mode:screen"></span>
+            <span data-gbar style="top:80%;height:8%;background:rgba(255,40,150,.45);mix-blend-mode:screen"></span>
+            <span class="gl-scan"></span>
+          </div>
+          <div class="hero-deco" aria-hidden="true"><span class="hx-band"></span><span class="hx-scan"></span><span class="hx-beam a"></span><span class="hx-beam b"></span><span class="hx-grid"></span><span class="hx-new">NEW</span></div>
+          <div class="hero-text" id="hero-text"><span class="hero-title">HappyWan</span><span class="hero-sub">{{t:hero.sub}}</span></div>
+          <div class="hero-dash">{{b:hero_dash}}</div>
+        </div>
+        <div class="tab">
+          <span class="tab-c l"></span><span class="tab-c r"></span>
+          <div class="tab-in">
+            <div class="tab-a">
+              <span class="tab-kick" data-o="tkick">{{t:tab.free_kick}}</span>
+              <span class="tab-txt"><span class="chip-pk2"><i></i><span data-o="tl1">{{t:tab.guest}}</span></span><span class="tab-l2" data-o="tl2">{{t:tab.free_l2}}</span></span>
+              <span class="tab-tm" data-o="ttimer"><span class="tab-tl">{{t:offer.ends}}</span><span class="clk" data-timer="clock"></span></span>
+            </div>
+            <div class="tab-b">
+              <button class="b-glass" type="button" data-act="soon">{{btn:promo.try}}</button>
+              <button class="b-gold" type="button" data-act="signup" data-o="tcta">{{btn:tab.guest}}</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="view acct" data-view="account" hidden>
+    <div class="acc" id="acc" aria-live="polite"></div>
+  </div>
+</main>
+
+<div class="fwrap">
+  <footer class="foot">
+    <div class="fgrid">{{b:footer}}</div>
+    <div class="fword" aria-hidden="true">noonframe</div>
+    <div class="fbot"><span>{{t:foot.copy}}</span><nav class="flang" aria-label="{{t:foot.lang}}">{{b:langs}}</nav><span>{{t:foot.tag}}</span></div>
+  </footer>
+</div>
+
+<!-- accesso con Google -->
+<div class="modal" id="auth" hidden>
+  <div class="m-bg" data-close></div>
+  <div class="auth" role="dialog" aria-modal="true" aria-labelledby="auth-t">
+    <div class="auth-media">
+      <video muted playsinline loop preload="none" poster="/studio/media/hw-drago.jpg" data-src="/studio/media/hw-drago.mp4"></video>
+      <span class="am-shade"></span>
+      <span class="am-txt"><span class="am-t">{{t:auth.media1}}<br>{{t:auth.media2}}</span><span class="am-s">{{t:auth.made}}</span></span>
+    </div>
+    <div class="auth-b">
+      <button class="auth-x" type="button" data-close aria-label="{{t:a11y.close}}">✕</button>
+      {{b:logo40}}
+      <div class="auth-h"><h2 class="auth-t" id="auth-t" data-o="auth-t">{{t:auth.sign.t}}</h2><p class="auth-s" data-o="auth-s">{{t:auth.sign.s}}</p></div>
+      <div class="perks" id="perks">
+        <div class="perk" data-perk="credits" hidden><span class="pk-i"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pk-t"></span></div>
+        <div class="perk" data-perk="offer" hidden><span class="pk-i"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pk-t"></span></div>
+        <div class="perk" data-perk="clips"><span class="pk-i"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pk-t">{{t:auth.perk.clips}}</span></div>
+      </div>
+      <div class="inapp" id="inapp" hidden><p>{{t:auth.inapp}}</p><button class="b-dk30" type="button" data-act="copylink">{{btn:auth.copy}}</button></div>
+      <button class="b-google" id="google" type="button"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span data-o="google">{{btn:auth.google}}</span></button>
+      <p class="auth-legal">{{b:legal}}</p>
+    </div>
+  </div>
+</div>
+
+<!-- piani: il contenuto lo scrive lo script dal catalogo vero -->
+<div class="modal" id="plans" hidden>
+  <div class="m-bg" data-close></div>
+  <div class="pw" role="dialog" aria-modal="true" aria-labelledby="pw-t">
+    <button class="pw-x" type="button" data-close aria-label="{{t:a11y.close}}">✕</button>
+    <div class="pw-h"><h2 class="pw-t" id="pw-t">{{t:pay.title}}</h2><p class="pw-s">{{t:pay.why}}</p></div>
+    <div class="pw-body" id="pw-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="nf-cfg">{{b:config}}</script>
+<script type="application/json" id="nf-search">{{b:search}}</script>
+<script type="application/json" id="nf-t">{{texts}}</script>
+</body>
+</html>
