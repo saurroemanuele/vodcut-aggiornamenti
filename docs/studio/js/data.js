@@ -126,11 +126,3 @@ export function offerForPlan(id) {
   const o = D.offers.find((x) => x.kind === 'plan' && x.plan === id && x.fullPrice && x.price < x.fullPrice);
   return o ? { ...o, pct: Math.round((1 - o.price / o.fullPrice) * 100) } : null;
 }
-
-// anello intorno all'avatar: quanti crediti del mese restano (con un piano), altrimenti pieno se hai crediti
-export function creditRing() {
-  if (!D.acct) return 0;
-  const p = planOf(D.acct.plan);
-  if (isPaid() && p && p.monthly) return Math.max(0, Math.min(100, Math.round((D.acct.monthly / p.monthly) * 100)));
-  return D.acct.balance > 0 ? 100 : 0;
-}

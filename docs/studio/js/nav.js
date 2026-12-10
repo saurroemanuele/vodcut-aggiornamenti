@@ -1,6 +1,6 @@
 // NoonFrame Studio · barra in alto: menu a tendina, indicatore, ricerca, striscia dell'offerta, menu dell'account, timer.
-import { t, $, $$, el, nfmt, SEARCH, ICON, svg, reducedMotion } from './core.js';
-import { D, bestOffer, planLabel, creditRing, isPaid, refresh } from './data.js';
+import { t, $, $$, el, nfmt, dfmt, SEARCH, ICON, DISCORD, svg, reducedMotion, CFG, LANG } from './core.js';
+import { D, bestOffer, planLabel, planOf, isPaid, refresh } from './data.js';
 
 let ACT = () => {};   // le azioni le decide app.js
 let currentNav = 'home';
@@ -188,7 +188,8 @@ function avatarPop() {
     av.addEventListener('mouseleave', () => { if (canHover()) later(); });
     pop.addEventListener('mouseenter', () => clearTimeout(popT));
     pop.addEventListener('mouseleave', () => { if (canHover()) later(); });
-    pop.addEventListener('click', (e) => { if (e.target.closest('a, button')) closePop(); });
+    // i comandi chiudono il menu; il tasto (i) dei crediti e la scelta della lingua no
+    pop.addEventListener('click', (e) => { if (e.target.closest('a, button') && !e.target.closest('[data-keep]')) closePop(); });
   }
   document.addEventListener('click', (e) => {
     const p = $('#avpop');
@@ -221,19 +222,88 @@ function openPop() {
   const b = $('.nav .avatar');
   b && b.setAttribute('aria-expanded', 'true');
 }
+// Contenuto del menu, sullo schema di quello di Higgsfield: chi sei, crediti, voci rapide, link.
+// Le voci che non esistono ancora dicono "Presto" e al clic avvisano che stiamo lavorando.
+const DOTS = 34;
 function fillPop(pop) {
   const u = D.user || {};
   const a = D.acct;
-  const head = el('div', { class: 'pop-h' }, avIn(u), el('div', { style: { minWidth: '0' } }, el('b', { text: u.name || u.email || '' }), u.name ? el('small', { text: u.email }) : null));
-  const cr = a ? el('div', { class: 'pop-cr' }, el('b', { text: nfmt(a.balance) }), el('span', { text: t('tab.credits') + ' · ' + (isPaid() ? planLabel() : t('acc.free')) })) : null;
-  const item = (ic, label, act, href) => href
-    ? el('a', { href, role: 'menuitem', html: svg(ic) }, label)
-    : el('button', { class: 'pi', type: 'button', role: 'menuitem', 'data-act': act, html: svg(ic) }, label);
-  pop.replaceChildren(head, ...(cr ? [cr] : []),
-    item(ICON.user, t('acc.title'), 'account'),
-    item(ICON.card, t('foot.plans'), 'plans'),
-    item(ICON.mcp, t('acc.agents'), null, '/collega.html'),
+  const paid = isPaid();
+  const L = CFG.links || {};
+  const ic = (d, size) => el('span', { class: 'pi-ic', html: svg(d, size || 18) });
+  const btn = (cls, act, ...kids) => el('button', { class: cls, type: 'button', role: 'menuitem', 'data-act': act }, ...kids);
+  const item = (d, label, act, href, ext) => href
+    ? el('a', { class: 'pi', href, role: 'menuitem', ...(ext ? { target: '_blank', rel: 'noopener' } : {}) }, d.startsWith('<') ? el('span', { class: 'pi-ic', html: d }) : ic(d), label)
+    : btn('pi', act, ic(d), label);
+
+  // chi sei e che piano hai: porta al tuo account
+  const head = btn('pop-h', 'account',
+    el('span', { class: 'pop-av' }, avIn(u)),
+    el('span', { class: 'pop-who' }, el('b', { text: u.name || u.email || '' }),
+      a ? el('small', { text: paid ? t('pop.plan', { p: planLabel() }) : t('pop.free') }) : null),
+    ic(ICON.chevR, 16));
+  const members = btn('pop-mem', 'soon', ic(ICON.plus, 16), t('pop.members'));
+
+  const row = (act, d, label, pill, soon) => btn('pop-row', act, ic(d), el('span', { class: 'pr-t', text: label }),
+    el('span', { class: 'pop-pill' + (soon ? ' soon' : ''), text: pill }));
+  const card = el('div', { class: 'pop-card' },
+    a ? credits(a, paid) : null,
+    row('plans', ICON.coins, t('pop.topup'), t('pop.get')),
+    row('soon', ICON.inf, t('pop.unlimited'), t('pop.soon'), true),
+    row('soon', ICON.stack, t('pop.cashback'), t('pop.soon'), true));
+
+  // lingua: l'elenco si apre qui sotto, e cambiando lingua resti nella stessa pagina (#account resta #account)
+  const names = CFG.langNames || {};
+  const langs = el('div', { class: 'pop-langs', hidden: true });
+  for (const [l, path] of Object.entries(CFG.langs || {})) {
+    langs.append(el('a', { class: 'pi', href: path + location.hash, hreflang: l, lang: l, role: 'menuitem', 'aria-current': l === LANG ? 'true' : null },
+      el('span', { class: 'pi-ic' }), names[l] || l, l === LANG ? el('span', { class: 'pl-ok', html: svg(ICON.check, 15, 2.2) }) : null));
+  }
+  const langBtn = el('button', {
+    class: 'pi pop-lang', type: 'button', role: 'menuitem', 'data-keep': true, 'aria-expanded': 'false',
+    onclick: (e) => { const open = langs.hidden; langs.hidden = !open; e.currentTarget.setAttribute('aria-expanded', String(open)); },
+  }, ic(ICON.globe), t('foot.lang'), el('span', { class: 'pl-cur' }, names[LANG] || LANG, ic(ICON.chevD, 14)));
+
+  pop.replaceChildren(head, members, card,
+    item(ICON.user, t('pop.profile'), 'account'),
+    item(ICON.gear, t('pop.manage'), paid ? 'portal' : 'account'),
+    item(ICON.mcp, t('acc.agents'), null, L.connect || '/collega.html'),
+    item(ICON.help, t('pop.help'), null, L.help),
+    item(DISCORD, t('pop.discord'), null, L.discord, true),
+    langBtn, langs,
+    el('div', { class: 'pop-sep', role: 'separator' }),
     item(ICON.out, t('acc.logout'), 'logout'));
+}
+
+// riquadro dei crediti: totale che ti resta e, con un piano, la barra a pallini dei crediti del mese
+function credits(a, paid) {
+  const p = planOf(a.plan);
+  const per = paid && p && p.monthly ? p.monthly : 0;
+  // il tasto (i) spiega cosa misura la barra e quando si rinnova
+  let tip = t('pop.tip_free');
+  if (per) {
+    tip = t('pop.tip_bar', { n: nfmt(Math.max(0, a.monthly || 0)), m: nfmt(per) });
+    if (a.nextGrant) tip += ' ' + t('tab.renew', { d: dfmt(a.nextGrant, { day: 'numeric', month: 'long' }) }) + '.';
+    if (a.extra > 0) tip += ' ' + t('pop.tip_extra', { x: nfmt(a.extra) });
+  }
+  const lab = el('span', { class: 'pop-cl' }, t('tab.credits'),
+    el('button', { class: 'pop-i', type: 'button', 'data-keep': true, 'aria-label': t('pop.info'), 'aria-describedby': 'pop-tip', html: svg(ICON.info, 15),
+      onclick: (e) => e.currentTarget.parentNode.classList.toggle('on') }),
+    el('span', { class: 'pop-tipb', id: 'pop-tip', role: 'tooltip', text: tip }));
+  // "1.234 rimasti": il numero in evidenza, il resto della frase normale
+  const [pre, post] = t('pop.left', { n: '\u0001' }).split('\u0001');
+  const left = el('button', { class: 'pop-left', type: 'button', role: 'menuitem', 'data-act': 'plans' },
+    pre || null, el('b', { text: nfmt(a.balance) }), post || null, el('span', { class: 'pi-ic', html: svg(ICON.chevR, 14) }));
+  let dots = null;
+  if (per) {
+    const m = Math.max(0, a.monthly || 0);
+    let on = Math.round(Math.min(1, m / per) * DOTS);
+    if (m > 0 && on === 0) on = 1;              // ne resta qualcuno: almeno un pallino acceso
+    if (m < per && on === DOTS) on = DOTS - 1;  // non tutti: almeno uno spento
+    dots = el('span', { class: 'pop-dots', 'aria-hidden': 'true' });
+    for (let i = 0; i < DOTS; i++) dots.append(el('i', { class: i < on ? 'on' : null }));
+  }
+  return el('div', { class: 'pop-cr' }, el('div', { class: 'pop-ct' }, lab, left), dots);
 }
 export function closePop() {
   clearTimeout(popT);
@@ -270,7 +340,6 @@ function initials(u) {
 export function paintNav() {
   const u = D.user;
   $$('.avatar').forEach((b) => {
-    b.style.setProperty('--pct', creditRing() + '%');
     const x = $('.av-in', b);
     if (x && u && x.dataset.who !== u.id + (u.avatar || '')) { x.dataset.who = u.id + (u.avatar || ''); fillAv(x, u); }
     // niente tooltip del browser (i crediti li mostra il menu): restano per chi usa il lettore di schermo

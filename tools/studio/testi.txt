@@ -295,6 +295,24 @@ acc.download = Scarica ||| Download ||| Télécharger ||| Herunterladen ||| Baix
 acc.more = Altro ||| More ||| Plus ||| Mehr ||| Mais ||| Más
 acc.portal_err = Non riesco ad aprire la gestione dell’abbonamento. Riprova tra poco. ||| Couldn’t open subscription management. Try again in a moment. ||| Impossible d’ouvrir la gestion de l’abonnement. Réessaie dans un instant. ||| Die Abo-Verwaltung lässt sich nicht öffnen. Versuch es gleich noch mal. ||| Não foi possível abrir a gestão da assinatura. Tente de novo em instantes. ||| No se pudo abrir la gestión de la suscripción. Inténtalo de nuevo en un momento.
 acc.credits_tip = {n} crediti · {p} ||| {n} credits · {p} ||| {n} crédits · {p} ||| {n} Credits · {p} ||| {n} créditos · {p} ||| {n} créditos · {p}
+# menu dell'account (avatar in alto a destra)
+pop.plan = Piano {p} ||| {p} plan ||| Offre {p} ||| {p}-Plan ||| Plano {p} ||| Plan {p}
+pop.free = Piano gratuito ||| Free plan ||| Offre gratuite ||| Gratis-Plan ||| Plano gratuito ||| Plan gratuito
+pop.members = Aggiungi membri ||| Add members ||| Ajouter des membres ||| Mitglieder hinzufügen ||| Adicionar membros ||| Añadir miembros
+pop.left = {n} rimasti ||| {n} left ||| {n} restants ||| {n} übrig ||| {n} restantes ||| {n} restantes
+pop.info = Come funzionano i crediti ||| How credits work ||| Comment marchent les crédits ||| So funktionieren Credits ||| Como funcionam os créditos ||| Cómo funcionan los créditos
+pop.tip_bar = La barra mostra i crediti del mese che ti restano: {n} di {m}. ||| The bar shows the monthly credits you have left: {n} of {m}. ||| La barre montre les crédits du mois qu’il te reste : {n} sur {m}. ||| Der Balken zeigt deine übrigen Monats-Credits: {n} von {m}. ||| A barra mostra os créditos do mês que ainda restam: {n} de {m}. ||| La barra muestra los créditos del mes que te quedan: {n} de {m}.
+pop.tip_extra = In più hai {x} crediti delle ricariche. ||| You also have {x} top-up credits. ||| Tu as aussi {x} crédits de recharge. ||| Dazu hast du {x} Credits aus Aufladungen. ||| Você também tem {x} créditos de recargas. ||| Además tienes {x} créditos de recargas.
+pop.tip_free = Sono i crediti che hai. Con un abbonamento ne ricevi di nuovi ogni mese. ||| These are the credits you have. With a subscription you get new ones every month. ||| Ce sont les crédits que tu as. Avec un abonnement, tu en reçois de nouveaux chaque mois. ||| Das sind deine Credits. Mit einem Abo bekommst du jeden Monat neue. ||| Esses são os créditos que você tem. Com uma assinatura, você recebe novos todo mês. ||| Son los créditos que tienes. Con una suscripción recibes nuevos cada mes.
+pop.topup = Ricarica crediti ||| Top up credits ||| Recharger des crédits ||| Credits aufladen ||| Recarregar créditos ||| Recargar créditos
+pop.get = Prendi ||| Get ||| Obtenir ||| Holen ||| Obter ||| Obtener
+pop.unlimited = Modelli illimitati ||| Unlimited models ||| Modèles illimités ||| Unbegrenzte Modelle ||| Modelos ilimitados ||| Modelos ilimitados
+pop.cashback = Crediti cashback ||| Cashback credits ||| Crédits cashback ||| Cashback-Credits ||| Créditos de cashback ||| Créditos de cashback
+pop.soon = Presto ||| Soon ||| Bientôt ||| Bald ||| Em breve ||| Pronto
+pop.profile = Il tuo profilo ||| View profile ||| Voir le profil ||| Profil ansehen ||| Ver perfil ||| Ver perfil
+pop.manage = Gestisci account ||| Manage account ||| Gérer le compte ||| Konto verwalten ||| Gerenciar conta ||| Gestionar cuenta
+pop.help = Centro assistenza ||| Help center ||| Centre d’aide ||| Hilfe-Center ||| Central de ajuda ||| Centro de ayuda
+pop.discord = Unisciti alla community ||| Join the community ||| Rejoindre la communauté ||| Community beitreten ||| Entrar na comunidade ||| Únete a la comunidad
 
 # ---- messaggi brevi
 js.soon = In arrivo: ci stiamo lavorando. ||| Coming soon: we’re working on it. ||| Bientôt disponible : on y travaille. ||| Kommt bald: Wir arbeiten daran. ||| Em breve: estamos trabalhando nisso. ||| Muy pronto: estamos en ello.

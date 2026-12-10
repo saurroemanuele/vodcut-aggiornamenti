@@ -132,6 +132,7 @@ class Page:
             "download": "/#download" if it else "/en/#download",
             "discord": "https://discord.gg/5cQvNEBfee",
             "contact": "mailto:business@noonframe.com",
+            "help": "/#domande" if it else "/en/#domande",   # domande frequenti della landing, finché non c'è un centro assistenza
         }
         self.links["ugc"] = "mailto:business@noonframe.com?subject=" + urllib.parse.quote(self.raw("news.ugc.mail"))
 
@@ -370,7 +371,7 @@ class Page:
 
     def config(self) -> str:
         cfg = {"sb": SB, "key": SB_KEY, "lang": self.lang, "path": path_of(self.lang), "links": self.links,
-               "langs": {l: path_of(l) for l in LANGS}}
+               "langs": {l: path_of(l) for l in LANGS}, "langNames": LANG_NAMES}
         return json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/")
 
     def texts(self) -> str:
