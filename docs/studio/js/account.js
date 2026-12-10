@@ -51,6 +51,27 @@ export function paintAccount() {
       el('aside', { class: 'prof-side' }, ...side()),
       el('div', { class: 'prof-main' }, wallet(), works())));
   if (had) { const b = $('.wk-tab[aria-selected="true"]', box); b && b.focus(); }
+  watchCover($('.prof-cover', box));
+}
+
+// il nome sulla copertina si vede sempre tutto: si rimpicciolisce finché sta nello spazio libero
+// (senza la foto e il tasto della copertina), anche quando cambia la finestra o arriva il font
+let coverObs = null;
+function watchCover(c) {
+  if (coverObs) coverObs.disconnect();
+  const w = c && $('.pc-word', c);
+  if (!w) return;
+  const fit = () => {
+    const box = w.parentNode, W = box.clientWidth, H = box.clientHeight;
+    if (!W || !H) return;
+    w.style.fontSize = '100px';
+    const r = w.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    w.style.fontSize = Math.max(12, Math.floor(100 * Math.min(W / r.width, H / r.height) * 0.97)) + 'px';
+  };
+  fit();
+  if (window.ResizeObserver) { coverObs = new ResizeObserver(fit); coverObs.observe(c); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 }
 
 function need() {
@@ -65,7 +86,7 @@ function cover() {
   const first = (D.user.name || '').split(/\s+/)[0] || '';
   return el('div', { class: 'prof-cover' },
     el('span', { class: 'aur', 'aria-hidden': 'true' }, ...['aur-bg', 'aur-a', 'aur-b', 'aur-c', 'aur-ln', 'aur-top'].map((c) => el('span', { class: c }))),
-    first ? el('span', { class: 'pc-word', 'aria-hidden': 'true', text: first }) : null,
+    first ? el('span', { class: 'pc-fit', 'aria-hidden': 'true' }, el('span', { class: 'pc-word', text: first })) : null,
     el('button', { class: 'pc-add', type: 'button', 'data-act': 'soon' }, ic(ICON.image, 16), t('prof.cover')));
 }
 
