@@ -71,20 +71,39 @@ export function setProf(p) {
   D.prof = { for: u.id, name: txt(p.name).trim(), username: txt(p.username), photo, next: txt(p.username_next_change), since: txt(p.created_at) };
   syncUser();
 }
-let profBusy = '', profFail = '';
-export async function loadProfile(force) {
+// si chiede una volta; se non arriva (rete, sessione da rinnovare) si riprova da soli, senza raffiche.
+// Chi aspetta il profilo (la finestra Modifica profilo) riceve la stessa richiesta in corso.
+let profP = null, profFor = '', profFails = 0, profT = 0;
+export function loadProfile(force) {
   const u = D.user;
-  if (!u || profBusy === u.id || (!force && ((D.prof && D.prof.for === u.id) || profFail === u.id))) return;
-  profBusy = u.id;
-  try {
-    const p = await rpc('app_profile');
-    profFail = '';
-    if (D.user && D.user.id === u.id) { setProf(p); emit('data', D); }
-  } catch (e) { profFail = u.id; /* senza profilo restano nome e foto di Google; si riprova quando ricarichi la pagina */ }
-  profBusy = '';
+  if (!u) return Promise.resolve(null);
+  if (profP && profFor === u.id) return profP;
+  if (!force && D.prof && D.prof.for === u.id) return Promise.resolve(D.prof);
+  if (!force && profT) return Promise.resolve(null);   // un nuovo tentativo è già in programma
+  clearTimeout(profT); profT = 0;
+  profFor = u.id;
+  profP = (async () => {
+    let ok = false;
+    try {
+      const p = await rpc('app_profile');
+      if (D.user && D.user.id === u.id) { setProf(p); ok = true; }
+    } catch (e) {
+      // senza profilo restano nome e foto di Google; riprova dopo 2, 5, 10, 20 secondi
+      if (!e.auth && profFails < 4 && D.user && D.user.id === u.id) {
+        const wait = [2000, 5000, 10000, 20000][profFails++];
+        profT = setTimeout(() => { profT = 0; loadProfile(true); }, wait);
+      }
+    }
+    if (ok) profFails = 0;
+    profP = null;
+    if (D.user && D.user.id === u.id) emit('data', D);
+    return ok ? D.prof : null;
+  })();
+  return profP;
 }
+export function forgetProfile() { clearTimeout(profT); profT = 0; profFails = 0; profP = null; profFor = ''; D.prof = null; }
 
-let seq = 0;
+let seq = 0, tries = 0, retryT = 0;
 export async function refresh() {
   const my = ++seq;
   syncUser();
@@ -112,13 +131,25 @@ export async function refresh() {
       D.offers = offersFrom(j.offers);
     }
     D.err = null;
+    tries = 0;
   } catch (e) {
     if (my !== seq) return;
     if (e.auth) { D.user = null; D.acct = null; D.offers = []; }
     D.err = e;
+    // rete lenta o server che non risponde: altri tentativi da soli (3, 6, 12, 24 secondi), poi resta il tasto Riprova
+    if (!e.auth && tries < 4) {
+      clearTimeout(retryT);
+      retryT = setTimeout(() => { retryT = 0; refresh(); }, 3000 * 2 ** tries++);
+    }
   }
   D.ready = true;
   emit('data', D);
+}
+export const retrying = () => !!retryT;
+// tornando sulla pagina (altra scheda, telefono riacceso) si riprova subito se mancava qualcosa
+export function refreshIfMissing() {
+  if (D.err || (signedIn() && !D.acct)) { clearTimeout(retryT); retryT = 0; tries = 0; refresh(); }
+  else if (D.user && !(D.prof && D.prof.for === D.user.id)) loadProfile(true);
 }
 
 // attesa dopo un pagamento: i crediti arrivano dal webhook di Stripe, di solito in pochi secondi

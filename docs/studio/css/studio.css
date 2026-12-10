@@ -567,6 +567,8 @@ html.boot .view { opacity: 0; }
 /* modifica profilo */
 .pe { max-width: 460px; }
 .pe-photo { display: flex; align-items: center; gap: 18px; }
+.pe-wait { display: flex; flex-direction: column; gap: 12px; }
+.pe-wait .pe-photo .skel:first-child { border-radius: 50%; }
 .pe-ring { flex: none; display: flex; width: 92px; height: 92px; box-sizing: border-box; padding: 4px; border-radius: 50%;
   background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 65%, #fff) 0%, var(--ac) 50%, color-mix(in srgb, var(--ac) 62%, #000) 100%); }
 .pe-ring .av-in { box-shadow: 0 0 0 3px #0A0A0A; font-size: 30px; }

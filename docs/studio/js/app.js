@@ -1,7 +1,7 @@
 // NoonFrame Studio · avvio: ritorno da Google, viste (Home e Il tuo account), azioni dei pulsanti.
 import { t, $, $$, on, toast } from './core.js';
 import { intake, signedIn, logout, user } from './session.js';
-import { D, refresh, syncUser } from './data.js';
+import { D, refresh, syncUser, refreshIfMissing, forgetProfile } from './data.js';
 import { initNav, setNav, paintNav, paintOffer, closeStrip, avatarClick, closePop, openSearch, toggleMenu, closeMenus, setHomeView } from './nav.js';
 import { initHome, setHomeActive, paintTab } from './home.js';
 import { initModals, openAuth, openPlans, drawPlans, closeModal, copyLink } from './modals.js';
@@ -116,6 +116,8 @@ on('session', () => {
   setIn();
   forgetSub();
   forgetCover();
+  forgetProfile();
+  syncUser();
   paint();
   refresh();
 });
@@ -125,6 +127,8 @@ initNav(act);
 initHome();
 initModals();
 addEventListener('popstate', route);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshIfMissing(); });
+addEventListener('online', refreshIfMissing);
 addEventListener('hashchange', route);
 route();
 paint();

@@ -4,7 +4,7 @@
 // Le foto si ridimensionano qui, nel browser: al server arriva solo un JPEG piccolo.
 import { t, $, el, dfmt, toast, emit, ICON, svg } from './core.js';
 import { rpc, user as gUser } from './session.js';
-import { D, setProf } from './data.js';
+import { D, setProf, loadProfile } from './data.js';
 import { openModal, closeModal } from './modals.js';
 import { avIn } from './nav.js';
 
@@ -83,9 +83,35 @@ function errMsg(e) {
 
 // ------------------------------------------------------------ modifica profilo
 let ed = null;   // stato della finestra: foto scelta, controllo del nome utente
-export function openEdit() {
+let editSeq = 0;
+const haveProf = () => !!(D.user && D.prof && D.prof.for === D.user.id);
+// se il profilo non è ancora arrivato (sessione da rinnovare, rete lenta) la finestra aspetta: mai un modulo a metà
+export async function openEdit() {
   if (!D.user) return;
-  const p = D.prof && D.prof.for === D.user.id ? D.prof : null;
+  const my = ++editSeq;
+  if (haveProf()) { fillEdit(); openModal('pedit'); focusName(); return; }
+  const sk = (w, h) => el('div', { class: 'skel', style: { width: w, height: h } });
+  $('#pe-body').replaceChildren(el('div', { class: 'pe-wait', 'aria-busy': 'true', 'aria-label': t('acc.loading') },
+    el('div', { class: 'pe-photo' }, sk('92px', '92px'), sk('150px', '34px')), sk('30%', '14px'), sk('100%', '46px'), sk('30%', '14px'), sk('100%', '46px')));
+  openModal('pedit');
+  // fino a 4 tentativi (subito, poi dopo 1,5, 3 e 4,5 secondi) finché la finestra resta aperta
+  for (let i = 0; i < 4 && !haveProf(); i++) {
+    if (i) await new Promise((r) => setTimeout(r, 1500 * i));
+    if (my !== editSeq || $('#pedit').hidden || !D.user) return;
+    await loadProfile(true);
+  }
+  if (my !== editSeq || $('#pedit').hidden || !D.user) return;
+  if (!haveProf()) {
+    $('#pe-body').replaceChildren(el('div', { class: 'pw-msg' }, navigator.onLine ? t('acc.err') : t('js.offline'),
+      el('button', { class: 'b-glass', type: 'button', onclick: () => openEdit() }, t('pay.retry'))));
+    return;
+  }
+  fillEdit();
+  focusName();
+}
+function focusName() { setTimeout(() => { const n = $('#pe-name'); n && n.focus(); }, 40); }
+function fillEdit() {
+  const p = D.prof;
   const u = D.user;
   const nextOk = !(p && p.username && p.next && new Date(p.next) > new Date());
   ed = { photo: null, seq: 0, timer: 0, uOk: true, busy: false };   // photo: null = invariata, '' = togli, base64 = nuova
@@ -211,8 +237,6 @@ export function openEdit() {
     el('div', { class: 'pe-acts' }, cancel, save));
   baseState();
   dirty();
-  openModal('pedit');
-  setTimeout(() => name.focus(), 40);
 }
 
 // ------------------------------------------------------------ copertina

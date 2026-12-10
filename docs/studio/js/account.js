@@ -2,7 +2,7 @@
 // Modifica del profilo e copertina: profile.js. Gestione dell'abbonamento: il portale di Stripe.
 import { t, $, el, nfmt, dfmt, toast, ICON, svg, LANG } from './core.js';
 import { fn, since } from './session.js';
-import { D, isPaid, planLabel, planOf, refresh, loadProfile } from './data.js';
+import { D, isPaid, planLabel, planOf, refresh, loadProfile, retrying } from './data.js';
 import { avIn, dots } from './nav.js';
 import { COVER, loadCover } from './profile.js';
 
@@ -125,7 +125,7 @@ function side() {
 function wallet() {
   const a = D.acct;
   if (!a) {
-    if (D.ready && D.err) {
+    if (D.ready && D.err && !retrying()) {
       return el('div', { class: 'pw-msg' }, D.err.net && !navigator.onLine ? t('js.offline') : t('acc.err'),
         el('button', { class: 'b-glass', type: 'button', 'data-act': 'reload' }, t('pay.retry')));
     }
