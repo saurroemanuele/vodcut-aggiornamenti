@@ -222,8 +222,8 @@ function openPop() {
   const b = $('.nav .avatar');
   b && b.setAttribute('aria-expanded', 'true');
 }
-// Contenuto del menu, sullo schema di quello di Higgsfield: chi sei, crediti, voci rapide, link.
-// Le voci che non esistono ancora dicono "Presto" e al clic avvisano che stiamo lavorando.
+// Contenuto del menu, sullo schema di quello di Higgsfield: chi sei, crediti, ricarica, link.
+// Aggiungi membri non esiste ancora: al clic avvisa che ci stiamo lavorando.
 const DOTS = 34;
 function fillPop(pop) {
   const u = D.user || {};
@@ -244,13 +244,9 @@ function fillPop(pop) {
     ic(ICON.chevR, 16));
   const members = btn('pop-mem', 'soon', ic(ICON.plus, 16), t('pop.members'));
 
-  const row = (act, d, label, pill, soon) => btn('pop-row', act, ic(d), el('span', { class: 'pr-t', text: label }),
-    el('span', { class: 'pop-pill' + (soon ? ' soon' : ''), text: pill }));
   const card = el('div', { class: 'pop-card' },
     a ? credits(a, paid) : null,
-    row('plans', ICON.coins, t('pop.topup'), t('pop.get')),
-    row('soon', ICON.inf, t('pop.unlimited'), t('pop.soon'), true),
-    row('soon', ICON.stack, t('pop.cashback'), t('pop.soon'), true));
+    btn('pop-row', 'plans', ic(ICON.coins), el('span', { class: 'pr-t', text: t('pop.topup') }), el('span', { class: 'pop-pill', text: t('pop.get') })));
 
   // lingua: l'elenco si apre qui sotto, e cambiando lingua resti nella stessa pagina (#account resta #account)
   const names = CFG.langNames || {};
