@@ -199,7 +199,7 @@ class Page:
             "images": (760, [("card.drops", "m-gocce"), ("card.product", "m-scarpa"), ("card.astronaut", "m-astronauta"), ("card.jellyfish", "m-medusa")], [
                 ("menu.functions", [("mode.text|img.text.h", "text"), ("img.edit", "images"), ("img.vars", "projects"), ("img.bg", "images"),
                                     ("img.expand", "upscale"), ("img.upscale", "upscale"), ("img.animate", "video")]),
-                ("menu.models", [("=Nano Banana 2", "bars"), ("=Flux dev", "bars"), ("=Flux schnell", "bars", "tag.fast")])]),
+                ("menu.models", [("=Nano Banana 3", "bars"), ("=Flux dev", "bars"), ("=Flux schnell", "bars", "tag.fast")])]),
             "audio": (500, [], [
                 ("menu.create", [("au.tts", "audio"), ("au.clone", "audio"), ("au.music", "audio"), ("au.sfx", "audio")]),
                 ("menu.transform", [("au.dub", "text"), ("au.change", "audio")])]),
@@ -246,7 +246,7 @@ class Page:
         items = [
             ("nav.video", "srch.tool", "soon"), ("nav.images", "srch.tool", "soon"), ("nav.audio", "srch.tool", "soon"), ("=Clipping", "srch.tool", "@clip"),
             ("=HappyWan", "srch.vmodel", "soon"), ("=Seedance 2.5", "srch.vmodel", "soon"), ("=Veo 3.1", "srch.vmodel", "soon"),
-            ("=Kling 3.0", "srch.vmodel", "soon"), ("=Nano Banana 2", "srch.imodel", "soon"), ("=Flux dev", "srch.imodel", "soon"),
+            ("=Kling 3.0", "srch.vmodel", "soon"), ("=Nano Banana 3", "srch.imodel", "soon"), ("=Flux dev", "srch.imodel", "soon"),
             ("nav.studio", "srch.editor", "soon"), ("nav.mcp", "srch.mcp", "@agents"), ("srch.contest", "srch.news", "news"),
             ("srch.projects", "srch.projects.k", "soon"), ("nav.library", "srch.library.k", "soon"), ("acc.title", "srch.account.k", "account"),
             ("foot.plans", "srch.account.k", "plans"),
@@ -307,7 +307,7 @@ class Page:
             ("=HappyWan", "tile.happywan", "", "wan.png", 22, "soon", ""),
             ("=Clipping", "tile.clipping", "tile.clipping.badge", "clipping.svg", 22, "@clip", ""),
             ("tile.editor.t", "tile.editor", "", "mark.svg", 24, "soon", ""),
-            ("=Nano Banana 2", "tile.nano", "tile.nano.badge", "nanobanana-mono.svg", 22, "soon", ""),
+            ("=Nano Banana 3", "tile.nano", "tile.nano.badge", "nanobanana-mono.svg", 22, "soon", ""),
             ("=MCP", "tile.mcp", "=Claude · ChatGPT", "mcp.svg", 20, "@agents", ""),
         ]
         out = []
@@ -339,7 +339,7 @@ class Page:
         models_v = ["Veo 3.1 Lite", "Veo 3.1 Fast", "Kling 3.0", "Wan 3.0", "Seedance 2.5", "Veo 3.1"]
         cols = [
             ("nav.video", [("model.auto", "soon")] + [("=" + m, "soon") for m in models_v]),
-            ("nav.images", [("=Nano Banana 2", "soon"), ("=Flux dev", "soon"), ("=Flux schnell", "soon")]),
+            ("nav.images", [("=Nano Banana 3", "soon"), ("=Flux dev", "soon"), ("=Flux schnell", "soon")]),
             ("foot.tools", [("foot.t2v", "soon"), ("foot.i2v", "soon"), ("mode.avatar", "soon"), ("foot.camera", "soon"), ("foot.upscale", "soon"), ("foot.subs", "soon")]),
             ("foot.clips", [("foot.twitch", "@clip"), ("foot.youtube", "@clip"), ("foot.kick", "@clip")]),
             ("foot.brand", [("foot.plans", "plans"), ("srch.projects", "soon"), ("acc.title|u", "account"), ("nav.login|g", "login"), ("foot.logout|u", "logout")]),
