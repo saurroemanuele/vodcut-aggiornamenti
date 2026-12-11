@@ -34,6 +34,7 @@ html.noscroll { overflow: hidden; }
 /* stato: chi è entrato, chi no, se c'è un'offerta */
 html.in .g-only, html:not(.in) .u-only { display: none !important; }
 html:not(.has-offer) .o-only { display: none !important; }
+html:not(.has-up) .up-only { display: none !important; }
 
 /* ------------------------------------------------------------ pulsanti in rilievo */
 .b-dk30 { flex: none; height: 30px; padding: 0 14px; border: 0; border-radius: 9px; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; color: #fff;
@@ -328,6 +329,10 @@ html.boot .view { opacity: 0; }
 .flip i { padding: 0 1px; color: #fff; font-weight: 800; font-size: 11px; font-style: normal; }
 .flip b.tick { animation: flipT .32s var(--ease); }
 @keyframes flipT { 0% { transform: rotateX(70deg); filter: brightness(1.6); } 100% { transform: none; } }
+/* per chi ha già un piano: crediti al mese di oggi (barrati) → quelli del piano sopra, nelle stesse tessere del timer */
+.pb-was { margin-bottom: 3px; color: #9A9A9A; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; text-decoration: line-through; text-decoration-color: rgba(255,45,122,.9); text-decoration-thickness: 2px; }
+.pb-arr { margin-bottom: 3px; color: #fff; display: flex; }
+.flip.up b { width: 15px; height: 21px; font-size: 12.5px; background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 40%, #2E2E2E) 0%, color-mix(in srgb, var(--ac) 40%, #2E2E2E) 50%, color-mix(in srgb, var(--ac) 22%, #121212) 50%, color-mix(in srgb, var(--ac) 22%, #121212) 100%); }
 .pb-big { display: flex; flex-direction: column; align-items: center; font-family: "Archivo", sans-serif; font-stretch: 62%; font-weight: 800; text-transform: uppercase; font-size: clamp(24px, 2.1vw, 32px); line-height: .92; letter-spacing: -.005em; transform: skewX(-6deg); }
 .t3w { color: #fff; text-shadow: var(--t3w); }
 .t3a { color: color-mix(in srgb, var(--ac) 45%, #fff); text-shadow: var(--t3a); }
@@ -409,6 +414,9 @@ html.boot .view { opacity: 0; }
 .chip-pk2 i { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
 .tab-l2 { font-size: 13px; font-weight: 500; color: #CFCFCF; }
 .tab-l2:empty { display: none; }
+.tab-kick:empty { display: none; }
+/* mentre arrivano piano e crediti la linguetta non mostra niente di sbagliato */
+.tab.wait .tab-a, .tab.wait [data-o="tcta"] { visibility: hidden; }
 .tab-tm { display: flex; flex-direction: column; gap: 5px; padding-left: 16px; border-left: 1px solid rgba(255,255,255,.14); }
 .tab-tm[hidden] { display: none; }
 .tab-tl { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; font-weight: 700; letter-spacing: .18em; color: #A6A6A6; text-transform: uppercase; }

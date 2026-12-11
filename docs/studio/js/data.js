@@ -2,7 +2,7 @@
 // Ospite: listino pubblico (funzione pay, op catalog: solo piani e ricariche, niente offerte).
 // Con l'accesso: funzione ai, op catalog (saldo, piano e listino con le offerte valide per te).
 // Niente numeri inventati: se un dato non c'è, la pagina non lo mostra.
-import { LANG, emit } from './core.js';
+import { LANG, emit, nfmt, xfmt } from './core.js';
 import { fn, rpc, signedIn, user } from './session.js';
 
 export const D = {
@@ -188,6 +188,37 @@ export function upPlan() {
   return mine ? list.find((p) => p.price > mine.price) || null : null;
 }
 export const isTopPlan = () => isPaid() && !upPlan();
+
+// la ricarica da proporre: un'offerta sulle ricariche se c'è, altrimenti quella in cui il credito costa meno.
+// id come nella finestra delle ricariche ('o:' offerta, 'p:' ricarica)
+export function bestPack() {
+  const o = D.offers.find((x) => x.kind === 'pack' && x.credits > 0 && x.price > 0);
+  if (o) return { id: 'o:' + o.id, credits: o.credits, price: o.price };
+  const ks = D.packs.filter((k) => k.credits > 0 && k.price > 0);
+  if (!ks.length) return null;
+  const k = ks.reduce((b, x) => (x.price / x.credits < b.price / b.credits ? x : b));
+  return { id: 'p:' + k.id, credits: k.credits, price: k.price };
+}
+// cosa proporre a chi ha già un piano: il piano sopra il suo, con i crediti al mese di prima e di dopo,
+// oppure (col piano più grande) la ricarica che conviene di più
+export function upsell() {
+  if (!isPaid()) return null;
+  const up = upPlan();
+  if (up) {
+    const mine = planOf(D.acct.plan);
+    const from = (mine && mine.monthly) || 0, to = up.monthly || 0;
+    return { kind: 'plan', plan: up, from, to: to > from ? to : 0 };
+  }
+  const k = bestPack();
+  return k ? { kind: 'pack', ...k } : null;
+}
+// il numero grande della proposta: ×2,5 (o +800 se la differenza è piccola) per il piano, +900 per la ricarica
+export function upBig(u) {
+  if (!u) return '';
+  if (u.kind === 'pack') return '+' + nfmt(u.credits);
+  if (!u.to || !u.from) return '';
+  return u.to / u.from >= 1.5 ? xfmt(u.to / u.from) : '+' + nfmt(u.to - u.from);
+}
 
 // offerta da mostrare in alto: la più forte tra quelle sui piani (sconto in %).
 // Gli sconti sui piani valgono solo per chi non ha un abbonamento (il server rifiuta gli altri): agli abbonati niente.

@@ -194,6 +194,15 @@ tab.free.cta = Attiva il {n}% ||| Get {n}% off ||| Activer −{n} % ||| {n} % ak
 tab.credits = Crediti ||| Credits ||| Crédits ||| Credits ||| Créditos ||| Créditos
 tab.renew = Si rinnovano il {d} ||| They renew on {d} ||| Renouvelés le {d} ||| Werden am {d} erneuert ||| Renovam em {d} ||| Se renuevan el {d}
 tab.more = Abbonati per averne di più ogni mese ||| Subscribe to get more every month ||| Abonne-toi pour en avoir plus chaque mois ||| Mit einem Abo bekommst du jeden Monat mehr ||| Assine para ter mais todo mês ||| Suscríbete para tener más cada mes
+tab.up = Crediti con {p} ||| Credits with {p} ||| Crédits avec {p} ||| Credits mit {p} ||| Créditos com o {p} ||| Créditos con {p}
+tab.up_l2 = {a} al mese invece di {b} ||| {a} a month instead of {b} ||| {a} par mois au lieu de {b} ||| {a} pro Monat statt {b} ||| {a} por mês em vez de {b} ||| {a} al mes en lugar de {b}
+tab.free_l2b = Con {p} a {price} al mese ||| With {p} for {price} a month ||| Avec {p} à {price} par mois ||| Mit {p} für {price} im Monat ||| Com o {p} por {price} ao mês ||| Con {p} por {price} al mes
+up.month = Crediti al mese ||| Credits a month ||| Crédits par mois ||| Credits pro Monat ||| Créditos por mês ||| Créditos al mes
+up.top = Hai già {p} ||| You’re on {p} ||| Tu as déjà {p} ||| Du hast schon {p} ||| Você já tem o {p} ||| Ya tienes {p}
+promo.l2_up = e {x} crediti ||| and {x} credits ||| et {x} crédits ||| und {x} Credits ||| e {x} créditos ||| y {x} créditos
+promo.l2_pack = e {n} crediti quando vuoi ||| and {n} credits anytime ||| et {n} crédits quand tu veux ||| und {n} Credits, wann du willst ||| e {n} créditos quando quiser ||| y {n} créditos cuando quieras
+promo.sub_up2 = Passa a {p}, oggi paghi solo la differenza ||| Upgrade to {p} and pay only the difference today ||| Passe à {p}, aujourd’hui tu ne paies que la différence ||| Wechsel zu {p}, heute zahlst du nur die Differenz ||| Mude para o {p}, hoje você paga só a diferença ||| Pásate a {p}, hoy pagas solo la diferencia
+promo.sub_pack = {price} una volta sola, senza cambiare piano ||| {price} one-off, no plan change ||| {price} en une fois, sans changer d’offre ||| {price} einmalig, ohne Planwechsel ||| {price} uma vez só, sem mudar de plano ||| {price} una sola vez, sin cambiar de plan
 !tab.free_kick = Gratis ||| Free ||| Gratuit ||| Gratis ||| Grátis ||| Gratis
 tab.free_l2 = Un clic con Google, niente carta ||| One click with Google, no card ||| Un clic avec Google, sans carte ||| Ein Klick mit Google, keine Karte ||| Um clique com Google, sem cartão ||| Un clic con Google, sin tarjeta
 

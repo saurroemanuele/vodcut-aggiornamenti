@@ -68,7 +68,7 @@ function act(a, elx, ev) {
       openPlans(up ? { tab: 'plans', pick: up.id } : isTopPlan() ? { tab: 'packs' } : null);
       break;
     }
-    case 'topup': closePop(); openPlans({ tab: 'packs' }); break;
+    case 'topup': closePop(); openPlans({ tab: 'packs', pack: elx && elx.dataset.pick }); break;
     case 'login': openAuth('login'); break;
     case 'signup': openAuth('sign'); break;
     case 'login-account': openAuth('login', '#account'); break;

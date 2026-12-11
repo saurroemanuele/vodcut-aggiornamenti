@@ -1,6 +1,6 @@
 // NoonFrame Studio · Home: video che si caricano solo quando servono, i 4 video di HappyWan che ruotano col glitch, linguetta in basso.
-import { t, $, $$, nfmt, dfmt, reducedMotion, saveData } from './core.js';
-import { D, bestOffer, isPaid } from './data.js';
+import { t, $, $$, nfmt, eur, reducedMotion, saveData } from './core.js';
+import { D, bestOffer, isPaid, upsell, upBig, salePlans } from './data.js';
 
 const SLIDE_MS = 5040;          // 12 battiti da 420 ms, come nel prototipo
 let active = true;              // la Home è la vista aperta
@@ -111,31 +111,45 @@ function glitch() {
   ]), { duration: 160 });
 }
 
-// ------------------------------------------------------------ linguetta sotto il video (Pannello): cambia con chi guarda
+// ------------------------------------------------------------ linguetta sotto il video (Pannello): cambia con chi guarda.
+// Il saldo dei crediti non sta qui (si vede dal menu del profilo): qui c'è solo la proposta.
 export function paintTab() {
   const o = bestOffer();
   const set = (k, v) => $$(`[data-o="${k}"]`).forEach((x) => { x.textContent = v; });
   const cta = $('[data-o="tcta"]');
+  const go = (text, a, pick) => { cta.textContent = text; cta.dataset.act = a; if (pick) cta.dataset.pick = pick; else delete cta.dataset.pick; };
+  const tab = cta.closest('.tab');
+  if (tab) tab.classList.toggle('wait', !!D.user && !D.acct && !D.err);
+  const u = upsell(), big = upBig(u);
   if (!D.user) {
     set('tkick', t('tab.free_kick'));
     set('tl1', t('tab.guest'));
     set('tl2', t('tab.free_l2'));
-    cta.textContent = t('tab.guest');
-    cta.dataset.act = 'signup';
+    go(t('tab.guest'), 'signup');
   } else if (!isPaid() && o) {
     set('tkick', '−' + o.pct + '%');
     set('tl1', t('tab.free'));
     set('tl2', t(D.offers.filter((x) => x.kind === 'plan').length > 1 ? 'offer.all' : 'offer.first'));
-    cta.textContent = t('tab.free.cta', { n: o.pct });
-    cta.dataset.act = 'plans';
-  } else {
-    const a = D.acct;
-    set('tkick', a ? nfmt(a.balance) : '');
+    go(t('tab.free.cta', { n: o.pct }), 'plans');
+  } else if (u && u.kind === 'plan') {
+    // il piano sopra il tuo: ×2,5 · Crediti con Ultimate · 8.000 al mese invece di 3.200
+    set('tkick', big);
+    set('tl1', big ? t('tab.up', { p: u.plan.name }) : t('nav.up', { p: u.plan.name }));
+    set('tl2', big ? t('tab.up_l2', { a: nfmt(u.to), b: nfmt(u.from) }) : t('promo.sub_up', { p: u.plan.name }));
+    go(t('nav.up', { p: u.plan.name }), 'up');
+  } else if (u) {
+    // piano più grande: la ricarica che conviene di più
+    set('tkick', big);
     set('tl1', t('tab.credits'));
-    set('tl2', a && isPaid() && a.nextGrant ? t('tab.renew', { d: dfmt(a.nextGrant) }) : (a && !isPaid() ? t('tab.more') : ''));
-    // con un abbonamento: i crediti che hai e la ricarica (il piano più grande lo propone la scheda sopra)
-    cta.textContent = isPaid() ? t('pop.topup') : t('promo.plans');
-    cta.dataset.act = isPaid() ? 'topup' : 'plans';
+    set('tl2', t('promo.sub_pack', { price: eur(u.price) }));
+    go(t('pop.topup'), 'topup', u.id);
+  } else {
+    // senza abbonamento e senza sconti: quanti crediti al mese dà il piano più piccolo
+    const sp = salePlans()[0];
+    set('tkick', sp && sp.monthly ? nfmt(sp.monthly) : '');
+    set('tl1', sp && sp.monthly ? t('up.month') : t('tab.free'));
+    set('tl2', sp && sp.monthly ? t('tab.free_l2b', { p: sp.name, price: eur(sp.price) }) : t('tab.more'));
+    go(t('promo.plans'), 'plans');
   }
   // il timer nella linguetta solo per chi vede lo sconto
   $$('[data-o="ttimer"]').forEach((x) => { x.hidden = !(D.user && !isPaid() && o && o.endsAt); });

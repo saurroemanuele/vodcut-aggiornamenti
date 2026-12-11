@@ -1,6 +1,6 @@
 // NoonFrame Studio · barra in alto: menu a tendina, indicatore, ricerca, striscia dell'offerta, menu dell'account, timer.
-import { t, $, $$, el, nfmt, dfmt, SEARCH, ICON, DISCORD, svg, reducedMotion, CFG, LANG } from './core.js';
-import { D, bestOffer, planLabel, planOf, isPaid, refresh, upPlan, isTopPlan, offerForPlan } from './data.js';
+import { t, $, $$, el, nfmt, dfmt, eur, SEARCH, ICON, DISCORD, svg, reducedMotion, CFG, LANG } from './core.js';
+import { D, bestOffer, planLabel, planOf, isPaid, refresh, upPlan, isTopPlan, offerForPlan, upsell, upBig } from './data.js';
 
 let ACT = () => {};   // le azioni le decide app.js
 let currentNav = 'home';
@@ -384,19 +384,38 @@ export function paintOffer() {
   } else {
     $$('[data-o="kick"],[data-o="pro"],[data-o="l2"],[data-o="promo"]').forEach((x) => { x.textContent = ''; });
   }
-  // anche chi è abbonato vede la proposta: il piano sopra il suo, o le ricariche se ha già il più grande
-  const paid = isPaid(), up = upPlan(), top = isTopPlan();
+  // anche chi è abbonato vede la proposta: il piano sopra il suo (crediti al mese di oggi → di domani, ×2,5),
+  // o la ricarica che conviene se ha già il più grande. Stessa forza dell'offerta per chi non paga.
+  const paid = isPaid(), up = upPlan(), top = isTopPlan(), u = upsell(), big = upBig(u);
+  root.classList.toggle('has-up', !!u);
+  $$('[data-o="up-row"]').forEach((x) => x.replaceChildren(...upRow(u)));
+  $$('[data-o="promo-up"]').forEach((x) => { x.textContent = !big ? '' : u.kind === 'plan' ? t('promo.l2_up', { x: big }) : t('promo.l2_pack', { n: big }); });
   $$('[data-o="promo-cta"]').forEach((x) => {
     x.textContent = o ? t('promo.cta', { n: o.pct }) : !paid ? t('promo.plans') : up ? t('nav.up', { p: up.name }) : t('pop.topup');
     x.dataset.act = !paid ? 'plans' : up ? 'up' : 'topup';
+    if (u && u.kind === 'pack') x.dataset.pick = u.id; else delete x.dataset.pick;
   });
-  $$('[data-o="promo-sub"]').forEach((x) => { x.textContent = !paid ? t('promo.sub') : up ? t('promo.sub_up', { p: up.name }) : t('promo.sub_top'); });
+  $$('[data-o="promo-sub"]').forEach((x) => {
+    x.textContent = !paid ? t('promo.sub') : up ? t(u && u.to ? 'promo.sub_up2' : 'promo.sub_up', { p: up.name })
+      : u ? t('promo.sub_pack', { price: eur(u.price) }) : t('promo.sub_top');
+  });
   // tasto in alto: Passa a Pro, Passa a Ultimate per chi ha Pro, Ricarica crediti per chi ha già il piano più grande
   $$('[data-o="pro-l"]').forEach((x) => { x.textContent = top ? t('pop.topup') : up && up.id !== 'pro' ? t('nav.up', { p: up.name }) : t('nav.pro'); });
   // lo sconto accanto è quello del piano scritto sul tasto (non il più forte di tutti)
   const upOff = up ? offerForPlan(up.id) : null;
   $$('[data-o="pro"]').forEach((x) => { x.textContent = upOff ? '−' + upOff.pct + '%' : ''; });
   startTimers(o && o.endsAt ? new Date(o.endsAt).getTime() : 0);
+}
+// riga sopra il titolo per chi ha un piano: "Crediti al mese  3.200 → 8.000", oppure "Hai Ultimate"
+function upRow(u) {
+  if (!u) return [];
+  if (u.kind === 'pack') return [el('span', { class: 'chip-pk', text: t('up.top', { p: planLabel() }) })];
+  if (!u.to || !u.from) return [];
+  const tiles = nfmt(u.to).split('').map((c) => (/\d/.test(c) ? el('b', { text: c }) : el('i', { text: c })));
+  return [el('span', { class: 'chip-pk', text: t('up.month') }),
+    el('span', { class: 'pb-was', text: nfmt(u.from) }),
+    el('span', { class: 'pb-arr', 'aria-hidden': 'true', html: svg(ICON.chevR, 14, 2.6) }),
+    el('span', { class: 'flip up', 'aria-label': nfmt(u.to) }, ...tiles)];
 }
 export function closeStrip() {
   const o = bestOffer();

@@ -98,6 +98,7 @@ export function openPlans(opts) {
   const o = opts || {};
   step = null;
   tab = o.tab || (isTopPlan() ? 'packs' : 'plans');
+  if (o.pack) pack = o.pack;     // la ricarica proposta sulla Home arriva già scelta
   if (o.pick) chosen = o.pick;
   else if (isPaid()) chosen = '';   // si riparte dal piano sopra il tuo
   const m = openModal('plans');
