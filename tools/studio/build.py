@@ -9,6 +9,8 @@ La pagina e' tools/studio/page.html: {{t:chiave}} = testo tradotto, {{b:nome}} =
 {{v:nome}} = valore (percorsi, lingua). Gli script e lo stile stanno in docs/studio/js e docs/studio/css.
 Se un controllo non passa, il generatore si ferma e non scrive niente.
 """
+import base64
+import hashlib
 import html
 import json
 import pathlib
@@ -374,13 +376,33 @@ class Page:
         return json.dumps(self.T, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
 
 
+# ------------------------------------------------------------------ stile e script con l'impronta
+def assets() -> tuple[str, str]:
+    """Stile e script con l'impronta del contenuto nell'indirizzo (?v=...). GitHub Pages fa tenere i file in cache
+    10 minuti: con l'impronta, dopo una modifica il browser prende subito i file nuovi (basta ricaricare la pagina).
+    Gli import tra i moduli ('./core.js') passano dalla mappa (importmap), che ha l'impronta di ogni file.
+    Restituisce i tag da mettere nella testata e l'hash della mappa per la CSP."""
+    def v(f: pathlib.Path) -> str:
+        return hashlib.sha256(f.read_bytes()).hexdigest()[:10]
+    js = sorted((STUDIO / "js").glob("*.js"))
+    imap = json.dumps({"imports": {f"/studio/js/{f.name}": f"/studio/js/{f.name}?v={v(f)}" for f in js}}, separators=(",", ":"))
+    csp = "'sha256-" + base64.b64encode(hashlib.sha256(imap.encode("utf-8")).digest()).decode() + "'"
+    tags = (f'<link rel="stylesheet" href="/studio/css/studio.css?v={v(STUDIO / "css" / "studio.css")}">\n'
+            f'<script type="importmap">{imap}</script>\n'
+            f'<script type="module" src="/studio/js/app.js?v={v(STUDIO / "js" / "app.js")}"></script>')
+    return tags, csp
+
+
+ASSETS = assets()
+
+
 # ------------------------------------------------------------------ pagina
 def render(lang: str, T: dict, tpl: str) -> tuple[str, set]:
     P = Page(lang, T)
     blocks = {"nav_desktop": P.nav_desktop, "nav_narrow": P.nav_narrow, "menus": P.menus, "search": P.search_index, "news": P.news,
               "tiles": P.tiles, "hero_slides": P.hero_slides, "hero_dash": P.hero_dash, "footer": P.footer,
               "hreflang": P.hreflang, "legal": P.legal_line, "config": P.config, "logo26": lambda: LOGO.format(s=26),
-              "logo40": lambda: LOGO.format(s=40)}
+              "logo40": lambda: LOGO.format(s=40), "assets": lambda: ASSETS[0], "csp_script": lambda: ASSETS[1]}
     values = {"lang": lang, "locale": LOCALES[lang], "canonical": SITE + path_of(lang)}
 
     def sub(m: re.Match) -> str:
