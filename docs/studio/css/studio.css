@@ -111,7 +111,6 @@ html.has-strip .strip { display: flex; }
 .chip-pink { margin-left: 3px; height: 18px; padding: 0 6px 0 7px; background: #FF2D78; color: #fff; font-family: "Archivo", sans-serif; font-stretch: 72%; font-size: 12.5px; font-weight: 800; font-style: italic; line-height: 18px;
   clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); }
 .chip-pink:empty { display: none; }
-html.top-plan .b-pro { display: none; }
 .b-offer { display: none; flex: none; align-items: center; gap: 7px; height: 32px; margin-bottom: 4px; padding: 0 6px 0 11px; border: 0; border-radius: 9px; color: var(--act); font-size: 14.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
   background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 55%, #fff) 0%, var(--ac) 100%); transition: transform .15s, box-shadow .15s, filter .2s;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -2px 0 rgba(0,0,0,.12), 0 0 0 1px var(--ac-d), 0 4px 0 var(--ac-d); }
@@ -495,6 +494,8 @@ html.boot .view { opacity: 0; }
 .po { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 20px; border: 1.5px solid transparent; color: #fff; text-align: left; cursor: pointer;
   background: linear-gradient(#111, #111) padding-box, linear-gradient(#303030, #303030) border-box; transition: background .2s; }
 .po[aria-checked="true"] { background: linear-gradient(#1A1A1A, #1A1A1A) padding-box, linear-gradient(var(--ac), var(--ac)) border-box; }
+.rows { display: flex; flex-direction: column; gap: 8px; }
+.rows .po { width: 100%; box-sizing: border-box; }
 .po-r { width: 20px; height: 20px; flex: none; box-sizing: border-box; border-radius: 50%; border: 2px solid #8E8E8E; display: flex; align-items: center; justify-content: center; }
 .po-r::after { content: ""; width: 10px; height: 10px; border-radius: 50%; }
 .po[aria-checked="true"] .po-r { border-color: var(--ac); }
@@ -513,6 +514,29 @@ html.boot .view { opacity: 0; }
 .pw-go:disabled { opacity: .6; cursor: progress; }
 .pw-note { text-align: center; font-size: 12.5px; color: #B8B8B8; }
 .pw-msg { padding: 18px; border-radius: 16px; background: #111; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); font-size: 14px; line-height: 1.5; color: #D6D6D6; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+/* abbonamenti / ricariche */
+.pw-tabs { display: flex; padding: 4px; border-radius: 22px; background: #161616; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.pw-tab { flex: 1; height: 36px; border: 0; border-radius: 18px; background: transparent; color: #A6A6A6; font-size: 14px; font-weight: 600; cursor: pointer; transition: color .15s, background .15s; }
+.pw-tab:hover { color: #fff; }
+.pw-tab[aria-selected="true"] { background: #2A2A2A; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+/* il tuo piano: segnato, non si sceglie */
+.po.mine { cursor: default; background: linear-gradient(#0C0C0C, #0C0C0C) padding-box, linear-gradient(#262626, #262626) border-box; }
+.po.mine .po-r { border: 0; background: rgba(255,255,255,.16); color: #fff; }
+.po.mine .po-r::after { display: none; }
+.po.mine .po-n small { background: rgba(255,255,255,.14); color: #fff; }
+.po.mine .po-p b { color: #B8B8B8; }
+.pw-link { align-self: center; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 12px; border: 0; background: transparent; color: #B8B8B8; font-size: 13px; font-weight: 600; text-align: center; cursor: pointer; }
+.pw-link:hover { color: #fff; }
+.pw-link.pw-up { color: var(--ac); }
+.pw-link.pw-up:hover { filter: brightness(1.15); }
+.pw-link .pi-ic { display: flex; }
+.pw-conf { padding: 20px; border-radius: 20px; background: #111; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); display: flex; flex-direction: column; gap: 10px; }
+.pw-conf h3 { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.pw-conf p { font-size: 14px; line-height: 1.55; color: #D6D6D6; }
+.pw-back { align-self: center; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px 0 6px; border: 0; background: transparent; color: #B8B8B8; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.pw-back:hover { color: #fff; }
+.pw-back .pi-ic { display: flex; }
+.pop .pop-row .pi-ic.bolt { color: #FCE300; }
 
 .co-bg { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(4,4,4,.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .co-bg.out { opacity: 0; transition: opacity .16s ease; }

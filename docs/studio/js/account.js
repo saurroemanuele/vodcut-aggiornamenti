@@ -2,7 +2,7 @@
 // Modifica del profilo e copertina: profile.js. Gestione dell'abbonamento: il portale di Stripe.
 import { t, $, el, nfmt, dfmt, toast, ICON, svg, LANG } from './core.js';
 import { fn, since } from './session.js';
-import { D, isPaid, planLabel, planOf, refresh, loadProfile, retrying } from './data.js';
+import { D, isPaid, planLabel, planOf, refresh, loadProfile, retrying, upPlan } from './data.js';
 import { avIn, dots } from './nav.js';
 import { COVER, loadCover } from './profile.js';
 
@@ -136,6 +136,7 @@ function wallet() {
   }
   const paid = isPaid();
   const p = paid ? planOf(a.plan) : null;
+  const up = paid ? upPlan() : null;
   const per = p && p.monthly ? p.monthly : 0;
   const split = [];
   if (a.monthly > 0 || paid) split.push(el('span', {}, t('acc.monthly'), el('b', { text: nfmt(a.monthly) })));
@@ -145,7 +146,8 @@ function wallet() {
     el('span', { class: 'wl-n', text: nfmt(a.balance) }),
     per ? dots(a.monthly, per, 40) : null,
     split.length ? el('div', { class: 'cr-split' }, split) : null,
-    el('p', { class: 'c-note', text: paid && a.nextGrant ? t('tab.renew', { d: dfmt(a.nextGrant, LONG) }) : t('tab.more') }));
+    el('p', { class: 'c-note', text: paid && a.nextGrant ? t('tab.renew', { d: dfmt(a.nextGrant, LONG) }) : t('tab.more') }),
+    el('div', { class: 'c-acts' }, el('button', { class: 'b3 b3-dk', type: 'button', 'data-act': 'topup' }, ic(ICON.coins, 16), t('pop.topup'))));
   let note = t('acc.free_s');
   if (paid) {
     const s = sub && sub.plan === a.plan ? sub : null;
@@ -159,8 +161,10 @@ function wallet() {
     el('span', { class: 'wl-plan', text: paid ? planLabel() : t('acc.free') }),
     per ? el('p', { class: 'c-note', text: t('pay.credits', { n: nfmt(per) }) }) : null,
     note ? el('p', { class: 'c-note', text: note }) : null,
+    // con un abbonamento: il piano sopra il tuo (se c'è) e la gestione; senza: la scelta del piano
     el('div', { class: 'c-acts' }, paid
-      ? el('button', { class: 'b3 b3-dk', type: 'button', 'data-act': 'portal' }, t('acc.manage'))
+      ? [up ? el('button', { class: 'b3 b3-ac', type: 'button', 'data-act': 'up' }, t('nav.up', { p: up.name })) : null,
+        el('button', { class: 'b3 b3-dk', type: 'button', 'data-act': 'portal' }, t('acc.manage'))]
       : el('button', { class: 'b3 b3-ac', type: 'button', 'data-act': 'plans' }, t('acc.choose'))));
   return el('section', { class: 'card wallet', 'aria-label': t('foot.plans') }, cr, pl);
 }

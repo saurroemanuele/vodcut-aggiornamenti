@@ -133,8 +133,9 @@ export function paintTab() {
     set('tkick', a ? nfmt(a.balance) : '');
     set('tl1', t('tab.credits'));
     set('tl2', a && isPaid() && a.nextGrant ? t('tab.renew', { d: dfmt(a.nextGrant) }) : (a && !isPaid() ? t('tab.more') : ''));
-    cta.textContent = isPaid() ? t('nav.account') : t('promo.plans');
-    cta.dataset.act = isPaid() ? 'account' : 'plans';
+    // con un abbonamento: i crediti che hai e la ricarica (il piano più grande lo propone la scheda sopra)
+    cta.textContent = isPaid() ? t('pop.topup') : t('promo.plans');
+    cta.dataset.act = isPaid() ? 'topup' : 'plans';
   }
   // il timer nella linguetta solo per chi vede lo sconto
   $$('[data-o="ttimer"]').forEach((x) => { x.hidden = !(D.user && !isPaid() && o && o.endsAt); });

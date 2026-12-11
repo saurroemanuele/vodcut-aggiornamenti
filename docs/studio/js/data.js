@@ -176,8 +176,23 @@ export function planLabel() {
   return D.acct.planName || (planOf(D.acct.plan) || {}).name || D.acct.plan;
 }
 
-// offerta da mostrare in alto: la più forte tra quelle sui piani (sconto in %)
+// piani in vendita (niente Gratis), dal più economico
+export const salePlans = () => D.plans.filter((p) => p.price > 0).sort((a, b) => a.price - b.price);
+// il piano da proporre: senza abbonamento Pro (il più scelto), con un abbonamento quello sopra il tuo.
+// null se hai già il più grande: allora si propongono le ricariche
+export function upPlan() {
+  const list = salePlans();
+  if (!list.length) return null;
+  if (!isPaid()) return list.find((p) => p.id === 'pro') || list[0];
+  const mine = planOf(D.acct.plan);
+  return mine ? list.find((p) => p.price > mine.price) || null : null;
+}
+export const isTopPlan = () => isPaid() && !upPlan();
+
+// offerta da mostrare in alto: la più forte tra quelle sui piani (sconto in %).
+// Gli sconti sui piani valgono solo per chi non ha un abbonamento (il server rifiuta gli altri): agli abbonati niente.
 export function bestOffer() {
+  if (isPaid()) return null;
   let best = null;
   for (const o of D.offers) {
     if (o.kind !== 'plan' || !o.fullPrice || !(o.price < o.fullPrice)) continue;
@@ -188,6 +203,7 @@ export function bestOffer() {
   return best;
 }
 export function offerForPlan(id) {
+  if (isPaid()) return null;
   const o = D.offers.find((x) => x.kind === 'plan' && x.plan === id && x.fullPrice && x.price < x.fullPrice);
   return o ? { ...o, pct: Math.round((1 - o.price / o.fullPrice) * 100) } : null;
 }

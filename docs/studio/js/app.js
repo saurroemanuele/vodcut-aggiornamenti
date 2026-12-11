@@ -1,7 +1,7 @@
 // NoonFrame Studio · avvio: ritorno da Google, viste (Home e Il tuo account), azioni dei pulsanti.
 import { t, $, $$, on, toast } from './core.js';
 import { intake, signedIn, logout, user } from './session.js';
-import { D, refresh, syncUser, refreshIfMissing, forgetProfile } from './data.js';
+import { D, refresh, syncUser, refreshIfMissing, forgetProfile, upPlan, isTopPlan } from './data.js';
 import { initNav, setNav, paintNav, paintOffer, closeStrip, avatarClick, closePop, openSearch, toggleMenu, closeMenus, setHomeView } from './nav.js';
 import { initHome, setHomeActive, paintTab } from './home.js';
 import { initModals, openAuth, openPlans, drawPlans, closeModal, copyLink } from './modals.js';
@@ -60,7 +60,15 @@ function act(a, elx, ev) {
   switch (a) {
     case 'home': goView('home'); break;
     case 'account': closeModal(); goView('account'); break;
-    case 'plans': case 'pro': closePop(); openPlans(); break;
+    case 'plans': closePop(); openPlans(); break;
+    // il piano da proporre (anche agli abbonati: quello sopra il loro); chi ha già il più grande va alle ricariche
+    case 'pro': case 'up': {
+      closePop();
+      const up = upPlan();
+      openPlans(up ? { tab: 'plans', pick: up.id } : isTopPlan() ? { tab: 'packs' } : null);
+      break;
+    }
+    case 'topup': closePop(); openPlans({ tab: 'packs' }); break;
     case 'login': openAuth('login'); break;
     case 'signup': openAuth('sign'); break;
     case 'login-account': openAuth('login', '#account'); break;

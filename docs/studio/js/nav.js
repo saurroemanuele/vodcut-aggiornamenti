@@ -1,6 +1,6 @@
 // NoonFrame Studio · barra in alto: menu a tendina, indicatore, ricerca, striscia dell'offerta, menu dell'account, timer.
 import { t, $, $$, el, nfmt, dfmt, SEARCH, ICON, DISCORD, svg, reducedMotion, CFG, LANG } from './core.js';
-import { D, bestOffer, planLabel, planOf, isPaid, refresh } from './data.js';
+import { D, bestOffer, planLabel, planOf, isPaid, refresh, upPlan, isTopPlan, offerForPlan } from './data.js';
 
 let ACT = () => {};   // le azioni le decide app.js
 let currentNav = 'home';
@@ -225,6 +225,7 @@ function openPop() {
 // Contenuto del menu, sullo schema di quello di Higgsfield: chi sei, crediti, ricarica, link.
 // Aggiungi membri non esiste ancora: al clic avvisa che ci stiamo lavorando.
 const DOTS = 34;
+const BOLT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2 4 14h7l-1.5 8L19 10h-7z"/></svg>';
 function fillPop(pop) {
   const u = D.user || {};
   const a = D.acct;
@@ -244,9 +245,14 @@ function fillPop(pop) {
     ic(ICON.chevR, 16));
   const members = btn('pop-mem', 'soon', ic(ICON.plus, 16), t('pop.members'));
 
+  // si vende anche a chi è abbonato: il piano sopra il tuo (senza piano: Pro) e le ricariche
+  const up = a ? upPlan() : null;
+  const upOff = up ? offerForPlan(up.id) : null;
   const card = el('div', { class: 'pop-card' },
     a ? credits(a, paid) : null,
-    btn('pop-row', 'plans', ic(ICON.coins), el('span', { class: 'pr-t', text: t('pop.topup') }), el('span', { class: 'pop-pill', text: t('pop.get') })));
+    up ? btn('pop-row', 'up', el('span', { class: 'pi-ic bolt', html: BOLT }), el('span', { class: 'pr-t', text: t('nav.up', { p: up.name }) }),
+      upOff ? el('span', { class: 'pop-pill', text: '−' + upOff.pct + '%' }) : ic(ICON.chevR, 16)) : null,
+    btn('pop-row', 'topup', ic(ICON.coins), el('span', { class: 'pr-t', text: t('pop.topup') }), el('span', { class: 'pop-pill', text: t('pop.get') })));
 
   // lingua: l'elenco si apre qui sotto, e cambiando lingua resti nella stessa pagina (#account resta #account)
   const names = CFG.langNames || {};
@@ -288,7 +294,7 @@ function credits(a, paid) {
     el('span', { class: 'pop-tipb', id: 'pop-tip', role: 'tooltip', text: tip }));
   // "1.234 rimasti": il numero in evidenza, il resto della frase normale
   const [pre, post] = t('pop.left', { n: '\u0001' }).split('\u0001');
-  const left = el('button', { class: 'pop-left', type: 'button', role: 'menuitem', 'data-act': 'plans' },
+  const left = el('button', { class: 'pop-left', type: 'button', role: 'menuitem', 'data-act': 'topup' },
     pre || null, el('b', { text: nfmt(a.balance) }), post || null, el('span', { class: 'pi-ic', html: svg(ICON.chevR, 14) }));
   return el('div', { class: 'pop-cr' }, el('div', { class: 'pop-ct' }, lab, left), per ? dots(a.monthly, per) : null);
 }
@@ -369,23 +375,27 @@ export function paintOffer() {
   let closed = '';
   try { closed = sessionStorage.getItem(STRIP_X) || ''; } catch (e) { /* niente */ }
   root.classList.toggle('has-strip', !!o && closed !== o.id);
-  root.classList.toggle('top-plan', !!(D.acct && ['pro', 'ultimate'].includes(D.acct.plan)));
   if (o) {
     const kick = '−' + o.pct + '%';
     $$('[data-o="kick"]').forEach((x) => { x.textContent = kick; });
-    $$('[data-o="pro"]').forEach((x) => { x.textContent = kick; });
     const all = D.offers.filter((x) => x.kind === 'plan').length > 1;
     $$('[data-o="l2"]').forEach((x) => { x.textContent = t(all ? 'offer.all' : 'offer.first'); });
     $$('[data-o="promo"]').forEach((x) => { x.textContent = t('promo.l2', { n: o.pct }); });
   } else {
     $$('[data-o="kick"],[data-o="pro"],[data-o="l2"],[data-o="promo"]').forEach((x) => { x.textContent = ''; });
   }
-  $$('[data-o="promo-cta"]').forEach((x) => { x.textContent = o ? t('promo.cta', { n: o.pct }) : t('promo.plans'); });
-  // chi è già abbonato (e non ha offerte) non deve leggere "Abbonati": resta solo Prova HappyWan
-  const member = isPaid() && !o;
-  $$('[data-o="promo-cta"]').forEach((x) => { x.hidden = member; });
-  $$('[data-o="promo-sub"]').forEach((x) => { x.textContent = member ? t('tile.happywan') : t('promo.sub'); });
-  $$('[data-o="promo-try"]').forEach((x) => { x.classList.toggle('b3-ac', member); x.classList.toggle('b3-dk', !member); });
+  // anche chi è abbonato vede la proposta: il piano sopra il suo, o le ricariche se ha già il più grande
+  const paid = isPaid(), up = upPlan(), top = isTopPlan();
+  $$('[data-o="promo-cta"]').forEach((x) => {
+    x.textContent = o ? t('promo.cta', { n: o.pct }) : !paid ? t('promo.plans') : up ? t('nav.up', { p: up.name }) : t('pop.topup');
+    x.dataset.act = !paid ? 'plans' : up ? 'up' : 'topup';
+  });
+  $$('[data-o="promo-sub"]').forEach((x) => { x.textContent = !paid ? t('promo.sub') : up ? t('promo.sub_up', { p: up.name }) : t('promo.sub_top'); });
+  // tasto in alto: Passa a Pro, Passa a Ultimate per chi ha Pro, Ricarica crediti per chi ha già il piano più grande
+  $$('[data-o="pro-l"]').forEach((x) => { x.textContent = top ? t('pop.topup') : up && up.id !== 'pro' ? t('nav.up', { p: up.name }) : t('nav.pro'); });
+  // lo sconto accanto è quello del piano scritto sul tasto (non il più forte di tutti)
+  const upOff = up ? offerForPlan(up.id) : null;
+  $$('[data-o="pro"]').forEach((x) => { x.textContent = upOff ? '−' + upOff.pct + '%' : ''; });
   startTimers(o && o.endsAt ? new Date(o.endsAt).getTime() : 0);
 }
 export function closeStrip() {
