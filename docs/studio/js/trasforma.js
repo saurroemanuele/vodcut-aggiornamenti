@@ -1,4 +1,5 @@
-// NoonFrame Studio · Trasforma: Muovi come nel video, Sostituisci persone, Modifica il video.
+// NoonFrame Studio · Video: Crea video (dal testo) e Trasforma (Muovi come nel video, Sostituisci persone, Modifica il video).
+// Un solo pannello a sinistra (scheda, strumento, modello, file, frase, impostazioni, Genera) e le generazioni a destra.
 // Flusso: carichi i file (link firmato dal server, solo nel nostro storage) → il nostro server li pulisce e li controlla →
 // preventivo del server → due caselle da spuntare → parte. Lavori in corso e video pronti stanno nella colonna dei risultati,
 // anche dopo una ricarica della pagina. Il prezzo mostrato è sempre quello del server.
@@ -8,15 +9,20 @@ import { D, refresh, upPlan } from './data.js';
 import { openModal, closeModal, openAuth, openPlans } from './modals.js';
 import * as G from './gen.js';
 
+// Crea video: tutti i modelli che il server dà per il testo (models: null); Trasforma: i modelli di ogni strumento
 export const TOOLS = {
-  muovi: { mode: 'motion', k: 'motion', models: ['kling-mc-3', 'kling-mc-26'] },
-  sostituisci: { mode: 'recast', k: 'recast', models: ['recast'] },
-  modifica: { mode: 'v2v', k: 'v2v', models: ['kling-o1-edit', 'grok-edit'] },
+  crea: { mode: 't2v', k: 't2v', models: null, tab: 'crea' },
+  muovi: { mode: 'motion', k: 'motion', models: ['kling-mc-3', 'kling-mc-26'], tab: 'tr' },
+  sostituisci: { mode: 'recast', k: 'recast', models: ['recast'], tab: 'tr' },
+  modifica: { mode: 'v2v', k: 'v2v', models: ['kling-o1-edit', 'grok-edit'], tab: 'tr' },
 };
 const IDS = Object.keys(TOOLS);
-const ALL_MODELS = IDS.flatMap((x) => TOOLS[x].models);
-const toolOf = (modelId) => IDS.find((x) => TOOLS[x].models.includes(modelId)) || '';
+const TR_IDS = IDS.filter((x) => TOOLS[x].tab === 'tr');
+const isGen = (tool = cur) => !!tool && TOOLS[tool].mode === 't2v';
+export const hashOf = (tool) => '#' + (tool === 'crea' ? 'video' : tool || 'video');
+const toolOf = (modelId) => IDS.find((x) => TOOLS[x].models && TOOLS[x].models.includes(modelId)) || (mById(modelId) ? 'crea' : '');
 const TICON = {
+  crea: 'M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5zM10 9.2v5.6l4.8-2.8z',
   muovi: 'M14.5 5.2a1.7 1.7 0 1 0 0-.01M9 21l2.6-5.4 2.9 2.4V21M7.5 12.5 10.5 9h3.7l2.3 3.4 2.5.8M11.6 15.6 10.5 9',
   sostituisci: 'M8.5 10a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6zM3.5 18.5a5 5 0 0 1 10 0M15 6.5h5.5M18 4l2.5 2.5L18 9M20.5 15H15M17.5 12.5 15 15l2.5 2.5',
   modifica: 'M4.5 19.5l10-10M13 5.5v-2M18.5 11h2M17 7l1.5-1.5M15.5 13.5l1.4 1.4M9.5 4.5l1.4 1.4',
@@ -57,7 +63,7 @@ const V = {
   busy: false, goErr: null, open: [], failed: [], assets: [], more: false, lib: 'idle', libFor: '', pollT: 0, restored: {},
 };
 const F = {};   // un modulo per strumento: modello, parametri, testo, file, caselle
-let cur = null; // strumento aperto ('' = panoramica, null = vista chiusa)
+let cur = null; // strumento aperto (null = vista chiusa)
 let built = '';
 let UID = 0;
 
@@ -93,12 +99,12 @@ function hidden() { const h = store.get(localStorage, HID); return Array.isArray
 
 // ------------------------------------------------------------ vista
 export function showTr(tool) {
-  cur = TOOLS[tool] ? tool : '';
+  cur = TOOLS[tool] ? tool : 'crea';
   built = '';
   paintTr();
 }
 export function hideTr() { cur = null; built = ''; clearTimeout(V.pollT); V.pollT = 0; }
-export function trTitle() { return cur ? t('tr.' + TOOLS[cur].k + '.t') : t('tr.title'); }
+export function trTitle() { return cur ? t('tr.' + TOOLS[cur].k + '.t') : t('tr.t2v.t'); }
 
 // accesso o uscita: si riparte da zero (niente file o lavori di un altro account)
 export function resetTr() {
@@ -130,7 +136,11 @@ function load() {
 
 // ------------------------------------------------------------ modelli e regole del modello scelto
 const mById = (id) => (V.models || []).find((m) => m.id === id) || null;
-function toolModels(tool) { return TOOLS[tool].models.map(mById).filter((m) => m && m.modes && m.modes.includes(TOOLS[tool].mode)); }
+function toolModels(tool) {
+  const mode = TOOLS[tool].mode;
+  const list = TOOLS[tool].models ? TOOLS[tool].models.map(mById) : (V.models || []).filter((m) => !TR_IDS.some((x) => TOOLS[x].models.includes(m.id)));
+  return list.filter((m) => m && m.modes && m.modes.includes(mode));
+}
 function model(tool = cur) {
   const ms = toolModels(tool);
   const f = form(tool);
@@ -186,7 +196,7 @@ function gate(tool) {
   if (!D.user) return { kind: 'guest' };
   if (V.mErr && !V.models) return { kind: 'err' };
   if (!V.models) return { kind: 'wait' };
-  const ms = tool ? toolModels(tool) : ALL_MODELS.map(mById).filter(Boolean);
+  const ms = toolModels(tool);
   if (!ms.length || ms.every((m) => m.soon)) return { kind: 'soon' };
   const m = tool ? model(tool) : ms[0];
   if (m && m.locked) return { kind: 'locked', plan: m.minPlan || 'starter' };
@@ -195,59 +205,43 @@ function gate(tool) {
 }
 
 // ------------------------------------------------------------ costruzione della pagina
+// a sinistra il pannello (schede Crea video / Trasforma, strumento, modello, file, frase, impostazioni, Genera), a destra le generazioni
 function build(box) {
-  if (!cur) {
-    box.replaceChildren(
-      el('button', { class: 'prof-back', type: 'button', 'data-act': 'home' }, ic(ICON.back, 16), t('prof.back')),
-      el('header', { class: 'tr-h' }, el('h1', { class: 'acc-h1' }, t('tr.title')), el('p', { class: 'tr-sub' }, t('tr.sub'))),
-      el('div', { class: 'tr-ban', id: 'tr-ban', hidden: true }),
-      el('div', { class: 'tr-cards' }, ...IDS.map(card)),
-      el('section', { class: 'tr-side tr-all', 'aria-labelledby': 'tr-res-h' },
-        el('h2', { class: 'tr-h2', id: 'tr-res-h' }, t('tr.res')), el('div', { class: 'tr-list', id: 'tr-list' })));
-    return;
-  }
-  const T = TOOLS[cur], k = T.k, f = form(cur);
+  const T = TOOLS[cur], k = T.k, f = form(cur), gen = isGen();
   const fileIn = el('input', { type: 'file', id: 'tr-file', hidden: true, tabindex: '-1' });
   fileIn.addEventListener('change', () => { const n = fileIn.dataset.for; const fl = Array.from(fileIn.files || []); fileIn.value = ''; if (n && fl.length) addFiles(n, fl); });
-  const ta = el('textarea', { id: 'tr-p', class: 'tr-ta', rows: '3', placeholder: t('tr.ph.' + k), spellcheck: 'true' });
+  const ta = el('textarea', { id: 'tr-p', class: 'tr-ta', rows: gen ? '5' : '3', placeholder: t('tr.ph.' + k), spellcheck: 'true' });
   ta.value = f.prompt || '';
   ta.addEventListener('input', () => { form(cur).prompt = ta.value; paintCount(); paintGo(); saveSoon(); });
-  box.replaceChildren(
-    el('button', { class: 'prof-back', type: 'button', 'data-act': 'trasforma' }, ic(ICON.back, 16), t('tr.back')),
-    el('header', { class: 'tr-h' },
-      el('span', { class: 'tr-new' }, t('tr.new')),
-      el('h1', { class: 'acc-h1' }, t('tr.' + k + '.t')),
-      el('p', { class: 'tr-sub' }, t('tr.' + k + '.s'))),
-    el('div', { class: 'tr-ban', id: 'tr-ban', hidden: true }),
-    el('div', { class: 'tr-grid' },
-      el('div', { class: 'tr-form', id: 'tr-form' },
+  const tab = (id, act, href, label) => el('a', { class: 'vw-tab', href, 'data-act': act, role: 'tab', 'aria-selected': T.tab === id ? 'true' : 'false' }, label);
+  box.replaceChildren(el('div', { class: 'vw' },
+    el('aside', { class: 'vw-panel', 'aria-labelledby': 'vw-h' },
+      el('h1', { class: 'vw-h', id: 'vw-h' }, trTitle()),
+      el('div', { class: 'vw-tabs', role: 'tablist' }, tab('crea', 'video', '#video', t('tr.t2v.t')), tab('tr', 'trasforma', '#muovi', t('tr.title'))),
+      T.tab === 'tr' ? el('nav', { class: 'vw-tools', 'aria-label': t('tr.title') }, ...TR_IDS.map((id) => el('a', { class: 'vw-tool', href: '#' + id, 'data-act': 'tr-' + id, 'aria-current': id === cur ? 'page' : null },
+        el('span', { class: 'vw-ti', html: svg(TICON[id], 17, 1.8) }), el('span', null, t('tr.' + TOOLS[id].k + '.short'))))) : null,
+      el('div', { class: 'vw-body', id: 'tr-form' },
+        el('p', { class: 'vw-desc' }, t('tr.' + k + '.s')),
+        el('div', { class: 'tr-ban', id: 'tr-ban', hidden: true }),
         fileIn,
-        step('video', t('tr.slot.' + k + '.video')),
+        el('div', { class: 'tr-mbox', id: 'tr-model', hidden: true }),
+        gen ? null : step('video', t('tr.slot.' + k + '.video')),
         k === 'motion' ? step('image', t('tr.slot.motion.image')) : null,
-        k !== 'motion' ? step('refs', t('tr.slot.' + k + '.refs')) : null,
-        el('div', { class: 'tr-opts', id: 'tr-opts' }),
+        !gen && k !== 'motion' ? step('refs', t('tr.slot.' + k + '.refs')) : null,
         el('div', { class: 'tr-step tr-pstep' },
           el('label', { class: 'tr-lab', for: 'tr-p' }, el('span', { id: 'tr-plab' }), el('span', { class: 'tr-cnt', id: 'tr-cnt' })),
           ta),
+        el('div', { class: 'tr-opts', id: 'tr-opts' }),
         el('p', { class: 'tr-note', id: 'tr-note', hidden: true }),
-        el('div', { class: 'tr-dec', id: 'tr-dec' }, chk('rights'), chk('faces')),
-        el('div', { class: 'tr-gobar' },
-          el('button', { class: 'tr-go', id: 'tr-go', type: 'button' }),
-          el('p', { class: 'tr-gos', id: 'tr-gos' }),
-          el('p', { class: 'tr-goe', id: 'tr-goe', role: 'alert' }))),
-      el('section', { class: 'tr-side', 'aria-labelledby': 'tr-res-h' },
-        el('h2', { class: 'tr-h2', id: 'tr-res-h', tabindex: '-1' }, t('tr.res')), el('div', { class: 'tr-list', id: 'tr-list' }))));
+        gen ? null : el('div', { class: 'tr-dec', id: 'tr-dec' }, chk('rights'), chk('faces'))),
+      el('div', { class: 'tr-gobar vw-go' },
+        el('button', { class: 'tr-go', id: 'tr-go', type: 'button' }),
+        el('p', { class: 'tr-gos', id: 'tr-gos' }),
+        el('p', { class: 'tr-goe', id: 'tr-goe', role: 'alert' }))),
+    el('section', { class: 'tr-side vw-res', 'aria-labelledby': 'tr-res-h' },
+      el('div', { class: 'vw-rh' }, el('h2', { class: 'tr-h2', id: 'tr-res-h', tabindex: '-1' }, t('tr.res'))),
+      el('div', { class: 'tr-list', id: 'tr-list' }))));
   $('#tr-go', box).addEventListener('click', go);
-}
-
-function card(id) {
-  const k = TOOLS[id].k;
-  return el('a', { class: 'tr-card tr-c-' + id, href: '#' + id, 'data-act': 'tr-' + id },
-    el('span', { class: 'tr-ci', html: svg(TICON[id], 26, 1.7) }),
-    el('span', { class: 'tr-new' }, t('tr.new')),
-    el('span', { class: 'tr-ct' }, t('tr.' + k + '.t')),
-    el('span', { class: 'tr-cs' }, t('tr.' + k + '.s')),
-    el('span', { class: 'tr-cf' }, el('span', { class: 'tr-cp', 'data-price': id }), el('span', { class: 'tr-cgo' }, t('tr.open'), ic(ICON.chevR, 14))));
 }
 
 function step(name, label) {
@@ -274,7 +268,7 @@ function trAct(a, b) {
     case 'model': if (f) { f.model = b.dataset.id; afterChange(); } break;
     case 'param': if (f) { f.params[b.dataset.k] = parseVal(b.dataset.v); afterChange(); } break;
     case 'toggle': if (f) { const p = params(); f.params[b.dataset.k] = !p[b.dataset.k]; afterChange(); } break;
-    case 'login': openAuth('login', '#' + (cur || 'trasforma')); break;
+    case 'login': openAuth('login', hashOf(cur)); break;
     case 'plans': openPlans({ tab: 'plans', pick: b.dataset.plan || 'starter' }); break;
     case 'retry-models': V.mErr = null; load(); update(); break;
     case 'dl': download(b.dataset.id, b); break;
@@ -297,7 +291,6 @@ function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveForms, 400); }
 function update() {
   if (cur === null) return;
   paintBan();
-  if (!cur) { paintPrices(); paintList(); return; }
   paintSlots();
   paintOpts();
   paintNote();
@@ -313,22 +306,14 @@ function paintBan() {
   const g = gate(cur);
   const btn = (txt, act, extra) => el('button', { class: 'b3 b3-ac', type: 'button', 'data-tr': act, ...(extra || {}) }, txt);
   let kids = null;
-  if (g.kind === 'guest') kids = [el('span', null, t('tr.guest')), btn(t('nav.login'), 'login')];
+  if (g.kind === 'guest') kids = [el('span', null, t(isGen() ? 'tr.guest.t2v' : 'tr.guest')), btn(t('nav.login'), 'login')];
   else if (g.kind === 'err') kids = [el('span', null, t('tr.merr')), el('button', { class: 'b3 b3-dk', type: 'button', 'data-tr': 'retry-models' }, t('pay.retry'))];
-  else if (g.kind === 'soon') kids = [el('span', null, t('tr.soon'))];
+  else if (g.kind === 'soon') kids = [el('span', null, t(isGen() ? 'tr.soon.t2v' : 'tr.soon'))];
   else if (g.kind === 'locked') kids = [el('span', null, t('tr.locked', { plan: G.planName(g.plan) })), btn(t('tr.locked.cta', { plan: G.planName(g.plan) }), 'plans', { 'data-plan': g.plan })];
   else if (g.kind === 'paused') kids = [el('span', null, t('tr.e.paused'))];
   b.hidden = !kids;
   b.dataset.kind = g.kind;
   if (kids) b.replaceChildren(...kids);
-}
-
-function paintPrices() {
-  $$('[data-price]').forEach((x) => {
-    const ms = toolModels(x.dataset.price);
-    const n = ms.length ? Math.min(...ms.map(perSec).filter((v) => v > 0)) : 0;
-    x.textContent = Number.isFinite(n) && n > 0 ? t('tr.from', { n: nfmt(n) }) : '';
-  });
 }
 
 // ---- file
@@ -437,43 +422,68 @@ function readyLine(s) {
 }
 const fmtSec = (x) => new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(Math.round(Number(x) * 10) / 10);
 
-// ---- modello e opzioni (si ridisegna tutto: dentro ci sono solo pulsanti)
+// ---- modello e impostazioni (si ridisegna tutto: dentro ci sono solo pulsanti). Le impostazioni vengono dal modello:
+// scelte (values) come pulsanti affiancati, interruttori (default vero/falso) come levetta
+const mHint = (m) => t('tr.m.' + m.id.replace(/-/g, '_'));
+// prezzo più basso del modello: al secondo per Trasforma, per video intero per Crea video (dalla tabella del server)
+function priceTag(m) {
+  if (perSec(m)) return t('tr.perS', { n: nfmt(perSec(m)) });
+  const tab = (m.prices && m.prices[TOOLS[cur].mode]) || {};
+  const all = Object.values(tab).flatMap((r) => Object.values(r || {})).map(Number).filter((x) => x > 0);
+  return all.length ? t('tr.from.t2v', { n: nfmt(Math.min(...all)) }) : '';
+}
+function valLabel(k, v) {
+  if (k === 'orientation') return t('tr.p.orientation.' + v);
+  if (k === 'duration') return t('tr.st.secs', { n: v });
+  return String(v);
+}
 function paintOpts() {
-  const box = $('#tr-opts');
-  if (!box) return;
-  const ms = toolModels(cur), m = model(), had = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.key : '';
-  const kids = [];
+  const mb = $('#tr-model'), box = $('#tr-opts');
+  if (!box || !mb) return;
+  const act = document.activeElement;
+  const had = act && (box.contains(act) || mb.contains(act)) ? act.dataset.key : '';
+  const ms = toolModels(cur), m = model();
+  const mk = [];
+  const head = (x) => el('span', { class: 'tr-mt' }, el('b', null, x.name),
+    x.tier === 'top' ? el('span', { class: 'tr-tag' }, t('tag.top')) : x.tier === 'veloce' ? el('span', { class: 'tr-tag lo' }, t('tr.cheap')) : null);
   if (ms.length > 1) {
-    kids.push(el('div', { class: 'tr-step' },
-      el('div', { class: 'tr-lab', id: 'tr-ml' }, t('tr.model')),
+    mk.push(el('div', { class: 'tr-lab', id: 'tr-ml' }, t('tr.model')),
       el('div', { class: 'tr-models', role: 'radiogroup', 'aria-labelledby': 'tr-ml' }, ...ms.map((x) => {
         const on = m && x.id === m.id;
+        const pr = priceTag(x);
         return el('button', { class: 'tr-model', type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', 'data-tr': 'model', 'data-id': x.id, 'data-key': 'm:' + x.id },
-          el('span', { class: 'tr-mt' }, el('b', null, x.name), x.tier === 'top' ? el('span', { class: 'tr-tag' }, t('tag.top')) : x.tier === 'veloce' ? el('span', { class: 'tr-tag lo' }, t('tr.cheap')) : null),
-          el('span', { class: 'tr-mh' }, t('tr.m.' + x.id.replace(/-/g, '_'))),
-          perSec(x) ? el('span', { class: 'tr-rate' }, t('tr.perS', { n: nfmt(perSec(x)) })) : null);
-      }))));
+          head(x), el('span', { class: 'tr-mh' }, mHint(x)), pr ? el('span', { class: 'tr-rate' }, pr) : null);
+      })));
+  } else if (m) {
+    const pr = priceTag(m);
+    mk.push(el('div', { class: 'tr-mone' }, el('span', { class: 'tr-mic', html: svg(TICON[cur], 20, 1.8) }),
+      el('span', { class: 'tr-mtx' }, head(m), el('span', { class: 'tr-mh' }, mHint(m))), pr ? el('span', { class: 'tr-rate' }, pr) : null));
   }
-  const p = params();
+  mb.replaceChildren(...mk);
+  mb.hidden = !mk.length;
+  const p = params(), kids = [];
   for (const d of paramList()) {
-    if (d.k === 'orientation') {
-      const v = inSpec().video || {};
-      kids.push(el('div', { class: 'tr-step' },
-        el('div', { class: 'tr-lab', id: 'tr-ol' }, t('tr.p.orientation')),
-        el('div', { class: 'seg tr-seg', role: 'radiogroup', 'aria-labelledby': 'tr-ol' }, ...d.values.map((val) => {
-          const max = v.max_s_by && v.max_s_by.values ? v.max_s_by.values[val] : null;
-          return el('button', { type: 'button', role: 'radio', 'aria-pressed': p.orientation === val ? 'true' : 'false', 'aria-checked': p.orientation === val ? 'true' : 'false',
-            'data-tr': 'param', 'data-k': 'orientation', 'data-v': String(val), 'data-key': 'o:' + val },
-          t('tr.p.orientation.' + val), max ? el('small', null, t('tr.upto', { n: max })) : null);
-        }))));
-    } else if (d.k === 'keep_audio') {
-      kids.push(el('button', { class: 'tr-sw', type: 'button', role: 'switch', 'aria-checked': p.keep_audio ? 'true' : 'false', 'data-tr': 'toggle', 'data-k': 'keep_audio', 'data-key': 'sw:audio' },
-        el('span', { class: 'tr-swt' }, t('tr.p.keep_audio')), el('span', { class: 'tr-swk' }, el('i'))));
+    const id = 'tr-pl-' + d.k;
+    if (d.bool) {
+      kids.push(el('button', { class: 'tr-sw', type: 'button', role: 'switch', 'aria-checked': p[d.k] ? 'true' : 'false', 'data-tr': 'toggle', 'data-k': d.k, 'data-key': 'sw:' + d.k },
+        el('span', { class: 'tr-swt' }, t('tr.p.' + d.k)), el('span', { class: 'tr-swk' }, el('i'))));
+      continue;
     }
+    const v = inSpec().video || {};
+    kids.push(el('div', { class: 'tr-row' },
+      el('span', { class: 'tr-rl', id }, t('tr.p.' + d.k)),
+      el('div', { class: 'seg tr-seg', role: 'radiogroup', 'aria-labelledby': id }, ...d.values.map((val) => {
+        const on = p[d.k] === val;
+        const max = d.k === 'orientation' && v.max_s_by && v.max_s_by.values ? v.max_s_by.values[val] : null;
+        return el('button', { type: 'button', role: 'radio', 'aria-pressed': on ? 'true' : 'false', 'aria-checked': on ? 'true' : 'false',
+          'data-tr': 'param', 'data-k': d.k, 'data-v': String(val), 'data-key': d.k + ':' + val },
+        d.k === 'aspect_ratio' ? el('i', { class: 'tr-ar', style: { aspectRatio: String(val).replace(':', ' / ') } }) : null,
+        valLabel(d.k, val), max ? el('small', null, t('tr.upto', { n: max })) : null);
+      }))));
   }
   box.replaceChildren(...kids);
   box.hidden = !kids.length;
-  if (had) { const b = $(`[data-key="${had}"]`, box); b && b.focus(); }
+  if (had) { const b = $(`[data-key="${had}"]`, mb) || $(`[data-key="${had}"]`, box); b && b.focus(); }
 }
 
 function paintNote() {
@@ -491,6 +501,7 @@ function paintNote() {
 function needFaces() {
   if (V.q && V.qFor === qKey()) return !!V.q.faces;
   const k = TOOLS[cur].k;
+  if (k === 't2v') return false;
   if (k !== 'v2v') return true;
   return usedSlots().some((s) => s.people && s.people !== 'none');
 }
@@ -505,10 +516,10 @@ function paintDec() {
 function paintCount() {
   const ta = $('#tr-p');
   if (!ta) return;
-  const pr = spec().prompt || {};
-  const max = Number(pr.max || 2000), req = Number(pr.min || 0) > 0;
+  const pr = spec().prompt || {}, m = model();
+  const max = Number(pr.max || (m && m.params && m.params.prompt_max) || 2000), req = Number(pr.min || 0) > 0;
   ta.maxLength = max;
-  $('#tr-plab').textContent = t(req ? 'tr.prompt.req' : 'tr.prompt.opt');
+  $('#tr-plab').textContent = t(isGen() ? 'tr.prompt.t2v' : req ? 'tr.prompt.req' : 'tr.prompt.opt');
   const n = ta.value.length;
   $('#tr-cnt').textContent = n > max * 0.8 ? nfmt(n) + '/' + nfmt(max) : '';
 }
@@ -576,7 +587,7 @@ function dropGone() {
 // ---- pulsante con il prezzo
 function goState() {
   const g = gate(cur);
-  if (g.kind === 'guest') return { txt: t('tr.go.login'), act: () => openAuth('login', '#' + cur) };
+  if (g.kind === 'guest') return { txt: t('tr.go.login'), act: () => openAuth('login', hashOf(cur)) };
   if (g.kind === 'wait') return { txt: t('tr.go.wait'), off: true };
   if (g.kind === 'err') return { txt: t('tr.go.paused'), off: true };
   if (g.kind === 'soon') return { txt: t('tr.go.soon'), off: true };
@@ -596,6 +607,11 @@ function goState() {
     const up = upPlan();
     return { txt: t('tr.go.more', { n: nfmt(q.credits - q.balance) }), act: () => openPlans(up ? { tab: 'plans', pick: up.id } : { tab: 'packs' }), more: true };
   }
+  if (isGen()) {
+    // il prezzo si vede subito; si parte quando c'è la frase
+    if (form(cur).prompt.trim().length < 3) return { txt: t('tr.go.prompt.t2v'), off: true, price: q.credits };
+    return { txt: t('tr.go.t2v', { n: nfmt(q.credits) }), act: start, ok: true };
+  }
   const pr = spec().prompt || {};
   if (Number(pr.min || 0) > 0 && form(cur).prompt.trim().length < Math.max(3, Number(pr.min))) return { txt: t('tr.go.prompt'), off: true };
   return { txt: t('tr.go', { n: nfmt(q.credits) }), act: start, ok: true };
@@ -613,6 +629,7 @@ function paintGo() {
   b.classList.toggle('ok', !!s.ok);
   const sub = $('#tr-gos'), q = V.q && V.qFor === qKey() ? V.q : null;
   const bits = [];
+  if (s.price) bits.push(t('tr.cr', { n: nfmt(s.price) }));
   if (q && q.seconds) bits.push(t('tr.secs', { n: q.seconds }));
   const shots = form(cur).video && form(cur).video.meta && form(cur).video.meta.shots;
   if (q && TOOLS[cur].k === 'recast' && shots) bits.push(shots === 1 ? t('tr.st.shot1') : t('tr.st.shots', { n: shots }));
@@ -625,7 +642,7 @@ function go() { if (goNow && goNow.act) goNow.act(); }
 
 // ------------------------------------------------------------ caricamento dei file
 function pick(name) {
-  if (!D.user) { openAuth('login', '#' + cur); return; }
+  if (!D.user) { openAuth('login', hashOf(cur)); return; }
   const g = gate(cur);
   if (g.kind === 'locked') { openPlans({ tab: 'plans', pick: g.plan }); return; }
   if (g.kind !== 'ok' && g.kind !== 'paused') { toast(g.kind === 'soon' ? t('tr.soon') : t('js.err')); return; }
@@ -637,7 +654,7 @@ function pick(name) {
   inp.click();
 }
 function addFiles(name, list) {
-  if (!D.user) { openAuth('login', '#' + cur); return; }
+  if (!D.user) { openAuth('login', hashOf(cur)); return; }
   const g = gate(cur);
   if (g.kind === 'locked') { openPlans({ tab: 'plans', pick: g.plan }); return; }
   if (g.kind !== 'ok' && g.kind !== 'paused') return;
@@ -744,8 +761,8 @@ async function putBack(tool, ins) {
 
 // ------------------------------------------------------------ partenza
 async function start() {
-  const f = form(cur), tool = cur, m = model(), q = V.q;
-  if (!f.dec.rights || (needFaces() && !f.dec.faces)) {
+  const f = form(cur), tool = cur, m = model(), q = V.q, gen = isGen(tool);
+  if (!gen && (!f.dec.rights || (needFaces() && !f.dec.faces))) {
     const d = $('#tr-dec');
     d.classList.remove('want'); void d.offsetWidth; d.classList.add('want');
     // sul telefono le caselle possono stare sotto la barra del pulsante
@@ -758,10 +775,18 @@ async function start() {
   V.goErr = null;
   paintGo();
   const key = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2, 10);
-  const body = { model: m.id, mode: TOOLS[tool].mode, params: params(tool), inputs: inputsBody(tool), prompt: f.prompt.trim(), credits: q.credits,
-    declare: { rights: true, faces: !!(needFaces() && f.dec.faces) }, key };
+  const body = { model: m.id, mode: TOOLS[tool].mode, params: params(tool), inputs: inputsBody(tool), prompt: f.prompt.trim(), credits: q.credits, key };
+  if (!gen) body.declare = { rights: true, faces: !!(needFaces() && f.dec.faces) };
   const run = async () => {
     try {
+      // il preventivo dice già quali regole mancano: si chiedono prima, senza una partenza rifiutata (il server controlla comunque)
+      if (q && Array.isArray(q.missing) && q.missing.length) {
+        V.busy = false; paintGo();
+        const ok = await askConsent(q.missing);
+        if (!ok) return;
+        V.q = { ...V.q, missing: [] };
+        V.busy = true; paintGo();
+      }
       const r = await G.start(body);
       started(tool, r.job, body);
     } catch (e) {
@@ -812,14 +837,16 @@ function askConsent(missingList) {
     const end = (v) => { if (done) return; done = true; obs.disconnect(); resolve(v); };
     const obs = new MutationObserver(() => { if (m.hidden) end(false); });
     obs.observe(m, { attributes: true, attributeFilter: ['hidden'] });
+    // Crea video chiede solo l'avviso generale sui contenuti AI; Trasforma le sue quattro regole
+    const genOnly = missingList.every((v) => String(v).startsWith('studio-gen'));
     $('#trm-t').textContent = t('tr.cons.t');
-    $('#trm-s').textContent = t('tr.cons.s');
+    $('#trm-s').textContent = t(genOnly ? 'tr.cons.g.s' : 'tr.cons.s');
     const ok = el('button', { class: 'pw-go', type: 'button', 'data-focus': '' }, t('tr.cons.ok'));
     ok.addEventListener('click', async () => {
       ok.disabled = true;
       try { await G.consent(missingList); end(true); closeModal('trm'); } catch (e) { ok.disabled = false; toast(G.errMsg(e)); }
     });
-    const rules = ['tr.cons.1', 'tr.cons.2', 'tr.cons.3', 'tr.cons.4'];
+    const rules = genOnly ? ['tr.cons.g.1', 'tr.cons.g.2', 'tr.cons.g.3'] : ['tr.cons.1', 'tr.cons.2', 'tr.cons.3', 'tr.cons.4'];
     $('#trm-b').replaceChildren(
       el('ul', { class: 'tr-rules' }, ...rules.map((k) => el('li', null, el('span', { class: 'tr-ri', html: svg(ICON.check, 13, 3) }), el('span', null, t(k))))),
       el('p', { class: 'tr-legal' }, ...legal()),
@@ -902,12 +929,14 @@ function paintList() {
   const box = $('#tr-list');
   if (!box) return;
   if (!D.user) { box.replaceChildren(el('p', { class: 'tr-empty' }, t('tr.res.guest'))); return; }
-  const mine = (id) => (cur ? TOOLS[cur].models.includes(id) : ALL_MODELS.includes(id));
   const hid = hidden();
-  const open = V.open.filter((j) => mine(j.model));
-  const failed = V.failed.filter((j) => mine(j.model) && !hid.includes(j.id));
-  const assets = V.assets.filter((a) => mine(a.model));
-  const kids = [...open.map(jobCard), ...failed.map(failCard), ...assets.map(assetCard)];
+  const open = V.open;
+  const failed = V.failed.filter((j) => !hid.includes(j.id));
+  const assets = V.assets;
+  // lavori in corso in cima; poi errori e video pronti insieme, dal più recente
+  const when = (x) => Date.parse(x.finished || x.created || '') || 0;
+  const past = [...failed.map((j) => [when(j), failCard(j)]), ...assets.map((x) => [when(x), assetCard(x)])].sort((p, q) => q[0] - p[0]);
+  const kids = [...open.map(jobCard), ...past.map((p) => p[1])];
   if (!kids.length) {
     if (V.lib === 'busy' || V.lib === 'idle') kids.push(el('div', { class: 'tr-skel' }), el('div', { class: 'tr-skel' }));
     else if (V.lib === 'err') kids.push(el('div', { class: 'pw-msg' }, t('tr.res.err'), el('button', { class: 'b-glass', type: 'button', 'data-tr': 'lib-retry' }, t('pay.retry'))));

@@ -159,7 +159,7 @@ class Page:
 
     # ---- azioni: data-act fa partire una funzione dello script, href porta a una pagina vera
     def act(self, a: str) -> str:
-        if a.startswith("tr-") or a == "trasforma":
+        if a.startswith("tr-") or a in ("trasforma", "video"):
             return f'href="#{a[3:] if a.startswith("tr-") else a}" data-act="{a}"'
         if a.startswith("@"):
             href = self.links[a[1:]]
@@ -177,7 +177,7 @@ class Page:
             elif i == "home":
                 out.append(f'<a class="ni" data-nav="home" href="#" data-act="home">{self.t(k)}</a>')
             else:
-                a = "menu" if i == "mcp" else "trasforma" if i == "video" else "soon"
+                a = "menu" if i == "mcp" else "video" if i == "video" else "soon"
                 out.append(f'<button class="ni" type="button" data-nav="{i}"{menu} data-act="{a}" aria-haspopup="true" aria-expanded="false">{self.t(k)}</button>')
         return "".join(out)
 
@@ -190,7 +190,7 @@ class Page:
             elif i == "mcp":
                 out.append(f'<a class="nb" data-nav="{i}" {self.act("@agents")} aria-label="{self.t(k)}">{ic}</a>')
             else:
-                a = "home" if i == "home" else "trasforma" if i == "video" else "soon"
+                a = "home" if i == "home" else "video" if i == "video" else "soon"
                 out.append(f'<a class="nb" data-nav="{i}" href="#" data-act="{a}" aria-label="{self.t(k)}">{ic}</a>')
         return "".join(out)
 
@@ -198,7 +198,7 @@ class Page:
     def menus(self) -> str:
         M = {
             "video": (940, [("mode.text", "m-tokyo"), ("mode.photo", "m-montagne"), ("mode.firstlast", "m-onde"), ("mode.avatar", "m-ritratto")], [
-                ("menu.modes", [("mode.text", "text"), ("mode.photo", "video"), ("mode.firstlast", "video"), ("mode.refs", "video"),
+                ("menu.modes", [("mode.text", "text", None, "video"), ("mode.photo", "video"), ("mode.firstlast", "video"), ("mode.refs", "video"),
                                 ("mode.video", "video"), ("mode.extend", "video"), ("mode.avatar", "avatar")]),
                 ("menu.models", [("model.auto", "bars")] + [(f"={n}", "bars", tag) for n, tag in
                                                             [("Veo 3.1 Lite", "tag.fast"), ("Veo 3.1 Fast", "tag.balanced"), ("Kling 3.0", "tag.balanced"),
@@ -253,8 +253,8 @@ class Page:
     # ------------------------------------------------------------ ricerca (indice nella pagina, niente server)
     def search_index(self) -> str:
         items = [
-            ("nav.video", "srch.tool", "soon"), ("nav.images", "srch.tool", "soon"), ("nav.audio", "srch.tool", "soon"), ("=Clipping", "srch.tool", "@clip"),
-            ("=HappyWan", "srch.vmodel", "soon"), ("=Seedance 2.5", "srch.vmodel", "soon"), ("=Veo 3.1", "srch.vmodel", "soon"),
+            ("nav.video", "srch.tool", "video"), ("nav.images", "srch.tool", "soon"), ("nav.audio", "srch.tool", "soon"), ("=Clipping", "srch.tool", "@clip"),
+            ("=HappyWan", "srch.vmodel", "video"), ("=Seedance 2.5", "srch.vmodel", "soon"), ("=Veo 3.1", "srch.vmodel", "soon"),
             ("=Kling 3.0", "srch.vmodel", "soon"), ("=Nano Banana 3", "srch.imodel", "soon"), ("=Flux dev", "srch.imodel", "soon"),
             ("tr.motion.t", "srch.tool", "tr-muovi"), ("tr.recast.t", "srch.tool", "tr-sostituisci"), ("tr.v2v.t", "srch.tool", "tr-modifica"),
             ("nav.studio", "srch.editor", "soon"), ("nav.mcp", "srch.mcp", "@agents"), ("srch.contest", "srch.news", "news"),
@@ -314,7 +314,7 @@ class Page:
     def tiles(self) -> str:
         T = [
             ("=Seedance 2.5", "tile.seedance", "=4K", "seedance.svg", 20, "soon", "b4k"),
-            ("=HappyWan", "tile.happywan", "", "wan.png", 22, "soon", ""),
+            ("=HappyWan", "tile.happywan", "", "wan.png", 22, "video", ""),
             ("=Clipping", "tile.clipping", "tile.clipping.badge", "clipping.svg", 22, "@clip", ""),
             ("tile.editor.t", "tile.editor", "", "mark.svg", 24, "soon", ""),
             ("=Nano Banana 3", "tile.nano", "tile.nano.badge", "nanobanana-mono.svg", 22, "soon", ""),
@@ -351,7 +351,7 @@ class Page:
             ("nav.video", [("model.auto", "soon")] + [("=" + m, "soon") for m in models_v]),
             ("nav.images", [("=Nano Banana 3", "soon"), ("=Flux dev", "soon"), ("=Flux schnell", "soon")]),
             ("foot.tools", [("tr.motion.t", "tr-muovi"), ("tr.recast.t", "tr-sostituisci"), ("tr.v2v.t", "tr-modifica"),
-                            ("foot.t2v", "soon"), ("foot.i2v", "soon"), ("mode.avatar", "soon"), ("foot.camera", "soon"), ("foot.upscale", "soon"), ("foot.subs", "soon")]),
+                            ("foot.t2v", "video"), ("foot.i2v", "soon"), ("mode.avatar", "soon"), ("foot.camera", "soon"), ("foot.upscale", "soon"), ("foot.subs", "soon")]),
             ("foot.clips", [("foot.twitch", "@clip"), ("foot.youtube", "@clip"), ("foot.kick", "@clip")]),
             ("foot.brand", [("foot.plans", "plans"), ("srch.projects", "soon"), ("acc.title|u", "account"), ("nav.login|g", "login"), ("foot.logout|u", "logout")]),
             ("foot.legal", [("foot.privacy", "@privacy"), ("foot.terms", "@terms"), ("foot.contact", "@contact")]),

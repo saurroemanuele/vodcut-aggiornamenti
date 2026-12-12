@@ -7,7 +7,7 @@ import { initHome, setHomeActive, paintTab } from './home.js';
 import { initModals, openAuth, openPlans, drawPlans, closeModal, copyLink } from './modals.js';
 import { paintAccount, openPortal, forgetSub } from './account.js';
 import { openEdit, pickCover, removeCover, forgetCover } from './profile.js';
-import { initTr, showTr, hideTr, paintTr, resetTr, trTitle, TOOLS } from './trasforma.js';
+import { initTr, showTr, hideTr, paintTr, resetTr, trTitle, TOOLS, hashOf } from './trasforma.js';
 
 const root = document.documentElement;
 const HOME_TITLE = document.title;
@@ -21,7 +21,7 @@ function setIn() { root.classList.toggle('in', signedIn()); }
 setIn();
 
 // ------------------------------------------------------------ viste
-// #account = il tuo profilo; #trasforma = i tre strumenti; #muovi, #sostituisci, #modifica = uno strumento
+// #account = il tuo profilo; #video = Crea video; #trasforma, #muovi, #sostituisci, #modifica = gli strumenti di Trasforma
 let view = '', tool = '';
 function route() {
   const h = location.hash;
@@ -32,7 +32,8 @@ function route() {
     return;
   }
   const k = h.slice(1);
-  if (h === '#trasforma' || TOOLS[k]) { show('trasforma', TOOLS[k] ? k : ''); return; }
+  if (h === '#video') { show('trasforma', 'crea'); return; }
+  if (h === '#trasforma' || TOOLS[k]) { show('trasforma', TOOLS[k] ? k : 'muovi'); return; }
   show(h === '#account' ? 'account' : 'home');
 }
 function show(v, tl) {
@@ -57,7 +58,7 @@ function show(v, tl) {
   }
 }
 function goView(v, tl) {
-  const want = v === 'account' ? '#account' : v === 'trasforma' ? '#' + (tl || 'trasforma') : '';
+  const want = v === 'account' ? '#account' : v === 'trasforma' ? hashOf(tl) : '';
   if (location.hash !== want) history.pushState(null, '', location.pathname + location.search + want);
   show(v, tl);
 }
@@ -66,7 +67,8 @@ function goView(v, tl) {
 function act(a, elx, ev) {
   switch (a) {
     case 'home': goView('home'); break;
-    case 'trasforma': closeModal(); goView('trasforma'); break;
+    case 'video': closeModal(); goView('trasforma', 'crea'); break;
+    case 'trasforma': closeModal(); goView('trasforma', 'muovi'); break;
     case 'tr-muovi': case 'tr-sostituisci': case 'tr-modifica': closeModal(); goView('trasforma', a.slice(3)); break;
     case 'account': closeModal(); goView('account'); break;
     case 'plans': closePop(); openPlans(); break;
