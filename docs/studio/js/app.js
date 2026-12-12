@@ -8,6 +8,7 @@ import { initModals, openAuth, openPlans, drawPlans, closeModal, copyLink } from
 import { paintAccount, openPortal, forgetSub } from './account.js';
 import { openEdit, pickCover, removeCover, forgetCover } from './profile.js';
 import { initTr, showTr, hideTr, paintTr, resetTr, trTitle, TOOLS, hashOf } from './trasforma.js';
+import { initClip, showClip, hideClip, paintClip, resetClip, clipTitle } from './clip.js';
 
 const root = document.documentElement;
 const HOME_TITLE = document.title;
@@ -21,7 +22,7 @@ function setIn() { root.classList.toggle('in', signedIn()); }
 setIn();
 
 // ------------------------------------------------------------ viste
-// #account = il tuo profilo; #video = Crea video; #trasforma, #muovi, #sostituisci, #modifica = gli strumenti di Trasforma
+// #account = il tuo profilo; #video = Crea video; #trasforma, #muovi, #sostituisci, #modifica = gli strumenti di Trasforma; #clip = Clip dai tuoi video
 let view = '', tool = '';
 function route() {
   const h = location.hash;
@@ -33,6 +34,7 @@ function route() {
   }
   const k = h.slice(1);
   if (h === '#video') { show('trasforma', 'crea'); return; }
+  if (h === '#clip') { show('clip'); return; }
   if (h === '#trasforma' || TOOLS[k]) { show('trasforma', TOOLS[k] ? k : 'muovi'); return; }
   show(h === '#account' ? 'account' : 'home');
 }
@@ -43,13 +45,14 @@ function show(v, tl) {
   view = v;
   tool = nt;
   $$('.view').forEach((x) => { x.hidden = x.dataset.view !== v; });
-  setNav(v === 'home' ? 'home' : v === 'trasforma' ? 'video' : '');
+  setNav(v === 'home' ? 'home' : v === 'trasforma' ? 'video' : v === 'clip' ? 'clip' : '');
   setHomeView(v === 'home');
   setHomeActive(v === 'home');
   closeMenus();
   closePop();
   if (v === 'trasforma') showTr(tool); else hideTr();
-  document.title = v === 'account' ? t('pop.profile') + ' · NoonFrame' : v === 'trasforma' ? trTitle() + ' · NoonFrame' : HOME_TITLE;
+  if (v === 'clip') showClip(); else hideClip();
+  document.title = v === 'account' ? t('pop.profile') + ' · NoonFrame' : v === 'trasforma' ? trTitle() + ' · NoonFrame' : v === 'clip' ? clipTitle() + ' · NoonFrame' : HOME_TITLE;
   if (v === 'account') { forgetSub(); paintAccount(); }
   if (!first) {
     scrollTo({ top: 0 });
@@ -58,7 +61,7 @@ function show(v, tl) {
   }
 }
 function goView(v, tl) {
-  const want = v === 'account' ? '#account' : v === 'trasforma' ? hashOf(tl) : '';
+  const want = v === 'account' ? '#account' : v === 'trasforma' ? hashOf(tl) : v === 'clip' ? '#clip' : '';
   if (location.hash !== want) history.pushState(null, '', location.pathname + location.search + want);
   show(v, tl);
 }
@@ -69,6 +72,7 @@ function act(a, elx, ev) {
     case 'home': goView('home'); break;
     case 'video': closeModal(); goView('trasforma', 'crea'); break;
     case 'trasforma': closeModal(); goView('trasforma', 'muovi'); break;
+    case 'clip': closeModal(); goView('clip'); break;
     case 'tr-muovi': case 'tr-sostituisci': case 'tr-modifica': closeModal(); goView('trasforma', a.slice(3)); break;
     case 'account': closeModal(); goView('account'); break;
     case 'plans': closePop(); openPlans(); break;
@@ -118,6 +122,7 @@ function paint() {
   paintTab();
   paintAccount();
   paintTr();
+  paintClip();
   drawPlans();
 }
 on('data', () => {
@@ -138,6 +143,7 @@ on('session', () => {
   forgetCover();
   forgetProfile();
   resetTr();
+  resetClip();
   syncUser();
   paint();
   refresh();
@@ -148,6 +154,7 @@ initNav(act);
 initHome();
 initModals();
 initTr((tl) => goView('trasforma', tl));
+initClip();
 addEventListener('popstate', route);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshIfMissing(); });
 addEventListener('online', refreshIfMissing);

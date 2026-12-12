@@ -175,6 +175,19 @@ export async function fn(name, body, opts) {
   return j;
 }
 
+// ---- statistiche anonime del percorso (le stesse della pagina clip): niente cookie, niente dati personali.
+// Chi chiede di non essere tracciato (Global Privacy Control, Do Not Track) non viene contato.
+export function hit(k, d) {
+  if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  try {
+    const q = new URLSearchParams(location.search);
+    const body = JSON.stringify({ k, d: d || '', p: location.pathname, l: CFG.lang || 'it', r: document.referrer,
+      us: q.get('utm_source'), um: q.get('utm_medium'), uc: q.get('utm_campaign'), w: innerWidth });
+    const url = SB + '/functions/v1/site-hit';
+    if (!(navigator.sendBeacon && navigator.sendBeacon(url, body))) fetch(url, { method: 'POST', body, keepalive: true, mode: 'no-cors' }).catch(() => {});
+  } catch (e) { /* le statistiche non devono mai rompere la pagina */ }
+}
+
 // accesso o uscita da un'altra scheda: la pagina si aggiorna da sola
 addEventListener('storage', (e) => {
   if (e.key !== SESS && e.key !== null) return;

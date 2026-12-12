@@ -95,7 +95,8 @@ IC = {
     "video": "M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5zM10 9.2v5.6l4.8-2.8z",
     "images": "M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5zM4.5 16l4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5M15.5 9.2a.9.9 0 1 0 0-.01",
     "audio": "M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4",
-    "clip": "M12 13.6a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2zM8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 18.6a9.3 9.3 0 0 1 0-13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2",
+    "clip": "M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12",
+    "live": "M12 13.6a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2zM8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 18.6a9.3 9.3 0 0 1 0-13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2",
     "studio": "M4 6.5h16M4 12h9M4 17.5h12M16.5 10v4M19.5 15.5v4",
     "mcp": "M9 3.5v4.5M15 3.5v4.5M6.5 8h11v3.2a5.5 5.5 0 0 1-11 0zM12 16.7V21",
     "avatar": "M12 12.2a3.7 3.7 0 1 0 0-7.4 3.7 3.7 0 0 0 0 7.4zM4.8 19.6a7.2 7.2 0 0 1 14.4 0",
@@ -129,7 +130,6 @@ class Page:
         self.used: set[str] = set()
         it = lang == "it"
         self.links = {
-            "clip": "/clip.html" if it else "/en/clip.html",
             "agents": "/agenti.html" if it else "/en/agents.html",
             "connect": "/collega.html",
             "privacy": "/privacy.html" if it else "/en/privacy.html",
@@ -159,7 +159,7 @@ class Page:
 
     # ---- azioni: data-act fa partire una funzione dello script, href porta a una pagina vera
     def act(self, a: str) -> str:
-        if a.startswith("tr-") or a in ("trasforma", "video"):
+        if a.startswith("tr-") or a in ("trasforma", "video", "clip"):
             return f'href="#{a[3:] if a.startswith("tr-") else a}" data-act="{a}"'
         if a.startswith("@"):
             href = self.links[a[1:]]
@@ -173,7 +173,7 @@ class Page:
         for i, k in NAV:
             menu = "" if i == "home" else f' data-menu="{i}"'
             if i == "clip":
-                out.append(f'<a class="ni" data-nav="{i}"{menu} {self.act("@clip")}>{self.t(k)}</a>')
+                out.append(f'<a class="ni" data-nav="{i}"{menu} {self.act("clip")}>{self.t(k)}</a>')
             elif i == "home":
                 out.append(f'<a class="ni" data-nav="home" href="#" data-act="home">{self.t(k)}</a>')
             else:
@@ -186,7 +186,7 @@ class Page:
         for i, k in NAV:
             ic = svg(IC[i], 21, 1.6)
             if i == "clip":
-                out.append(f'<a class="nb" data-nav="{i}" {self.act("@clip")} aria-label="{self.t("foot.clips")}">{ic}</a>')
+                out.append(f'<a class="nb" data-nav="{i}" {self.act("clip")} aria-label="{self.t(k)}">{ic}</a>')
             elif i == "mcp":
                 out.append(f'<a class="nb" data-nav="{i}" {self.act("@agents")} aria-label="{self.t(k)}">{ic}</a>')
             else:
@@ -213,7 +213,7 @@ class Page:
                 ("menu.create", [("au.tts", "audio"), ("au.clone", "audio"), ("au.music", "audio"), ("au.sfx", "audio")]),
                 ("menu.transform", [("au.dub", "text"), ("au.change", "audio")])]),
             "clip": (500, [], [
-                ("menu.from", [("clip.link", "clip", None, "@clip"), ("clip.file", "upscale"), ("clip.live", "clip")]),
+                ("menu.from", [("clip.link", "clip", None, "clip"), ("clip.file", "upscale"), ("clip.live", "live")]),
                 ("menu.boost", [("clip.hook", "text"), ("clip.broll", "images"), ("clip.dub", "audio")])]),
             "studio": (520, [], [("menu.editor", [("st.open", "studio"), ("st.new", "projects")])]),
             "mcp": (520, [], [
@@ -253,7 +253,7 @@ class Page:
     # ------------------------------------------------------------ ricerca (indice nella pagina, niente server)
     def search_index(self) -> str:
         items = [
-            ("nav.video", "srch.tool", "video"), ("nav.images", "srch.tool", "soon"), ("nav.audio", "srch.tool", "soon"), ("=Clipping", "srch.tool", "@clip"),
+            ("nav.video", "srch.tool", "video"), ("nav.images", "srch.tool", "soon"), ("nav.audio", "srch.tool", "soon"), ("=Clipping", "srch.tool", "clip"),
             ("=HappyWan", "srch.vmodel", "video"), ("=Seedance 2.5", "srch.vmodel", "soon"), ("=Veo 3.1", "srch.vmodel", "soon"),
             ("=Kling 3.0", "srch.vmodel", "soon"), ("=Nano Banana 3", "srch.imodel", "soon"), ("=Flux dev", "srch.imodel", "soon"),
             ("tr.motion.t", "srch.tool", "tr-muovi"), ("tr.recast.t", "srch.tool", "tr-sostituisci"), ("tr.v2v.t", "srch.tool", "tr-modifica"),
@@ -315,7 +315,7 @@ class Page:
         T = [
             ("=Seedance 2.5", "tile.seedance", "=4K", "seedance.svg", 20, "soon", "b4k"),
             ("=HappyWan", "tile.happywan", "", "wan.png", 22, "video", ""),
-            ("=Clipping", "tile.clipping", "tile.clipping.badge", "clipping.svg", 22, "@clip", ""),
+            ("=Clipping", "tile.clipping", "tile.clipping.badge", "clipping.svg", 22, "clip", ""),
             ("tile.editor.t", "tile.editor", "", "mark.svg", 24, "soon", ""),
             ("=Nano Banana 3", "tile.nano", "tile.nano.badge", "nanobanana-mono.svg", 22, "soon", ""),
             ("=MCP", "tile.mcp", "=Claude · ChatGPT", "mcp.svg", 20, "@agents", ""),
@@ -352,7 +352,7 @@ class Page:
             ("nav.images", [("=Nano Banana 3", "soon"), ("=Flux dev", "soon"), ("=Flux schnell", "soon")]),
             ("foot.tools", [("tr.motion.t", "tr-muovi"), ("tr.recast.t", "tr-sostituisci"), ("tr.v2v.t", "tr-modifica"),
                             ("foot.t2v", "video"), ("foot.i2v", "soon"), ("mode.avatar", "soon"), ("foot.camera", "soon"), ("foot.upscale", "soon"), ("foot.subs", "soon")]),
-            ("foot.clips", [("foot.twitch", "@clip"), ("foot.youtube", "@clip"), ("foot.kick", "@clip")]),
+            ("foot.clips", [("foot.twitch", "clip"), ("foot.youtube", "clip"), ("foot.kick", "clip")]),
             ("foot.brand", [("foot.plans", "plans"), ("srch.projects", "soon"), ("acc.title|u", "account"), ("nav.login|g", "login"), ("foot.logout|u", "logout")]),
             ("foot.legal", [("foot.privacy", "@privacy"), ("foot.terms", "@terms"), ("foot.contact", "@contact")]),
         ]
@@ -469,7 +469,7 @@ def check_js(T: dict) -> set:
         for s in re.findall(r"""(?:textContent|innerText|placeholder|title)\s*=\s*['"]([^'"]{3,})['"]""", src):
             if re.search(r"[A-Za-zÀ-ÿ]{3,}", s):
                 ERR.append(f"{f.name}: testo scritto a mano «{s}» (usa t())")
-        used.update(re.findall(r"""['"]((?:tab|acc|pay|auth|offer|promo|js|nav|foot|tr)\.[\w.]+)['"]""", src))
+        used.update(re.findall(r"""['"]((?:tab|acc|pay|auth|offer|promo|js|nav|foot|tr|cl)\.[\w.]+)['"]""", src))
     return used
 
 
