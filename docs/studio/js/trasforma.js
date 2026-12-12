@@ -1,0 +1,1048 @@
+// NoonFrame Studio · Trasforma: Muovi come nel video, Sostituisci persone, Modifica il video.
+// Flusso: carichi i file (link firmato dal server, solo nel nostro storage) → il nostro server li pulisce e li controlla →
+// preventivo del server → due caselle da spuntare → parte. Lavori in corso e video pronti stanno nella colonna dei risultati,
+// anche dopo una ricarica della pagina. Il prezzo mostrato è sempre quello del server.
+import { t, $, $$, el, nfmt, dfmt, toast, svg, ICON, CFG } from './core.js';
+import { signedIn } from './session.js';
+import { D, refresh, upPlan } from './data.js';
+import { openModal, closeModal, openAuth, openPlans } from './modals.js';
+import * as G from './gen.js';
+
+export const TOOLS = {
+  muovi: { mode: 'motion', k: 'motion', models: ['kling-mc-3', 'kling-mc-26'] },
+  sostituisci: { mode: 'recast', k: 'recast', models: ['recast'] },
+  modifica: { mode: 'v2v', k: 'v2v', models: ['kling-o1-edit', 'grok-edit'] },
+};
+const IDS = Object.keys(TOOLS);
+const ALL_MODELS = IDS.flatMap((x) => TOOLS[x].models);
+const toolOf = (modelId) => IDS.find((x) => TOOLS[x].models.includes(modelId)) || '';
+const TICON = {
+  muovi: 'M14.5 5.2a1.7 1.7 0 1 0 0-.01M9 21l2.6-5.4 2.9 2.4V21M7.5 12.5 10.5 9h3.7l2.3 3.4 2.5.8M11.6 15.6 10.5 9',
+  sostituisci: 'M8.5 10a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6zM3.5 18.5a5 5 0 0 1 10 0M15 6.5h5.5M18 4l2.5 2.5L18 9M20.5 15H15M17.5 12.5 15 15l2.5 2.5',
+  modifica: 'M4.5 19.5l10-10M13 5.5v-2M18.5 11h2M17 7l1.5-1.5M15.5 13.5l1.4 1.4M9.5 4.5l1.4 1.4',
+};
+const UP_IC = 'M12 15.5V4.5M7.5 9 12 4.5 16.5 9M5 15v3.5h14V15';
+const DL_IC = 'M12 4.5v11M7.5 11l4.5 4.5 4.5-4.5M5 19.5h14';
+const ic = (d, size) => el('span', { class: 'pi-ic', html: svg(d, size || 18) });
+const RESERVED = new Set(['input', 'prompt', 'fal', 'label']);
+
+let GO = () => {};   // navigazione: la decide app.js
+// un solo gestore per la vista: clic sui comandi (data-tr) e file trascinati sui riquadri di caricamento
+export function initTr(go) {
+  GO = go;
+  const box = $('#trw');
+  if (!box) return;
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tr]');
+    if (!b || b.disabled || !box.contains(b)) return;
+    e.preventDefault();
+    trAct(b.dataset.tr, b);
+  });
+  box.addEventListener('dragover', (e) => { const z = e.target.closest('[data-slot]'); if (!z) return; e.preventDefault(); z.classList.add('over'); });
+  box.addEventListener('dragleave', (e) => { const z = e.target.closest('[data-slot]'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('over'); });
+  box.addEventListener('drop', (e) => {
+    const z = e.target.closest('[data-slot]');
+    if (!z) return;
+    e.preventDefault();
+    z.classList.remove('over');
+    const fl = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+    if (fl.length) addFiles(z.dataset.slot, fl);
+  });
+}
+
+// ------------------------------------------------------------ stato
+const V = {
+  models: null, mFor: '', mErr: null, mBusy: false,
+  q: null, qFor: '', qErr: null, qBusy: false, qSeq: 0, qT: 0,
+  busy: false, goErr: null, open: [], failed: [], assets: [], more: false, lib: 'idle', libFor: '', pollT: 0, restored: {},
+};
+const F = {};   // un modulo per strumento: modello, parametri, testo, file, caselle
+let cur = null; // strumento aperto ('' = panoramica, null = vista chiusa)
+let built = '';
+let UID = 0;
+
+function form(id) {
+  if (!F[id]) F[id] = { model: '', params: {}, prompt: '', video: null, image: null, refs: [], dec: { rights: false, faces: false } };
+  return F[id];
+}
+
+// ------------------------------------------------------------ memoria: modulo (sessione) e lavori partiti (24 ore, per "Riprova")
+const SS = 'nf.tr.form', LJ = 'nf.tr.jobs', HID = 'nf.tr.hide';
+const store = {
+  get(s, k) { try { return JSON.parse(s.getItem(k) || 'null'); } catch (e) { return null; } },
+  set(s, k, v) { try { s.setItem(k, JSON.stringify(v)); } catch (e) { /* modalità privata: pazienza */ } },
+};
+function saveForms() {
+  const out = {};
+  for (const id of IDS) {
+    const f = F[id];
+    if (!f) continue;
+    const rid = (s) => (s && s.status === 'ready' && s.id ? s.id : null);
+    out[id] = { model: f.model, params: f.params, prompt: f.prompt, video: rid(f.video), image: rid(f.image), refs: f.refs.map(rid).filter(Boolean) };
+  }
+  store.set(sessionStorage, SS, { u: D.user ? D.user.id : '', f: out });
+}
+function jobsRec() {
+  const r = store.get(localStorage, LJ);
+  const ok = r && typeof r === 'object' && !Array.isArray(r) ? r : {};
+  const now = Date.now();
+  for (const k of Object.keys(ok)) if (!ok[k] || now - Number(ok[k].at || 0) > 24 * 3600e3) delete ok[k];
+  return ok;
+}
+function hidden() { const h = store.get(localStorage, HID); return Array.isArray(h) ? h.slice(-50) : []; }
+
+// ------------------------------------------------------------ vista
+export function showTr(tool) {
+  cur = TOOLS[tool] ? tool : '';
+  built = '';
+  paintTr();
+}
+export function hideTr() { cur = null; built = ''; clearTimeout(V.pollT); V.pollT = 0; }
+export function trTitle() { return cur ? t('tr.' + TOOLS[cur].k + '.t') : t('tr.title'); }
+
+// accesso o uscita: si riparte da zero (niente file o lavori di un altro account)
+export function resetTr() {
+  for (const id of IDS) if (F[id]) { slotsOf(F[id]).forEach(dropSlot); delete F[id]; }
+  Object.assign(V, { models: null, mFor: '', mErr: null, q: null, qFor: '', qErr: null, open: [], failed: [], assets: [], more: false, lib: 'idle', libFor: '', restored: {} });
+  G.forgetModels();
+  built = '';
+}
+
+export function paintTr() {
+  const box = $('#trw');
+  if (!box || cur === null || box.closest('.view').hidden) return;
+  const key = cur + '|' + (D.user ? D.user.id : '');
+  if (built !== key) { built = key; build(box); load(); }
+  update();
+}
+
+function load() {
+  const who = D.user ? D.user.id : '';
+  if ((!V.models || V.mFor !== who) && !V.mBusy) {
+    V.mBusy = true;
+    G.models().then((list) => { V.models = list; V.mFor = who; V.mErr = null; })
+      .catch((e) => { V.mErr = e; })
+      .finally(() => { V.mBusy = false; if (cur && D.user) restoreForm(cur); update(); requote(); });
+  } else if (cur && D.user) restoreForm(cur);
+  if (D.user && (V.libFor !== who || V.lib === 'err')) loadLib(true);
+  else if (D.user) loadJobs();
+}
+
+// ------------------------------------------------------------ modelli e regole del modello scelto
+const mById = (id) => (V.models || []).find((m) => m.id === id) || null;
+function toolModels(tool) { return TOOLS[tool].models.map(mById).filter((m) => m && m.modes && m.modes.includes(TOOLS[tool].mode)); }
+function model(tool = cur) {
+  const ms = toolModels(tool);
+  const f = form(tool);
+  return ms.find((m) => m.id === f.model) || ms[0] || null;
+}
+function spec(tool = cur) { const m = model(tool); return (m && m.params && m.params[TOOLS[tool].mode]) || {}; }
+const inSpec = (tool = cur) => spec(tool).input || {};
+function maxSec(v, params) {
+  if (!v) return 0;
+  const by = v.max_s_by;
+  if (by && by.values && params[by.param] != null && by.values[params[by.param]] != null) return Number(by.values[params[by.param]]);
+  return Number(v.max_s || 0);
+}
+// limiti del video sommati su tutti i modelli dello strumento (per dire subito "troppo lungo" prima di caricare)
+function looseLimits(tool) {
+  let min = Infinity, max = 0;
+  for (const m of toolModels(tool)) {
+    const v = ((m.params || {})[TOOLS[tool].mode] || {}).input?.video;
+    if (!v) continue;
+    min = Math.min(min, Number(v.min_s || 0));
+    max = Math.max(max, Number(v.max_s || 0), ...Object.values((v.max_s_by && v.max_s_by.values) || {}).map(Number));
+  }
+  return { min: Number.isFinite(min) ? min : 0, max: max || 60 };
+}
+// parametri del modello: scelte (values) e interruttori (default vero/falso)
+function paramList(tool = cur) {
+  const sp = spec(tool), out = [];
+  for (const [k, s] of Object.entries(sp)) {
+    if (RESERVED.has(k) || !s || typeof s !== 'object') continue;
+    if (Array.isArray(s.values)) out.push({ k, values: s.values, def: s.default });
+    else if (typeof s.default === 'boolean') out.push({ k, bool: true, def: s.default });
+  }
+  return out;
+}
+function params(tool = cur) {
+  const f = form(tool), out = {};
+  for (const p of paramList(tool)) {
+    const v = f.params[p.k];
+    out[p.k] = p.bool ? (typeof v === 'boolean' ? v : p.def) : (p.values.includes(v) ? v : p.def);
+  }
+  return out;
+}
+// credito al secondo per un video senza stacchi (Recast conta anche i secondi delle inquadrature)
+function perSec(m) {
+  const r = (m && m.rates) || {};
+  return (Number(r.out_s) || 0) + (Number(r.billed_s) || 0) + (Number(r.in_s) || 0);
+}
+const refsSpec = (tool = cur) => inSpec(tool).refs || null;
+const refsMax = (tool = cur) => Number((refsSpec(tool) || {}).max || 0);
+
+// stato dello strumento per chi guarda: ospite, in arrivo, piano, in pausa
+function gate(tool) {
+  if (!D.user) return { kind: 'guest' };
+  if (V.mErr && !V.models) return { kind: 'err' };
+  if (!V.models) return { kind: 'wait' };
+  const ms = tool ? toolModels(tool) : ALL_MODELS.map(mById).filter(Boolean);
+  if (!ms.length || ms.every((m) => m.soon)) return { kind: 'soon' };
+  const m = tool ? model(tool) : ms[0];
+  if (m && m.locked) return { kind: 'locked', plan: m.minPlan || 'starter' };
+  if (tool && m && !m.ready) return { kind: 'paused' };
+  return { kind: 'ok' };
+}
+
+// ------------------------------------------------------------ costruzione della pagina
+function build(box) {
+  if (!cur) {
+    box.replaceChildren(
+      el('button', { class: 'prof-back', type: 'button', 'data-act': 'home' }, ic(ICON.back, 16), t('prof.back')),
+      el('header', { class: 'tr-h' }, el('h1', { class: 'acc-h1' }, t('tr.title')), el('p', { class: 'tr-sub' }, t('tr.sub'))),
+      el('div', { class: 'tr-ban', id: 'tr-ban', hidden: true }),
+      el('div', { class: 'tr-cards' }, ...IDS.map(card)),
+      el('section', { class: 'tr-side tr-all', 'aria-labelledby': 'tr-res-h' },
+        el('h2', { class: 'tr-h2', id: 'tr-res-h' }, t('tr.res')), el('div', { class: 'tr-list', id: 'tr-list' })));
+    return;
+  }
+  const T = TOOLS[cur], k = T.k, f = form(cur);
+  const fileIn = el('input', { type: 'file', id: 'tr-file', hidden: true, tabindex: '-1' });
+  fileIn.addEventListener('change', () => { const n = fileIn.dataset.for; const fl = Array.from(fileIn.files || []); fileIn.value = ''; if (n && fl.length) addFiles(n, fl); });
+  const ta = el('textarea', { id: 'tr-p', class: 'tr-ta', rows: '3', placeholder: t('tr.ph.' + k), spellcheck: 'true' });
+  ta.value = f.prompt || '';
+  ta.addEventListener('input', () => { form(cur).prompt = ta.value; paintCount(); paintGo(); saveSoon(); });
+  box.replaceChildren(
+    el('button', { class: 'prof-back', type: 'button', 'data-act': 'trasforma' }, ic(ICON.back, 16), t('tr.back')),
+    el('header', { class: 'tr-h' },
+      el('span', { class: 'tr-new' }, t('tr.new')),
+      el('h1', { class: 'acc-h1' }, t('tr.' + k + '.t')),
+      el('p', { class: 'tr-sub' }, t('tr.' + k + '.s'))),
+    el('div', { class: 'tr-ban', id: 'tr-ban', hidden: true }),
+    el('div', { class: 'tr-grid' },
+      el('div', { class: 'tr-form', id: 'tr-form' },
+        fileIn,
+        step('video', t('tr.slot.' + k + '.video')),
+        k === 'motion' ? step('image', t('tr.slot.motion.image')) : null,
+        k !== 'motion' ? step('refs', t('tr.slot.' + k + '.refs')) : null,
+        el('div', { class: 'tr-opts', id: 'tr-opts' }),
+        el('div', { class: 'tr-step tr-pstep' },
+          el('label', { class: 'tr-lab', for: 'tr-p' }, el('span', { id: 'tr-plab' }), el('span', { class: 'tr-cnt', id: 'tr-cnt' })),
+          ta),
+        el('p', { class: 'tr-note', id: 'tr-note', hidden: true }),
+        el('div', { class: 'tr-dec', id: 'tr-dec' }, chk('rights'), chk('faces')),
+        el('div', { class: 'tr-gobar' },
+          el('button', { class: 'tr-go', id: 'tr-go', type: 'button' }),
+          el('p', { class: 'tr-gos', id: 'tr-gos' }),
+          el('p', { class: 'tr-goe', id: 'tr-goe', role: 'alert' }))),
+      el('section', { class: 'tr-side', 'aria-labelledby': 'tr-res-h' },
+        el('h2', { class: 'tr-h2', id: 'tr-res-h', tabindex: '-1' }, t('tr.res')), el('div', { class: 'tr-list', id: 'tr-list' }))));
+  $('#tr-go', box).addEventListener('click', go);
+}
+
+function card(id) {
+  const k = TOOLS[id].k;
+  return el('a', { class: 'tr-card tr-c-' + id, href: '#' + id, 'data-act': 'tr-' + id },
+    el('span', { class: 'tr-ci', html: svg(TICON[id], 26, 1.7) }),
+    el('span', { class: 'tr-new' }, t('tr.new')),
+    el('span', { class: 'tr-ct' }, t('tr.' + k + '.t')),
+    el('span', { class: 'tr-cs' }, t('tr.' + k + '.s')),
+    el('span', { class: 'tr-cf' }, el('span', { class: 'tr-cp', 'data-price': id }), el('span', { class: 'tr-cgo' }, t('tr.open'), ic(ICON.chevR, 14))));
+}
+
+function step(name, label) {
+  return el('div', { class: 'tr-step', 'data-step': name },
+    el('div', { class: 'tr-lab' }, el('span', null, label)),
+    el('div', { class: 'tr-slot', 'data-slot': name }),
+    el('p', { class: 'tr-hint', 'data-hint': name }));
+}
+
+function chk(name) {
+  const box = el('input', { type: 'checkbox', id: 'tr-d-' + name, class: 'tr-cb' });
+  box.addEventListener('change', () => { form(cur).dec[name] = box.checked; $('#tr-dec').classList.remove('want'); paintGo(); });
+  return el('label', { class: 'tr-chk', 'data-dec': name, for: 'tr-d-' + name }, box, el('span', { class: 'tr-box', html: svg(ICON.check, 13, 3) }), el('span', null, t('tr.dec.' + name)));
+}
+
+// azioni dentro la vista (data-tr): non passano dalle azioni generali della pagina
+function trAct(a, b) {
+  const f = cur ? form(cur) : null;
+  const uid = Number(b.dataset.uid || 0);
+  const find = () => f && slotsOf(f).find((s) => s.uid === uid);
+  switch (a) {
+    case 'pick': pick(b.dataset.for); break;
+    case 'x': { const s = find(); if (s) removeSlot(s); break; }
+    case 'model': if (f) { f.model = b.dataset.id; afterChange(); } break;
+    case 'param': if (f) { f.params[b.dataset.k] = parseVal(b.dataset.v); afterChange(); } break;
+    case 'toggle': if (f) { const p = params(); f.params[b.dataset.k] = !p[b.dataset.k]; afterChange(); } break;
+    case 'login': openAuth('login', '#' + (cur || 'trasforma')); break;
+    case 'plans': openPlans({ tab: 'plans', pick: b.dataset.plan || 'starter' }); break;
+    case 'retry-models': V.mErr = null; load(); update(); break;
+    case 'dl': download(b.dataset.id, b); break;
+    case 'rep': openReport(b.dataset.id); break;
+    case 'del': confirmDel(b.dataset.id); break;
+    case 'cancel': cancelJob(b.dataset.id, b); break;
+    case 'again': restoreJob(b.dataset.id); break;
+    case 'hide': hideFailed(b.dataset.id); break;
+    case 'more': loadLib(false); break;
+    case 'lib-retry': loadLib(true); break;
+    default: break;
+  }
+}
+const parseVal = (v) => (v === 'true' ? true : v === 'false' ? false : /^\d+$/.test(v) ? Number(v) : v);
+function afterChange() { V.q = null; V.qErr = null; paintOpts(); paintSlots(); paintNote(); paintDec(); paintCount(); requote(); paintGo(); saveSoon(); }
+let saveT = 0;
+function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveForms, 400); }
+
+// ------------------------------------------------------------ disegno
+function update() {
+  if (cur === null) return;
+  paintBan();
+  if (!cur) { paintPrices(); paintList(); return; }
+  paintSlots();
+  paintOpts();
+  paintNote();
+  paintDec();
+  paintCount();
+  paintGo();
+  paintList();
+}
+
+function paintBan() {
+  const b = $('#tr-ban');
+  if (!b) return;
+  const g = gate(cur);
+  const btn = (txt, act, extra) => el('button', { class: 'b3 b3-ac', type: 'button', 'data-tr': act, ...(extra || {}) }, txt);
+  let kids = null;
+  if (g.kind === 'guest') kids = [el('span', null, t('tr.guest')), btn(t('nav.login'), 'login')];
+  else if (g.kind === 'err') kids = [el('span', null, t('tr.merr')), el('button', { class: 'b3 b3-dk', type: 'button', 'data-tr': 'retry-models' }, t('pay.retry'))];
+  else if (g.kind === 'soon') kids = [el('span', null, t('tr.soon'))];
+  else if (g.kind === 'locked') kids = [el('span', null, t('tr.locked', { plan: G.planName(g.plan) })), btn(t('tr.locked.cta', { plan: G.planName(g.plan) }), 'plans', { 'data-plan': g.plan })];
+  else if (g.kind === 'paused') kids = [el('span', null, t('tr.e.paused'))];
+  b.hidden = !kids;
+  b.dataset.kind = g.kind;
+  if (kids) b.replaceChildren(...kids);
+}
+
+function paintPrices() {
+  $$('[data-price]').forEach((x) => {
+    const ms = toolModels(x.dataset.price);
+    const n = ms.length ? Math.min(...ms.map(perSec).filter((v) => v > 0)) : 0;
+    x.textContent = Number.isFinite(n) && n > 0 ? t('tr.from', { n: nfmt(n) }) : '';
+  });
+}
+
+// ---- file
+const slotsOf = (f) => [f.video, f.image, ...f.refs].filter(Boolean);
+function slotHint(name) {
+  const k = TOOLS[cur].k;
+  if (name === 'video') {
+    const v = inSpec().video;
+    const lim = v ? { min: Number(v.min_s || 0), max: maxSec(v, params()) } : looseLimits(cur);
+    return t('tr.hint.video', { min: lim.min, max: lim.max });
+  }
+  if (name === 'image') return t('tr.hint.motion.image');
+  return t('tr.hint.' + k + '.refs', { n: refsMax() || 4 });
+}
+function paintSlots() {
+  if (!cur) return;
+  const f = form(cur);
+  for (const z of $$('[data-slot]')) {
+    const name = z.dataset.slot;
+    const stepEl = z.closest('[data-step]');
+    // Modifica con Grok: niente foto di riferimento (il modello usa solo la frase)
+    const off = name === 'refs' && !refsSpec();
+    stepEl.hidden = off;
+    if (off) continue;
+    const h = $(`[data-hint="${name}"]`, stepEl);
+    h.textContent = slotHint(name);
+    if (name === 'refs') paintRefs(z, f.refs);
+    else paintOne(z, name, f[name]);
+  }
+}
+function paintOne(z, name, s) {
+  const sig = s ? s.uid + ':' + s.status : 'empty';
+  if (z.dataset.sig === sig) { if (s) progress(s); return; }
+  z.dataset.sig = sig;
+  if (!s) {
+    const kind = name === 'video' ? 'video' : 'image';
+    z.replaceChildren(el('button', { class: 'tr-drop', type: 'button', 'data-tr': 'pick', 'data-for': name },
+      el('span', { class: 'tr-di', html: svg(UP_IC, 22, 1.8) }),
+      el('span', { class: 'tr-dt' }, t(kind === 'video' ? 'tr.up.video' : 'tr.up.image')),
+      el('span', { class: 'tr-dh' }, t(kind === 'video' ? 'tr.up.vfmt' : 'tr.up.ifmt'))));
+    return;
+  }
+  const media = mediaEl(s);
+  const st = el('span', { class: 'tr-fs', 'aria-live': 'polite' });
+  const kids = [
+    el('div', { class: 'tr-thumb' }, media, s.status === 'check' || s.status === 'up' ? el('span', { class: 'tr-wait' }, el('span', { class: 'spin sm' })) : null),
+    el('div', { class: 'tr-fi' },
+      el('span', { class: 'tr-fn' }, s.name || t(s.kind === 'video' ? 'tr.up.video' : 'tr.up.image')),
+      st,
+      s.status === 'up' ? el('span', { class: 'tr-bar' }, el('i')) : null,
+      s.status === 'bad' ? el('button', { class: 'tr-again', type: 'button', 'data-tr': 'pick', 'data-for': name }, t('tr.up.other')) : null),
+    el('button', { class: 'tr-x', type: 'button', 'data-tr': 'x', 'data-uid': String(s.uid), 'aria-label': t('tr.remove') }, '✕'),
+  ];
+  z.replaceChildren(el('div', { class: 'tr-file', 'data-st': s.status }, ...kids));
+  progress(s);
+}
+function paintRefs(z, refs) {
+  const max = refsMax();
+  const sig = refs.map((s) => s.uid + ':' + s.status).join(',') + '|' + max;
+  if (z.dataset.sig === sig) { refs.forEach(progress); return; }
+  z.dataset.sig = sig;
+  const tiles = refs.map((s) => el('div', { class: 'tr-ref', 'data-st': s.status, 'data-uid': String(s.uid) },
+    mediaEl(s),
+    s.status === 'up' || s.status === 'check' ? el('span', { class: 'tr-wait' }, el('span', { class: 'spin sm' }), el('span', { class: 'tr-pct' })) : null,
+    s.status === 'bad' ? el('span', { class: 'tr-rbad', html: svg(ICON.info, 18, 2) }) : null,
+    el('button', { class: 'tr-x', type: 'button', 'data-tr': 'x', 'data-uid': String(s.uid), 'aria-label': t('tr.remove') }, '✕')));
+  if (refs.length < max) {
+    tiles.push(el('button', { class: 'tr-ref tr-add', type: 'button', 'data-tr': 'pick', 'data-for': 'refs' },
+      el('span', { class: 'tr-di', html: svg(ICON.plus, 20, 2) }), el('span', null, t('tr.up.add'))));
+  }
+  const bad = refs.find((s) => s.status === 'bad');
+  z.replaceChildren(...[el('div', { class: 'tr-refs' }, ...tiles), bad ? el('p', { class: 'tr-err' }, bad.err) : null].filter(Boolean));
+  refs.forEach(progress);
+}
+function mediaEl(s) {
+  if (!s.url) return el('span', { class: 'tr-media tr-blank', html: svg(s.kind === 'video' ? ICON.clip : ICON.image, 22, 1.6) });
+  if (s.kind === 'image') return el('img', { class: 'tr-media', src: s.url, alt: '' });
+  const v = el('video', { class: 'tr-media', src: s.url + (s.url.startsWith('blob:') ? '#t=0.1' : ''), playsinline: true, preload: 'metadata' });
+  v.muted = true;
+  if (s.status === 'ready') v.controls = true;
+  return v;
+}
+// riga di stato e barra senza ridisegnare il riquadro (niente sfarfallio del video)
+function progress(s) {
+  const x = $(`.tr-x[data-uid="${s.uid}"]`);
+  const wrap = x && x.closest('.tr-file, .tr-ref');
+  if (!wrap) return;
+  const pct = Math.round((s.pct || 0) * 100);
+  const line = $('.tr-fs', wrap);
+  if (line) {
+    line.classList.toggle('bad', s.status === 'bad');
+    line.textContent = s.status === 'up' ? t('tr.st.up', { n: pct }) : s.status === 'check' ? t('tr.st.check') : s.status === 'bad' ? s.err : readyLine(s);
+  }
+  const bar = $('.tr-bar i', wrap);
+  if (bar) bar.style.width = pct + '%';
+  const p = $('.tr-pct', wrap);
+  if (p) p.textContent = s.status === 'up' ? pct + '%' : '';
+}
+function readyLine(s) {
+  const m = s.meta || {};
+  const bits = [];
+  if (m.duration) bits.push(t('tr.st.secs', { n: fmtSec(m.duration) }));
+  if (m.shots) bits.push(m.shots === 1 ? t('tr.st.shot1') : t('tr.st.shots', { n: m.shots }));
+  if (!m.duration && m.width && m.height) bits.push(m.width + '×' + m.height);
+  return bits.join(' · ') || t('tr.st.ready');
+}
+const fmtSec = (x) => new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(Math.round(Number(x) * 10) / 10);
+
+// ---- modello e opzioni (si ridisegna tutto: dentro ci sono solo pulsanti)
+function paintOpts() {
+  const box = $('#tr-opts');
+  if (!box) return;
+  const ms = toolModels(cur), m = model(), had = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.key : '';
+  const kids = [];
+  if (ms.length > 1) {
+    kids.push(el('div', { class: 'tr-step' },
+      el('div', { class: 'tr-lab', id: 'tr-ml' }, t('tr.model')),
+      el('div', { class: 'tr-models', role: 'radiogroup', 'aria-labelledby': 'tr-ml' }, ...ms.map((x) => {
+        const on = m && x.id === m.id;
+        return el('button', { class: 'tr-model', type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', 'data-tr': 'model', 'data-id': x.id, 'data-key': 'm:' + x.id },
+          el('span', { class: 'tr-mt' }, el('b', null, x.name), x.tier === 'top' ? el('span', { class: 'tr-tag' }, t('tag.top')) : x.tier === 'veloce' ? el('span', { class: 'tr-tag lo' }, t('tr.cheap')) : null),
+          el('span', { class: 'tr-mh' }, t('tr.m.' + x.id.replace(/-/g, '_'))),
+          perSec(x) ? el('span', { class: 'tr-rate' }, t('tr.perS', { n: nfmt(perSec(x)) })) : null);
+      }))));
+  }
+  const p = params();
+  for (const d of paramList()) {
+    if (d.k === 'orientation') {
+      const v = inSpec().video || {};
+      kids.push(el('div', { class: 'tr-step' },
+        el('div', { class: 'tr-lab', id: 'tr-ol' }, t('tr.p.orientation')),
+        el('div', { class: 'seg tr-seg', role: 'radiogroup', 'aria-labelledby': 'tr-ol' }, ...d.values.map((val) => {
+          const max = v.max_s_by && v.max_s_by.values ? v.max_s_by.values[val] : null;
+          return el('button', { type: 'button', role: 'radio', 'aria-pressed': p.orientation === val ? 'true' : 'false', 'aria-checked': p.orientation === val ? 'true' : 'false',
+            'data-tr': 'param', 'data-k': 'orientation', 'data-v': String(val), 'data-key': 'o:' + val },
+          t('tr.p.orientation.' + val), max ? el('small', null, t('tr.upto', { n: max })) : null);
+        }))));
+    } else if (d.k === 'keep_audio') {
+      kids.push(el('button', { class: 'tr-sw', type: 'button', role: 'switch', 'aria-checked': p.keep_audio ? 'true' : 'false', 'data-tr': 'toggle', 'data-k': 'keep_audio', 'data-key': 'sw:audio' },
+        el('span', { class: 'tr-swt' }, t('tr.p.keep_audio')), el('span', { class: 'tr-swk' }, el('i'))));
+    }
+  }
+  box.replaceChildren(...kids);
+  box.hidden = !kids.length;
+  if (had) { const b = $(`[data-key="${had}"]`, box); b && b.focus(); }
+}
+
+function paintNote() {
+  const n = $('#tr-note');
+  if (!n) return;
+  const k = TOOLS[cur].k, f = form(cur), sp = spec();
+  const lines = [];
+  if (sp.label) lines.push(t('tr.label.note'));
+  if (k === 'v2v' && !refsSpec() && f.refs.length) lines.push(t('tr.norefs'));
+  n.hidden = !lines.length;
+  n.replaceChildren(...lines.map((x) => el('span', null, x)));
+}
+
+// Muovi e Sostituisci riguardano sempre persone; Modifica solo se nel video si vede qualcuno (lo dice il controllo del file)
+function needFaces() {
+  if (V.q && V.qFor === qKey()) return !!V.q.faces;
+  const k = TOOLS[cur].k;
+  if (k !== 'v2v') return true;
+  return usedSlots().some((s) => s.people && s.people !== 'none');
+}
+function paintDec() {
+  const f = form(cur);
+  const r = $('#tr-d-rights'), fc = $('#tr-d-faces');
+  if (!r) return;
+  r.checked = !!f.dec.rights;
+  fc.checked = !!f.dec.faces;
+  $('[data-dec="faces"]').hidden = !needFaces();
+}
+function paintCount() {
+  const ta = $('#tr-p');
+  if (!ta) return;
+  const pr = spec().prompt || {};
+  const max = Number(pr.max || 2000), req = Number(pr.min || 0) > 0;
+  ta.maxLength = max;
+  $('#tr-plab').textContent = t(req ? 'tr.prompt.req' : 'tr.prompt.opt');
+  const n = ta.value.length;
+  $('#tr-cnt').textContent = n > max * 0.8 ? nfmt(n) + '/' + nfmt(max) : '';
+}
+
+// ---- preventivo
+function usedSlots(tool = cur) {
+  const f = form(tool), sp = inSpec(tool), out = [];
+  if (sp.video && f.video) out.push(f.video);
+  if (sp.image && f.image) out.push(f.image);
+  if (sp.refs) out.push(...f.refs.filter((s) => s.status !== 'bad'));
+  return out;
+}
+function inputsBody(tool = cur) {
+  const f = form(tool), sp = inSpec(tool), o = {};
+  if (sp.video && f.video && f.video.status === 'ready') o.video = f.video.id;
+  if (sp.image && f.image && f.image.status === 'ready') o.image = f.image.id;
+  if (sp.refs) o.refs = f.refs.filter((s) => s.status === 'ready').map((s) => s.id);
+  return o;
+}
+// cosa manca prima di poter chiedere il prezzo ('' = niente)
+function missing(tool = cur) {
+  const f = form(tool), sp = inSpec(tool);
+  if (sp.video && (!f.video || f.video.status === 'bad')) return 'video';
+  if (sp.image && (!f.image || f.image.status === 'bad')) return 'image';
+  if (sp.refs) {
+    const ok = f.refs.filter((s) => s.status === 'ready').length;
+    if (ok < Number(sp.refs.min || 0) && !f.refs.some((s) => s.status === 'up' || s.status === 'check')) return 'refs';
+  }
+  if (usedSlots(tool).some((s) => s.status === 'up' || s.status === 'check')) return 'wait';
+  return '';
+}
+const qKey = () => (cur ? JSON.stringify([model() && model().id, params(), inputsBody()]) : '');
+// l'errore dell'ultima partenza resta sotto il pulsante finché non cambiano file, opzioni o frase
+const goKey = () => (cur ? qKey() + '|' + form(cur).prompt.trim() : '');
+function requote() {
+  clearTimeout(V.qT);
+  if (!cur || !D.user || gate(cur).kind !== 'ok' || missing()) { V.qBusy = false; return; }
+  const key = qKey();
+  if (V.q && V.qFor === key && !V.qErr) return;
+  V.qBusy = true;
+  V.qT = setTimeout(async () => {
+    const my = ++V.qSeq, m = model();
+    try {
+      const r = await G.quote({ model: m.id, mode: TOOLS[cur].mode, params: params(), inputs: inputsBody() });
+      if (my !== V.qSeq) return;
+      V.q = r; V.qFor = key; V.qErr = null;
+    } catch (e) {
+      if (my !== V.qSeq) return;
+      V.q = null; V.qFor = key; V.qErr = e;
+      if (e.code === 'input_gone') dropGone();
+    }
+    V.qBusy = false;
+    paintDec();
+    paintGo();
+  }, 250);
+  paintGo();
+}
+// file scaduto o già usato: si toglie e si chiede di caricarlo di nuovo
+function dropGone() {
+  const f = form(cur);
+  slotsOf(f).forEach((s) => { if (s.status === 'ready') { s.status = 'bad'; s.err = G.errMsg({ code: 'input_gone' }); } });
+  paintSlots();
+}
+
+// ---- pulsante con il prezzo
+function goState() {
+  const g = gate(cur);
+  if (g.kind === 'guest') return { txt: t('tr.go.login'), act: () => openAuth('login', '#' + cur) };
+  if (g.kind === 'wait') return { txt: t('tr.go.wait'), off: true };
+  if (g.kind === 'err') return { txt: t('tr.go.paused'), off: true };
+  if (g.kind === 'soon') return { txt: t('tr.go.soon'), off: true };
+  if (g.kind === 'locked') return { txt: t('tr.locked.cta', { plan: G.planName(g.plan) }), act: () => openPlans({ tab: 'plans', pick: g.plan }) };
+  if (g.kind === 'paused') return { txt: t('tr.go.paused'), off: true };
+  const miss = missing();
+  if (miss) return { txt: t('tr.go.need.' + (miss === 'wait' ? 'wait' : TOOLS[cur].k)), off: true };
+  if (V.busy) return { txt: t('tr.go.sending'), off: true, wait: true };
+  const fresh = V.q && V.qFor === qKey();
+  if (V.qErr && V.qFor === qKey()) return { txt: t('tr.go.fix'), off: true, err: G.errMsg(V.qErr) };
+  if (V.qBusy || !fresh) return { txt: t('tr.go.price'), off: true, wait: true };
+  const q = V.q;
+  if (q.soon) return { txt: t('tr.go.soon'), off: true };
+  if (q.locked) return { txt: t('tr.locked.cta', { plan: G.planName(q.minPlan) }), act: () => openPlans({ tab: 'plans', pick: q.minPlan || 'starter' }) };
+  if (!q.ready) return { txt: t('tr.go.paused'), off: true };
+  if (!q.enough) {
+    const up = upPlan();
+    return { txt: t('tr.go.more', { n: nfmt(q.credits - q.balance) }), act: () => openPlans(up ? { tab: 'plans', pick: up.id } : { tab: 'packs' }), more: true };
+  }
+  const pr = spec().prompt || {};
+  if (Number(pr.min || 0) > 0 && form(cur).prompt.trim().length < Math.max(3, Number(pr.min))) return { txt: t('tr.go.prompt'), off: true };
+  return { txt: t('tr.go', { n: nfmt(q.credits) }), act: start, ok: true };
+}
+let goNow = null;
+function paintGo() {
+  const b = $('#tr-go');
+  if (!b || !cur) return;
+  const s = goState();
+  goNow = s;
+  b.textContent = s.txt;
+  b.disabled = !!s.off;
+  b.classList.toggle('wait', !!s.wait);
+  b.classList.toggle('more', !!s.more);
+  b.classList.toggle('ok', !!s.ok);
+  const sub = $('#tr-gos'), q = V.q && V.qFor === qKey() ? V.q : null;
+  const bits = [];
+  if (q && q.seconds) bits.push(t('tr.secs', { n: q.seconds }));
+  const shots = form(cur).video && form(cur).video.meta && form(cur).video.meta.shots;
+  if (q && TOOLS[cur].k === 'recast' && shots) bits.push(shots === 1 ? t('tr.st.shot1') : t('tr.st.shots', { n: shots }));
+  const bal = q ? q.balance : D.acct ? D.acct.balance : null;
+  if (D.user && bal != null) bits.push(t('tr.bal', { n: nfmt(bal) }));
+  sub.textContent = bits.join(' · ');
+  $('#tr-goe').textContent = s.err || (V.goErr && V.goErr.key === goKey() ? V.goErr.msg : '');
+}
+function go() { if (goNow && goNow.act) goNow.act(); }
+
+// ------------------------------------------------------------ caricamento dei file
+function pick(name) {
+  if (!D.user) { openAuth('login', '#' + cur); return; }
+  const g = gate(cur);
+  if (g.kind === 'locked') { openPlans({ tab: 'plans', pick: g.plan }); return; }
+  if (g.kind !== 'ok' && g.kind !== 'paused') { toast(g.kind === 'soon' ? t('tr.soon') : t('js.err')); return; }
+  const inp = $('#tr-file');
+  const kind = name === 'video' ? 'video' : 'image';
+  inp.accept = G.ACCEPT[kind];
+  inp.multiple = name === 'refs';
+  inp.dataset.for = name;
+  inp.click();
+}
+function addFiles(name, list) {
+  if (!D.user) { openAuth('login', '#' + cur); return; }
+  const g = gate(cur);
+  if (g.kind === 'locked') { openPlans({ tab: 'plans', pick: g.plan }); return; }
+  if (g.kind !== 'ok' && g.kind !== 'paused') return;
+  const f = form(cur);
+  if (name === 'refs' && !refsSpec()) return;
+  let files = list;
+  if (name === 'refs') {
+    const room = refsMax() - f.refs.length;
+    if (room <= 0) { toast(t('tr.e.refs_max', { max: refsMax() })); return; }
+    if (files.length > room) toast(t('tr.e.refs_max', { max: refsMax() }));
+    files = files.slice(0, room);
+  } else files = files.slice(0, 1);
+  for (const file of files) upload(cur, name, file);
+}
+function alive(tool, s) { const f = F[tool]; return !!f && slotsOf(f).includes(s); }
+function changed(tool) {
+  if (cur !== tool) return;
+  V.q = V.q && V.qFor === qKey() ? V.q : null;
+  paintSlots(); paintNote(); paintDec(); requote(); paintGo();
+}
+async function upload(tool, name, file) {
+  const f = form(tool);
+  const kind = name === 'video' ? 'video' : 'image';
+  const s = { uid: ++UID, kind, status: 'up', pct: 0, url: '', err: '', meta: null, people: null, name: file.name || '', id: '', ctrl: new AbortController() };
+  if (name === 'refs') f.refs.push(s);
+  else { if (f[name]) dropSlot(f[name]); f[name] = s; }
+  changed(tool);
+  const bad = (msg) => { if (!alive(tool, s)) return; s.status = 'bad'; s.err = msg; changed(tool); };
+  const mime = G.mimeOf(file, kind);
+  if (!mime) return bad(G.errMsg({ code: 'in_type' }));
+  if (file.size > G.MAX[kind]) return bad(t(kind === 'video' ? 'tr.e.big_video' : 'tr.e.big_image'));
+  const pr = await G.probe(file, kind);
+  if (!alive(tool, s)) { if (pr && pr.url) URL.revokeObjectURL(pr.url); return; }
+  if (pr && pr.url) s.url = pr.url;
+  if (kind === 'video' && pr && pr.duration) {
+    const lim = looseLimits(tool);
+    if (pr.duration > lim.max + 0.5) return bad(t('tr.e.video_long', { max: lim.max }));
+    if (lim.min && pr.duration < lim.min - 0.1) return bad(t('tr.e.video_short', { min: lim.min }));
+  }
+  changed(tool);
+  try {
+    const i = await G.upload(file, mime, (p) => { s.pct = p; if (cur === tool) progress(s); }, s.ctrl.signal);
+    if (!alive(tool, s)) return;
+    s.id = i.id; s.status = 'check';
+    changed(tool);
+    const r = await G.waitInput(i.id, s.ctrl.signal);
+    if (!alive(tool, s)) return;
+    if (r.status !== 'ready') return bad(r.status === 'deleted' ? G.errMsg({ code: 'input_gone' }) : G.inputMsg(r));
+    s.status = 'ready'; s.meta = r; s.people = r.people || null;
+    saveForms();
+    changed(tool);
+  } catch (e) {
+    if (e.abort) return;
+    if (e.code === 'plan') { V.models = null; G.forgetModels(); load(); }
+    bad(G.errMsg(e));
+  }
+}
+function dropSlot(s) {
+  try { s.ctrl && s.ctrl.abort(); } catch (e) { /* niente */ }
+  if (s.url && s.url.startsWith('blob:')) URL.revokeObjectURL(s.url);
+}
+function removeSlot(s) {
+  const f = form(cur);
+  dropSlot(s);
+  if (f.video === s) f.video = null;
+  if (f.image === s) f.image = null;
+  f.refs = f.refs.filter((x) => x !== s);
+  saveForms();
+  changed(cur);
+}
+
+// modulo salvato nella sessione (ricarica della pagina, telefono che chiude la scheda): i file pronti tornano al loro posto
+async function restoreForm(tool) {
+  if (V.restored[tool]) return;
+  V.restored[tool] = true;
+  const saved = store.get(sessionStorage, SS);
+  if (!saved || saved.u !== (D.user && D.user.id) || !saved.f || !saved.f[tool]) return;
+  const x = saved.f[tool], f = form(tool);
+  if (typeof x.model === 'string') f.model = x.model;
+  if (x.params && typeof x.params === 'object') f.params = x.params;
+  if (typeof x.prompt === 'string' && !f.prompt) { f.prompt = x.prompt; const ta = $('#tr-p'); if (ta && cur === tool) ta.value = x.prompt; }
+  await putBack(tool, { video: x.video, image: x.image, refs: x.refs });
+}
+// rimette nel modulo i file già caricati (solo quelli ancora pronti); restituisce quanti non ci sono più
+async function putBack(tool, ins) {
+  const f = form(tool);
+  let gone = 0;
+  const one = async (id, kind) => {
+    if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/.test(id)) return null;
+    try {
+      const r = await G.getInput(id);
+      const i = r.input || {};
+      if (i.status !== 'ready' || i.kind !== kind) { gone++; return null; }
+      return { uid: ++UID, kind, status: 'ready', pct: 1, url: i.url || '', err: '', meta: i, people: i.people || null, name: '', id: i.id, ctrl: null };
+    } catch (e) { gone++; return null; }
+  };
+  if (ins.video && !f.video) f.video = await one(ins.video, 'video');
+  if (ins.image && !f.image) f.image = await one(ins.image, 'image');
+  if (Array.isArray(ins.refs)) for (const id of ins.refs.slice(0, 4)) { if (f.refs.some((s) => s.id === id)) continue; const s = await one(id, 'image'); if (s) f.refs.push(s); }
+  changed(tool);
+  if (cur === tool) { paintOpts(); paintCount(); }
+  return gone;
+}
+
+// ------------------------------------------------------------ partenza
+async function start() {
+  const f = form(cur), tool = cur, m = model(), q = V.q;
+  if (!f.dec.rights || (needFaces() && !f.dec.faces)) {
+    const d = $('#tr-dec');
+    d.classList.remove('want'); void d.offsetWidth; d.classList.add('want');
+    // sul telefono le caselle possono stare sotto la barra del pulsante
+    const r = d.getBoundingClientRect(), bar = $('.tr-gobar').getBoundingClientRect();
+    if (r.bottom > bar.top - 8 || r.top < 70) d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast(t('tr.dec.need'));
+    return;
+  }
+  V.busy = true;
+  V.goErr = null;
+  paintGo();
+  const key = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2, 10);
+  const body = { model: m.id, mode: TOOLS[tool].mode, params: params(tool), inputs: inputsBody(tool), prompt: f.prompt.trim(), credits: q.credits,
+    declare: { rights: true, faces: !!(needFaces() && f.dec.faces) }, key };
+  const run = async () => {
+    try {
+      const r = await G.start(body);
+      started(tool, r.job, body);
+    } catch (e) {
+      const d = e.data || {};
+      if (e.code === 'consent' && Array.isArray(d.missing) && d.missing.length) {
+        V.busy = false; paintGo();
+        if (await askConsent(d.missing)) { V.busy = true; paintGo(); return run(); }
+        return;
+      }
+      if (e.code === 'price_changed' && d.credits) { V.q = { ...V.q, credits: Number(d.credits), enough: V.q.balance >= Number(d.credits) }; toast(G.errMsg(e)); return; }
+      if (e.code === 'credits') { V.q = null; requote(); const up = upPlan(); openPlans(up ? { tab: 'plans', pick: up.id } : { tab: 'packs' }); return; }
+      if (e.code === 'plan') { openPlans({ tab: 'plans', pick: d.minPlan || 'starter' }); return; }
+      if (e.code === 'input_gone') { dropGone(); toast(G.errMsg(e)); return; }
+      if (e.code === 'declare_faces') { V.q = V.q ? { ...V.q, faces: true } : V.q; paintDec(); }
+      V.goErr = { key: goKey(), msg: G.errMsg(e) };
+    }
+  };
+  try { await run(); } finally { V.busy = false; if (cur === tool) paintGo(); }
+}
+function started(tool, job, body) {
+  // i file adesso sono del lavoro: il modulo si svuota (il testo resta), le caselle si rispuntano a ogni video
+  const rec = jobsRec();
+  rec[job.id] = { tool, model: body.model, params: body.params, prompt: body.prompt, inputs: body.inputs, at: Date.now() };
+  store.set(localStorage, LJ, rec);
+  const f = form(tool);
+  slotsOf(f).forEach(dropSlot);
+  f.video = null; f.image = null; f.refs = []; f.dec = { rights: false, faces: false };
+  V.q = null;
+  saveForms();
+  V.open = [job, ...V.open.filter((j) => j.id !== job.id)];
+  toast(t('tr.started'));
+  refresh();
+  if (cur === tool) { paintSlots(); paintNote(); paintDec(); paintGo(); paintList(); }
+  poll();
+  const side = $('.tr-side');
+  if (side && !matchMedia('(min-width: 1000px)').matches) side.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // il pulsante si è spento durante l'invio: il fuoco va sui risultati, dove compare il lavoro
+  const h = $('#tr-res-h');
+  if (h && (!document.activeElement || document.activeElement === document.body)) h.focus({ preventScroll: true });
+}
+
+// avvisi da confermare una volta (regole su video, persone e contenuti AI): si registrano in ai_consents
+function askConsent(missingList) {
+  return new Promise((resolve) => {
+    const m = openModal('trm');
+    if (!m) { resolve(false); return; }
+    let done = false;
+    const end = (v) => { if (done) return; done = true; obs.disconnect(); resolve(v); };
+    const obs = new MutationObserver(() => { if (m.hidden) end(false); });
+    obs.observe(m, { attributes: true, attributeFilter: ['hidden'] });
+    $('#trm-t').textContent = t('tr.cons.t');
+    $('#trm-s').textContent = t('tr.cons.s');
+    const ok = el('button', { class: 'pw-go', type: 'button', 'data-focus': '' }, t('tr.cons.ok'));
+    ok.addEventListener('click', async () => {
+      ok.disabled = true;
+      try { await G.consent(missingList); end(true); closeModal('trm'); } catch (e) { ok.disabled = false; toast(G.errMsg(e)); }
+    });
+    const rules = ['tr.cons.1', 'tr.cons.2', 'tr.cons.3', 'tr.cons.4'];
+    $('#trm-b').replaceChildren(
+      el('ul', { class: 'tr-rules' }, ...rules.map((k) => el('li', null, el('span', { class: 'tr-ri', html: svg(ICON.check, 13, 3) }), el('span', null, t(k))))),
+      el('p', { class: 'tr-legal' }, ...legal()),
+      ok,
+      el('button', { class: 'pw-link', type: 'button', 'data-close': '' }, t('tr.cancel')));
+    setTimeout(() => ok.focus(), 40);
+  });
+}
+function legal() {
+  const s = t('auth.legal');
+  const out = [];
+  s.split(/(\{terms\}|\{privacy\})/).forEach((p) => {
+    if (p === '{terms}') out.push(el('a', { href: CFG.links.terms, target: '_blank', rel: 'noopener' }, t('auth.terms')));
+    else if (p === '{privacy}') out.push(el('a', { href: CFG.links.privacy, target: '_blank', rel: 'noopener' }, t('auth.privacy')));
+    else if (p) out.push(p);
+  });
+  return out;
+}
+
+// ------------------------------------------------------------ risultati: lavori in corso, non riusciti, video pronti
+async function loadLib(first) {
+  if (!D.user || V.lib === 'busy') return;
+  const who = D.user.id;
+  V.lib = 'busy';
+  if (first) paintList();
+  try {
+    const before = !first && V.assets.length ? V.assets[V.assets.length - 1].created : null;
+    const r = await G.library({ act: 'list', ...(before ? { before } : {}) });
+    if (!D.user || D.user.id !== who) return;
+    const items = Array.isArray(r.items) ? r.items : [];
+    V.assets = first ? items : V.assets.concat(items.filter((a) => !V.assets.some((b) => b.id === a.id)));
+    V.more = !!r.more;
+    V.lib = 'ok';
+    V.libFor = who;
+  } catch (e) {
+    V.lib = 'err';
+  }
+  paintList();
+  if (first) loadJobs();
+}
+async function loadJobs() {
+  if (!D.user) return;
+  try {
+    const r = await G.jobs();
+    V.open = Array.isArray(r.open) ? r.open : [];
+    V.failed = Array.isArray(r.recent) ? r.recent : [];
+  } catch (e) { /* resta quello che c'era */ }
+  paintList();
+  poll();
+}
+function poll() {
+  clearTimeout(V.pollT);
+  V.pollT = 0;
+  if (cur === null || !V.open.length) return;
+  V.pollT = setTimeout(async () => {
+    V.pollT = 0;
+    if (document.visibilityState === 'visible' && D.user) {
+      for (const j of V.open.slice()) {
+        let r;
+        try { r = await G.status(j.id); } catch (e) { if (e.code === 'job') V.open = V.open.filter((x) => x.id !== j.id); continue; }
+        const nj = r.job || j;
+        if (nj.status === 'done') {
+          V.open = V.open.filter((x) => x.id !== j.id);
+          if (r.asset) V.assets = [r.asset, ...V.assets.filter((a) => a.id !== r.asset.id)];
+          toast(t('tr.done'));
+        } else if (nj.status === 'failed' || nj.status === 'cancelled') {
+          V.open = V.open.filter((x) => x.id !== j.id);
+          V.failed = [nj, ...V.failed.filter((x) => x.id !== j.id)];
+          toast(nj.refunded ? t('tr.job.failed') : t('tr.job.failed0'));
+          refresh();
+        } else V.open = V.open.map((x) => (x.id === j.id ? nj : x));
+      }
+      paintList();
+    }
+    poll();
+  }, 4000);
+}
+
+function paintList() {
+  const box = $('#tr-list');
+  if (!box) return;
+  if (!D.user) { box.replaceChildren(el('p', { class: 'tr-empty' }, t('tr.res.guest'))); return; }
+  const mine = (id) => (cur ? TOOLS[cur].models.includes(id) : ALL_MODELS.includes(id));
+  const hid = hidden();
+  const open = V.open.filter((j) => mine(j.model));
+  const failed = V.failed.filter((j) => mine(j.model) && !hid.includes(j.id));
+  const assets = V.assets.filter((a) => mine(a.model));
+  const kids = [...open.map(jobCard), ...failed.map(failCard), ...assets.map(assetCard)];
+  if (!kids.length) {
+    if (V.lib === 'busy' || V.lib === 'idle') kids.push(el('div', { class: 'tr-skel' }), el('div', { class: 'tr-skel' }));
+    else if (V.lib === 'err') kids.push(el('div', { class: 'pw-msg' }, t('tr.res.err'), el('button', { class: 'b-glass', type: 'button', 'data-tr': 'lib-retry' }, t('pay.retry'))));
+    else kids.push(el('p', { class: 'tr-empty' }, t('tr.res.empty')));
+  }
+  if (V.more && assets.length) kids.push(el('button', { class: 'pw-link tr-more', type: 'button', 'data-tr': 'more', disabled: V.lib === 'busy' }, t('tr.more')));
+  // i video che stanno suonando non si fermano: si ridisegna solo se cambia qualcosa
+  const sig = kids.map((k) => k.dataset.sig || k.className).join('|');
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  for (const v of $$('video', box)) {
+    if (v.paused) continue;
+    const keep = v.closest('[data-sig]');
+    const i = keep ? kids.findIndex((k) => k.dataset.sig === keep.dataset.sig) : -1;
+    if (i >= 0) kids[i] = keep;
+  }
+  box.replaceChildren(...kids);
+}
+const toolName = (modelId) => { const k = toolOf(modelId); return k ? t('tr.' + TOOLS[k].k + '.t') : ''; };
+const modelName = (id) => (mById(id) || {}).name || '';
+function metaLine(x, extra) {
+  const bits = [modelName(x.model), extra, x.credits ? t('tr.cr', { n: nfmt(x.credits) }) : '', x.created ? dfmt(x.created, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''];
+  return bits.filter(Boolean).join(' · ');
+}
+function jobCard(j) {
+  const st = j.status === 'queued' ? (j.queue > 0 ? t('tr.job.queuedN', { n: j.queue }) : t('tr.job.queued'))
+    : j.status === 'running' ? t('tr.job.running') : j.status === 'saving' ? t('tr.job.saving') : t('tr.job.new');
+  return el('article', { class: 'tr-item tr-job', 'data-sig': 'j:' + j.id + ':' + j.status + ':' + (j.queue || 0) },
+    el('div', { class: 'tr-vid tr-wv' }, el('span', { class: 'spin' }), el('span', { class: 'tr-wt' }, st), el('span', { class: 'tr-ws' }, t('tr.job.away'))),
+    el('div', { class: 'tr-meta' }, el('b', null, toolName(j.model)), el('span', null, metaLine(j, j.seconds ? t('tr.st.secs', { n: j.seconds }) : ''))),
+    j.status === 'queued' ? el('div', { class: 'tr-acts' }, el('button', { class: 'tr-a', type: 'button', 'data-tr': 'cancel', 'data-id': j.id }, t('tr.job.cancel'))) : null);
+}
+function failCard(j) {
+  const rec = jobsRec()[j.id];
+  const why = G.failMsg(j);
+  const head = j.status === 'cancelled' ? t('tr.job.cancelled') : j.refunded ? t('tr.job.failed') : t('tr.job.failed0');
+  return el('article', { class: 'tr-item tr-fail', 'data-sig': 'f:' + j.id + ':' + (rec ? 1 : 0) },
+    el('div', { class: 'tr-vid tr-fv' }, el('span', { class: 'tr-fi2', html: svg(ICON.info, 22, 1.8) }), el('span', { class: 'tr-wt' }, head), why ? el('span', { class: 'tr-ws' }, why) : null),
+    el('div', { class: 'tr-meta' }, el('b', null, toolName(j.model)), el('span', null, metaLine({ ...j, credits: 0 }))),
+    el('div', { class: 'tr-acts' },
+      rec ? el('button', { class: 'tr-a', type: 'button', 'data-tr': 'again', 'data-id': j.id }, t('tr.job.retry')) : null,
+      el('button', { class: 'tr-a tr-ai', type: 'button', 'data-tr': 'hide', 'data-id': j.id, 'aria-label': t('tr.hide') }, ic(ICON.trash, 16))));
+}
+function assetCard(a) {
+  const v = el('video', { class: 'tr-play', src: a.url || null, controls: true, playsinline: true, preload: 'metadata' });
+  return el('article', { class: 'tr-item', 'data-sig': 'a:' + a.id },
+    el('div', { class: 'tr-vid' }, v, el('span', { class: 'tr-aitag' }, t('tr.ai'))),
+    el('div', { class: 'tr-meta' }, el('b', null, toolName(a.model)), el('span', null, metaLine(a, a.duration ? t('tr.st.secs', { n: fmtSec(a.duration) }) : ''))),
+    el('div', { class: 'tr-acts' },
+      el('button', { class: 'tr-a', type: 'button', 'data-tr': 'dl', 'data-id': a.id }, ic(DL_IC, 15), t('tr.dl')),
+      el('button', { class: 'tr-a', type: 'button', 'data-tr': 'rep', 'data-id': a.id }, t('tr.report')),
+      el('button', { class: 'tr-a tr-ai', type: 'button', 'data-tr': 'del', 'data-id': a.id, 'aria-label': t('tr.del') }, ic(ICON.trash, 16))));
+}
+
+async function download(id, b) {
+  b.disabled = true;
+  try {
+    const r = await G.library({ act: 'url', asset: id });
+    if (r.url && String(r.url).startsWith(CFG.sb + '/storage/v1/')) {
+      const a = el('a', { href: r.url, rel: 'noopener' });
+      document.body.append(a); a.click(); a.remove();
+    }
+  } catch (e) { toast(G.errMsg(e)); }
+  b.disabled = false;
+}
+async function cancelJob(id, b) {
+  b.disabled = true;
+  try {
+    const r = await G.cancel(id);
+    V.open = V.open.filter((x) => x.id !== id);
+    if (r.job) V.failed = [r.job, ...V.failed.filter((x) => x.id !== id)];
+    toast(t('tr.job.cancelled'));
+    refresh();
+  } catch (e) { toast(G.errMsg(e)); b.disabled = false; }
+  paintList();
+}
+function hideFailed(id) {
+  const h = hidden();
+  if (!h.includes(id)) h.push(id);
+  store.set(localStorage, HID, h);
+  paintList();
+}
+// "Riprova con gli stessi file": i file di un lavoro non riuscito restano pronti fino a 24 ore
+async function restoreJob(id) {
+  const rec = jobsRec()[id];
+  if (!rec || !TOOLS[rec.tool]) return;
+  const f = form(rec.tool);
+  slotsOf(f).forEach(dropSlot);
+  Object.assign(f, { model: rec.model || '', params: rec.params || {}, prompt: rec.prompt || '', video: null, image: null, refs: [], dec: { rights: false, faces: false } });
+  V.restored[rec.tool] = true;
+  GO(rec.tool);
+  const gone = await putBack(rec.tool, rec.inputs || {});
+  const ta = $('#tr-p');
+  if (ta && cur === rec.tool) ta.value = f.prompt;
+  if (gone) toast(t('tr.e.input_gone'));
+  saveForms();
+}
+
+// segnala un video (persona vera, personaggio noto, minore, contenuto): lo guarda il team
+function openReport(id) {
+  const m = openModal('trm');
+  if (!m) return;
+  $('#trm-t').textContent = t('tr.rep.t');
+  $('#trm-s').textContent = t('tr.rep.s');
+  const reasons = ['persona_reale', 'personaggio_pubblico', 'minore', 'contenuto', 'altro'];
+  let reason = '';
+  const send = el('button', { class: 'pw-go', type: 'button', disabled: true }, t('tr.rep.send'));
+  const note = el('textarea', { class: 'tr-ta', rows: '3', maxlength: '500', placeholder: t('tr.rep.note'), 'aria-label': t('tr.rep.note') });
+  const list = el('div', { class: 'tr-reasons', role: 'radiogroup', 'aria-label': t('tr.rep.t') }, ...reasons.map((r) => {
+    const inp = el('input', { type: 'radio', name: 'tr-rep', value: r, id: 'tr-r-' + r });
+    inp.addEventListener('change', () => { reason = r; send.disabled = false; });
+    return el('label', { class: 'tr-reason', for: 'tr-r-' + r }, inp, el('span', null, t('tr.rep.' + r)));
+  }));
+  send.addEventListener('click', async () => {
+    if (!reason) return;
+    send.disabled = true;
+    try { await G.library({ act: 'report', asset: id, reason, note: note.value.trim() }); closeModal('trm'); toast(t('tr.rep.done')); } catch (e) { send.disabled = false; toast(G.errMsg(e)); }
+  });
+  $('#trm-b').replaceChildren(list, note, send, el('button', { class: 'pw-link', type: 'button', 'data-close': '' }, t('tr.cancel')));
+}
+function confirmDel(id) {
+  const m = openModal('trm');
+  if (!m) return;
+  $('#trm-t').textContent = t('tr.del.q');
+  $('#trm-s').textContent = t('tr.del.s');
+  const ok = el('button', { class: 'pw-go tr-danger', type: 'button' }, t('tr.del.ok'));
+  ok.addEventListener('click', async () => {
+    ok.disabled = true;
+    try {
+      await G.library({ act: 'del', asset: id });
+      V.assets = V.assets.filter((a) => a.id !== id);
+      closeModal('trm');
+      toast(t('tr.del.done'));
+      paintList();
+    } catch (e) { ok.disabled = false; toast(G.errMsg(e)); }
+  });
+  $('#trm-b').replaceChildren(ok, el('button', { class: 'pw-link', type: 'button', 'data-close': '', 'data-focus': '' }, t('tr.cancel')));
+}

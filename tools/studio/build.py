@@ -103,6 +103,9 @@ IC = {
     "projects": "M5 5h5.5v5.5H5zM13.5 5H19v5.5h-5.5zM5 13.5h5.5V19H5zM13.5 13.5H19V19h-5.5z",
     "text": "M5 7h14M5 12h9M5 17h11",
     "bars": "M6 18V9M12 18V5M18 18v-6",
+    "move": "M14.5 5.2a1.7 1.7 0 1 0 0-.01M9 21l2.6-5.4 2.9 2.4V21M7.5 12.5 10.5 9h3.7l2.3 3.4 2.5.8M11.6 15.6 10.5 9",
+    "swap": "M8.5 10a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6zM3.5 18.5a5 5 0 0 1 10 0M15 6.5h5.5M18 4l2.5 2.5L18 9M20.5 15H15M17.5 12.5 15 15l2.5 2.5",
+    "wand": "M4.5 19.5l10-10M13 5.5v-2M18.5 11h2M17 7l1.5-1.5M15.5 13.5l1.4 1.4M9.5 4.5l1.4 1.4",
 }
 NAV = [("home", "nav.home"), ("video", "nav.video"), ("images", "nav.images"), ("audio", "nav.audio"), ("clip", "nav.clip"), ("studio", "nav.studio"), ("mcp", "nav.mcp")]
 
@@ -156,6 +159,8 @@ class Page:
 
     # ---- azioni: data-act fa partire una funzione dello script, href porta a una pagina vera
     def act(self, a: str) -> str:
+        if a.startswith("tr-") or a == "trasforma":
+            return f'href="#{a[3:] if a.startswith("tr-") else a}" data-act="{a}"'
         if a.startswith("@"):
             href = self.links[a[1:]]
             ext = href.startswith("http")
@@ -172,7 +177,7 @@ class Page:
             elif i == "home":
                 out.append(f'<a class="ni" data-nav="home" href="#" data-act="home">{self.t(k)}</a>')
             else:
-                a = "menu" if i == "mcp" else "soon"
+                a = "menu" if i == "mcp" else "trasforma" if i == "video" else "soon"
                 out.append(f'<button class="ni" type="button" data-nav="{i}"{menu} data-act="{a}" aria-haspopup="true" aria-expanded="false">{self.t(k)}</button>')
         return "".join(out)
 
@@ -185,19 +190,21 @@ class Page:
             elif i == "mcp":
                 out.append(f'<a class="nb" data-nav="{i}" {self.act("@agents")} aria-label="{self.t(k)}">{ic}</a>')
             else:
-                a = "home" if i == "home" else "soon"
+                a = "home" if i == "home" else "trasforma" if i == "video" else "soon"
                 out.append(f'<a class="nb" data-nav="{i}" href="#" data-act="{a}" aria-label="{self.t(k)}">{ic}</a>')
         return "".join(out)
 
     # ------------------------------------------------------------ menu a tendina (come nel prototipo)
     def menus(self) -> str:
         M = {
-            "video": (760, [("mode.text", "m-tokyo"), ("mode.photo", "m-montagne"), ("mode.firstlast", "m-onde"), ("mode.avatar", "m-ritratto")], [
+            "video": (940, [("mode.text", "m-tokyo"), ("mode.photo", "m-montagne"), ("mode.firstlast", "m-onde"), ("mode.avatar", "m-ritratto")], [
                 ("menu.modes", [("mode.text", "text"), ("mode.photo", "video"), ("mode.firstlast", "video"), ("mode.refs", "video"),
                                 ("mode.video", "video"), ("mode.extend", "video"), ("mode.avatar", "avatar")]),
                 ("menu.models", [("model.auto", "bars")] + [(f"={n}", "bars", tag) for n, tag in
                                                             [("Veo 3.1 Lite", "tag.fast"), ("Veo 3.1 Fast", "tag.balanced"), ("Kling 3.0", "tag.balanced"),
-                                                             ("Wan 3.0", "tag.balanced"), ("Seedance 2.5", "tag.top"), ("Veo 3.1", "tag.top")]])]),
+                                                             ("Wan 3.0", "tag.balanced"), ("Seedance 2.5", "tag.top"), ("Veo 3.1", "tag.top")]]),
+                ("menu.transform", [("tr.motion.t|tr.motion.h", "move", "tr.new", "tr-muovi"), ("tr.recast.t|tr.recast.h", "swap", "tr.new", "tr-sostituisci"),
+                                    ("tr.v2v.t|tr.v2v.h", "wand", "tr.new", "tr-modifica")])]),
             "images": (760, [("card.drops", "m-gocce"), ("card.product", "m-scarpa"), ("card.astronaut", "m-astronauta"), ("card.jellyfish", "m-medusa")], [
                 ("menu.functions", [("mode.text|img.text.h", "text"), ("img.edit", "images"), ("img.vars", "projects"), ("img.bg", "images"),
                                     ("img.expand", "upscale"), ("img.upscale", "upscale"), ("img.animate", "video")]),
@@ -249,6 +256,7 @@ class Page:
             ("nav.video", "srch.tool", "soon"), ("nav.images", "srch.tool", "soon"), ("nav.audio", "srch.tool", "soon"), ("=Clipping", "srch.tool", "@clip"),
             ("=HappyWan", "srch.vmodel", "soon"), ("=Seedance 2.5", "srch.vmodel", "soon"), ("=Veo 3.1", "srch.vmodel", "soon"),
             ("=Kling 3.0", "srch.vmodel", "soon"), ("=Nano Banana 3", "srch.imodel", "soon"), ("=Flux dev", "srch.imodel", "soon"),
+            ("tr.motion.t", "srch.tool", "tr-muovi"), ("tr.recast.t", "srch.tool", "tr-sostituisci"), ("tr.v2v.t", "srch.tool", "tr-modifica"),
             ("nav.studio", "srch.editor", "soon"), ("nav.mcp", "srch.mcp", "@agents"), ("srch.contest", "srch.news", "news"),
             ("srch.projects", "srch.projects.k", "soon"), ("nav.library", "srch.library.k", "soon"), ("acc.title", "srch.account.k", "account"),
             ("foot.plans", "srch.account.k", "plans"),
@@ -342,7 +350,8 @@ class Page:
         cols = [
             ("nav.video", [("model.auto", "soon")] + [("=" + m, "soon") for m in models_v]),
             ("nav.images", [("=Nano Banana 3", "soon"), ("=Flux dev", "soon"), ("=Flux schnell", "soon")]),
-            ("foot.tools", [("foot.t2v", "soon"), ("foot.i2v", "soon"), ("mode.avatar", "soon"), ("foot.camera", "soon"), ("foot.upscale", "soon"), ("foot.subs", "soon")]),
+            ("foot.tools", [("tr.motion.t", "tr-muovi"), ("tr.recast.t", "tr-sostituisci"), ("tr.v2v.t", "tr-modifica"),
+                            ("foot.t2v", "soon"), ("foot.i2v", "soon"), ("mode.avatar", "soon"), ("foot.camera", "soon"), ("foot.upscale", "soon"), ("foot.subs", "soon")]),
             ("foot.clips", [("foot.twitch", "@clip"), ("foot.youtube", "@clip"), ("foot.kick", "@clip")]),
             ("foot.brand", [("foot.plans", "plans"), ("srch.projects", "soon"), ("acc.title|u", "account"), ("nav.login|g", "login"), ("foot.logout|u", "logout")]),
             ("foot.legal", [("foot.privacy", "@privacy"), ("foot.terms", "@terms"), ("foot.contact", "@contact")]),
@@ -460,7 +469,7 @@ def check_js(T: dict) -> set:
         for s in re.findall(r"""(?:textContent|innerText|placeholder|title)\s*=\s*['"]([^'"]{3,})['"]""", src):
             if re.search(r"[A-Za-zÀ-ÿ]{3,}", s):
                 ERR.append(f"{f.name}: testo scritto a mano «{s}» (usa t())")
-        used.update(re.findall(r"""['"]((?:tab|acc|pay|auth|offer|promo|js|nav|foot)\.[\w.]+)['"]""", src))
+        used.update(re.findall(r"""['"]((?:tab|acc|pay|auth|offer|promo|js|nav|foot|tr)\.[\w.]+)['"]""", src))
     return used
 
 

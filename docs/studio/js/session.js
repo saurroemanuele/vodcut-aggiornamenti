@@ -169,7 +169,8 @@ export async function fn(name, body, opts) {
     const er = j.error;
     const code = (er && typeof er === 'object' ? er.code : null) || j.code || (typeof er === 'string' ? er : '') || 'http';
     const msg = (er && typeof er === 'object' ? er.message : null) || j.msg || j.message || '';
-    throw Object.assign(new Error(code), { status: r.status, code, msg });
+    // data: il resto della risposta (per esempio i crediti che servono o gli avvisi da confermare)
+    throw Object.assign(new Error(code), { status: r.status, code, msg, data: j });
   }
   return j;
 }

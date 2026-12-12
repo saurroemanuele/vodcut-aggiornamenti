@@ -7,6 +7,7 @@ import { initHome, setHomeActive, paintTab } from './home.js';
 import { initModals, openAuth, openPlans, drawPlans, closeModal, copyLink } from './modals.js';
 import { paintAccount, openPortal, forgetSub } from './account.js';
 import { openEdit, pickCover, removeCover, forgetCover } from './profile.js';
+import { initTr, showTr, hideTr, paintTr, resetTr, trTitle, TOOLS } from './trasforma.js';
 
 const root = document.documentElement;
 const HOME_TITLE = document.title;
@@ -20,7 +21,8 @@ function setIn() { root.classList.toggle('in', signedIn()); }
 setIn();
 
 // ------------------------------------------------------------ viste
-let view = '';
+// #account = il tuo profilo; #trasforma = i tre strumenti; #muovi, #sostituisci, #modifica = uno strumento
+let view = '', tool = '';
 function route() {
   const h = location.hash;
   if (h === '#plans') {
@@ -29,19 +31,24 @@ function route() {
     if (signedIn()) openPlans();
     return;
   }
+  const k = h.slice(1);
+  if (h === '#trasforma' || TOOLS[k]) { show('trasforma', TOOLS[k] ? k : ''); return; }
   show(h === '#account' ? 'account' : 'home');
 }
-function show(v) {
-  if (v === view) return;
+function show(v, tl) {
+  const nt = v === 'trasforma' ? tl || '' : '';
+  if (v === view && nt === tool) return;
   const first = !view;
   view = v;
+  tool = nt;
   $$('.view').forEach((x) => { x.hidden = x.dataset.view !== v; });
-  setNav(v === 'home' ? 'home' : '');
+  setNav(v === 'home' ? 'home' : v === 'trasforma' ? 'video' : '');
   setHomeView(v === 'home');
   setHomeActive(v === 'home');
   closeMenus();
   closePop();
-  document.title = v === 'account' ? t('pop.profile') + ' · NoonFrame' : HOME_TITLE;
+  if (v === 'trasforma') showTr(tool); else hideTr();
+  document.title = v === 'account' ? t('pop.profile') + ' · NoonFrame' : v === 'trasforma' ? trTitle() + ' · NoonFrame' : HOME_TITLE;
   if (v === 'account') { forgetSub(); paintAccount(); }
   if (!first) {
     scrollTo({ top: 0 });
@@ -49,16 +56,18 @@ function show(v) {
     m && m.focus({ preventScroll: true });
   }
 }
-function goView(v) {
-  const want = v === 'account' ? '#account' : '';
+function goView(v, tl) {
+  const want = v === 'account' ? '#account' : v === 'trasforma' ? '#' + (tl || 'trasforma') : '';
   if (location.hash !== want) history.pushState(null, '', location.pathname + location.search + want);
-  show(v);
+  show(v, tl);
 }
 
 // ------------------------------------------------------------ azioni (data-act su pulsanti e link)
 function act(a, elx, ev) {
   switch (a) {
     case 'home': goView('home'); break;
+    case 'trasforma': closeModal(); goView('trasforma'); break;
+    case 'tr-muovi': case 'tr-sostituisci': case 'tr-modifica': closeModal(); goView('trasforma', a.slice(3)); break;
     case 'account': closeModal(); goView('account'); break;
     case 'plans': closePop(); openPlans(); break;
     // il piano da proporre (anche agli abbonati: quello sopra il loro); chi ha già il più grande va alle ricariche
@@ -95,7 +104,7 @@ function act(a, elx, ev) {
 document.addEventListener('click', (e) => {
   const x = e.target.closest('[data-act]');
   if (!x || x.disabled) return;
-  if (x.tagName === 'A' && x.getAttribute('href') === '#') e.preventDefault();
+  if (x.tagName === 'A' && (x.getAttribute('href') || '').startsWith('#')) e.preventDefault();
   act(x.dataset.act, x, e);
 });
 
@@ -106,6 +115,7 @@ function paint() {
   paintOffer();
   paintTab();
   paintAccount();
+  paintTr();
   drawPlans();
 }
 on('data', () => {
@@ -125,6 +135,7 @@ on('session', () => {
   forgetSub();
   forgetCover();
   forgetProfile();
+  resetTr();
   syncUser();
   paint();
   refresh();
@@ -134,6 +145,7 @@ on('session', () => {
 initNav(act);
 initHome();
 initModals();
+initTr((tl) => goView('trasforma', tl));
 addEventListener('popstate', route);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshIfMissing(); });
 addEventListener('online', refreshIfMissing);

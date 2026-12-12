@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' {{b:csp_script}}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.googleusercontent.com; media-src 'self'; font-src 'self'; connect-src https://jhoidpugjjvvkjccyrxg.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' {{b:csp_script}}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://jhoidpugjjvvkjccyrxg.supabase.co; media-src 'self' blob: https://jhoidpugjjvvkjccyrxg.supabase.co; font-src 'self'; connect-src https://jhoidpugjjvvkjccyrxg.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{{t:meta.title}}</title>
 <meta name="description" content="{{t:meta.desc}}">
@@ -144,6 +144,11 @@
   <div class="view acct" data-view="account" hidden>
     <div class="acc" id="acc" aria-live="polite"></div>
   </div>
+
+  <!-- Trasforma: il contenuto lo scrive lo script (js/trasforma.js) -->
+  <div class="view trv" data-view="trasforma" hidden>
+    <div class="acc trw" id="trw"></div>
+  </div>
 </main>
 
 <div class="fwrap">
@@ -196,6 +201,16 @@
     <button class="pw-x" type="button" data-close aria-label="{{t:a11y.close}}">✕</button>
     <div class="pw-h"><h2 class="pw-t" id="pe-t">{{t:prof.edit}}</h2></div>
     <div class="pw-body" id="pe-body"></div>
+  </div>
+</div>
+
+<!-- Trasforma: avvisi da confermare, segnalazioni, conferme (il contenuto lo scrive lo script) -->
+<div class="modal" id="trm" hidden>
+  <div class="m-bg" data-close></div>
+  <div class="pw trm" role="dialog" aria-modal="true" aria-labelledby="trm-t">
+    <button class="pw-x" type="button" data-close aria-label="{{t:a11y.close}}">✕</button>
+    <div class="pw-h"><h2 class="pw-t" id="trm-t"></h2><p class="pw-s" id="trm-s"></p></div>
+    <div class="pw-body" id="trm-b"></div>
   </div>
 </div>
 
