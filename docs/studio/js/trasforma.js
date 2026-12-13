@@ -54,7 +54,7 @@ const LOOK = {
 const EX = [['hw-drago', 1], ['hw-samurai', 1], ['hw-auto', 1], ['hw-eroe', 1], ['m-medusa', 0], ['m-astronauta', 0], ['m-tokyo', 0], ['contest', 1]];
 const TREND = [['creator', 1, 'muovi'], ['hw-samurai', 1, 'sostituisci'], ['hw-auto', 1, 'modifica'], ['n-discord', 1, 'clip'], ['hw-drago', 1, 'ex:1'], ['m-medusa', 0, 'ex:5']];
 // cosa è aperto nel pannello: elenco dei modelli, opzioni di una chip o di una tessera, frase facoltativa
-const U = { mOpen: false, chip: '', look: '', pOpen: false };
+const U = { mOpen: false, chip: '', look: '' };
 // video che gira da solo e senza audio (con "meno movimento" o "risparmio dati" resta l'immagine ferma)
 function loopVid(name, cls) {
   const v = el('video', { class: cls, poster: MEDIA + name + '.jpg', playsinline: true, loop: true, preload: 'none', 'aria-hidden': 'true', tabindex: '-1' });
@@ -249,10 +249,10 @@ function gate(tool) {
 // la frase, il modello in una riga, le impostazioni a chip, le due caselle e Genera. A destra "Come funziona" o i tuoi video
 function build(box) {
   const k = TOOLS[cur].k, f = form(cur), gen = isGen();
-  Object.assign(U, { mOpen: false, chip: '', look: '', pOpen: !!(f.prompt && f.prompt.trim()) });
+  Object.assign(U, { mOpen: false, chip: '', look: '' });
   const fileIn = el('input', { type: 'file', id: 'tr-file', hidden: true, tabindex: '-1' });
   fileIn.addEventListener('change', () => { const n = fileIn.dataset.for; const fl = Array.from(fileIn.files || []); fileIn.value = ''; if (n && fl.length) addFiles(n, fl); });
-  const ta = el('textarea', { id: 'tr-p', class: 'tr-ta', rows: gen ? '8' : '3', placeholder: t('tr.ph.' + k), spellcheck: 'true', 'aria-labelledby': 'tr-plab' });
+  const ta = el('textarea', { id: 'tr-p', class: 'tr-ta', rows: gen ? '8' : '2', placeholder: t('tr.ph.' + k), spellcheck: 'true', 'aria-labelledby': 'tr-plab' });
   ta.value = f.prompt || '';
   ta.addEventListener('input', () => { form(cur).prompt = ta.value; paintCount(); paintGo(); saveSoon(); });
   const slots = SLOTS[cur] || [];
@@ -271,9 +271,9 @@ function build(box) {
         promptBox(ta),
         gen ? el('div', { class: 'as-looks', id: 'tr-look' }) : null,
         el('div', { class: 'tr-opts', id: 'tr-opts' }),
-        el('p', { class: 'tr-note', id: 'tr-note', hidden: true }),
-        gen ? null : el('div', { class: 'tr-dec', id: 'tr-dec' }, chk('rights'), chk('faces'))),
+        el('p', { class: 'tr-note', id: 'tr-note', hidden: true })),
       el('div', { class: 'tr-gobar vw-go' },
+        gen ? null : el('div', { class: 'tr-dec', id: 'tr-dec' }, chk()),
         el('button', { class: 'tr-go', id: 'tr-go', type: 'button' }),
         el('p', { class: 'tr-gos', id: 'tr-gos' }),
         el('p', { class: 'tr-goe', id: 'tr-goe', role: 'alert' }))),
@@ -285,10 +285,9 @@ function build(box) {
   $('#tr-go', box).addEventListener('click', go);
 }
 
-// la frase: sempre aperta per Crea video e quando serve (Modifica), altrimenti si apre con "Aggiungi una descrizione"
+// la frase, sempre aperta: l'etichetta resta per i lettori di schermo, a vista c'è l'esempio
 function promptBox(ta) {
   return el('div', { class: 'tr-step tr-pstep' },
-    el('button', { class: 'tr-padd', id: 'tr-padd', type: 'button', 'data-tr': 'padd', hidden: true }, el('span', { class: 'tr-pi', html: svg(ICON.plus, 15, 2.2) }), t('tr.prompt.add')),
     el('div', { class: 'tr-pin', id: 'tr-pin' },
       el('label', { class: 'tr-lab', for: 'tr-p' }, el('span', { id: 'tr-plab' }), el('span', { class: 'tr-cnt', id: 'tr-cnt' })),
       ta));
@@ -301,10 +300,11 @@ function tile(name, n, label) {
     el('div', { class: 'tr-cap' }, el('b', { 'aria-hidden': 'true' }, String(n)), el('span', null, label)));
 }
 
-function chk(name) {
-  const box = el('input', { type: 'checkbox', id: 'tr-d-' + name, class: 'tr-cb' });
-  box.addEventListener('change', () => { form(cur).dec[name] = box.checked; $('#tr-dec').classList.remove('want'); paintGo(); });
-  return el('label', { class: 'tr-chk', 'data-dec': name, for: 'tr-d-' + name }, box, el('span', { class: 'tr-box', html: svg(ICON.check, 13, 3) }), el('span', null, t('tr.dec.' + name)));
+// una casella sola, accanto al pulsante: i diritti sui file e, se nei file si vedono persone, anche il loro permesso (stesse due dichiarazioni di prima)
+function chk() {
+  const box = el('input', { type: 'checkbox', id: 'tr-d-ok', class: 'tr-cb' });
+  box.addEventListener('change', () => { const f = form(cur); f.dec.rights = box.checked; f.dec.faces = box.checked && needFaces(); $('#tr-dec').classList.remove('want'); paintGo(); });
+  return el('label', { class: 'tr-chk', for: 'tr-d-ok' }, box, el('span', { class: 'tr-box', html: svg(ICON.check, 13, 3) }), el('span', { id: 'tr-d-txt' }));
 }
 
 // azioni dentro la vista (data-tr): non passano dalle azioni generali della pagina
@@ -324,7 +324,6 @@ function trAct(a, b) {
     case 'trend': { const to = b.dataset.to; if (to === 'clip') location.hash = '#clip'; else if (to.startsWith('ex:')) useIdea(Number(to.slice(3))); else GO(to); break; }
     case 'param': if (f) { f.params[b.dataset.k] = parseVal(b.dataset.v); U.chip = ''; afterChange(); focusKey('c:' + b.dataset.k); } break;
     case 'toggle': if (f) { const p = params(); f.params[b.dataset.k] = !p[b.dataset.k]; afterChange(); } break;
-    case 'padd': { U.pOpen = true; paintCount(); const ta = $('#tr-p'); ta && ta.focus(); break; }
     case 'login': openAuth('login', hashOf(cur)); break;
     case 'plans': openPlans({ tab: 'plans', pick: b.dataset.plan || 'starter' }); break;
     case 'retry-models': V.mErr = null; load(); update(); break;
@@ -591,16 +590,15 @@ function paintOpts() {
   const v = inSpec().video || {};
   for (const d of paramList()) {
     if (d.bool) {
-      chips.push(el('button', { class: 'tr-chip', type: 'button', role: 'switch', 'aria-checked': p[d.k] ? 'true' : 'false', 'data-tr': 'toggle', 'data-k': d.k, 'data-key': 'sw:' + d.k, title: t('tr.p.' + d.k) },
-        el('span', { class: 'tr-chi', html: svg(PIC[d.k] || PIC.dot, 15, 1.9) }), el('span', null, t('tr.p.' + d.k))));
+      chips.push(el('button', { class: 'tr-chip', type: 'button', role: 'switch', 'aria-checked': p[d.k] ? 'true' : 'false', 'data-tr': 'toggle', 'data-k': d.k, 'data-key': 'sw:' + d.k, title: t('tr.p.' + d.k), 'aria-label': t('tr.p.' + d.k) },
+        // a vista basta "Audio" (barrato quando è spento), il nome intero resta nel suggerimento
+        el('span', { class: 'tr-chi', html: svg(PIC[d.k] || PIC.dot, 15, 1.9) }), el('span', null, t(d.k === 'keep_audio' ? 'tr.p.audio' : 'tr.p.' + d.k))));
       continue;
     }
     const on = U.chip === d.k;
     const val = p[d.k];
-    chips.push(el('button', { class: 'tr-chip', type: 'button', 'data-tr': 'chip', 'data-k': d.k, 'data-key': 'c:' + d.k, 'aria-expanded': on ? 'true' : 'false', 'aria-controls': 'tr-copts', title: t('tr.p.' + d.k) },
+    chips.push(el('button', { class: 'tr-chip', type: 'button', 'data-tr': 'chip', 'data-k': d.k, 'data-key': 'c:' + d.k, 'aria-expanded': on ? 'true' : 'false', 'aria-controls': 'tr-copts', title: t('tr.p.' + d.k), 'aria-label': t('tr.p.' + d.k) + ': ' + valLabel(d.k, val) },
       d.k === 'aspect_ratio' ? el('i', { class: 'tr-ar', style: { aspectRatio: String(val).replace(':', ' / ') } }) : el('span', { class: 'tr-chi', html: svg(PIC[d.k] || PIC.dot, 15, 1.9) }),
-      // il valore da solo non dice a cosa si riferisce ("Come nel video"): davanti il nome dell'impostazione, piccolo
-      d.k === 'orientation' ? el('span', { class: 'tr-ck' }, t('tr.p.' + d.k)) : null,
       el('span', null, valLabel(d.k, val))));
     if (on) {
       const id = 'tr-cl-' + d.k;
@@ -642,11 +640,12 @@ function needFaces() {
 }
 function paintDec() {
   const f = form(cur);
-  const r = $('#tr-d-rights'), fc = $('#tr-d-faces');
-  if (!r) return;
-  r.checked = !!f.dec.rights;
-  fc.checked = !!f.dec.faces;
-  $('[data-dec="faces"]').hidden = !needFaces();
+  const b = $('#tr-d-ok');
+  if (!b) return;
+  // se dopo la spunta servono anche le persone, il testo cambia e la casella va rispuntata
+  const faces = needFaces();
+  b.checked = !!f.dec.rights && (!faces || !!f.dec.faces);
+  $('#tr-d-txt').textContent = t(faces ? 'tr.dec.both' : 'tr.dec.rights');
 }
 function paintCount() {
   const ta = $('#tr-p');
@@ -657,10 +656,6 @@ function paintCount() {
   $('#tr-plab').textContent = t(isGen() ? 'tr.prompt.t2v' : req ? 'tr.prompt.req' : 'tr.prompt.opt');
   const n = ta.value.length;
   $('#tr-cnt').textContent = n > max * 0.8 ? nfmt(n) + '/' + nfmt(max) : '';
-  const open = isGen() || req || U.pOpen || !!ta.value.trim();
-  const add = $('#tr-padd'), pin = $('#tr-pin');
-  if (add) add.hidden = open;
-  if (pin) pin.hidden = !open;
 }
 
 // ---- preventivo
@@ -903,9 +898,6 @@ async function start() {
   if (!gen && (!f.dec.rights || (needFaces() && !f.dec.faces))) {
     const d = $('#tr-dec');
     d.classList.remove('want'); void d.offsetWidth; d.classList.add('want');
-    // sul telefono le caselle possono stare sotto la barra del pulsante
-    const r = d.getBoundingClientRect(), bar = $('.tr-gobar').getBoundingClientRect();
-    if (r.bottom > bar.top - 8 || r.top < 70) d.scrollIntoView({ behavior: 'smooth', block: 'center' });
     toast(t('tr.dec.need'));
     return;
   }
