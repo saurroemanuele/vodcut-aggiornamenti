@@ -23,17 +23,10 @@ const TR_IDS = IDS.filter((x) => TOOLS[x].tab === 'tr');
 const isGen = (tool = cur) => !!tool && TOOLS[tool].mode === 't2v';
 export const hashOf = (tool) => '#' + (tool === 'crea' ? 'video' : tool || 'video');
 const toolOf = (modelId) => IDS.find((x) => TOOLS[x].models && TOOLS[x].models.includes(modelId)) || (mById(modelId) ? 'crea' : '');
-const TICON = {
-  crea: 'M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5zM10 9.2v5.6l4.8-2.8z',
-  muovi: 'M14.5 5.2a1.7 1.7 0 1 0 0-.01M9 21l2.6-5.4 2.9 2.4V21M7.5 12.5 10.5 9h3.7l2.3 3.4 2.5.8M11.6 15.6 10.5 9',
-  sostituisci: 'M8.5 10a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6zM3.5 18.5a5 5 0 0 1 10 0M15 6.5h5.5M18 4l2.5 2.5L18 9M20.5 15H15M17.5 12.5 15 15l2.5 2.5',
-  modifica: 'M4.5 19.5l10-10M13 5.5v-2M18.5 11h2M17 7l1.5-1.5M15.5 13.5l1.4 1.4M9.5 4.5l1.4 1.4',
-};
 const DL_IC = 'M12 4.5v11M7.5 11l4.5 4.5 4.5-4.5M5 19.5h14';
 const ic = (d, size) => el('span', { class: 'pi-ic', html: svg(d, size || 18) });
 const RESERVED = new Set(['input', 'prompt', 'fal', 'label']);
 const VID_IC = 'M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5zM10 9.2v5.6l4.8-2.8z';
-const PLAY = 'M8 5.5v13l10.5-6.5z';
 // icone delle impostazioni (chip)
 const PIC = {
   duration: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 7.5V12l3 2',
@@ -44,19 +37,24 @@ const PIC = {
   dot: 'M12 12h.01',
 };
 const MEDIA = '/studio/media/';
-// in cima al pannello: un video che fa capire lo strumento
-const HERO = { crea: 'hw-drago', muovi: 'creator', sostituisci: 'hw-samurai', modifica: 'hw-auto' };
+// le quattro schede in cima al pannello
+const TABS = ['crea', 'muovi', 'sostituisci', 'modifica'];
+// immagine del riquadro del modello (una per modello, nell'ordine della lista)
+const MIMG = { crea: ['hw-drago', 'hw-eroe', 'hw-auto', 'hw-samurai'], muovi: ['creator', 'hw-eroe'], sostituisci: ['hw-samurai', 'creator'], modifica: ['hw-auto', 'hw-drago'] };
 // i file da caricare, nell'ordine dei riquadri numerati (Muovi: prima chi si muove, poi i movimenti)
 const SLOTS = { crea: [], muovi: ['image', 'video'], sostituisci: ['video', 'refs'], modifica: ['video', 'refs'] };
-// "Come funziona": tre passi per strumento [immagine, titolo, riga sotto]. Le immagini dei risultati sono disegni, non video veri
-const GUIDE = {
-  crea: [['ex:t2v', 'tr.g.t2v.1.t', 'tr.g.t2v.1.s'], ['chips', 'tr.g.t2v.2.t', 'tr.g.t2v.2.s'], ['v:hw-drago', 'tr.g.go', 'tr.g.t2v.3.s']],
-  muovi: [['i:m-ritratto', 'tr.g.motion.1.t', 'tr.g.motion.1.s'], ['v:creator', 'tr.g.motion.2.t', 'tr.g.motion.2.s'], ['moved', 'tr.g.go', 'tr.g.motion.3.s']],
-  sostituisci: [['v:creator', 'tr.g.recast.1.t', 'tr.g.recast.1.s'], ['i:m-ritratto', 'tr.g.recast.2.t', 'tr.g.recast.2.s'], ['swap', 'tr.g.go', 'tr.g.recast.3.s']],
-  modifica: [['v:hw-auto', 'tr.g.v2v.1.t', 'tr.g.v2v.1.s'], ['ex:v2v', 'tr.g.v2v.2.t', 'tr.g.v2v.2.s'], ['night', 'tr.g.go', 'tr.g.v2v.3.s']],
+// Crea video: stile, camera, luce e colore. Si aggiungono alla frase in inglese (i modelli la capiscono meglio); "Auto" = niente
+const LOOK = {
+  style: { img: 'm-medusa', v: { cinema: 'cinematic film look', real: 'photorealistic', anim: '3D animation style', anime: 'anime style' } },
+  camera: { img: 'm-montagne', v: { fixed: 'static camera', track: 'smooth tracking shot', drone: 'aerial drone shot', push: 'slow push-in' } },
+  light: { img: 'm-gocce', v: { day: 'natural daylight', golden: 'golden hour light', night: 'moody night lighting', neon: 'neon lights' } },
+  color: { img: 'm-onde', v: { warm: 'warm color grading', cool: 'cool color grading', vivid: 'vibrant saturated colors', bw: 'black and white' } },
 };
-// cosa è aperto nel pannello: elenco dei modelli, opzioni di una chip, frase facoltativa; "Come funziona" sopra i tuoi video
-const U = { mOpen: false, chip: '', pOpen: false, guide: false };
+// a destra: idee da provare (frase tr.ex.N, con il video che parte quando ci passi sopra) e la fila Trend (apre uno strumento)
+const EX = [['hw-drago', 1], ['hw-samurai', 1], ['hw-auto', 1], ['hw-eroe', 1], ['m-medusa', 0], ['m-astronauta', 0], ['m-tokyo', 0], ['contest', 1]];
+const TREND = [['creator', 1, 'muovi'], ['hw-samurai', 1, 'sostituisci'], ['hw-auto', 1, 'modifica'], ['n-discord', 1, 'clip'], ['hw-drago', 1, 'ex:1'], ['m-medusa', 0, 'ex:5']];
+// cosa è aperto nel pannello: elenco dei modelli, opzioni di una chip o di una tessera, frase facoltativa
+const U = { mOpen: false, chip: '', look: '', pOpen: false };
 // video che gira da solo e senza audio (con "meno movimento" o "risparmio dati" resta l'immagine ferma)
 function loopVid(name, cls) {
   const v = el('video', { class: cls, poster: MEDIA + name + '.jpg', playsinline: true, loop: true, preload: 'none', 'aria-hidden': 'true', tabindex: '-1' });
@@ -76,6 +74,15 @@ export function initTr(go) {
     if (!b || b.disabled || !box.contains(b)) return;
     e.preventDefault();
     trAct(b.dataset.tr, b);
+  });
+  // idee e trend: il video parte quando ci passi sopra (con "meno movimento" o "risparmio dati" resta l'immagine)
+  box.addEventListener('pointerover', (e) => {
+    const c = e.target.closest('[data-vid]');
+    if (!c || c.querySelector('video') || reducedMotion() || saveData()) return;
+    const v = el('video', { class: 'as-cm', src: MEDIA + c.dataset.vid + '.mp4', playsinline: true, loop: true, autoplay: true, 'aria-hidden': 'true', tabindex: '-1' });
+    v.muted = true;
+    c.querySelector('.as-cm').after(v);
+    c.addEventListener('pointerleave', () => v.remove(), { once: true });
   });
   box.addEventListener('dragover', (e) => { const z = e.target.closest('[data-slot]'); if (!z) return; e.preventDefault(); z.classList.add('over'); });
   box.addEventListener('dragleave', (e) => { const z = e.target.closest('[data-slot]'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('over'); });
@@ -101,7 +108,7 @@ let built = '';
 let UID = 0;
 
 function form(id) {
-  if (!F[id]) F[id] = { model: '', params: {}, prompt: '', video: null, image: null, refs: [], dec: { rights: false, faces: false } };
+  if (!F[id]) F[id] = { model: '', params: {}, prompt: '', look: {}, video: null, image: null, refs: [], dec: { rights: false, faces: false } };
   return F[id];
 }
 
@@ -117,7 +124,7 @@ function saveForms() {
     const f = F[id];
     if (!f) continue;
     const rid = (s) => (s && s.status === 'ready' && s.id ? s.id : null);
-    out[id] = { model: f.model, params: f.params, prompt: f.prompt, video: rid(f.video), image: rid(f.image), refs: f.refs.map(rid).filter(Boolean) };
+    out[id] = { model: f.model, params: f.params, prompt: f.prompt, look: f.look, video: rid(f.video), image: rid(f.image), refs: f.refs.map(rid).filter(Boolean) };
   }
   store.set(sessionStorage, SS, { u: D.user ? D.user.id : '', f: out });
 }
@@ -241,30 +248,28 @@ function gate(tool) {
 // a sinistra il pannello: schede Crea video / Trasforma, i tre strumenti, il video dello strumento, i file (riquadri numerati),
 // la frase, il modello in una riga, le impostazioni a chip, le due caselle e Genera. A destra "Come funziona" o i tuoi video
 function build(box) {
-  const T = TOOLS[cur], k = T.k, f = form(cur), gen = isGen();
-  Object.assign(U, { mOpen: false, chip: '', guide: false, pOpen: !!(f.prompt && f.prompt.trim()) });
+  const k = TOOLS[cur].k, f = form(cur), gen = isGen();
+  Object.assign(U, { mOpen: false, chip: '', look: '', pOpen: !!(f.prompt && f.prompt.trim()) });
   const fileIn = el('input', { type: 'file', id: 'tr-file', hidden: true, tabindex: '-1' });
   fileIn.addEventListener('change', () => { const n = fileIn.dataset.for; const fl = Array.from(fileIn.files || []); fileIn.value = ''; if (n && fl.length) addFiles(n, fl); });
-  const ta = el('textarea', { id: 'tr-p', class: 'tr-ta', rows: gen ? '5' : '3', placeholder: t('tr.ph.' + k), spellcheck: 'true' });
+  const ta = el('textarea', { id: 'tr-p', class: 'tr-ta', rows: gen ? '8' : '3', placeholder: t('tr.ph.' + k), spellcheck: 'true', 'aria-labelledby': 'tr-plab' });
   ta.value = f.prompt || '';
   ta.addEventListener('input', () => { form(cur).prompt = ta.value; paintCount(); paintGo(); saveSoon(); });
-  const tab = (id, act, href, label) => el('a', { class: 'vw-tab', href, 'data-act': act, role: 'tab', 'aria-selected': T.tab === id ? 'true' : 'false' }, label);
   const slots = SLOTS[cur] || [];
   box.replaceChildren(el('div', { class: 'vw', 'data-tool': cur },
     el('aside', { class: 'vw-panel', 'aria-labelledby': 'vw-h' },
-      el('div', { class: 'vw-tabs', role: 'tablist' }, tab('crea', 'video', '#video', t('tr.t2v.t')), tab('tr', 'trasforma', '#muovi', t('tr.title'))),
-      T.tab === 'tr' ? el('nav', { class: 'vw-tools', 'aria-label': t('tr.title') }, ...TR_IDS.map((id) => el('a', { class: 'vw-tool', href: '#' + id, 'data-act': 'tr-' + id, 'aria-current': id === cur ? 'page' : null },
-        el('span', { class: 'vw-ti', html: svg(TICON[id], 17, 1.8) }), el('span', null, t('tr.' + TOOLS[id].k + '.short'))))) : null,
+      el('nav', { class: 'as-tabs', 'aria-label': t('tr.title') }, ...TABS.map((id) => el('a', { class: 'as-tab', href: hashOf(id), 'data-act': id === 'crea' ? 'video' : 'tr-' + id, 'aria-current': id === cur ? 'page' : null },
+        el('span', { class: 'as-dot', 'aria-hidden': 'true' }), t('tr.' + TOOLS[id].k + '.short')))),
       el('div', { class: 'vw-body', id: 'tr-form' },
-        el('div', { class: 'vw-hero' }, loopVid(HERO[cur], 'vw-hv'), el('span', { class: 'vw-hshade', 'aria-hidden': 'true' }),
-          el('h1', { class: 'vw-ht', id: 'vw-h' }, trTitle()), el('p', { class: 'vw-hs' }, t('tr.' + k + '.h'))),
+        el('h1', { class: 'vw-h', id: 'vw-h' }, trTitle()),
+        el('div', { class: 'as-mcard', id: 'tr-mcard' }),
+        el('div', { class: 'tr-mlist', id: 'tr-mlist', role: 'radiogroup', 'aria-label': t('tr.model'), hidden: true }),
         el('div', { class: 'tr-ban', id: 'tr-ban', hidden: true }),
         fileIn,
-        gen ? promptBox(ta) : null,
         slots.length ? el('div', { class: 'tr-tiles', id: 'tr-tiles' }, ...slots.map((name, i) => tile(name, i + 1, t('tr.slot.' + k + '.' + name)))) : null,
         slots.length ? el('div', { class: 'tr-errs', id: 'tr-errs', role: 'alert', hidden: true }) : null,
-        gen ? null : promptBox(ta),
-        el('div', { class: 'tr-mbox', id: 'tr-model', hidden: true }),
+        promptBox(ta),
+        gen ? el('div', { class: 'as-looks', id: 'tr-look' }) : null,
         el('div', { class: 'tr-opts', id: 'tr-opts' }),
         el('p', { class: 'tr-note', id: 'tr-note', hidden: true }),
         gen ? null : el('div', { class: 'tr-dec', id: 'tr-dec' }, chk('rights'), chk('faces'))),
@@ -272,12 +277,11 @@ function build(box) {
         el('button', { class: 'tr-go', id: 'tr-go', type: 'button' }),
         el('p', { class: 'tr-gos', id: 'tr-gos' }),
         el('p', { class: 'tr-goe', id: 'tr-goe', role: 'alert' }))),
-    el('section', { class: 'tr-side vw-res', 'aria-labelledby': 'tr-res-h' },
-      el('div', { class: 'vw-rh', id: 'tr-rh', hidden: true },
-        el('h2', { class: 'tr-h2', id: 'tr-res-h', tabindex: '-1' }, t('tr.res')),
-        el('button', { class: 'vw-how', type: 'button', 'data-tr': 'guide', 'aria-expanded': 'false', 'aria-controls': 'tr-guide' }, el('span', { class: 'vw-hi', html: svg(ICON.help, 16, 1.9) }), t('tr.g.t'))),
-      el('div', { class: 'tr-guide', id: 'tr-guide', hidden: true }),
-      el('div', { class: 'tr-list', id: 'tr-list' }))));
+    el('section', { class: 'tr-side vw-res', 'aria-label': t('tr.res') },
+      el('div', { class: 'as-sec', id: 'tr-mine', hidden: true },
+        el('h2', { class: 'as-h2', id: 'tr-res-h', tabindex: '-1' }, t('tr.res')),
+        el('div', { class: 'tr-list', id: 'tr-list' })),
+      el('div', { class: 'as-sec', id: 'tr-ideas' }))));
   $('#tr-go', box).addEventListener('click', go);
 }
 
@@ -312,12 +316,15 @@ function trAct(a, b) {
     case 'pick': pick(b.dataset.for); break;
     case 'x': { const s = find(); if (s) removeSlot(s); break; }
     case 'model': if (f) { f.model = b.dataset.id; U.mOpen = false; afterChange(); focusKey('mrow'); } break;
-    case 'mopen': U.mOpen = !U.mOpen; U.chip = ''; paintOpts(); break;
-    case 'chip': U.chip = U.chip === b.dataset.k ? '' : b.dataset.k; U.mOpen = false; paintOpts(); break;
+    case 'mopen': U.mOpen = !U.mOpen; U.chip = ''; U.look = ''; paintModel(); paintOpts(); paintLook(); break;
+    case 'chip': U.chip = U.chip === b.dataset.k ? '' : b.dataset.k; U.mOpen = false; U.look = ''; paintModel(); paintOpts(); paintLook(); break;
+    case 'look': U.look = U.look === b.dataset.k ? '' : b.dataset.k; U.chip = ''; U.mOpen = false; paintModel(); paintOpts(); paintLook(); break;
+    case 'lookv': if (f) { const v = b.dataset.v; if (v === 'auto') delete f.look[b.dataset.k]; else f.look[b.dataset.k] = v; U.look = ''; paintLook(); saveSoon(); focusKey('l:' + b.dataset.k); } break;
+    case 'idea': useIdea(Number(b.dataset.i)); break;
+    case 'trend': { const to = b.dataset.to; if (to === 'clip') location.hash = '#clip'; else if (to.startsWith('ex:')) useIdea(Number(to.slice(3))); else GO(to); break; }
     case 'param': if (f) { f.params[b.dataset.k] = parseVal(b.dataset.v); U.chip = ''; afterChange(); focusKey('c:' + b.dataset.k); } break;
     case 'toggle': if (f) { const p = params(); f.params[b.dataset.k] = !p[b.dataset.k]; afterChange(); } break;
     case 'padd': { U.pOpen = true; paintCount(); const ta = $('#tr-p'); ta && ta.focus(); break; }
-    case 'guide': U.guide = !U.guide; paintList(); if (U.guide) { const g = $('#tr-guide'); g && g.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' }); } break;
     case 'login': openAuth('login', hashOf(cur)); break;
     case 'plans': openPlans({ tab: 'plans', pick: b.dataset.plan || 'starter' }); break;
     case 'retry-models': V.mErr = null; load(); update(); break;
@@ -333,7 +340,24 @@ function trAct(a, b) {
   }
 }
 const parseVal = (v) => (v === 'true' ? true : v === 'false' ? false : /^\d+$/.test(v) ? Number(v) : v);
-function afterChange() { V.q = null; V.qErr = null; paintOpts(); paintSlots(); paintNote(); paintDec(); paintCount(); requote(); paintGo(); saveSoon(); }
+function afterChange() { V.q = null; V.qErr = null; paintModel(); paintOpts(); paintSlots(); paintNote(); paintDec(); paintCount(); requote(); paintGo(); saveSoon(); }
+// un'idea della galleria: si apre Crea video con quella frase, pronta da modificare
+function useIdea(i) {
+  if (!EX[i - 1]) return;
+  const f = form('crea');
+  f.prompt = t('tr.ex.' + i);
+  saveForms();
+  const fill = () => {
+    const ta = $('#tr-p');
+    if (!ta) return;
+    ta.value = f.prompt;
+    paintCount(); paintGo();
+    const p = $('.vw-panel');
+    if (p && !matchMedia('(min-width: 1000px)').matches) p.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    ta.focus({ preventScroll: true });
+  };
+  if (cur === 'crea') fill(); else { GO('crea'); setTimeout(fill, 60); }
+}
 let saveT = 0;
 function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveForms, 400); }
 
@@ -341,7 +365,9 @@ function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveForms, 400); }
 function update() {
   if (cur === null) return;
   paintBan();
+  paintModel();
   paintSlots();
+  paintLook();
   paintOpts();
   paintNote();
   paintDec();
@@ -492,36 +518,74 @@ function valLabel(k, v) {
   if (k === 'duration') return t('tr.st.secs', { n: v });
   return String(v);
 }
-// modello in una riga (si apre la lista solo se ce n'è più di uno), impostazioni come chip: un tocco apre le scelte sotto
 function focusKey(key) { const b = $(`[data-key="${key}"]`); b && b.focus(); }
-function paintOpts() {
-  const mb = $('#tr-model'), box = $('#tr-opts');
-  if (!box || !mb) return;
-  const act = document.activeElement;
-  const had = act && (box.contains(act) || mb.contains(act)) ? act.dataset.key : '';
+// riquadro del modello: immagine, nome grande in basso, "Modello" in alto a destra (si apre la lista se ce n'è più di uno)
+function paintModel() {
+  const card = $('#tr-mcard'), list = $('#tr-mlist');
+  if (!card || !list) return;
   const ms = toolModels(cur), m = model();
-  const mk = [];
-  if (m) {
-    const many = ms.length > 1;
-    const pr = priceTag(m);
-    const inner = [el('span', { class: 'tr-mk' }, t('tr.model')),
-      el('span', { class: 'tr-mv' }, el('b', null, m.name), pr ? el('span', { class: 'tr-rate' }, pr) : null),
-      many ? el('span', { class: 'tr-chev', html: svg('M7 10l5 5 5-5', 16, 2) }) : null];
-    mk.push(many
-      ? el('button', { class: 'tr-mrow', type: 'button', 'data-tr': 'mopen', 'data-key': 'mrow', 'aria-expanded': U.mOpen ? 'true' : 'false', 'aria-controls': 'tr-mlist' }, ...inner)
-      : el('div', { class: 'tr-mrow one' }, ...inner));
-    if (many && U.mOpen) {
-      mk.push(el('div', { class: 'tr-mlist', id: 'tr-mlist', role: 'radiogroup', 'aria-label': t('tr.model') }, ...ms.map((x) => {
-        const on = x.id === m.id;
-        const xp = priceTag(x);
-        return el('button', { class: 'tr-model', type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', 'data-tr': 'model', 'data-id': x.id, 'data-key': 'm:' + x.id },
-          el('span', { class: 'tr-mt' }, el('b', null, x.name), x.tier === 'top' ? el('span', { class: 'tr-tag' }, t('tag.top')) : null),
-          el('span', { class: 'tr-mh' }, mHint(x)), xp ? el('span', { class: 'tr-rate' }, xp) : null);
-      })));
-    }
+  const pics = MIMG[cur] || MIMG.crea;
+  const pic = pics[Math.max(0, ms.indexOf(m)) % pics.length];
+  const many = ms.length > 1;
+  const sig = [m ? m.id : '', pic, many, U.mOpen, m && m.tier].join('|');
+  if (card.dataset.sig !== sig) {
+    card.dataset.sig = sig;
+    card.replaceChildren(...[loopVid(pic, 'as-mv'), el('span', { class: 'as-mshade', 'aria-hidden': 'true' }),
+      m && m.tier === 'top' ? el('span', { class: 'as-badge' }, t('tag.top')) : null,
+      many ? el('button', { class: 'as-mpick', type: 'button', 'data-tr': 'mopen', 'data-key': 'mrow', 'aria-expanded': U.mOpen ? 'true' : 'false', 'aria-controls': 'tr-mlist' },
+        t('tr.model'), el('span', { class: 'tr-chev', html: svg('M7 10l5 5 5-5', 15, 2.2) })) : null,
+      el('b', { class: 'as-mname' }, m ? m.name : t('tr.' + TOOLS[cur].k + '.short')),
+      m && priceTag(m) ? el('span', { class: 'as-mrate' }, priceTag(m)) : null].filter(Boolean));
   }
-  mb.replaceChildren(...mk);
-  mb.hidden = !mk.length;
+  list.hidden = !(many && U.mOpen);
+  if (list.hidden) { list.replaceChildren(); return; }
+  list.replaceChildren(...ms.map((x) => {
+    const xp = priceTag(x);
+    return el('button', { class: 'tr-model', type: 'button', role: 'radio', 'aria-checked': x.id === m.id ? 'true' : 'false', 'data-tr': 'model', 'data-id': x.id, 'data-key': 'm:' + x.id },
+      el('span', { class: 'tr-mt' }, el('b', null, x.name), x.tier === 'top' ? el('span', { class: 'tr-tag' }, t('tag.top')) : null),
+      el('span', { class: 'tr-mh' }, mHint(x)), xp ? el('span', { class: 'tr-rate' }, xp) : null);
+  }));
+}
+// Crea video: quattro tessere (stile, camera, luce, colore), un tocco apre le scelte sotto
+function paintLook() {
+  const box = $('#tr-look');
+  if (!box) return;
+  const lk = form(cur).look || {};
+  const had = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.key : '';
+  const tiles = Object.keys(LOOK).map((k) => el('button', { class: 'as-look', type: 'button', 'data-tr': 'look', 'data-k': k, 'data-key': 'l:' + k, 'aria-expanded': U.look === k ? 'true' : 'false', 'aria-controls': 'tr-lopts' },
+    el('img', { src: MEDIA + LOOK[k].img + '.jpg', alt: '', loading: 'lazy', decoding: 'async' }),
+    el('span', { class: 'as-lk' }, t('tr.look.' + k)),
+    el('b', lk[k] ? { class: 'on' } : null, lk[k] ? t('tr.look.' + k + '.' + lk[k]) : t('tr.look.auto'))));
+  let open = null;
+  if (U.look && LOOK[U.look]) {
+    const k = U.look, id = 'tr-ll-' + k;
+    open = el('div', { class: 'tr-copts', id: 'tr-lopts' }, el('span', { class: 'tr-rl', id }, t('tr.look.' + k)),
+      el('div', { class: 'tr-cseg', role: 'radiogroup', 'aria-labelledby': id }, ...['auto', ...Object.keys(LOOK[k].v)].map((v) => {
+        const sel = (lk[k] || 'auto') === v;
+        return el('button', { type: 'button', role: 'radio', 'aria-checked': sel ? 'true' : 'false', 'data-tr': 'lookv', 'data-k': k, 'data-v': v, 'data-key': 'lv:' + k + ':' + v },
+          v === 'auto' ? t('tr.look.auto') : t('tr.look.' + k + '.' + v));
+      })));
+  }
+  box.replaceChildren(el('div', { class: 'as-lrow' }, ...tiles), open || '');
+  if (had) { const b = $(`[data-key="${had}"]`, box); b && b.focus(); }
+}
+// la frase con le scelte di stile in coda (solo Crea video), entro il limite di caratteri del modello
+function fullPrompt(tool) {
+  const f = form(tool), base = f.prompt.trim();
+  if (!isGen(tool)) return base;
+  const bits = Object.entries(f.look || {}).filter(([k, v]) => LOOK[k] && LOOK[k].v[v]).map(([k, v]) => LOOK[k].v[v]);
+  if (!bits.length) return base;
+  const pr = spec(tool).prompt || {}, m = model(tool);
+  const max = Number(pr.max || (m && m.params && m.params.prompt_max) || 2000);
+  const out = base.replace(/[.\s]+$/, '') + '. ' + bits.join(', ') + '.';
+  return out.length <= max ? out : base;
+}
+// impostazioni come chip: un tocco apre le scelte sotto
+function paintOpts() {
+  const box = $('#tr-opts');
+  if (!box) return;
+  const act = document.activeElement;
+  const had = act && box.contains(act) ? act.dataset.key : '';
   const p = params(), chips = [];
   let open = null;
   const v = inSpec().video || {};
@@ -554,7 +618,7 @@ function paintOpts() {
   if (U.chip && !open) U.chip = '';
   box.replaceChildren(...[chips.length ? el('div', { class: 'tr-chips' }, ...chips) : null, open].filter(Boolean));
   box.hidden = !chips.length;
-  if (had) { const b = $(`[data-key="${had}"]`, mb) || $(`[data-key="${had}"]`, box); b && b.focus(); }
+  if (had) { const b = $(`[data-key="${had}"]`, box); b && b.focus(); }
 }
 
 function paintNote() {
@@ -682,14 +746,11 @@ function goState() {
     const up = upPlan();
     return { txt: t('tr.go.more', { n: nfmt(q.credits - q.balance) }), act: () => openPlans(up ? { tab: 'plans', pick: up.id } : { tab: 'packs' }), more: true };
   }
-  if (isGen()) {
-    // il prezzo si vede subito; si parte quando c'è la frase
-    if (form(cur).prompt.trim().length < 3) return { txt: t('tr.go.prompt.t2v'), off: true, price: q.credits };
-    return { txt: t('tr.go.t2v', { n: nfmt(q.credits) }), act: start, ok: true };
-  }
+  // "Crea" col prezzo del server; con la frase vuota il prezzo si vede ma il pulsante aspetta
+  if (isGen()) return form(cur).prompt.trim().length < 3 ? { txt: t('tr.go.crea'), n: q.credits, off: true, hint: t('tr.go.prompt.t2v') } : { txt: t('tr.go.crea'), n: q.credits, act: start, ok: true };
   const pr = spec().prompt || {};
   if (Number(pr.min || 0) > 0 && form(cur).prompt.trim().length < Math.max(3, Number(pr.min))) return { txt: t('tr.go.prompt'), off: true };
-  return { txt: t('tr.go', { n: nfmt(q.credits) }), act: start, ok: true };
+  return { txt: t('tr.go.crea'), n: q.credits, act: start, ok: true };
 }
 let goNow = null;
 function paintGo() {
@@ -697,20 +758,21 @@ function paintGo() {
   if (!b || !cur) return;
   const s = goState();
   goNow = s;
-  b.textContent = s.txt;
+  // come Altershot: "Crea" e il prezzo con la moneta
+  b.replaceChildren(el('span', null, s.txt), s.n ? el('span', { class: 'as-cost' }, el('span', { html: svg(ICON.coins, 17, 2) }), nfmt(s.n)) : '');
+  if (s.n) b.setAttribute('aria-label', s.txt + ' · ' + t('tr.cr', { n: nfmt(s.n) })); else b.removeAttribute('aria-label');
   b.disabled = !!s.off;
   b.classList.toggle('wait', !!s.wait);
   b.classList.toggle('more', !!s.more);
   b.classList.toggle('ok', !!s.ok);
   const sub = $('#tr-gos'), q = V.q && V.qFor === qKey() ? V.q : null;
   const bits = [];
-  if (s.price) bits.push(t('tr.cr', { n: nfmt(s.price) }));
-  if (q && q.seconds) bits.push(t('tr.secs', { n: q.seconds }));
+  if (s.hint) bits.push(s.hint);
+  if (q && q.seconds && !isGen()) bits.push(t('tr.secs', { n: q.seconds }));
   const shots = form(cur).video && form(cur).video.meta && form(cur).video.meta.shots;
   if (q && TOOLS[cur].k === 'recast' && shots) bits.push(shots === 1 ? t('tr.st.shot1') : t('tr.st.shots', { n: shots }));
-  const bal = q ? q.balance : D.acct ? D.acct.balance : null;
-  if (D.user && bal != null) bits.push(t('tr.bal', { n: nfmt(bal) }));
   sub.textContent = bits.join(' · ');
+  sub.hidden = !bits.length;
   $('#tr-goe').textContent = s.err || (V.goErr && V.goErr.key === goKey() ? V.goErr.msg : '');
 }
 function go() { if (goNow && goNow.act) goNow.act(); }
@@ -810,6 +872,7 @@ async function restoreForm(tool) {
   const x = saved.f[tool], f = form(tool);
   if (typeof x.model === 'string') f.model = x.model;
   if (x.params && typeof x.params === 'object') f.params = x.params;
+  if (x.look && typeof x.look === 'object') f.look = Object.fromEntries(Object.entries(x.look).filter(([k, v]) => LOOK[k] && LOOK[k].v[v]));
   if (typeof x.prompt === 'string' && !f.prompt) { f.prompt = x.prompt; const ta = $('#tr-p'); if (ta && cur === tool) ta.value = x.prompt; }
   await putBack(tool, { video: x.video, image: x.image, refs: x.refs });
 }
@@ -850,7 +913,7 @@ async function start() {
   V.goErr = null;
   paintGo();
   const key = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2, 10);
-  const body = { model: m.id, mode: TOOLS[tool].mode, params: params(tool), inputs: inputsBody(tool), prompt: f.prompt.trim(), credits: q.credits, key };
+  const body = { model: m.id, mode: TOOLS[tool].mode, params: params(tool), inputs: inputsBody(tool), prompt: fullPrompt(tool), credits: q.credits, key };
   if (!gen) body.declare = { rights: true, faces: !!(needFaces() && f.dec.faces) };
   const run = async () => {
     try {
@@ -884,9 +947,9 @@ async function start() {
 function started(tool, job, body) {
   // i file adesso sono del lavoro: il modulo si svuota (il testo resta), le caselle si rispuntano a ogni video
   const rec = jobsRec();
-  rec[job.id] = { tool, model: body.model, params: body.params, prompt: body.prompt, inputs: body.inputs, at: Date.now() };
-  store.set(localStorage, LJ, rec);
   const f = form(tool);
+  rec[job.id] = { tool, model: body.model, params: body.params, prompt: f.prompt.trim(), look: { ...(f.look || {}) }, inputs: body.inputs, at: Date.now() };
+  store.set(localStorage, LJ, rec);
   slotsOf(f).forEach(dropSlot);
   f.video = null; f.image = null; f.refs = []; f.dec = { rights: false, faces: false };
   V.q = null;
@@ -1000,27 +1063,24 @@ function poll() {
   }, 4000);
 }
 
-// a destra: finché non hai video c'è "Come funziona" (tre passi con le immagini), poi la lista; la guida si riapre col pulsante
+// a destra, come Altershot: i tuoi video (se ce ne sono), poi le idee da provare e la fila Trend
 function paintList() {
-  const box = $('#tr-list');
-  if (!box) return;
-  const rh = $('#tr-rh'), how = $('.vw-how'), g = $('#tr-guide');
-  const empty = !D.user || (!V.open.length && !V.assets.length && !V.failed.filter((j) => !hidden().includes(j.id)).length && V.lib !== 'busy' && V.lib !== 'idle' && V.lib !== 'err');
-  if (g) { g.hidden = !(empty || U.guide); if (!g.hidden) paintGuide(g); }
-  if (rh) rh.hidden = empty;
-  if (how) how.setAttribute('aria-expanded', U.guide ? 'true' : 'false');
-  box.hidden = empty;
-  if (empty) { box.dataset.sig = ''; box.replaceChildren(); return; }
+  const box = $('#tr-list'), mine = $('#tr-mine');
+  if (!box || !mine) return;
+  paintIdeas();
   const hid = hidden();
   const open = V.open;
   const failed = V.failed.filter((j) => !hid.includes(j.id));
   const assets = V.assets;
+  const wait = D.user && (V.lib === 'busy' || V.lib === 'idle');
+  mine.hidden = !D.user || (!open.length && !failed.length && !assets.length && !wait && V.lib !== 'err');
+  if (mine.hidden) { box.dataset.sig = ''; box.replaceChildren(); return; }
   // lavori in corso in cima; poi errori e video pronti insieme, dal più recente
   const when = (x) => Date.parse(x.finished || x.created || '') || 0;
   const past = [...failed.map((j) => [when(j), failCard(j)]), ...assets.map((x) => [when(x), assetCard(x)])].sort((p, q) => q[0] - p[0]);
   const kids = [...open.map(jobCard), ...past.map((p) => p[1])];
   if (!kids.length) {
-    if (V.lib === 'busy' || V.lib === 'idle') kids.push(el('div', { class: 'tr-skel' }), el('div', { class: 'tr-skel' }));
+    if (wait) kids.push(el('div', { class: 'tr-skel' }), el('div', { class: 'tr-skel' }));
     else if (V.lib === 'err') kids.push(el('div', { class: 'pw-msg' }, t('tr.res.err'), el('button', { class: 'b-glass', type: 'button', 'data-tr': 'lib-retry' }, t('pay.retry'))));
   }
   if (V.more && assets.length) kids.push(el('button', { class: 'pw-link tr-more', type: 'button', 'data-tr': 'more', disabled: V.lib === 'busy' }, t('tr.more')));
@@ -1036,29 +1096,28 @@ function paintList() {
   }
   box.replaceChildren(...kids);
 }
-function paintGuide(g) {
-  if (g.dataset.tool === cur) return;
-  g.dataset.tool = cur;
-  const steps = GUIDE[cur] || [];
-  g.replaceChildren(el('h2', { class: 'tr-gh' }, t('tr.g.t')),
-    el('ol', { class: 'tr-gsteps' }, ...steps.map(([vis, tt, sub], i) => el('li', { class: 'tr-gs' },
-      el('div', { class: 'tr-gv', 'data-v': vis.split(':')[0] }, visual(vis), el('span', { class: 'tr-gn', 'aria-hidden': 'true' }, String(i + 1))),
-      el('b', { class: 'tr-gt' }, t(tt)),
-      el('span', { class: 'tr-gd' }, t(sub))))));
-}
-// le immagini della guida: foto e video d'esempio dello Studio, niente disegni finti
-function visual(vis) {
-  const [kind, name] = vis.split(':');
-  const img = (n, cls) => el('img', { class: cls || 'tr-gm', src: MEDIA + n + '.jpg', alt: '', loading: 'lazy', decoding: 'async' });
-  if (kind === 'i') return img(name);
-  if (kind === 'v') return loopVid(name, 'tr-gm');
-  if (kind === 'ex') return el('div', { class: 'tr-gex' }, el('span', null, t('tr.g.' + name + '.ex')), el('i', { class: 'tr-gcar' }));
-  if (kind === 'chips') return el('div', { class: 'tr-gchips' }, el('span', { class: 'on' }, el('i', { class: 'tr-ar', style: { aspectRatio: '9 / 16' } }), '9:16'),
-    el('span', null, t('tr.st.secs', { n: 10 })), el('span', null, '720p'));
-  if (kind === 'moved') return el('div', { class: 'tr-gmoved' }, img('m-ritratto', 'tr-gm tr-gsway'), el('span', { class: 'tr-gplay', html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + PLAY + '"/></svg>' }));
-  if (kind === 'swap') return el('div', { class: 'tr-gswap' }, img('creator'), el('span', { class: 'tr-gsi', html: svg('M7 7h11l-3-3M17 17H6l3 3', 18, 2) }), img('m-ritratto'));
-  if (kind === 'night') return el('div', { class: 'tr-gnight' }, img('hw-auto'), el('div', { class: 'tr-gn2' }, img('hw-auto')), el('span', { class: 'tr-gline' }));
-  return el('span');
+// idee: immagine, modello e prezzo in alto, la frase in basso; un clic la mette in Crea video. Trend: aprono uno strumento
+function paintIdeas() {
+  const box = $('#tr-ideas');
+  if (!box) return;
+  const gm = toolModels('crea').find((m) => m.ready && !m.soon && !m.locked) || toolModels('crea')[0] || null;
+  const tab = gm && gm.prices && gm.prices.t2v;
+  const all = tab ? Object.values(tab).flatMap((r) => Object.values(r || {})).map(Number).filter((x) => x > 0) : [];
+  const cost = all.length ? Math.min(...all) : 0;
+  const sig = (gm ? gm.id : '') + ':' + cost;
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  const pic = (name) => el('img', { class: 'as-cm', src: MEDIA + name + '.jpg', alt: '', loading: 'lazy', decoding: 'async' });
+  const ideas = EX.map(([name, vid], i) => el('button', { class: 'as-card', type: 'button', 'data-tr': 'idea', 'data-i': String(i + 1), 'data-vid': vid ? name : null, title: t('tr.ex.use') },
+    pic(name), el('span', { class: 'as-cshade', 'aria-hidden': 'true' }),
+    gm ? el('span', { class: 'as-cb' }, gm.name) : null,
+    cost ? el('span', { class: 'as-cc' }, el('span', { html: svg(ICON.coins, 13, 2.2) }), nfmt(cost)) : null,
+    el('span', { class: 'as-ct' }, t('tr.ex.' + (i + 1)))));
+  const trend = TREND.map(([name, vid, to], i) => el('button', { class: 'as-card as-tcard', type: 'button', 'data-tr': 'trend', 'data-to': to, 'data-vid': vid ? name : null },
+    pic(name), el('span', { class: 'as-cshade', 'aria-hidden': 'true' }), el('span', { class: 'as-ct' }, t('tr.trend.' + (i + 1)))));
+  box.replaceChildren(
+    el('h2', { class: 'as-h2' }, t('tr.ex.t')), el('div', { class: 'as-grid' }, ...ideas),
+    el('h2', { class: 'as-big' }, t('tr.trend.t')), el('div', { class: 'as-trend' }, ...trend));
 }
 const toolName = (modelId) => { const k = toolOf(modelId); return k ? t('tr.' + TOOLS[k].k + '.t') : ''; };
 const modelName = (id) => (mById(id) || {}).name || '';
@@ -1130,7 +1189,7 @@ async function restoreJob(id) {
   if (!rec || !TOOLS[rec.tool]) return;
   const f = form(rec.tool);
   slotsOf(f).forEach(dropSlot);
-  Object.assign(f, { model: rec.model || '', params: rec.params || {}, prompt: rec.prompt || '', video: null, image: null, refs: [], dec: { rights: false, faces: false } });
+  Object.assign(f, { model: rec.model || '', params: rec.params || {}, prompt: rec.prompt || '', look: rec.look && typeof rec.look === 'object' ? rec.look : {}, video: null, image: null, refs: [], dec: { rights: false, faces: false } });
   V.restored[rec.tool] = true;
   GO(rec.tool);
   const gone = await putBack(rec.tool, rec.inputs || {});
