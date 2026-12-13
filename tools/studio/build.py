@@ -108,7 +108,10 @@ IC = {
     "swap": "M8.5 10a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6zM3.5 18.5a5 5 0 0 1 10 0M15 6.5h5.5M18 4l2.5 2.5L18 9M20.5 15H15M17.5 12.5 15 15l2.5 2.5",
     "wand": "M4.5 19.5l10-10M13 5.5v-2M18.5 11h2M17 7l1.5-1.5M15.5 13.5l1.4 1.4M9.5 4.5l1.4 1.4",
 }
-NAV = [("home", "nav.home"), ("video", "nav.video"), ("images", "nav.images"), ("audio", "nav.audio"), ("clip", "nav.clip"), ("studio", "nav.studio"), ("mcp", "nav.mcp")]
+IC["tr"] = IC["wand"]
+# solo quello che funziona davvero (13 dic): niente voci "in arrivo" né modelli che non ci sono
+NAV = [("home", "nav.home"), ("video", "tr.t2v.t"), ("tr", "tr.title"), ("clip", "nav.clip")]
+NAV_ACT = {"video": "video", "tr": "trasforma", "clip": "clip"}
 
 
 def svg(d: str, size: int = 16, sw: float = 1.8, cls: str = "") -> str:
@@ -171,94 +174,29 @@ class Page:
     def nav_desktop(self) -> str:
         out = []
         for i, k in NAV:
-            menu = "" if i == "home" else f' data-menu="{i}"'
-            if i == "clip":
-                out.append(f'<a class="ni" data-nav="{i}"{menu} {self.act("clip")}>{self.t(k)}</a>')
-            elif i == "home":
+            if i == "home":
                 out.append(f'<a class="ni" data-nav="home" href="#" data-act="home">{self.t(k)}</a>')
             else:
-                a = "menu" if i == "mcp" else "video" if i == "video" else "soon"
-                out.append(f'<button class="ni" type="button" data-nav="{i}"{menu} data-act="{a}" aria-haspopup="true" aria-expanded="false">{self.t(k)}</button>')
+                out.append(f'<a class="ni" data-nav="{i}" {self.act(NAV_ACT[i])}>{self.t(k)}</a>')
         return "".join(out)
 
     def nav_narrow(self) -> str:
         out = []
         for i, k in NAV:
             ic = svg(IC[i], 21, 1.6)
-            if i == "clip":
-                out.append(f'<a class="nb" data-nav="{i}" {self.act("clip")} aria-label="{self.t(k)}">{ic}</a>')
-            elif i == "mcp":
-                out.append(f'<a class="nb" data-nav="{i}" {self.act("@agents")} aria-label="{self.t(k)}">{ic}</a>')
-            else:
-                a = "home" if i == "home" else "video" if i == "video" else "soon"
-                out.append(f'<a class="nb" data-nav="{i}" href="#" data-act="{a}" aria-label="{self.t(k)}">{ic}</a>')
+            a = 'href="#" data-act="home"' if i == "home" else self.act(NAV_ACT[i])
+            out.append(f'<a class="nb" data-nav="{i}" {a} aria-label="{self.t(k)}">{ic}</a>')
         return "".join(out)
 
     # ------------------------------------------------------------ menu a tendina (come nel prototipo)
     def menus(self) -> str:
-        M = {
-            "video": (940, [("mode.text", "m-tokyo"), ("mode.photo", "m-montagne"), ("mode.firstlast", "m-onde"), ("mode.avatar", "m-ritratto")], [
-                ("menu.modes", [("mode.text", "text", None, "video"), ("mode.photo", "video"), ("mode.firstlast", "video"), ("mode.refs", "video"),
-                                ("mode.video", "video"), ("mode.extend", "video"), ("mode.avatar", "avatar")]),
-                ("menu.models", [("model.auto", "bars")] + [(f"={n}", "bars", tag) for n, tag in
-                                                            [("Veo 3.1 Lite", "tag.fast"), ("Veo 3.1 Fast", "tag.balanced"), ("Kling 3.0", "tag.balanced"),
-                                                             ("Wan 3.0", "tag.balanced"), ("Seedance 2.5", "tag.top"), ("Veo 3.1", "tag.top")]]),
-                ("menu.transform", [("tr.motion.t|tr.motion.h", "move", "tr.new", "tr-muovi"), ("tr.recast.t|tr.recast.h", "swap", "tr.new", "tr-sostituisci"),
-                                    ("tr.v2v.t|tr.v2v.h", "wand", "tr.new", "tr-modifica")])]),
-            "images": (760, [("card.drops", "m-gocce"), ("card.product", "m-scarpa"), ("card.astronaut", "m-astronauta"), ("card.jellyfish", "m-medusa")], [
-                ("menu.functions", [("mode.text|img.text.h", "text"), ("img.edit", "images"), ("img.vars", "projects"), ("img.bg", "images"),
-                                    ("img.expand", "upscale"), ("img.upscale", "upscale"), ("img.animate", "video")]),
-                ("menu.models", [("=Nano Banana 3", "bars"), ("=Flux dev", "bars"), ("=Flux schnell", "bars", "tag.fast")])]),
-            "audio": (500, [], [
-                ("menu.create", [("au.tts", "audio"), ("au.clone", "audio"), ("au.music", "audio"), ("au.sfx", "audio")]),
-                ("menu.transform", [("au.dub", "text"), ("au.change", "audio")])]),
-            "clip": (500, [], [
-                ("menu.from", [("clip.link", "clip", None, "clip"), ("clip.file", "upscale"), ("clip.live", "live")]),
-                ("menu.boost", [("clip.hook", "text"), ("clip.broll", "images"), ("clip.dub", "audio")])]),
-            "studio": (520, [], [("menu.editor", [("st.open", "studio"), ("st.new", "projects")])]),
-            "mcp": (520, [], [
-                ("menu.connect", [("=Claude|mcp.claude.h", "mcp", None, "@agents"), ("=ChatGPT|mcp.chatgpt.h", "mcp", None, "@agents"),
-                                  ("=Cursor|mcp.cursor.h", "mcp", None, "@agents"), ("mcp.other", "mcp", None, "@agents")]),
-                ("menu.resources", [("mcp.guide", "text", None, "@agents"), ("mcp.keys", "projects")])]),
-        }
-        out = []
-        for mid, (w, cards, cols) in M.items():
-            h = [f'<div class="menu" id="menu-{mid}" data-for="{mid}" data-w="{w}" role="menu">']
-            if cards:
-                h.append(f'<div class="m-cards" style="grid-template-columns:repeat({len(cards)},minmax(0,1fr))">')
-                for key, img in cards:
-                    h.append(f'<a class="m-card" href="#" data-act="soon" role="menuitem"><span class="m-img" data-bg="/studio/media/{img}.jpg"></span>'
-                             f'<span class="m-ct">{self.t(key)}</span></a>')
-                h.append('</div><div class="m-sep"></div>')
-            h.append('<div class="m-cols">')
-            for title, rows in cols:
-                h.append(f'<div class="m-col"><div class="m-ttl">{self.t(title)}</div>')
-                for row in rows:
-                    key, ico = row[0], row[1]
-                    tag = row[2] if len(row) > 2 else None
-                    target = row[3] if len(row) > 3 else "soon"
-                    name_k, _, hint_k = key.partition("|")
-                    name = html.escape(name_k[1:]) if name_k.startswith("=") else self.t(name_k)
-                    if not hint_k and not name_k.startswith("=") and name_k + ".h" in self.T:
-                        hint_k = name_k + ".h"
-                    hint = f'<span class="m-h">{self.t(hint_k)}</span>' if hint_k else ""
-                    tg = f'<span class="m-tag">{self.t(tag)}</span>' if tag else ""
-                    h.append(f'<a class="m-row" role="menuitem" {self.act(target)}>{svg(IC[ico], 16, 1.8, "m-ic")}'
-                             f'<span class="m-tx"><span class="m-n">{name}</span>{hint}</span>{tg}</a>')
-                h.append("</div>")
-            h.append("</div></div>")
-            out.append("".join(h))
-        return "".join(out)
+        return ""
 
     # ------------------------------------------------------------ ricerca (indice nella pagina, niente server)
     def search_index(self) -> str:
         items = [
-            ("nav.video", "srch.tool", "video"), ("nav.images", "srch.tool", "soon"), ("nav.audio", "srch.tool", "soon"), ("=Clipping", "srch.tool", "clip"),
-            ("=HappyWan", "srch.vmodel", "video"), ("=Seedance 2.5", "srch.vmodel", "soon"), ("=Veo 3.1", "srch.vmodel", "soon"),
-            ("=Kling 3.0", "srch.vmodel", "soon"), ("=Nano Banana 3", "srch.imodel", "soon"), ("=Flux dev", "srch.imodel", "soon"),
-            ("tr.motion.t", "srch.tool", "tr-muovi"), ("tr.recast.t", "srch.tool", "tr-sostituisci"), ("tr.v2v.t", "srch.tool", "tr-modifica"),
-            ("nav.studio", "srch.editor", "soon"), ("nav.mcp", "srch.mcp", "@agents"), ("srch.contest", "srch.news", "news"),
-            ("srch.projects", "srch.projects.k", "soon"), ("nav.library", "srch.library.k", "soon"), ("acc.title", "srch.account.k", "account"),
+            ("tr.t2v.t", "srch.tool", "video"), ("tr.motion.t", "srch.tool", "tr-muovi"), ("tr.recast.t", "srch.tool", "tr-sostituisci"),
+            ("tr.v2v.t", "srch.tool", "tr-modifica"), ("=Clipping", "srch.tool", "clip"), ("acc.title", "srch.account.k", "account"),
             ("foot.plans", "srch.account.k", "plans"),
         ]
         out = []
@@ -346,14 +284,10 @@ class Page:
 
     # ------------------------------------------------------------ piè di pagina
     def footer(self) -> str:
-        models_v = ["Veo 3.1 Lite", "Veo 3.1 Fast", "Kling 3.0", "Wan 3.0", "Seedance 2.5", "Veo 3.1"]
         cols = [
-            ("nav.video", [("model.auto", "soon")] + [("=" + m, "soon") for m in models_v]),
-            ("nav.images", [("=Nano Banana 3", "soon"), ("=Flux dev", "soon"), ("=Flux schnell", "soon")]),
-            ("foot.tools", [("tr.motion.t", "tr-muovi"), ("tr.recast.t", "tr-sostituisci"), ("tr.v2v.t", "tr-modifica"),
-                            ("foot.t2v", "video"), ("foot.i2v", "soon"), ("mode.avatar", "soon"), ("foot.camera", "soon"), ("foot.upscale", "soon"), ("foot.subs", "soon")]),
+            ("foot.tools", [("tr.t2v.t", "video"), ("tr.motion.t", "tr-muovi"), ("tr.recast.t", "tr-sostituisci"), ("tr.v2v.t", "tr-modifica")]),
             ("foot.clips", [("foot.twitch", "clip"), ("foot.youtube", "clip"), ("foot.kick", "clip")]),
-            ("foot.brand", [("foot.plans", "plans"), ("srch.projects", "soon"), ("acc.title|u", "account"), ("nav.login|g", "login"), ("foot.logout|u", "logout")]),
+            ("foot.brand", [("foot.plans", "plans"), ("acc.title|u", "account"), ("nav.login|g", "login"), ("foot.logout|u", "logout")]),
             ("foot.legal", [("foot.privacy", "@privacy"), ("foot.terms", "@terms"), ("foot.contact", "@contact")]),
         ]
         out = []

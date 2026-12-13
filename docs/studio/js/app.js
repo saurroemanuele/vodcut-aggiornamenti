@@ -45,7 +45,7 @@ function show(v, tl) {
   view = v;
   tool = nt;
   $$('.view').forEach((x) => { x.hidden = x.dataset.view !== v; });
-  setNav(v === 'home' ? 'home' : v === 'trasforma' ? 'video' : v === 'clip' ? 'clip' : '');
+  setNav(v === 'home' ? 'home' : v === 'trasforma' ? (tool === 'crea' ? 'video' : 'tr') : v === 'clip' ? 'clip' : '');
   setHomeView(v === 'home');
   setHomeActive(v === 'home');
   closeMenus();

@@ -3,7 +3,7 @@
 // e monta le clip verticali 9:16. Usa la funzione webclip così com'è: estimate, start, status, cancel.
 // Le clip del clipping non si modificano (niente Modifica, niente Allunga): si guardano e si scaricano.
 // Chi non è entrato vede l'anteprima del video (webclip-pub, peek) e poi accede; chi non ha mai pagato vede il paywall.
-import { t, $, el, nfmt, eur, dfmt, toast, svg, ICON, CFG } from './core.js';
+import { t, $, el, nfmt, eur, dfmt, toast, svg, ICON, CFG, reducedMotion, saveData } from './core.js';
 import { signedIn, fn, hit } from './session.js';
 import { D, offerForPlan, planOf, salePlans, refresh } from './data.js';
 import { openModal, openAuth, openPlans } from './modals.js';
@@ -214,7 +214,15 @@ const C = {
   sel: '', job: null, jobAt: 0, jobBusy: '', jobErr: false,
   busy: false, goErr: '', cancelling: '', pollT: 0, acctSig: '',
   vi: -1,   // clip aperta nel visore
+  guide: false,   // "Come funziona" riaperto a mano quando ci sono già video
 };
+const MEDIA = '/studio/media/';
+function loopVid(name, cls) {
+  const v = el('video', { class: cls, poster: MEDIA + name + '.jpg', playsinline: true, loop: true, preload: 'none', 'aria-hidden': 'true', tabindex: '-1' });
+  v.muted = true;
+  if (!reducedMotion() && !saveData()) { v.autoplay = true; v.preload = 'auto'; v.src = MEDIA + name + '.mp4'; }
+  return v;
+}
 let open = false, built = '', mainKey = '';
 
 function cleanClip(c) {
@@ -331,23 +339,28 @@ function build(box) {
   put(box, el('div', { class: 'vw clw-in' },
     el('aside', { class: 'vw-panel', 'aria-labelledby': 'cl-h' },
       el('div', { class: 'vw-body' },
-        el('div', { class: 'cl-hero' },
-          el('h1', { class: 'cl-ht', id: 'cl-h' }, t('cl.title')),
-          el('p', { class: 'cl-hs' }, t('cl.sub'))),
+        el('div', { class: 'vw-hero' }, loopVid('creator', 'vw-hv'), el('span', { class: 'vw-hshade', 'aria-hidden': 'true' }),
+          el('h1', { class: 'vw-ht', id: 'cl-h' }, t('cl.title')),
+          el('p', { class: 'vw-hs' }, t('cl.hero'))),
         el('div', { class: 'cl-box' },
           el('label', { class: 'cl-lab', for: 'cl-url' }, t('cl.link')),
           el('div', { class: 'cl-in' }, url, canPaste ? el('button', { class: 'cl-paste', type: 'button', 'data-cl': 'paste' }, t('cl.paste')) : null),
           el('div', { class: 'cl-est', id: 'cl-est', 'aria-live': 'polite' })),
         el('div', { class: 'vw-tabs cl-stabs', role: 'radiogroup', 'aria-label': t('cl.sty.group'), id: 'cl-stabs' }),
         el('div', { class: 'cl-sty', id: 'cl-sty' }),
-        el('div', { class: 'cl-box' },
+        el('button', { class: 'tr-padd', id: 'cl-aadd', type: 'button', 'data-cl': 'ask-open', hidden: !!C.ask.trim() },
+          el('span', { class: 'tr-pi', html: svg(ICON.plus, 15, 2.2) }), t('cl.ask'), el('span', { class: 'cl-opt' }, ' · ' + t('cl.opt'))),
+        el('div', { class: 'cl-box', id: 'cl-abox', hidden: !C.ask.trim() },
           el('label', { class: 'cl-lab', for: 'cl-ask' }, t('cl.ask'), el('span', { class: 'cl-opt' }, ' · ' + t('cl.opt'))),
           ask)),
       el('div', { class: 'tr-gobar vw-go cl-gobar', id: 'cl-gobar' })),
     el('section', { class: 'vw-res cl-res', id: 'cl-res', 'aria-labelledby': 'cl-res-h' },
-      el('div', { class: 'cl-rh' },
+      el('div', { class: 'cl-rh', id: 'cl-rh' },
         el('h2', { class: 'tr-h2', id: 'cl-res-h', tabindex: '-1' }, t('cl.proj')),
-        el('span', { class: 'cl-keep' }, t('cl.proj.keep'))),
+        el('span', { class: 'cl-keep' }, t('cl.proj.keep')),
+        el('button', { class: 'vw-how', id: 'cl-how', type: 'button', 'data-cl': 'guide', 'aria-expanded': 'false', 'aria-controls': 'cl-guide' },
+          el('span', { class: 'vw-hi', html: svg(ICON.help, 16, 1.9) }), t('tr.g.t'))),
+      el('div', { class: 'tr-guide', id: 'cl-guide', hidden: true }),
       el('div', { class: 'cl-strip', id: 'cl-strip', role: 'list' }),
       el('div', { class: 'cl-main', id: 'cl-main', 'aria-live': 'polite' }))));
   mainKey = '';
@@ -668,25 +681,52 @@ function paintMain() {
   const box = $('#cl-main');
   if (!box) return;
   const j = selJob();
-  const key = [signedIn() ? 'u' : 'g', C.jobsState, C.sel, j ? j.status + j.stage + Math.round(j.progress * 100) + (j.clips.length) + j.expired + j.refunded : '',
+  const empty = paintGuide();
+  const key = [empty, C.guide, signedIn() ? 'u' : 'g', C.jobsState, C.sel, j ? j.status + j.stage + Math.round(j.progress * 100) + (j.clips.length) + j.expired + j.refunded : '',
     C.job ? C.jobAt : 0, C.jobBusy === C.sel, C.jobErr, C.cancelling].join('|');
   if (key === mainKey) return;
   mainKey = key;
-  if (!signedIn()) {
-    put(box, el('div', { class: 'tr-empty cl-empty' }, el('p', null, t('cl.proj.guest')),
-      el('button', { class: 'b3 b3-dk', type: 'button', 'data-cl': 'login' }, t('nav.login'))));
-    return;
-  }
+  if (empty) { put(box); return; }
   if (C.jobsState === 'load' || C.jobsState === 'idle') { put(box, el('div', { class: 'cl-skel' }), el('div', { class: 'cl-skel' })); return; }
   if (C.jobsState === 'err') {
     put(box, el('div', { class: 'tr-empty cl-empty' }, el('p', null, t('cl.proj.err')),
       el('button', { class: 'b3 b3-dk', type: 'button', 'data-cl': 'reload' }, t('pay.retry'))));
     return;
   }
-  if (!j) { put(box, el('div', { class: 'tr-empty cl-empty' }, el('p', null, t('cl.proj.empty')))); return; }
+  if (!j) { put(box); return; }
   if (isRun(j)) { put(box, progress(j)); return; }
   if (j.status === 'done' && !j.expired && j.clips.length) { put(box, done(j)); return; }
   put(box, ended(j));
+}
+// "Come funziona": tre passi con immagini vere dello Studio; si vede finché non hai video, poi si riapre col pulsante
+function paintGuide() {
+  const g = $('#cl-guide'), rh = $('#cl-rh'), how = $('#cl-how');
+  const empty = !signedIn() || (C.jobsState === 'ok' && !C.jobs.length);
+  if (!g) return empty;
+  g.hidden = !(empty || C.guide);
+  if (!g.hidden && !g.firstChild) {
+    const steps = [['link', 'cl.g.1.t', 'cl.g.1.s'], ['style', 'cl.g.2.t', 'cl.g.2.s'], ['clips', 'cl.g.3.t', 'cl.g.3.s']];
+    put(g, el('h2', { class: 'tr-gh' }, t('tr.g.t')),
+      el('ol', { class: 'tr-gsteps' }, ...steps.map(([v, tt, sub], i) => el('li', { class: 'tr-gs' },
+        el('div', { class: 'tr-gv', 'data-v': v }, guideVis(v), el('span', { class: 'tr-gn', 'aria-hidden': 'true' }, String(i + 1))),
+        el('b', { class: 'tr-gt' }, t(tt)), el('span', { class: 'tr-gd' }, t(sub))))));
+  }
+  if (rh) rh.hidden = empty;
+  if (how) how.setAttribute('aria-expanded', C.guide ? 'true' : 'false');
+  return empty;
+}
+function guideVis(v) {
+  if (v === 'link') {
+    return el('div', { class: 'cl-glink' },
+      el('span', { class: 'cl-glu' }, el('span', null, 'youtube.com/watch?v=…'), el('i', { class: 'tr-gcar' })),
+      el('span', { class: 'cl-glp' }, ...['youtube', 'twitch', 'kick', 'drive'].map((p) => platBadge(p, 'cl-glb'))));
+  }
+  if (v === 'style') {
+    return el('div', { class: 'cl-gsty' }, el('img', { class: 'tr-gm', src: MEDIA + 'creator.jpg', alt: '', loading: 'lazy', decoding: 'async' }),
+      el('span', { class: 'cl-gcap' }, t('cl.g.cap')));
+  }
+  return el('div', { class: 'cl-gclips' }, ...[['hw-eroe', 93], ['creator', 71], ['hw-samurai', 64]].map(([n, sc]) =>
+    el('span', { class: 'cl-gc' }, el('img', { src: MEDIA + n + '.jpg', alt: '', loading: 'lazy', decoding: 'async' }), el('b', { 'data-s': sc >= 80 ? 'hi' : 'mid' }, String(sc)))));
 }
 function progress(j) {
   const si = j.status === 'queued' ? 0 : STAGE[j.stage] ?? 0;
@@ -800,6 +840,20 @@ async function download(ns) {
 // ------------------------------------------------------------ azioni
 async function clAct(a, b) {
   switch (a) {
+    case 'ask-open': {
+      const add = $('#cl-aadd'), box = $('#cl-abox');
+      if (add) add.hidden = true;
+      if (box) box.hidden = false;
+      const f = $('#cl-ask');
+      f && f.focus();
+      break;
+    }
+    case 'guide': {
+      C.guide = !C.guide;
+      paintMain();
+      if (C.guide) { const g = $('#cl-guide'); g && g.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' }); }
+      break;
+    }
     case 'paste': {
       try {
         const s = await navigator.clipboard.readText();
