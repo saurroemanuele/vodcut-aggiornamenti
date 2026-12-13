@@ -145,6 +145,14 @@ export function errMsg(e) {
 // file che non ha passato il controllo
 const MEDIA = ['sesso', 'minori', 'violenza', 'odio', 'illegale', 'personaggio_pubblico'];
 const IN = ['check_down', 'bad_file', 'bad_type', 'no_video', 'too_long', 'too_short', 'too_small', 'too_big', 'minor'];
+// etichetta corta sul file rifiutato dal controllo (NSFW, Minorenne...): vuota per gli errori tecnici
+const TAG = { sesso: 'nsfw', minori: 'minor', minor: 'minor', violenza: 'violence', odio: 'hate', illegale: 'illegal', personaggio_pubblico: 'famous' };
+export function inputTag(i) {
+  if (!i) return '';
+  const k = i.error === 'blocked' ? (TAG[i.cat] || 'blocked') : (TAG[i.error] || '');
+  return k ? t('tr.tag.' + k) : '';
+}
+
 export function inputMsg(i) {
   if (!i) return t('tr.in.bad_file');
   if (i.error === 'blocked') return t('tr.in.' + (MEDIA.includes(i.cat) ? i.cat : 'blocked'));

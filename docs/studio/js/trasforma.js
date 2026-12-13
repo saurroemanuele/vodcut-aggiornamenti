@@ -359,7 +359,8 @@ function paintOne(z, name, s) {
   const media = mediaEl(s);
   const st = el('span', { class: 'tr-fs', 'aria-live': 'polite' });
   const kids = [
-    el('div', { class: 'tr-thumb' }, media, s.status === 'check' || s.status === 'up' ? el('span', { class: 'tr-wait' }, el('span', { class: 'spin sm' })) : null),
+    el('div', { class: 'tr-thumb' }, media, s.status === 'check' || s.status === 'up' ? el('span', { class: 'tr-wait' }, el('span', { class: 'spin sm' })) : null,
+      s.status === 'bad' && s.tag ? el('span', { class: 'tr-flag' }, s.tag) : null),
     el('div', { class: 'tr-fi' },
       el('span', { class: 'tr-fn' }, s.name || t(s.kind === 'video' ? 'tr.up.video' : 'tr.up.image')),
       st,
@@ -367,7 +368,7 @@ function paintOne(z, name, s) {
       s.status === 'bad' ? el('button', { class: 'tr-again', type: 'button', 'data-tr': 'pick', 'data-for': name }, t('tr.up.other')) : null),
     el('button', { class: 'tr-x', type: 'button', 'data-tr': 'x', 'data-uid': String(s.uid), 'aria-label': t('tr.remove') }, '✕'),
   ];
-  z.replaceChildren(el('div', { class: 'tr-file', 'data-st': s.status }, ...kids));
+  z.replaceChildren(el('div', { class: 'tr-file', 'data-st': s.status, 'data-tag': s.status === 'bad' && s.tag ? '1' : null }, ...kids));
   progress(s);
 }
 function paintRefs(z, refs) {
@@ -375,10 +376,10 @@ function paintRefs(z, refs) {
   const sig = refs.map((s) => s.uid + ':' + s.status).join(',') + '|' + max;
   if (z.dataset.sig === sig) { refs.forEach(progress); return; }
   z.dataset.sig = sig;
-  const tiles = refs.map((s) => el('div', { class: 'tr-ref', 'data-st': s.status, 'data-uid': String(s.uid) },
+  const tiles = refs.map((s) => el('div', { class: 'tr-ref', 'data-st': s.status, 'data-uid': String(s.uid), 'data-tag': s.status === 'bad' && s.tag ? '1' : null },
     mediaEl(s),
     s.status === 'up' || s.status === 'check' ? el('span', { class: 'tr-wait' }, el('span', { class: 'spin sm' }), el('span', { class: 'tr-pct' })) : null,
-    s.status === 'bad' ? el('span', { class: 'tr-rbad', html: svg(ICON.info, 18, 2) }) : null,
+    s.status === 'bad' ? (s.tag ? el('span', { class: 'tr-flag' }, s.tag) : el('span', { class: 'tr-rbad', html: svg(ICON.info, 18, 2) })) : null,
     el('button', { class: 'tr-x', type: 'button', 'data-tr': 'x', 'data-uid': String(s.uid), 'aria-label': t('tr.remove') }, '✕')));
   if (refs.length < max) {
     tiles.push(el('button', { class: 'tr-ref tr-add', type: 'button', 'data-tr': 'pick', 'data-for': 'refs' },
@@ -682,7 +683,7 @@ async function upload(tool, name, file) {
   if (name === 'refs') f.refs.push(s);
   else { if (f[name]) dropSlot(f[name]); f[name] = s; }
   changed(tool);
-  const bad = (msg) => { if (!alive(tool, s)) return; s.status = 'bad'; s.err = msg; changed(tool); };
+  const bad = (msg, tag) => { if (!alive(tool, s)) return; s.status = 'bad'; s.err = msg; s.tag = tag || ''; changed(tool); };
   const mime = G.mimeOf(file, kind);
   if (!mime) return bad(G.errMsg({ code: 'in_type' }));
   if (file.size > G.MAX[kind]) return bad(t(kind === 'video' ? 'tr.e.big_video' : 'tr.e.big_image'));
@@ -702,7 +703,7 @@ async function upload(tool, name, file) {
     changed(tool);
     const r = await G.waitInput(i.id, s.ctrl.signal);
     if (!alive(tool, s)) return;
-    if (r.status !== 'ready') return bad(r.status === 'deleted' ? G.errMsg({ code: 'input_gone' }) : G.inputMsg(r));
+    if (r.status !== 'ready') return bad(r.status === 'deleted' ? G.errMsg({ code: 'input_gone' }) : G.inputMsg(r), r.status === 'deleted' ? '' : G.inputTag(r));
     s.status = 'ready'; s.meta = r; s.people = r.people || null;
     saveForms();
     changed(tool);
