@@ -268,7 +268,8 @@ class Page:
     def news(self) -> str:
         arrow = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
         contest = (
-            f'<a class="nc" style="--nc:#FFC94D" {self.act("soon")} data-sec="news">'
+            # contest nascosto a tutti finché Emanuele non decide sul regolamento (DPR 430/2001): lo riaccende il pannello admin
+            f'<a class="nc" style="--nc:#FFC94D" {self.act("soon")} data-sec="news" hidden>'
             '<span class="nc-m" style="background:#050505">'
             '<video class="lv" muted playsinline loop preload="none" poster="/studio/media/contest.jpg" data-src="/studio/media/contest.mp4"></video>'
             '<span class="nc-shade ct"></span>'
