@@ -298,6 +298,14 @@ export function initClip() {
 export function showClip() { open = true; built = ''; paintClip(); }
 export function hideClip() { open = false; built = ''; clearTimeout(C.pollT); C.pollT = 0; clearTimeout(C.estT); }
 export const clipTitle = () => t('cl.title');
+// link incollato nel campo della Home: lo stesso percorso di quando lo incolli qui (controllo, stima, prezzo)
+export function useLink(v) {
+  const f = $('#cl-url');
+  if (!f || !v) return;
+  f.value = v;
+  onLink(v, true);
+  f.focus({ preventScroll: true });
+}
 
 // accesso o uscita: niente lavori o saldo di un altro account (link e stili restano: sono di questo dispositivo)
 export function resetClip() {

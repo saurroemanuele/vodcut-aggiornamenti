@@ -1,133 +1,68 @@
-// NoonFrame Studio · barra in alto: menu a tendina, indicatore, ricerca, striscia dell'offerta, menu dell'account, timer.
+// NoonFrame Studio · barra laterale e barra in alto: voce attiva, ricerca, striscia dell'offerta, menu dell'account, timer.
 import { t, $, $$, el, nfmt, dfmt, eur, SEARCH, ICON, DISCORD, svg, reducedMotion, CFG, LANG } from './core.js';
 import { D, bestOffer, planLabel, planOf, isPaid, refresh, upPlan, isTopPlan, offerForPlan, upsell, upBig } from './data.js';
 
 let ACT = () => {};   // le azioni le decide app.js
-let currentNav = 'home';
-const wide = () => matchMedia('(min-width: 1000px)').matches;
 
 export function initNav(act) {
   ACT = act;
-  menus();
   search();
   avatarPop();
   logoSpin();
-  addEventListener('resize', () => { placeInd(); closeMenus(); }, { passive: true });
-  addEventListener('scroll', gfloat, { passive: true });
-  document.fonts && document.fonts.ready.then(() => placeInd());
 }
 
-// ------------------------------------------------------------ indicatore sotto la voce attiva (o quella sotto il mouse)
+// ------------------------------------------------------------ voce attiva (barra laterale e barra in basso), e lo strumento sotto Trasforma
 export function setNav(id) {
-  currentNav = id;
   $$('[data-nav]').forEach((b) => {
     const on = b.dataset.nav === id;
     b.classList.toggle('on', on);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  placeInd();
 }
-function placeInd(target) {
-  const wrap = $('#navwrap'), ind = $('#ind');
-  if (!wrap || !ind || !wrap.offsetParent) return;
-  const b = target || $(`.ni[data-nav="${currentNav}"]`, wrap);
-  if (!b) { ind.style.opacity = '0'; return; }
-  const wr = wrap.getBoundingClientRect(), r = b.getBoundingClientRect();
-  ind.style.left = Math.round(r.left - wr.left) + 'px';
-  ind.style.width = Math.round(r.width) + 'px';
-  ind.style.opacity = '1';
-}
-
-// ------------------------------------------------------------ menu a tendina (solo computer)
-let openId = null, closeT = 0;
-function menus() {
-  const wrap = $('#navwrap');
-  $$('.ni[data-menu]', wrap).forEach((b) => {
-    const id = b.dataset.menu;
-    const over = () => { if (wide()) openMenu(id, b); };
-    b.addEventListener('mouseenter', over);
-    b.addEventListener('focus', over);
-    b.addEventListener('mouseleave', laterClose);
-    b.addEventListener('blur', laterClose);
-  });
-  $$('.ni', wrap).forEach((b) => {
-    b.addEventListener('mouseenter', () => placeInd(b));
-    b.addEventListener('mouseleave', () => { if (!openId) placeInd(); });
-  });
-  $$('.menu').forEach((m) => {
-    m.addEventListener('mouseenter', () => clearTimeout(closeT));
-    m.addEventListener('mouseleave', laterClose);
-    m.addEventListener('focusin', () => clearTimeout(closeT));
-    m.addEventListener('focusout', laterClose);
-    m.addEventListener('click', (e) => { if (e.target.closest('a')) closeMenus(); });
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && openId) {
-      const b = $(`.ni[data-menu="${openId}"]`);
-      closeMenus();
-      b && b.focus();
-    }
-    if (e.key === 'ArrowDown' && openId && document.activeElement && document.activeElement.matches('.ni[data-menu]')) {
-      e.preventDefault();
-      const first = $(`#menu-${openId} a`);
-      first && first.focus();
-    }
+export function setSub(tool) {
+  $$('[data-sub]').forEach((b) => {
+    const on = b.dataset.sub === tool;
+    b.classList.toggle('on', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
 }
-export function openMenu(id, b) {
-  clearTimeout(closeT);
-  const m = $('#menu-' + id);
-  if (!m) return;
-  if (openId && openId !== id) closeMenus();
-  closePop();
-  // le immagini dei menu si caricano solo la prima volta che il menu si apre
-  $$('[data-bg]', m).forEach((x) => { x.style.backgroundImage = `url("${x.dataset.bg}")`; x.removeAttribute('data-bg'); });
-  const w = Number(m.dataset.w) || 520;
-  const r = b.getBoundingClientRect();
-  const left = Math.max(14, Math.min(innerWidth - w - 14, r.left + r.width / 2 - 70));
-  m.style.width = w + 'px';
-  m.style.left = left + 'px';
-  m.style.transformOrigin = `${Math.round(r.left + r.width / 2 - left)}px 0`;
-  m.classList.add('open');
-  b.classList.add('hov');
-  b.setAttribute('aria-expanded', 'true');
-  placeInd(b);
-  openId = id;
-}
-function laterClose() { clearTimeout(closeT); closeT = setTimeout(() => closeMenus(), 160); }
-export function closeMenus() {
-  clearTimeout(closeT);
-  $$('.menu.open').forEach((m) => m.classList.remove('open'));
-  $$('.ni.hov').forEach((b) => { b.classList.remove('hov'); b.setAttribute('aria-expanded', 'false'); });
-  openId = null;
-  placeInd();
-}
-export function toggleMenu(id, b) { if (openId === id) closeMenus(); else openMenu(id, b); }
+// i menu a tendina della vecchia barra non ci sono più: restano i nomi per app.js
+export function closeMenus() { closeSearch(true); }
+export function toggleMenu() {}
 
 // ------------------------------------------------------------ ricerca (indice scritto nella pagina, niente server)
+// Sempre a vista nella barra in alto; Ctrl K (Cmd K sul Mac) ci porta il cursore, Esc lo toglie.
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
 let sel = 0, found = [];
 function search() {
-  const box = $('#srch'), q = $('#q'), res = $('#srch-res');
-  if (!box) return;
+  const q = $('#q'), res = $('#srch-res'), k = $('.srch-k');
+  if (!q || !res) return;
+  if (k) k.textContent = MAC ? '⌘ K' : 'Ctrl K';
   const draw = () => {
     const v = norm(q.value.trim());
     found = (v ? SEARCH.filter((it) => norm(it.l + ' ' + it.k).includes(v)) : SEARCH).slice(0, 7);
     sel = 0;
     res.replaceChildren(...(found.length ? found.map((it, i) => el('button', {
-      class: 'sr' + (i === 0 ? ' sel' : ''), type: 'button', role: 'option', 'aria-selected': i === 0 ? 'true' : 'false',
+      class: 'sr' + (i === 0 ? ' sel' : ''), type: 'button', role: 'option', id: 'sr-' + i, 'aria-selected': i === 0 ? 'true' : 'false',
       onmousedown: (e) => e.preventDefault(), onclick: () => go(it),
     }, el('span', { text: it.l }), el('small', { text: it.k }))) : [el('div', { class: 'sr-none', text: t('nav.no_results') })]));
     res.hidden = false;
+    q.setAttribute('aria-expanded', 'true');
+    if (found.length) q.setAttribute('aria-activedescendant', 'sr-0'); else q.removeAttribute('aria-activedescendant');
   };
-  const mark = () => $$('.sr', res).forEach((b, i) => { b.classList.toggle('sel', i === sel); b.setAttribute('aria-selected', i === sel ? 'true' : 'false'); });
+  const mark = () => {
+    $$('.sr', res).forEach((b, i) => { b.classList.toggle('sel', i === sel); b.setAttribute('aria-selected', i === sel ? 'true' : 'false'); });
+    q.setAttribute('aria-activedescendant', 'sr-' + sel);
+  };
   const go = (it) => {
-    closeSearch();
+    q.blur();
+    closeSearch(true);
     if (it.h) location.href = it.h; else ACT(it.a);
   };
   q.addEventListener('input', draw);
   q.addEventListener('focus', draw);
-  q.addEventListener('blur', () => setTimeout(closeSearch, 120));
+  q.addEventListener('blur', () => setTimeout(() => closeSearch(false), 120));
   q.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
@@ -138,33 +73,33 @@ function search() {
       e.preventDefault();
       if (found[sel]) go(found[sel]);
     } else if (e.key === 'Escape') {
-      closeSearch();
-      $('.srch-b', box).focus();
+      q.value = '';
+      q.blur();
     }
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); openSearch(); }
   });
 }
 export function openSearch() {
-  const box = $('#srch'), q = $('#q');
-  if (!box) return;
-  if (box.classList.contains('open')) { closeSearch(); return; }
-  closeMenus();
-  box.classList.add('open');
-  q.tabIndex = 0;
-  setTimeout(() => q.focus(), 60);
+  const q = $('#q');
+  if (!q || !q.offsetParent) return;   // sul telefono la ricerca non c'è
+  q.focus();
+  q.select();
 }
-function closeSearch() {
-  const box = $('#srch'), q = $('#q'), res = $('#srch-res');
-  if (!box || !box.classList.contains('open')) return;
-  if (document.activeElement === q) return;   // ancora dentro: la chiude il blur
-  box.classList.remove('open');
+function closeSearch(force) {
+  const q = $('#q'), res = $('#srch-res');
+  if (!q || !res) return;
+  if (!force && document.activeElement === q) return;   // ancora dentro: la chiude il blur
   res.hidden = true;
-  q.value = '';
-  q.tabIndex = -1;
+  q.setAttribute('aria-expanded', 'false');
+  q.removeAttribute('aria-activedescendant');
+  if (document.activeElement !== q) q.value = '';
 }
 
 // ------------------------------------------------------------ logo che gira al passaggio (come nel prototipo)
 function logoSpin() {
-  const a = $('.nav .logo');
+  const a = $('.side .sb-brand');
   if (!a) return;
   a.addEventListener('mouseenter', () => {
     const s = $('svg', a);
@@ -181,7 +116,7 @@ function logoSpin() {
 const canHover = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 let popT = 0;
 function avatarPop() {
-  const av = $('.nav .avatar'), pop = $('#avpop');
+  const av = $('.top .avatar'), pop = $('#avpop');
   if (av && pop) {
     const later = () => { clearTimeout(popT); popT = setTimeout(closePop, 180); };
     av.addEventListener('mouseenter', () => { if (!canHover()) return; clearTimeout(popT); openPop(); });
@@ -197,7 +132,7 @@ function avatarPop() {
   });
   document.addEventListener('keydown', (e) => {
     const p = $('#avpop');
-    if (e.key === 'Escape' && p && !p.hidden) { closePop(); const b = $('.nav .avatar'); b && b.focus(); }
+    if (e.key === 'Escape' && p && !p.hidden) { closePop(); const b = $('.top .avatar'); b && b.focus(); }
   });
 }
 // clic sull'avatar: col mouse si va al tuo account (il menu è già aperto dal passaggio), altrimenti apre e chiude il menu
@@ -219,7 +154,7 @@ function openPop() {
   closeMenus();
   fillPop(pop);
   pop.hidden = false;
-  const b = $('.nav .avatar');
+  const b = $('.top .avatar');
   b && b.setAttribute('aria-expanded', 'true');
 }
 // Contenuto del menu, sullo schema di quello di Higgsfield: chi sei, crediti, ricarica, link.
@@ -312,7 +247,7 @@ export function closePop() {
   clearTimeout(popT);
   const pop = $('#avpop');
   if (pop) pop.hidden = true;
-  const b = $('.nav .avatar');
+  const b = $('.top .avatar');
   b && b.setAttribute('aria-expanded', 'false');
 }
 
@@ -342,29 +277,24 @@ function initials(u) {
 // ------------------------------------------------------------ stato della barra dopo ogni aggiornamento dei dati
 export function paintNav() {
   const u = D.user;
-  $$('.avatar').forEach((b) => {
+  $$('.avatar, .sb-av').forEach((b) => {
     const x = $('.av-in', b);
     const who = u ? [u.id, u.name, u.avatar].join('|') : '';
     if (x && u && x.dataset.who !== who) { x.dataset.who = who; fillAv(x, u); }
+    if (!b.classList.contains('avatar')) return;
     // niente tooltip del browser (i crediti li mostra il menu): restano per chi usa il lettore di schermo
     b.setAttribute('aria-label', u && D.acct
       ? t('nav.account') + ' · ' + t('acc.credits_tip', { n: nfmt(D.acct.balance), p: isPaid() ? planLabel() : t('acc.free') })
       : t('nav.account'));
   });
+  // in fondo alla barra laterale: nome e piano (il piano solo quando i dati sono arrivati)
+  $$('[data-me="name"]').forEach((x) => { x.textContent = u ? u.name || u.email || '' : ''; });
+  $$('[data-me="plan"]').forEach((x) => { x.textContent = u && D.acct ? (isPaid() ? planLabel() : t('pop.free')) : ''; });
   const pop = $('#avpop');
   if (!u) closePop();
   else if (pop && !pop.hidden) fillPop(pop);   // menu aperto mentre arrivano i dati: si aggiorna
-  gfloat();
 }
-
-// pulsanti Accedi e Inizia gratis in basso a destra sul telefono, solo per gli ospiti e dopo un po' di scorrimento
-let homeView = true;
-export function setHomeView(on) { homeView = on; gfloat(); }
-function gfloat() {
-  const g = $('#gfloat');
-  if (!g) return;
-  g.classList.toggle('show', !D.user && homeView && scrollY > 420);
-}
+export function setHomeView() {}
 
 // ------------------------------------------------------------ striscia dell'offerta e timer
 const STRIP_X = 'nf.studio.strip';

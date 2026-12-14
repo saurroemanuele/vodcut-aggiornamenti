@@ -30,7 +30,7 @@ SB = "https://jhoidpugjjvvkjccyrxg.supabase.co"
 SB_KEY = "sb_publishable_vam6nGEE5qCrRCXknhoWqQ_GvrpnvzR"   # chiave pubblica (sta gia' nel sito e nell'app)
 # parole che possono stare nella pagina senza traduzione (nomi propri e simboli)
 FREE_WORDS = {"NoonFrame", "HappyWan", "Seedance", "Nano", "Banana", "MCP", "Claude", "ChatGPT", "Cursor", "Veo", "Lite", "Fast",
-              "Kling", "Wan", "Flux", "dev", "schnell", "Discord", "Google", "NEW", "K", "noonframe"}
+              "Kling", "Wan", "Flux", "dev", "schnell", "Discord", "Google", "NEW", "K", "noonframe", "Studio"}
 ERR: list[str] = []
 WARN: list[str] = []
 
@@ -109,6 +109,11 @@ IC = {
     "wand": "M4.5 19.5l10-10M13 5.5v-2M18.5 11h2M17 7l1.5-1.5M15.5 13.5l1.4 1.4M9.5 4.5l1.4 1.4",
 }
 IC["tr"] = IC["wand"]
+IC["search"] = "M10.8 17.6a6.8 6.8 0 1 0 0-13.6 6.8 6.8 0 0 0 0 13.6zM20 20l-4.4-4.4"
+IC["spark"] = "M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"
+IC["upload"] = "M12 15.5V4.5M7.5 9 12 4.5 16.5 9M5 15v2.5A2 2 0 0 0 7 19.5h10a2 2 0 0 0 2-2V15"
+IC["arrow"] = "M5 12h14M13 6l6 6-6 6"
+IC["link"] = "M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.2 1.2M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.2-1.2"
 # solo quello che funziona davvero (13 dic): niente voci "in arrivo" né modelli che non ci sono
 NAV = [("home", "nav.home"), ("video", "tr.t2v.t"), ("tr", "tr.title"), ("clip", "nav.clip")]
 NAV_ACT = {"video": "video", "tr": "trasforma", "clip": "clip"}
@@ -170,27 +175,59 @@ class Page:
             return f'href="{html.escape(href)}"' + (' target="_blank" rel="noopener"' if ext else "")
         return f'href="#" data-act="{a}"'
 
-    # ------------------------------------------------------------ barra in alto
-    def nav_desktop(self) -> str:
-        out = []
-        for i, k in NAV:
-            if i == "home":
-                out.append(f'<a class="ni" data-nav="home" href="#" data-act="home">{self.t(k)}</a>')
-            else:
-                out.append(f'<a class="ni" data-nav="{i}" {self.act(NAV_ACT[i])}>{self.t(k)}</a>')
+    # ------------------------------------------------------------ barra laterale (computer) e barra in basso (telefono)
+    def side_nav(self) -> str:
+        def item(i, label, a, nav=None, extra=""):
+            n = f' data-nav="{nav}"' if nav else ""
+            return f'<a class="sb-i{extra}"{n} {a}>{svg(IC[i], 18, 1.7)}<span>{label}</span></a>'
+        out = [item("home", self.t("nav.home"), 'href="#" data-act="home"', "home"),
+               item("video", self.t("tr.t2v.t"), self.act("video"), "video"),
+               item("tr", self.t("tr.title"), self.act("trasforma"), "tr"),
+               '<div class="sb-sub">']
+        for tool, k in (("muovi", "tr.motion.t"), ("sostituisci", "tr.recast.t"), ("modifica", "tr.v2v.t")):
+            out.append(f'<a class="sb-s" data-sub="{tool}" {self.act("tr-" + tool)}>{self.t(k)}</a>')
+        out.append("</div>")
+        out.append(item("clip", self.t("nav.clip"), self.act("clip"), "clip"))
+        out.append(f'<div class="sb-h">{self.t("side.yours")}</div>')
+        out.append(item("avatar", self.t("nav.account"), self.act("account"), "account", " u-only"))
+        out.append(item("bars", self.t("foot.plans"), 'href="#" data-act="plans"'))
+        out.append(item("mcp", self.t("srch.mcp"), self.act("@agents")))
         return "".join(out)
 
-    def nav_narrow(self) -> str:
+    def tab_nav(self) -> str:
         out = []
-        for i, k in NAV:
-            ic = svg(IC[i], 21, 1.6)
-            a = 'href="#" data-act="home"' if i == "home" else self.act(NAV_ACT[i])
-            out.append(f'<a class="nb" data-nav="{i}" {a} aria-label="{self.t(k)}">{ic}</a>')
+        for i, k, a, nav in (("home", "nav.home", 'href="#" data-act="home"', "home"), ("video", "tr.t2v.short", self.act("video"), "video"),
+                             ("tr", "tr.title", self.act("trasforma"), "tr"), ("clip", "nav.clip", self.act("clip"), "clip")):
+            out.append(f'<a class="tb" data-nav="{nav}" {a}>{svg(IC[i], 22, 1.6)}<span>{self.t(k)}</span></a>')
+        out.append(f'<a class="tb u-only" data-nav="account" {self.act("account")}>{svg(IC["avatar"], 22, 1.6)}<span>{self.t("nav.me")}</span></a>')
+        out.append(f'<a class="tb g-only" href="#" data-act="login">{svg(IC["avatar"], 22, 1.6)}<span>{self.t("nav.login")}</span></a>')
         return "".join(out)
 
-    # ------------------------------------------------------------ menu a tendina (come nel prototipo)
-    def menus(self) -> str:
-        return ""
+    # ------------------------------------------------------------ "Cosa creiamo oggi?": schede e pannelli
+    CTABS = (("crea", "tr.t2v.t"), ("muovi", "tr.motion.short"), ("sostituisci", "tr.recast.short"), ("modifica", "tr.v2v.short"), ("clip", "nav.clip"))
+
+    def ctabs(self) -> str:
+        return "".join(f'<button class="ct{" on" if i == 0 else ""}" type="button" role="tab" id="ct-{k}" data-ct="{k}" aria-controls="cp-{k}" '
+                       f'aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}">{self.t(lab)}</button>'
+                       for i, (k, lab) in enumerate(self.CTABS))
+
+    def cpanes(self) -> str:
+        arrow = svg(IC["arrow"], 16, 2.2)
+        out = [f'<div class="cp" id="cp-crea" data-cp="crea" role="tabpanel" aria-labelledby="ct-crea">'
+               f'<textarea class="c-ta" id="c-p" rows="4" maxlength="2000" aria-label="{self.t("home.ph")}" placeholder="{self.t("home.ph")}"></textarea>'
+               f'<div class="c-row"><button class="c-chip" type="button" data-c="idea">{svg(IC["spark"], 15, 1.7)}<span>{self.t("home.idea")}</span></button>'
+               f'<button class="c-go" type="button" data-c="go"><span>{self.btn("home.go")}</span><i>{arrow}</i></button></div></div>']
+        for tool, k in (("muovi", "motion"), ("sostituisci", "recast"), ("modifica", "v2v")):
+            out.append(f'<div class="cp" id="cp-{tool}" data-cp="{tool}" role="tabpanel" aria-labelledby="ct-{tool}" hidden>'
+                       f'<button class="c-drop" type="button" data-c="files" data-tool="{tool}">'
+                       f'<span class="c-dic">{svg(IC["upload"], 22, 1.7)}</span><b>{self.t("tr." + k + ".h")}</b><small>{self.t("home.files")}</small>'
+                       f'<span class="c-dbtn">{self.btn("home.pick")}</span></button></div>')
+        out.append(f'<div class="cp" id="cp-clip" data-cp="clip" role="tabpanel" aria-labelledby="ct-clip" hidden>'
+                   f'<div class="c-link"><span class="c-lic">{svg(IC["link"], 18, 1.8)}</span>'
+                   f'<input class="c-url" id="c-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" '
+                   f'aria-label="{self.t("cl.link.ph")}" placeholder="{self.t("cl.link.ph")}"></div>'
+                   f'<div class="c-row c-row-r"><button class="c-go" type="button" data-c="clip"><span>{self.btn("home.go")}</span><i>{arrow}</i></button></div></div>')
+        return "".join(out)
 
     # ------------------------------------------------------------ ricerca (indice nella pagina, niente server)
     def search_index(self) -> str:
@@ -213,76 +250,50 @@ class Page:
     # ------------------------------------------------------------ novità
     def news(self) -> str:
         # Schede "Novità": testi e accensione arrivano dal pannello admin (public.studio_panels_get, home.js) senza ripubblicare.
-        # data-panel = id del pannello, data-pf = campo del testo. Il contest parte nascosto: lo mostra solo la lettura del pannello
-        # (oggi solo agli account del team, finché non c'è la decisione sul regolamento, DPR 430/2001).
-        arrow = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
-        contest = (
-            f'<a class="nc" style="--nc:#FFC94D" {self.act("soon")} data-sec="news" data-panel="contest-gennaio" hidden>'
-            '<span class="nc-m" style="background:#050505">'
-            '<video class="lv" muted playsinline loop preload="none" poster="/studio/media/contest.jpg" data-src="/studio/media/contest.mp4"></video>'
-            '<span class="nc-shade ct"></span>'
-            f'<span class="chip-gold"><i></i><span data-pf="chip">{self.t("news.contest.chip")}</span></span>'
-            f'<span class="nc-date"><span data-pf="until">{self.t("news.contest.until")}</span><b data-pf="date">{self.t("news.contest.date")}</b></span>'
-            '<span class="nc-foot"><span class="hl3">'
-            f'<span class="hl-s" data-pf="l1">{self.t("news.contest.l1")}</span><span class="hl-gold" data-pf="big">{self.t("news.contest.big")}</span>'
-            f'<span class="hl-w" data-pf="l3">{self.t("news.contest.l3")}</span></span>'
-            f'<span class="b3 b3-gold" data-pf="cta">{self.btn("news.contest.cta")}</span></span></span>'
-            f'<span class="nc-t" data-pf="title">{self.t("news.contest.title")}</span></a>')
-        ugc = (
-            f'<a class="nc" style="--nc:#FF5A5F" {self.act("@ugc")} data-panel="creator">'
-            '<span class="nc-m" style="background:#141414 url(/studio/media/creator.jpg) 50% 50%/cover no-repeat">'
-            '<video class="lv" muted playsinline loop preload="none" poster="/studio/media/creator.jpg" data-src="/studio/media/creator.mp4"></video>'
-            '<span class="nc-shade ugc"></span>'
-            f'<span class="chip-pink-l"><i></i><span data-pf="chip">{self.t("news.ugc.chip")}</span></span>'
-            '<span class="nc-foot"><span class="hl2">'
-            f'<span class="hl-w2" data-pf="l1">{self.t("news.ugc.l1")}</span><span class="hl-ac" data-pf="l2">{self.t("news.ugc.l2")}</span></span>'
-            f'<span class="b3 b3-ac" data-pf="cta">{self.btn("news.ugc.cta")}</span></span></span>'
-            f'<span class="nc-t" data-pf="title">{self.t("news.ugc.title")}</span></a>')
-        discord = (
-            f'<a class="nc" style="--nc:#B9A2FF;--hc:#B9A2FF" {self.act("@discord")} data-panel="discord">'
-            '<span class="nc-m" style="background:#141414 url(/studio/media/n-discord.jpg) 50% 50%/cover no-repeat">'
-            '<video class="lv" muted playsinline loop preload="none" poster="/studio/media/n-discord.jpg" data-src="/studio/media/n-discord.mp4"></video>'
-            '<span class="nc-shade hl"></span>'
-            f'<span class="chip-dark"><i></i><span data-pf="chip">{self.t("news.discord.chip")}</span></span>'
-            '<span class="nc-foot"><span class="hl3">'
-            f'<span class="hl-s" data-pf="l1">{self.t("news.discord.l1")}</span><span class="hl-c">Discord</span>'
-            f'<span class="hl-w hl-sm" data-pf="l3">{self.t("news.discord.l3")}</span></span>'
-            f'<span class="b3 b3-c"><span data-pf="cta">{self.btn("news.discord.cta")}</span>{arrow}</span></span></span>'
-            f'<span class="nc-t" data-pf="title">{self.t("news.discord.title")}</span></a>')
+        # data-panel = id del pannello, data-pf = campo del testo (chip, title, cta, until, date). Il contest parte nascosto: lo mostra
+        # solo la lettura del pannello (oggi solo agli account del team, finché non c'è la decisione sul regolamento, DPR 430/2001).
+        # Il pannello admin (god.js, ncCard) disegna la stessa scheda: se cambi questa, cambia anche quella.
+        def card(panel, color, a, media, chip, title, cta, extra="", hidden=False):
+            h = " hidden" if hidden else ""
+            return (f'<a class="nc" style="--nc:{color}" {a} data-panel="{panel}"{h}>'
+                    f'<span class="nc-m">{media}<span class="nc-shade"></span>{extra}'
+                    f'<span class="nc-in"><span class="nc-tx"><span class="nc-chip"><i></i><span data-pf="chip">{chip}</span></span>'
+                    f'<span class="nc-t" data-pf="title">{title}</span></span>'
+                    f'<span class="nc-btn" data-pf="cta">{cta}</span></span></span></a>')
+        vid = lambda n: f'<video class="lv" muted playsinline loop preload="none" poster="/studio/media/{n}.jpg" data-src="/studio/media/{n}.mp4"></video>'
+        date = (f'<span class="nc-date"><span data-pf="until">{self.t("news.contest.until")}</span>'
+                f'<b data-pf="date">{self.t("news.contest.date")}</b></span>')
+        out = card("contest-gennaio", "#FFC94D", self.act("soon"), vid("contest"), self.t("news.contest.chip"), self.t("news.contest.title"),
+                   self.btn("news.contest.cta"), date, hidden=True)
+        out += card("creator", "#FF5A5F", self.act("@ugc"), vid("creator"), self.t("news.ugc.chip"), self.t("news.ugc.title"), self.btn("news.ugc.cta"))
+        out += card("discord", "#B9A2FF", self.act("@discord"), vid("n-discord"), self.t("news.discord.chip"), self.t("news.discord.title"),
+                    self.btn("news.discord.cta"))
         # modello per gli annunci creati dal pannello (stessa scheda, senza video: fondo scuro con la luce del colore)
-        tpl = (
-            '<template id="nc-tpl"><a class="nc nc-gen" style="--nc:#B9A2FF;--hc:#B9A2FF" href="#" data-act="soon">'
-            '<span class="nc-m">'
-            '<span class="nc-shade hl"></span>'
-            '<span class="chip-dark"><i></i><span data-pf="chip"></span></span>'
-            '<span class="nc-foot"><span class="hl3">'
-            '<span class="hl-s" data-pf="l1"></span><span class="hl-c" data-pf="big"></span><span class="hl-w hl-sm" data-pf="l3"></span></span>'
-            f'<span class="b3 b3-c"><span data-pf="cta"></span>{arrow}</span></span></span>'
-            '<span class="nc-t" data-pf="title"></span></a></template>')
-        return contest + ugc + discord + tpl
+        out += ('<template id="nc-tpl"><a class="nc nc-gen" style="--nc:#B9A2FF" href="#" data-act="soon">'
+                '<span class="nc-m"><span class="nc-shade"></span><span class="nc-in"><span class="nc-tx">'
+                '<span class="nc-chip"><i></i><span data-pf="chip"></span></span><span class="nc-t" data-pf="title"></span></span>'
+                '<span class="nc-btn" data-pf="cta"></span></span></span></a></template>')
+        return out
 
-    # ------------------------------------------------------------ strumenti (6 schede)
-    def tiles(self) -> str:
-        T = [
-            ("=Seedance 2.5", "tile.seedance", "=4K", "seedance.svg", 20, "soon", "b4k"),
-            ("=HappyWan", "tile.happywan", "", "wan.png", 22, "video", ""),
-            ("=Clipping", "tile.clipping", "tile.clipping.badge", "clipping.svg", 22, "clip", ""),
-            ("tile.editor.t", "tile.editor", "", "mark.svg", 24, "soon", ""),
-            ("=Nano Banana 3", "tile.nano", "tile.nano.badge", "nanobanana-mono.svg", 22, "soon", ""),
-            ("=MCP", "tile.mcp", "=Claude · ChatGPT", "mcp.svg", 20, "@agents", ""),
-        ]
+    # ------------------------------------------------------------ strumenti (5 schede) e idee da provare
+    def tools(self) -> str:
+        T = [("tr.t2v.t", "home.m.crea", "hw-eroe", "video"), ("tr.motion.t", "home.m.muovi", "m-ritratto", "tr-muovi"),
+             ("tr.recast.t", "home.m.sostituisci", "hw-samurai", "tr-sostituisci"), ("tr.v2v.t", "home.m.modifica", "hw-auto", "tr-modifica"),
+             ("cl.title", "cl.link.ph", "creator", "clip")]
+        return "".join(f'<a class="tool" {self.act(a)}><span class="tool-th"><img src="/studio/media/{img}.jpg" alt="" loading="lazy"></span>'
+                       f'<span class="tool-tx"><b>{self.t(k)}</b><small>{self.t(sub)}</small></span></a>' for k, sub, img, a in T)
+
+    def ideas(self) -> str:
+        # stesse idee della pagina Crea video (tr.ex.*): un clic apre Crea video con la frase, pronta da modificare
+        IDEAS = [(1, "hw-drago", True), (5, "m-medusa", False), (6, "m-astronauta", False), (7, "m-tokyo", False)]
         out = []
-        for title, sub, badge, logo, ls, a, bcls in T:
-            tt = html.escape(title[1:]) if title.startswith("=") else self.t(title)
-            bd = ""
-            if badge:
-                bt = html.escape(badge[1:]) if badge.startswith("=") else self.t(badge)
-                bd = f'<span class="tl-b {bcls}">{bt}</span>'
-            out.append(f'<a class="tl" {self.act(a)}><span class="tl-i"><img src="/studio/brand/{logo}" alt="" width="{ls}" height="{ls}" loading="lazy"></span>{bd}'
-                       f'<span class="tl-tx"><span class="tl-t">{tt}</span><span class="tl-s">{self.t(sub)}</span></span></a>')
+        for n, img, mv in IDEAS:
+            v = f' data-vid="{img}"' if mv else ""
+            out.append(f'<a class="idea" href="#video" data-act="idea" data-i="{n}"><span class="idea-th"{v}><img src="/studio/media/{img}.jpg" alt="" loading="lazy">'
+                       f'<span class="idea-use">{self.btn("tr.ex.use")}</span></span><span class="idea-t">{self.t("tr.ex." + str(n))}</span></a>')
         return "".join(out)
 
-    # ------------------------------------------------------------ in evidenza: 4 video di HappyWan
+    # ------------------------------------------------------------ in evidenza: 4 video di HappyWan nel riquadro accanto al campo
     def hero_slides(self) -> str:
         out = []
         for i, n in enumerate(["hw-drago", "hw-samurai", "hw-auto", "hw-eroe"]):
@@ -355,8 +366,9 @@ ASSETS = assets()
 # ------------------------------------------------------------------ pagina
 def render(lang: str, T: dict, tpl: str) -> tuple[str, set]:
     P = Page(lang, T)
-    blocks = {"nav_desktop": P.nav_desktop, "nav_narrow": P.nav_narrow, "menus": P.menus, "search": P.search_index, "news": P.news,
-              "tiles": P.tiles, "hero_slides": P.hero_slides, "hero_dash": P.hero_dash, "footer": P.footer,
+    blocks = {"side_nav": P.side_nav, "tab_nav": P.tab_nav, "ctabs": P.ctabs, "cpanes": P.cpanes, "search": P.search_index, "news": P.news,
+              "tools": P.tools, "ideas": P.ideas, "hero_slides": P.hero_slides, "hero_dash": P.hero_dash, "footer": P.footer,
+              "ic_search": lambda: svg(IC["search"], 17, 1.8), "ic_bolt": lambda: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2 4 14h7l-1.5 8L19 10h-7z"/></svg>',
               "hreflang": P.hreflang, "legal": P.legal_line, "config": P.config, "logo26": lambda: LOGO.format(s=26),
               "logo40": lambda: LOGO.format(s=40), "assets": lambda: ASSETS[0], "csp_script": lambda: ASSETS[1]}
     values = {"lang": lang, "locale": LOCALES[lang], "canonical": SITE + path_of(lang)}

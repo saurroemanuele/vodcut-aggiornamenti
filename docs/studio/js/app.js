@@ -2,13 +2,13 @@
 import { t, $, $$, on, toast } from './core.js';
 import { intake, signedIn, logout, user } from './session.js';
 import { D, refresh, syncUser, refreshIfMissing, forgetProfile, upPlan, isTopPlan } from './data.js';
-import { initNav, setNav, paintNav, paintOffer, closeStrip, avatarClick, closePop, openSearch, toggleMenu, closeMenus, setHomeView } from './nav.js';
-import { initHome, setHomeActive, paintTab } from './home.js';
+import { initNav, setNav, setSub, paintNav, paintOffer, closeStrip, avatarClick, closePop, openSearch, toggleMenu, closeMenus, setHomeView } from './nav.js';
+import { initHome, setHomeActive, paintOc } from './home.js';
 import { initModals, openAuth, openPlans, drawPlans, closeModal, copyLink } from './modals.js';
 import { paintAccount, openPortal, forgetSub } from './account.js';
 import { openEdit, pickCover, removeCover, forgetCover } from './profile.js';
-import { initTr, showTr, hideTr, paintTr, resetTr, trTitle, TOOLS, hashOf } from './trasforma.js';
-import { initClip, showClip, hideClip, paintClip, resetClip, clipTitle } from './clip.js';
+import { initTr, showTr, hideTr, paintTr, resetTr, trTitle, TOOLS, hashOf, useIdea, usePrompt, handoff } from './trasforma.js';
+import { initClip, showClip, hideClip, paintClip, resetClip, clipTitle, useLink } from './clip.js';
 
 const root = document.documentElement;
 const HOME_TITLE = document.title;
@@ -45,7 +45,8 @@ function show(v, tl) {
   view = v;
   tool = nt;
   $$('.view').forEach((x) => { x.hidden = x.dataset.view !== v; });
-  setNav(v === 'home' ? 'home' : v === 'trasforma' ? (tool === 'crea' ? 'video' : 'tr') : v === 'clip' ? 'clip' : '');
+  setNav(v === 'home' ? 'home' : v === 'trasforma' ? (tool === 'crea' ? 'video' : 'tr') : v === 'clip' ? 'clip' : v === 'account' ? 'account' : '');
+  setSub(v === 'trasforma' && tool !== 'crea' ? tool : '');
   setHomeView(v === 'home');
   setHomeActive(v === 'home');
   closeMenus();
@@ -98,6 +99,7 @@ function act(a, elx, ev) {
     case 'cover': pickCover(); break;
     case 'cover-x': removeCover(); break;
     case 'reload': D.ready = false; paintAccount(); refresh(); break;
+    case 'idea': closeModal(); useIdea(Number(elx && elx.dataset.i)); break;
     case 'news': goView('home'); setTimeout(() => { const n = $('#news'); n && n.scrollIntoView({ behavior: 'smooth' }); }, 60); break;
     case 'logout':
       closePop();
@@ -119,7 +121,7 @@ function paint() {
   setIn();
   paintNav();
   paintOffer();
-  paintTab();
+  paintOc();
   paintAccount();
   paintTr();
   paintClip();
@@ -151,7 +153,12 @@ on('session', () => {
 
 // ------------------------------------------------------------ avvio
 initNav(act);
-initHome();
+initHome({
+  prompt: (txt) => usePrompt(txt),
+  tool: (tl) => goView('trasforma', tl),
+  files: (tl, files) => handoff(tl, files),
+  link: (u) => { goView('clip'); setTimeout(() => useLink(u), 60); },
+});
 initModals();
 initTr((tl) => goView('trasforma', tl));
 initClip();

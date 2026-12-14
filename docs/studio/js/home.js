@@ -1,27 +1,32 @@
-// NoonFrame Studio · Home: video che si caricano solo quando servono, i 4 video di HappyWan che ruotano col glitch, linguetta in basso,
-// schede "Novità" scritte dal pannello admin.
+// NoonFrame Studio · Home: Novità scritte dal pannello admin, "Cosa creiamo oggi?" (porta testo, file o link allo strumento giusto),
+// il riquadro con i 4 video di HappyWan che ruotano, la scheda dell'offerta che cambia con chi guarda. Video solo quando si vedono.
 import { t, $, $$, nfmt, eur, reducedMotion, saveData, el, on, LANG } from './core.js';
-import { D, bestOffer, isPaid, upsell, upBig, salePlans } from './data.js';
+import { D, bestOffer, isPaid, upsell, upBig, salePlans, planOf } from './data.js';
 import { pub } from './session.js';
 
-const SLIDE_MS = 5040;          // 12 battiti da 420 ms, come nel prototipo
+const SLIDE_MS = 5040;
 let active = true;              // la Home è la vista aperta
 let cur = 0, slideT = 0;
+// dove portano i comandi del campo: li decide app.js (Crea video con la frase, lo strumento con i file, Clip con il link)
+let NAV = { prompt() {}, files() {}, tool() {}, link() {} };
 
 const still = () => reducedMotion() || saveData();
 
-export function initHome() {
+export function initHome(nav) {
+  if (nav) NAV = nav;
   lazyVideos();
   hero();
   panels();
+  composer();
+  hoverVideos();
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { stopSlides(); pauseAll(); } else if (active) { resumeVisible(); startSlides(); }
   });
 }
 
-export function setHomeActive(on) {
-  active = on;
-  if (on) { resumeVisible(); startSlides(); } else { stopSlides(); pauseAll(); }
+export function setHomeActive(v) {
+  active = v;
+  if (v) { resumeVisible(); startSlides(); } else { stopSlides(); pauseAll(); }
 }
 
 // ------------------------------------------------------------ video delle novità: partono quando si vedono, si fermano quando escono
@@ -47,14 +52,28 @@ function play(v) {
   const p = v.play();
   if (p && p.catch) p.catch(() => { /* il browser non vuole: resta l'immagine */ });
 }
-function pauseAll() { $$('video').forEach((v) => { if (!v.paused) v.pause(); }); }
+function pauseAll() { $$('.home video').forEach((v) => { if (!v.paused) v.pause(); }); }
 function resumeVisible() {
   seen.forEach((v) => play(v));
   const hv = heroVideos()[cur];
   if (hv && heroSeen) play(hv);
 }
 
-// ------------------------------------------------------------ Novità: le schede le decide il pannello admin (Studio › Pannelli speciali)
+// idee da provare: il video parte quando ci passi sopra (con "meno movimento" o "risparmio dati" resta l'immagine)
+function hoverVideos() {
+  const box = $('.home');
+  if (!box) return;
+  box.addEventListener('pointerover', (e) => {
+    const c = e.target.closest('[data-vid]');
+    if (!c || c.querySelector('video') || still()) return;
+    const v = el('video', { src: '/studio/media/' + c.dataset.vid + '.mp4', playsinline: true, loop: true, autoplay: true, 'aria-hidden': 'true', tabindex: '-1' });
+    v.muted = true;
+    c.querySelector('img').after(v);
+    c.addEventListener('pointerleave', () => v.remove(), { once: true });
+  });
+}
+
+// ------------------------------------------------------------ Novità: le schede le decide il pannello admin (Studio › Pannelli)
 // public.studio_panels_get risponde con i pannelli accesi, già nella lingua della pagina: una modifica nel pannello si vede alla
 // prossima apertura, senza ripubblicare il sito. Senza risposta restano le schede della pagina (il contest resta nascosto).
 // I pannelli "solo team" (oggi il contest, finché non c'è la decisione sul regolamento) arrivano solo agli account del team.
@@ -95,7 +114,6 @@ function applyPanels(list) {
       a = tpl.content.firstElementChild.cloneNode(true);
       a.dataset.panel = p.id;
       a.style.setProperty('--nc', KIND_COLOR[p.kind] || KIND_COLOR.annuncio);
-      a.style.setProperty('--hc', KIND_COLOR[p.kind] || KIND_COLOR.annuncio);
       keepDefaults(a);
     }
     fillPanel(a, p);
@@ -108,11 +126,12 @@ function applyPanels(list) {
     const a = cards[i];
     if (a.parentNode !== box || nextShown(a) !== ref) {
       box.insertBefore(a, ref);
-      $$('video.lv', a).forEach((v) => { if (seen.has(v) && active && !document.hidden) play(v); });
+      $$('video.lv', a).forEach((v) => { if (io) io.observe(v); if (seen.has(v) && active && !document.hidden) play(v); });
     }
     ref = a;
   }
   box.hidden = !cards.length;
+  paintRow();
 }
 function nextShown(a) {
   let n = a.nextElementSibling;
@@ -125,8 +144,8 @@ function fillPanel(a, p) {
     const v = typeof T[x.dataset.pf] === 'string' ? T[x.dataset.pf] : '';
     x.textContent = v;
     x.hidden = !v;
-    // etichetta e bottone: se il testo manca sparisce tutto il riquadro, non solo la scritta
-    const wrap = x.closest('.b3, .chip-gold, .chip-pink-l, .chip-dark');
+    // etichetta: se il testo manca sparisce tutto il riquadro, non solo la scritta
+    const wrap = x.closest('.nc-chip');
     if (wrap && wrap !== x) wrap.hidden = !v;
   });
   const date = $('.nc-date', a);
@@ -146,6 +165,75 @@ function fillPanel(a, p) {
   let tag = $('.nc-team', a);
   if (p.test && !tag) { tag = el('span', { class: 'nc-team' }, t('news.team')); $('.nc-m', a).append(tag); }
   if (tag) tag.hidden = !p.test;
+}
+// quante schede si vedono nella riga (pannelli + offerta): decide le colonne
+function paintRow() {
+  const row = $('.nrow');
+  if (!row) return;
+  const n = $$('.nrow .nc').filter((x) => !x.hidden && !x.closest('[hidden]')).length;
+  row.dataset.n = String(Math.min(n, 4));
+  const sec = row.closest('.hsec');
+  if (sec) sec.hidden = !n;
+}
+
+// ------------------------------------------------------------ "Cosa creiamo oggi?": schede, frase, file, link
+function composer() {
+  const box = $('#cbox');
+  if (!box) return;
+  const tabs = $$('.ct', box);
+  const pick = (k, focus) => {
+    tabs.forEach((b) => {
+      const sel = b.dataset.ct === k;
+      b.classList.toggle('on', sel);
+      b.setAttribute('aria-selected', String(sel));
+      b.tabIndex = sel ? 0 : -1;
+      if (sel && focus) b.focus();
+    });
+    $$('.cp', box).forEach((p) => { p.hidden = p.dataset.cp !== k; });
+  };
+  tabs.forEach((b) => b.addEventListener('click', () => pick(b.dataset.ct)));
+  $('.ctabs', box).addEventListener('keydown', (e) => {
+    const i = tabs.findIndex((b) => b.classList.contains('on'));
+    let n = -1;
+    if (e.key === 'ArrowRight') n = (i + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') n = 0;
+    else if (e.key === 'End') n = tabs.length - 1;
+    if (n < 0) return;
+    e.preventDefault();
+    pick(tabs[n].dataset.ct, true);
+  });
+  const ta = $('#c-p'), url = $('#c-url');
+  let last = 0;
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-c]');
+    if (!b) return;
+    const c = b.dataset.c;
+    if (c === 'go') NAV.prompt(ta.value.trim());
+    else if (c === 'clip') NAV.link(url.value.trim());
+    else if (c === 'files') NAV.tool(b.dataset.tool);
+    else if (c === 'idea') {
+      // una delle idee di Crea video (tr.ex.1–8), mai la stessa due volte di fila
+      let n = last;
+      while (n === last) n = 1 + Math.floor(Math.random() * 8);
+      last = n;
+      ta.value = t('tr.ex.' + n);
+      ta.focus();
+    }
+  });
+  ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); NAV.prompt(ta.value.trim()); } });
+  url.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); NAV.link(url.value.trim()); } });
+  // file trascinati sul riquadro: si apre lo strumento e i file partono lì (accesso, regole e prezzo li gestisce lo strumento)
+  $$('.c-drop', box).forEach((z) => {
+    z.addEventListener('dragover', (e) => { e.preventDefault(); z.classList.add('over'); });
+    z.addEventListener('dragleave', (e) => { if (!z.contains(e.relatedTarget)) z.classList.remove('over'); });
+    z.addEventListener('drop', (e) => {
+      e.preventDefault();
+      z.classList.remove('over');
+      const fl = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+      if (fl.length) NAV.files(z.dataset.tool, fl); else NAV.tool(z.dataset.tool);
+    });
+  });
 }
 
 // ------------------------------------------------------------ in evidenza: 4 video di HappyWan
@@ -183,71 +271,41 @@ function go(n) {
   const next = vids[(n + 1) % vids.length];
   if (next && !still()) { next.preload = 'auto'; load(next); }
   setTimeout(() => prev && prev !== v && prev.pause(), 700);
-  glitch();
 }
 
-// stesso glitch del prototipo: scatti brevi su video, barre colorate e titolo
-function glitch() {
-  if (reducedMotion()) return;
-  const st = (k) => k.map((f) => ({ ...f, easing: 'steps(1,end)' }));
-  const r = (n) => Math.round((Math.random() * 2 - 1) * n);
-  const tr = $('#hero-track'), g = $('#hero-glitch'), tx = $('#hero-text');
-  tr && tr.animate(st([
-    { transform: 'translateX(-5px)', filter: 'saturate(1.4) hue-rotate(12deg)' },
-    { transform: 'translateX(4px)', filter: 'saturate(1.2)' },
-    { transform: 'translateX(-2px)', filter: 'none' },
-    { transform: 'none', filter: 'none' },
-  ]), { duration: 240 });
-  if (g) {
-    g.animate(st([{ opacity: 0.28 }, { opacity: 0.14 }, { opacity: 0 }, { opacity: 0 }]), { duration: 240 });
-    $$('[data-gbar]', g).forEach((b) => b.animate(st([0, 1].map(() => ({ transform: `translateX(${r(8)}%) scaleY(.4)` })).concat([{ transform: 'none' }])), { duration: 240 }));
-  }
-  tx && tx.animate(st([
-    { transform: `translateX(${r(3)}px)`, filter: 'drop-shadow(-2px 0 0 rgba(255,40,150,.6)) drop-shadow(2px 0 0 rgba(0,229,255,.6))' },
-    { transform: 'none', filter: 'none' },
-  ]), { duration: 160 });
-}
-
-// ------------------------------------------------------------ linguetta sotto il video (Pannello): cambia con chi guarda.
-// Il saldo dei crediti non sta qui (si vede dal menu del profilo): qui c'è solo la proposta.
-export function paintTab() {
-  const o = bestOffer();
-  const set = (k, v) => $$(`[data-o="${k}"]`).forEach((x) => { x.textContent = v; });
-  const cta = $('[data-o="tcta"]');
-  const go = (text, a, pick) => { cta.textContent = text; cta.dataset.act = a; if (pick) cta.dataset.pick = pick; else delete cta.dataset.pick; };
-  const tab = cta.closest('.tab');
-  if (tab) tab.classList.toggle('wait', !!D.user && !D.acct && !D.err);
-  const u = upsell(), big = upBig(u);
-  if (!D.user) {
-    set('tkick', t('tab.free_kick'));
-    set('tl1', t('tab.guest'));
-    set('tl2', t('tab.free_l2'));
-    go(t('tab.guest'), 'signup');
-  } else if (!isPaid() && o) {
-    set('tkick', '−' + o.pct + '%');
-    set('tl1', t('tab.free'));
-    set('tl2', t(D.offers.filter((x) => x.kind === 'plan').length > 1 ? 'offer.all' : 'offer.first'));
-    go(t('tab.free.cta', { n: o.pct }), 'plans');
+// ------------------------------------------------------------ scheda dell'offerta (in fondo alle Novità e nella barra laterale): cambia con chi guarda.
+// Ospite o senza abbonamento: lo sconto sul primo mese se c'è, altrimenti il piano più piccolo. Abbonato: il piano sopra il suo,
+// o la ricarica che conviene se ha già il più grande (agli abbonati si propone sempre qualcosa). Prezzi solo dal catalogo vero.
+export function paintOc() {
+  const o = bestOffer(), paid = isPaid(), u = upsell(), big = upBig(u);
+  let k = '', ti = '', s = '', cta = '', act = 'plans', pick = '';
+  const wait = !!D.user && !D.acct && !D.err;   // mentre arrivano piano e crediti niente proposta sbagliata
+  if (wait) { /* niente */ } else if (!paid) {
+    if (o) {
+      const p = planOf(o.plan);
+      if (p) { k = '−' + o.pct + '%'; ti = t('oc.first', { p: p.name, price: eur(o.price) }); s = t('oc.then', { price: eur(o.fullPrice) }); cta = t('promo.plans'); }
+    }
+    if (!ti) {
+      const sp = salePlans()[0];
+      if (sp) { ti = t('oc.plan', { p: sp.name, price: eur(sp.price) }); s = sp.monthly ? t('oc.credits', { n: nfmt(sp.monthly) }) : ''; cta = t('promo.plans'); }
+    }
   } else if (u && u.kind === 'plan') {
-    // il piano sopra il tuo: ×2,5 · Crediti con Ultimate · 8.000 al mese invece di 3.200
-    set('tkick', big);
-    set('tl1', big ? t('tab.up', { p: u.plan.name }) : t('nav.up', { p: u.plan.name }));
-    set('tl2', big ? t('tab.up_l2', { a: nfmt(u.to), b: nfmt(u.from) }) : t('promo.sub_up', { p: u.plan.name }));
-    go(t('nav.up', { p: u.plan.name }), 'up');
+    k = big;
+    ti = t('nav.up', { p: u.plan.name });
+    s = big ? t('oc.upc', { a: nfmt(u.to), b: nfmt(u.from) }) : t('promo.sub_up', { p: u.plan.name });
+    cta = t('nav.up', { p: u.plan.name });
+    act = 'up';
   } else if (u) {
-    // piano più grande: la ricarica che conviene di più
-    set('tkick', big);
-    set('tl1', t('tab.credits'));
-    set('tl2', t('promo.sub_pack', { price: eur(u.price) }));
-    go(t('pop.topup'), 'topup', u.id);
-  } else {
-    // senza abbonamento e senza sconti: quanti crediti al mese dà il piano più piccolo
-    const sp = salePlans()[0];
-    set('tkick', sp && sp.monthly ? nfmt(sp.monthly) : '');
-    set('tl1', sp && sp.monthly ? t('up.month') : t('tab.free'));
-    set('tl2', sp && sp.monthly ? t('tab.free_l2b', { p: sp.name, price: eur(sp.price) }) : t('tab.more'));
-    go(t('promo.plans'), 'plans');
+    k = big;
+    ti = t('pop.topup');
+    s = t('promo.sub_pack', { price: eur(u.price) });
+    cta = t('pop.topup');
+    act = 'topup';
+    pick = u.id;
   }
-  // il timer nella linguetta solo per chi vede lo sconto
-  $$('[data-o="ttimer"]').forEach((x) => { x.hidden = !(D.user && !isPaid() && o && o.endsAt); });
+  const set = (key, v) => $$(`[data-oc="${key}"]`).forEach((x) => { x.textContent = v; x.hidden = !v; });
+  set('k', k); set('t', ti); set('s', s); set('cta', cta);
+  $$('[data-oc-go]').forEach((x) => { x.dataset.act = act; if (pick) x.dataset.pick = pick; else delete x.dataset.pick; });
+  $$('[data-oc-box]').forEach((x) => { x.hidden = !ti; });
+  paintRow();
 }

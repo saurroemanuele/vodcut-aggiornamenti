@@ -340,11 +340,15 @@ function trAct(a, b) {
 }
 const parseVal = (v) => (v === 'true' ? true : v === 'false' ? false : /^\d+$/.test(v) ? Number(v) : v);
 function afterChange() { V.q = null; V.qErr = null; paintModel(); paintOpts(); paintSlots(); paintNote(); paintDec(); paintCount(); requote(); paintGo(); saveSoon(); }
-// un'idea della galleria: si apre Crea video con quella frase, pronta da modificare
-function useIdea(i) {
+// un'idea della galleria (anche dalla Home): si apre Crea video con quella frase, pronta da modificare
+export function useIdea(i) {
   if (!EX[i - 1]) return;
+  usePrompt(t('tr.ex.' + i));
+}
+// la frase scritta nel campo della Home: si apre Crea video con la frase, il prezzo e il pulsante veri
+export function usePrompt(text) {
   const f = form('crea');
-  f.prompt = t('tr.ex.' + i);
+  if (text) f.prompt = String(text).slice(0, 2000);
   saveForms();
   const fill = () => {
     const ta = $('#tr-p');
@@ -356,6 +360,19 @@ function useIdea(i) {
     ta.focus({ preventScroll: true });
   };
   if (cur === 'crea') fill(); else { GO('crea'); setTimeout(fill, 60); }
+}
+// file trascinati sul campo della Home: si apre lo strumento e ognuno va nel suo riquadro (video → video, foto → foto o riferimenti)
+export function handoff(tool, files) {
+  if (!TOOLS[tool] || TOOLS[tool].tab !== 'tr') return;
+  GO(tool);
+  setTimeout(() => {
+    if (cur !== tool) return;
+    const slots = SLOTS[tool];
+    const vids = files.filter((x) => /^video\//.test(x.type || ''));
+    const imgs = files.filter((x) => /^image\//.test(x.type || ''));
+    if (vids.length && slots.includes('video')) addFiles('video', vids.slice(0, 1));
+    if (imgs.length) addFiles(slots.includes('image') ? 'image' : 'refs', imgs);
+  }, 80);
 }
 let saveT = 0;
 function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveForms, 400); }

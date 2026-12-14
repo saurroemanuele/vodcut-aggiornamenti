@@ -40,93 +40,93 @@
   <button class="strip-x" type="button" data-act="strip-x" aria-label="{{t:a11y.close}}">✕</button>
 </div>
 
-<!-- barra in alto (computer) -->
-<nav class="nav" aria-label="{{t:nav.main}}">
-  <a class="logo" href="#" data-act="home" aria-label="NoonFrame">{{b:logo26}}</a>
-  <div class="navwrap" id="navwrap">
-    <span class="ind" id="ind"></span>
-    {{b:nav_desktop}}
+<!-- barra laterale (computer) -->
+<aside class="side" aria-label="{{t:nav.main}}">
+  <a class="sb-brand" href="#" data-act="home" aria-label="NoonFrame">{{b:logo26}}<span class="sb-word">NoonFrame</span><span class="sb-badge">Studio</span></a>
+  <nav class="sb-nav" aria-label="{{t:nav.main}}">{{b:side_nav}}</nav>
+  <div class="sb-end">
+    <div class="sb-offer" data-oc-box hidden>
+      <b data-oc="t"></b>
+      <small data-oc="s"></small>
+      <button class="sb-ob" type="button" data-act="plans" data-oc="cta" data-oc-go></button>
+    </div>
+    <button class="sb-login g-only" type="button" data-act="login"><span class="sb-gav" aria-hidden="true"></span><span>{{t:nav.login}}</span></button>
+    <a class="sb-me u-only" href="#account" data-act="account"><span class="sb-av"><span class="av-in"></span></span><span class="sb-who"><b data-me="name"></b><small data-me="plan"></small></span></a>
   </div>
-  <div class="nav-r">
-    <a class="b-nav b-ent" {{a:@contact}}>{{t:nav.enterprise}}</a>
-    <button class="b-nav b-pro" type="button" data-act="pro"><span class="bolt"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2 4 14h7l-1.5 8L19 10h-7z"/></svg></span><span data-o="pro-l">{{t:nav.pro}}</span><span class="chip-pink" data-o="pro"></span></button>
-    <button class="b-offer" type="button" data-act="plans" aria-label="{{t:nav.offers}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8.5h18v3.5H3zM4.5 12h15v8.5h-15zM11 8.5h2v12h-2zM12 8.3C10.6 5.6 8.9 4 7.5 4.3 6.2 4.6 6.1 6.6 7.4 7.6c1 .7 2.9.9 4.6.7zm0 0c1.4-2.7 3.1-4.3 4.5-4 1.3.3 1.4 2.3.1 3.3-1 .7-2.9.9-4.6.7z"/></svg><span class="lbl">{{t:nav.offers}}</span><span class="chip-blk"><span data-o="kick"></span></span></button>
-    <button class="b-ghost g-only" type="button" data-act="login">{{btn:nav.login}}</button>
+</aside>
+
+<!-- barra in alto (computer): ricerca, Passa a Pro, accesso -->
+<header class="top">
+  <div class="srch" id="srch">
+    <label class="srch-box">{{b:ic_search}}<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="{{t:nav.search}}" aria-label="{{t:nav.search}}" role="combobox" aria-expanded="false" aria-controls="srch-res" aria-autocomplete="list"><kbd class="srch-k" aria-hidden="true"></kbd></label>
+    <div class="srch-res" id="srch-res" role="listbox" hidden></div>
+  </div>
+  <div class="top-r">
+    <a class="b-txt b-ent" {{a:@contact}}>{{t:nav.enterprise}}</a>
+    <button class="b-line" type="button" data-act="pro"><span class="bolt">{{b:ic_bolt}}</span><span data-o="pro-l">{{t:nav.pro}}</span><span class="chip-pro" data-o="pro"></span></button>
+    <button class="b-txt g-only" type="button" data-act="login">{{btn:nav.login}}</button>
     <button class="b-white g-only" type="button" data-act="signup">{{btn:nav.signup}}</button>
     <button class="avatar u-only" type="button" data-act="avatar" aria-label="{{t:nav.account}}" aria-haspopup="true" aria-expanded="false"><span class="av-in"></span></button>
   </div>
-</nav>
+</header>
 
 <!-- barra in alto (telefono e finestre strette) -->
-<nav class="nnav" aria-label="{{t:nav.main}}">
-  {{b:nav_narrow}}
+<header class="nnav">
+  <a class="sb-brand" href="#" data-act="home" aria-label="NoonFrame">{{b:logo26}}<span class="sb-word">NoonFrame</span></a>
+  <button class="b-white g-only" type="button" data-act="signup">{{btn:nav.signup}}</button>
   <button class="avatar n-av u-only" type="button" data-act="account" aria-label="{{t:nav.account}}"><span class="av-in"></span></button>
-</nav>
+</header>
 
-<div class="gfloat" id="gfloat">
-  <button class="gf-l" type="button" data-act="login">{{btn:nav.login}}</button>
-  <button class="gf-s" type="button" data-act="signup">{{btn:nav.signup}}</button>
-</div>
+<!-- barra in basso (telefono) -->
+<nav class="tabbar" aria-label="{{t:nav.main}}">{{b:tab_nav}}</nav>
 
-{{b:menus}}
 <div class="pop" id="avpop" role="menu" hidden></div>
-<div class="scrim" aria-hidden="true"></div>
 
+<div class="app">
 <main id="main" tabindex="-1">
   <div class="view home" data-view="home">
     <div class="wrap">
 
-      <section class="news" id="news" aria-label="{{t:news.label}}">{{b:news}}</section>
-
-      <section class="promo">
-        <div class="pbox">
-          <div class="pbox-in">
-            <span class="aur" aria-hidden="true"><span class="aur-bg"></span><span class="aur-a"></span><span class="aur-b"></span><span class="aur-c"></span><span class="aur-ln"></span><span class="aur-top"></span></span>
-            <span class="pb-top">
-              <span class="pb-row o-only"><span class="chip-pk">{{t:offer.ends}}</span><span class="flip" data-timer="flip"></span></span>
-              <span class="pb-row up-only" data-o="up-row"></span>
-              <span class="pb-big"><span class="t3w">{{t:promo.l1}}</span><span class="t3a o-only" data-o="promo"></span><span class="t3a up-only" data-o="promo-up"></span></span>
-              <span class="pb-sub" data-o="promo-sub">{{t:promo.sub}}</span>
-            </span>
-            <span class="pb-btns">
-              <button class="b3 b3-ac" type="button" data-act="plans" data-o="promo-cta">{{btn:promo.plans}}</button>
-              <button class="b3 b3-dk" type="button" data-act="video" data-o="promo-try">{{btn:promo.try}}</button>
-            </span>
-          </div>
+      <section class="hsec" aria-labelledby="news-h">
+        <div class="sh"><h2 id="news-h">{{t:news.label}}</h2></div>
+        <div class="nrow">
+          <div class="news" id="news">{{b:news}}</div>
+          <a class="nc nc-of" href="#" data-act="plans" data-oc-go data-oc-box hidden>
+            <span class="nc-m"><span class="nc-in"><span class="nc-tx">
+              <span class="of-k" data-oc="k"></span>
+              <span class="nc-t" data-oc="t"></span>
+              <span class="of-s" data-oc="s"></span>
+            </span><span class="nc-btn" data-oc="cta"></span></span></span>
+          </a>
         </div>
-        <div class="tiles" role="group" aria-label="{{t:tiles.label}}">{{b:tiles}}</div>
       </section>
 
-      <section class="hero" aria-label="{{t:hero.label}}">
-        <div class="hero-in">
-          <div class="hero-track" id="hero-track">{{b:hero_slides}}</div>
-          <div class="hero-shade" aria-hidden="true"></div>
-          <div class="hero-glitch" id="hero-glitch" aria-hidden="true">
-            <span data-gbar style="top:9%;height:6%;background:rgba(0,229,255,.6);mix-blend-mode:screen"></span>
-            <span data-gbar style="top:27%;height:2.5%;background:rgba(255,40,150,.7);mix-blend-mode:screen"></span>
-            <span data-gbar style="top:44%;height:12%;background:rgba(255,255,255,.9);mix-blend-mode:difference"></span>
-            <span data-gbar style="top:63%;height:4%;background:rgba(61,91,255,.75);mix-blend-mode:screen"></span>
-            <span data-gbar style="top:80%;height:8%;background:rgba(255,40,150,.45);mix-blend-mode:screen"></span>
-            <span class="gl-scan"></span>
+      <section class="hello">
+        <div class="cmp">
+          <h1 class="hh">{{t:home.hello}}</h1>
+          <div class="cbox" id="cbox">
+            <div class="ctabs" role="tablist" aria-label="{{t:home.modes}}">{{b:ctabs}}</div>
+            {{b:cpanes}}
           </div>
-          <div class="hero-deco" aria-hidden="true"><span class="hx-band"></span><span class="hx-scan"></span><span class="hx-beam a"></span><span class="hx-beam b"></span><span class="hx-grid"></span><span class="hx-new">NEW</span></div>
-          <div class="hero-text" id="hero-text"><span class="hero-title">HappyWan</span><span class="hero-sub">{{t:hero.sub}}</span></div>
+        </div>
+        <div class="feat" aria-roledescription="carousel" aria-label="{{t:home.slides}}">
+          <div class="hero-track" id="hero-track">{{b:hero_slides}}</div>
+          <a class="feat-a" {{a:video}}>
+            <span class="feat-tx"><span class="feat-new">{{t:home.new}}</span><b>HappyWan</b><small>{{t:tile.happywan}}</small></span>
+            <span class="feat-go">{{btn:home.try}}</span>
+          </a>
           <div class="hero-dash">{{b:hero_dash}}</div>
         </div>
-        <div class="tab">
-          <span class="tab-c l"></span><span class="tab-c r"></span>
-          <div class="tab-in">
-            <div class="tab-a">
-              <span class="tab-kick" data-o="tkick">{{t:tab.free_kick}}</span>
-              <span class="tab-txt"><span class="chip-pk2"><i></i><span data-o="tl1">{{t:tab.guest}}</span></span><span class="tab-l2" data-o="tl2">{{t:tab.free_l2}}</span></span>
-              <span class="tab-tm" data-o="ttimer"><span class="tab-tl">{{t:offer.ends}}</span><span class="clk" data-timer="clock"></span></span>
-            </div>
-            <div class="tab-b">
-              <button class="b-glass" type="button" data-act="video">{{btn:promo.try}}</button>
-              <button class="b-gold" type="button" data-act="signup" data-o="tcta">{{btn:tab.guest}}</button>
-            </div>
-          </div>
-        </div>
+      </section>
+
+      <section class="hsec" aria-labelledby="tools-h">
+        <div class="sh"><h2 id="tools-h">{{t:tiles.label}}</h2></div>
+        <div class="tools">{{b:tools}}</div>
+      </section>
+
+      <section class="hsec" aria-labelledby="ideas-h">
+        <div class="sh"><h2 id="ideas-h">{{t:tr.ex.t}}</h2><a class="sh-a" {{a:video}}>{{t:home.all}}</a></div>
+        <div class="ideas">{{b:ideas}}</div>
       </section>
 
     </div>
@@ -150,9 +150,9 @@
 <div class="fwrap">
   <footer class="foot">
     <div class="fgrid">{{b:footer}}</div>
-    <div class="fword" aria-hidden="true">noonframe</div>
     <div class="fbot"><span>{{t:foot.copy}}</span><span>{{t:foot.tag}}</span></div>
   </footer>
+</div>
 </div>
 
 <!-- accesso con Google -->
