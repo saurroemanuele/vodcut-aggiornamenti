@@ -212,41 +212,54 @@ class Page:
 
     # ------------------------------------------------------------ novità
     def news(self) -> str:
+        # Schede "Novità": testi e accensione arrivano dal pannello admin (public.studio_panels_get, home.js) senza ripubblicare.
+        # data-panel = id del pannello, data-pf = campo del testo. Il contest parte nascosto: lo mostra solo la lettura del pannello
+        # (oggi solo agli account del team, finché non c'è la decisione sul regolamento, DPR 430/2001).
         arrow = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
         contest = (
-            f'<a class="nc" style="--nc:#FFC94D" {self.act("soon")} data-sec="news">'
+            f'<a class="nc" style="--nc:#FFC94D" {self.act("soon")} data-sec="news" data-panel="contest-gennaio" hidden>'
             '<span class="nc-m" style="background:#050505">'
             '<video class="lv" muted playsinline loop preload="none" poster="/studio/media/contest.jpg" data-src="/studio/media/contest.mp4"></video>'
             '<span class="nc-shade ct"></span>'
-            f'<span class="chip-gold"><i></i><span>{self.t("news.contest.chip")}</span></span>'
-            f'<span class="nc-date"><span>{self.t("news.contest.until")}</span><b>{self.t("news.contest.date")}</b></span>'
+            f'<span class="chip-gold"><i></i><span data-pf="chip">{self.t("news.contest.chip")}</span></span>'
+            f'<span class="nc-date"><span data-pf="until">{self.t("news.contest.until")}</span><b data-pf="date">{self.t("news.contest.date")}</b></span>'
             '<span class="nc-foot"><span class="hl3">'
-            f'<span class="hl-s">{self.t("news.contest.l1")}</span><span class="hl-gold">{self.t("news.contest.big")}</span>'
-            f'<span class="hl-w">{self.t("news.contest.l3")}</span></span>'
-            f'<span class="b3 b3-gold">{self.btn("news.contest.cta")}</span></span></span>'
-            f'<span class="nc-t">{self.t("news.contest.title")}</span></a>')
+            f'<span class="hl-s" data-pf="l1">{self.t("news.contest.l1")}</span><span class="hl-gold" data-pf="big">{self.t("news.contest.big")}</span>'
+            f'<span class="hl-w" data-pf="l3">{self.t("news.contest.l3")}</span></span>'
+            f'<span class="b3 b3-gold" data-pf="cta">{self.btn("news.contest.cta")}</span></span></span>'
+            f'<span class="nc-t" data-pf="title">{self.t("news.contest.title")}</span></a>')
         ugc = (
-            f'<a class="nc" style="--nc:#FF5A5F" {self.act("@ugc")}>'
+            f'<a class="nc" style="--nc:#FF5A5F" {self.act("@ugc")} data-panel="creator">'
             '<span class="nc-m" style="background:#141414 url(/studio/media/creator.jpg) 50% 50%/cover no-repeat">'
             '<video class="lv" muted playsinline loop preload="none" poster="/studio/media/creator.jpg" data-src="/studio/media/creator.mp4"></video>'
             '<span class="nc-shade ugc"></span>'
-            f'<span class="chip-pink-l"><i></i><span>{self.t("news.ugc.chip")}</span></span>'
+            f'<span class="chip-pink-l"><i></i><span data-pf="chip">{self.t("news.ugc.chip")}</span></span>'
             '<span class="nc-foot"><span class="hl2">'
-            f'<span class="hl-w2">{self.t("news.ugc.l1")}</span><span class="hl-ac">{self.t("news.ugc.l2")}</span></span>'
-            f'<span class="b3 b3-ac">{self.btn("news.ugc.cta")}</span></span></span>'
-            f'<span class="nc-t">{self.t("news.ugc.title")}</span></a>')
+            f'<span class="hl-w2" data-pf="l1">{self.t("news.ugc.l1")}</span><span class="hl-ac" data-pf="l2">{self.t("news.ugc.l2")}</span></span>'
+            f'<span class="b3 b3-ac" data-pf="cta">{self.btn("news.ugc.cta")}</span></span></span>'
+            f'<span class="nc-t" data-pf="title">{self.t("news.ugc.title")}</span></a>')
         discord = (
-            f'<a class="nc" style="--nc:#B9A2FF;--hc:#B9A2FF" {self.act("@discord")}>'
+            f'<a class="nc" style="--nc:#B9A2FF;--hc:#B9A2FF" {self.act("@discord")} data-panel="discord">'
             '<span class="nc-m" style="background:#141414 url(/studio/media/n-discord.jpg) 50% 50%/cover no-repeat">'
             '<video class="lv" muted playsinline loop preload="none" poster="/studio/media/n-discord.jpg" data-src="/studio/media/n-discord.mp4"></video>'
             '<span class="nc-shade hl"></span>'
-            f'<span class="chip-dark"><i></i><span>{self.t("news.discord.chip")}</span></span>'
+            f'<span class="chip-dark"><i></i><span data-pf="chip">{self.t("news.discord.chip")}</span></span>'
             '<span class="nc-foot"><span class="hl3">'
-            f'<span class="hl-s">{self.t("news.discord.l1")}</span><span class="hl-c">Discord</span>'
-            f'<span class="hl-w hl-sm">{self.t("news.discord.l3")}</span></span>'
-            f'<span class="b3 b3-c"><span>{self.btn("news.discord.cta")}</span>{arrow}</span></span></span>'
-            f'<span class="nc-t">{self.t("news.discord.title")}</span></a>')
-        return contest + ugc + discord
+            f'<span class="hl-s" data-pf="l1">{self.t("news.discord.l1")}</span><span class="hl-c">Discord</span>'
+            f'<span class="hl-w hl-sm" data-pf="l3">{self.t("news.discord.l3")}</span></span>'
+            f'<span class="b3 b3-c"><span data-pf="cta">{self.btn("news.discord.cta")}</span>{arrow}</span></span></span>'
+            f'<span class="nc-t" data-pf="title">{self.t("news.discord.title")}</span></a>')
+        # modello per gli annunci creati dal pannello (stessa scheda, senza video: fondo scuro con la luce del colore)
+        tpl = (
+            '<template id="nc-tpl"><a class="nc nc-gen" style="--nc:#B9A2FF;--hc:#B9A2FF" href="#" data-act="soon">'
+            '<span class="nc-m">'
+            '<span class="nc-shade hl"></span>'
+            '<span class="chip-dark"><i></i><span data-pf="chip"></span></span>'
+            '<span class="nc-foot"><span class="hl3">'
+            '<span class="hl-s" data-pf="l1"></span><span class="hl-c" data-pf="big"></span><span class="hl-w hl-sm" data-pf="l3"></span></span>'
+            f'<span class="b3 b3-c"><span data-pf="cta"></span>{arrow}</span></span></span>'
+            '<span class="nc-t" data-pf="title"></span></a></template>')
+        return contest + ugc + discord + tpl
 
     # ------------------------------------------------------------ strumenti (6 schede)
     def tiles(self) -> str:

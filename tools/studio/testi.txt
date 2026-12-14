@@ -141,6 +141,7 @@ srch.account.k = Crediti e piano ||| Credits and plan ||| Crédits et abonnement
 
 # ---- novità
 news.label = Novità ||| News ||| Nouveautés ||| Neuigkeiten ||| Novidades ||| Novedades
+news.team = Solo team ||| Team only ||| Solo équipe ||| Nur Team ||| Só equipe ||| Solo equipo
 news.contest.chip = Contest aperto ||| Contest open ||| Concours ouvert ||| Wettbewerb läuft ||| Concurso aberto ||| Concurso abierto
 news.contest.until = Fino al ||| Until ||| Jusqu’au ||| Bis ||| Até ||| Hasta el
 news.contest.date = 31 gen ||| Jan 31 ||| 31 janv. ||| 31. Jan. ||| 31 jan ||| 31 ene

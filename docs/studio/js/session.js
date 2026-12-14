@@ -147,6 +147,18 @@ export async function rpc(name, body) {
   return j;
 }
 
+// ---- funzioni pubbliche del database (anche da ospite), per esempio studio_panels_get (le schede "Novità" scritte dal pannello admin).
+// Con l'accesso manda anche il token: la funzione sa chi è nel team (i pannelli "solo team"). Errori: null, e chi chiama tiene quello che ha.
+export async function pub(name, body) {
+  const headers = { apikey: KEY, 'Content-Type': 'application/json' };
+  try { const at = await token(); if (at) headers.Authorization = 'Bearer ' + at; } catch (e) { /* senza token: da ospite */ }
+  try {
+    const r = await fetch(SB + '/rest/v1/rpc/' + name, { method: 'POST', headers, body: JSON.stringify(body || {}) });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch (e) { return null; }
+}
+
 // ---- chiamate alle funzioni di Supabase
 // auth: true = serve l'accesso (senza, errore {auth:true}); false = anche da ospite
 export async function fn(name, body, opts) {
