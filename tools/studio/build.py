@@ -3,6 +3,8 @@
 
     python tools/studio/build.py          controlla e rigenera docs/studio/ e docs/<lingua>/studio/
     python tools/studio/build.py --check  solo i controlli, non scrive niente
+    python tools/studio/build.py --anteprima  solo la pagina italiana in docs/anteprima/studio/ (per provarla dal pannello admin
+                                             senza toccare noonframe.com/studio): script e stile copiati li', video e font da /studio/
 
 I testi stanno tutti in tools/studio/testi.txt (una riga per testo, le 6 lingue affiancate).
 La pagina e' tools/studio/page.html: {{t:chiave}} = testo tradotto, {{b:nome}} = blocco generato qui sotto,
@@ -22,6 +24,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DOCS = ROOT / "docs"
 STUDIO = DOCS / "studio"
+PREVIEW = "--anteprima" in sys.argv
+BASE = "/anteprima/studio/" if PREVIEW else "/studio/"   # dove stanno script e stile della pagina generata
 LANGS = ["it", "en", "fr", "de", "pt", "es"]
 LANG_NAMES = {"it": "Italiano", "en": "English", "fr": "Français", "de": "Deutsch", "pt": "Português", "es": "Español"}
 LOCALES = {"it": "it_IT", "en": "en_GB", "fr": "fr_FR", "de": "de_DE", "pt": "pt_BR", "es": "es_ES"}
@@ -352,11 +356,11 @@ def assets() -> tuple[str, str]:
     def v(f: pathlib.Path) -> str:
         return hashlib.sha256(f.read_bytes()).hexdigest()[:10]
     js = sorted((STUDIO / "js").glob("*.js"))
-    imap = json.dumps({"imports": {f"/studio/js/{f.name}": f"/studio/js/{f.name}?v={v(f)}" for f in js}}, separators=(",", ":"))
+    imap = json.dumps({"imports": {f"{BASE}js/{f.name}": f"{BASE}js/{f.name}?v={v(f)}" for f in js}}, separators=(",", ":"))
     csp = "'sha256-" + base64.b64encode(hashlib.sha256(imap.encode("utf-8")).digest()).decode() + "'"
-    tags = (f'<link rel="stylesheet" href="/studio/css/studio.css?v={v(STUDIO / "css" / "studio.css")}">\n'
+    tags = (f'<link rel="stylesheet" href="{BASE}css/studio.css?v={v(STUDIO / "css" / "studio.css")}">\n'
             f'<script type="importmap">{imap}</script>\n'
-            f'<script type="module" src="/studio/js/app.js?v={v(STUDIO / "js" / "app.js")}"></script>')
+            f'<script type="module" src="{BASE}js/app.js?v={v(STUDIO / "js" / "app.js")}"></script>')
     return tags, csp
 
 
@@ -454,6 +458,15 @@ def main():
         sys.exit(1)
     if only_check:
         print(f"Controlli passati: {len(T['it'])} testi in {len(LANGS)} lingue.")
+        return
+    if PREVIEW:
+        box = DOCS / "anteprima" / "studio"
+        for sub, files in (("js", sorted((STUDIO / "js").glob("*.js"))), ("css", [STUDIO / "css" / "studio.css"])):
+            (box / sub).mkdir(parents=True, exist_ok=True)
+            for f in files:
+                (box / sub / f.name).write_bytes(f.read_bytes())
+        (box / "index.html").write_text(pages["it"], encoding="utf-8", newline="\n")
+        print("scritto", (box / "index.html").relative_to(ROOT), "(anteprima, solo italiano)")
         return
     for lang, out in pages.items():
         dest = DOCS / path_of(lang).strip("/") / "index.html"
