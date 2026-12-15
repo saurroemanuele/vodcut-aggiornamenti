@@ -354,7 +354,8 @@ def assets() -> tuple[str, str]:
     Gli import tra i moduli ('./core.js') passano dalla mappa (importmap), che ha l'impronta di ogni file.
     Restituisce i tag da mettere nella testata e l'hash della mappa per la CSP."""
     def v(f: pathlib.Path) -> str:
-        return hashlib.sha256(f.read_bytes()).hexdigest()[:10]
+        # sul file con a capo LF, come lo salva git e lo serve GitHub Pages (su Windows la copia di lavoro puo' avere CRLF)
+        return hashlib.sha256(f.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:10]
     js = sorted((STUDIO / "js").glob("*.js"))
     imap = json.dumps({"imports": {f"{BASE}js/{f.name}": f"{BASE}js/{f.name}?v={v(f)}" for f in js}}, separators=(",", ":"))
     csp = "'sha256-" + base64.b64encode(hashlib.sha256(imap.encode("utf-8")).digest()).decode() + "'"
@@ -464,7 +465,7 @@ def main():
         for sub, files in (("js", sorted((STUDIO / "js").glob("*.js"))), ("css", [STUDIO / "css" / "studio.css"])):
             (box / sub).mkdir(parents=True, exist_ok=True)
             for f in files:
-                (box / sub / f.name).write_bytes(f.read_bytes())
+                (box / sub / f.name).write_bytes(f.read_bytes().replace(b"\r\n", b"\n"))
         (box / "index.html").write_text(pages["it"], encoding="utf-8", newline="\n")
         print("scritto", (box / "index.html").relative_to(ROOT), "(anteprima, solo italiano)")
         return
