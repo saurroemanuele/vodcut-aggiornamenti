@@ -119,8 +119,8 @@ IC["upload"] = "M12 15.5V4.5M7.5 9 12 4.5 16.5 9M5 15v2.5A2 2 0 0 0 7 19.5h10a2 
 IC["arrow"] = "M5 12h14M13 6l6 6-6 6"
 IC["link"] = "M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.2 1.2M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.2-1.2"
 # solo quello che funziona davvero (13 dic): niente voci "in arrivo" né modelli che non ci sono
-NAV = [("home", "nav.home"), ("video", "tr.t2v.t"), ("tr", "tr.title"), ("clip", "nav.clip")]
-NAV_ACT = {"video": "video", "tr": "trasforma", "clip": "clip"}
+NAV = [("home", "nav.home"), ("video", "tr.t2v.t"), ("tr", "tr.title"), ("foto", "tr.t2i.t"), ("audio", "tr.media.audio"), ("clip", "nav.clip")]
+NAV_ACT = {"video": "video", "tr": "trasforma", "foto": "tr-foto", "audio": "audio", "clip": "clip"}
 
 
 def svg(d: str, size: int = 16, sw: float = 1.8, cls: str = "") -> str:
@@ -171,7 +171,7 @@ class Page:
 
     # ---- azioni: data-act fa partire una funzione dello script, href porta a una pagina vera
     def act(self, a: str) -> str:
-        if a.startswith("tr-") or a in ("trasforma", "video", "clip"):
+        if a.startswith("tr-") or a in ("trasforma", "video", "clip", "audio"):
             return f'href="#{a[3:] if a.startswith("tr-") else a}" data-act="{a}"'
         if a.startswith("@"):
             href = self.links[a[1:]]
@@ -191,6 +191,13 @@ class Page:
         for tool, k in (("muovi", "tr.motion.t"), ("sostituisci", "tr.recast.t"), ("modifica", "tr.v2v.t")):
             out.append(f'<a class="sb-s" data-sub="{tool}" {self.act("tr-" + tool)}>{self.t(k)}</a>')
         out.append("</div>")
+        # foto e audio dal testo (16 dic): Crea foto, poi Audio con Voce, Musica, Effetti sonori
+        out.append(item("images", self.t("tr.t2i.t"), self.act("tr-foto"), "foto"))
+        out.append(item("audio", self.t("tr.media.audio"), self.act("audio"), "audio"))
+        out.append('<div class="sb-sub">')
+        for tool, k in (("voce", "tr.tts.t"), ("musica", "tr.music.t"), ("suoni", "tr.sfx.t")):
+            out.append(f'<a class="sb-s" data-sub="{tool}" {self.act("tr-" + tool)}>{self.t(k)}</a>')
+        out.append("</div>")
         out.append(item("clip", self.t("nav.clip"), self.act("clip"), "clip"))
         out.append(f'<div class="sb-h">{self.t("side.yours")}</div>')
         out.append(item("avatar", self.t("nav.account"), self.act("account"), "account", " u-only"))
@@ -201,7 +208,9 @@ class Page:
     def tab_nav(self) -> str:
         out = []
         for i, k, a, nav in (("home", "nav.home", 'href="#" data-act="home"', "home"), ("video", "tr.t2v.short", self.act("video"), "video"),
-                             ("tr", "tr.title", self.act("trasforma"), "tr"), ("clip", "nav.clip", self.act("clip"), "clip")):
+                             ("tr", "tr.title", self.act("trasforma"), "tr"),
+                             # foto e audio in una sola voce (con sette voci le etichette non ci stanno): si accende per Foto, Voce, Musica ed Effetti
+                             ("images", "tr.media.short", self.act("tr-foto"), "foto audio"), ("clip", "nav.clip", self.act("clip"), "clip")):
             out.append(f'<a class="tb" data-nav="{nav}" {a}>{svg(IC[i], 22, 1.6)}<span>{self.t(k)}</span></a>')
         out.append(f'<a class="tb u-only" data-nav="account" {self.act("account")}>{svg(IC["avatar"], 22, 1.6)}<span>{self.t("nav.me")}</span></a>')
         out.append(f'<a class="tb g-only" href="#" data-act="login">{svg(IC["avatar"], 22, 1.6)}<span>{self.t("nav.login")}</span></a>')
@@ -237,7 +246,9 @@ class Page:
     def search_index(self) -> str:
         items = [
             ("tr.t2v.t", "srch.tool", "video"), ("tr.motion.t", "srch.tool", "tr-muovi"), ("tr.recast.t", "srch.tool", "tr-sostituisci"),
-            ("tr.v2v.t", "srch.tool", "tr-modifica"), ("=Clipping", "srch.tool", "clip"), ("acc.title", "srch.account.k", "account"),
+            ("tr.v2v.t", "srch.tool", "tr-modifica"), ("tr.t2i.t", "srch.tool", "tr-foto"), ("tr.tts.t", "srch.tool", "tr-voce"),
+            ("tr.music.t", "srch.tool", "tr-musica"), ("tr.sfx.t", "srch.tool", "tr-suoni"),
+            ("=Clipping", "srch.tool", "clip"), ("acc.title", "srch.account.k", "account"),
             ("foot.plans", "srch.account.k", "plans"),
         ]
         out = []
