@@ -1387,6 +1387,12 @@ html:has(.trv:not([hidden])) .fwrap { display: none; }   /* negli strumenti nien
 .fbk-star svg { fill: var(--s2); stroke: var(--ln2); stroke-width: 1; transition: fill .12s, transform .12s var(--ease); }
 .fbk-star.hot svg, .fbk-star.on svg { fill: #fff; stroke: #fff; }
 .fbk-star:active svg { transform: scale(.92); }
+.fbk-why { margin-top: 14px; }
+.fbk-wl { color: var(--t2); font-size: 13px; }
+.fbk-rs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.fbk-r { min-height: 32px; padding: 0 12px; border: 1px solid var(--ln2); border-radius: 999px; background: transparent; color: var(--tx); font: inherit; font-size: 13px; cursor: pointer; }
+.fbk-r:hover { background: var(--s2); }
+.fbk-r[aria-pressed="true"] { background: #fff; border-color: #fff; color: #000; }
 .fbk-more { display: grid; gap: 8px; margin-top: 14px; }
 .fbk-l { color: var(--t2); font-size: 13px; }
 .fbk-ta { width: 100%; box-sizing: border-box; min-height: 76px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--ln2); background: var(--bg); color: var(--tx); font: inherit; font-size: 14px; resize: vertical; outline: none; }
