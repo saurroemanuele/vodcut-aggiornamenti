@@ -868,6 +868,9 @@ video.tr-media { object-fit: contain; background: #000; }
 .tr-reason:has(input:checked) { box-shadow: inset 0 0 0 1.5px var(--ac); background: color-mix(in srgb, var(--ac) 6%, #141414); }
 .tr-reason input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ac); }
 .pw-go.tr-danger { background: #FF5A50; color: #fff; }
+/* pausa dopo i tentativi bloccati: fino a quando, poi il messaggio */
+.tr-pz-when { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; color: #fff; }
+.tr-pz-msg { margin: 0; font-size: 14px; line-height: 1.5; color: #D6D6D6; }
 .pw-go.tr-danger:hover { background: #FF7066; }
 /* sul telefono, nelle pagine degli strumenti, il toast sta in alto: in basso c'è il pulsante */
 @media (max-width: 999px) { html:has(.trv:not([hidden]) .tr-gobar) .toast { top: calc(var(--strip) + var(--navh) + 10px); bottom: auto; } }

@@ -27,6 +27,9 @@ export const status = (job) => call('status', { job });
 export const cancel = (job) => call('cancel', { job });
 export const library = (b) => call('library', b);
 export const getInput = (id) => call('input', { input: id });
+// pausa dopo i tentativi bloccati: com'è adesso, e «Chiedi di controllare» (una volta per pausa, nota facoltativa)
+export const guard = () => call('guard');
+export const appeal = (note) => call('appeal', { note });
 
 // ---- file: tipi e pesi massimi (gli stessi del server)
 export const MAX = { video: 100 * 1024 * 1024, image: 15 * 1024 * 1024 };
@@ -134,7 +137,9 @@ export function errMsg(e) {
   if (c === 'plan') return t('tr.e.plan', { plan: planName(d.minPlan) });
   if (c === 'credits') return t('tr.e.credits', { n: nfmt(d.credits) });
   if (c === 'price_changed') return t('tr.e.price_changed', { n: nfmt(d.credits) });
-  if (c === 'prompt_blocked') return t('tr.mod.' + (MOD.includes(d.cat) ? d.cat : 'sicurezza'));
+  // con until questo tentativo ha fatto partire la pausa: si dice subito
+  if (c === 'prompt_blocked') return t('tr.mod.' + (MOD.includes(d.cat) ? d.cat : 'sicurezza')) + (d.until ? ' ' + t('tr.e.now_paused') : '');
+  if (c === 'paused_user') return t('tr.e.paused_user');
   if (c === 'video_fps') return d.min ? t('tr.e.fps_min', { n: d.min }) : t('tr.e.fps_max', { n: d.max });
   if (c === 'refs_count') return Number(d.min) > 0 ? t('tr.e.refs_count', { min: d.min, max: d.max }) : t('tr.e.refs_max', { max: d.max });
   if (c === 'in_big') return Number(d.max) > MAX.image ? t('tr.e.big_video') : t('tr.e.big_image');
@@ -143,10 +148,10 @@ export function errMsg(e) {
 }
 
 // file che non ha passato il controllo
-const MEDIA = ['sesso', 'minori', 'violenza', 'odio', 'illegale', 'personaggio_pubblico'];
+const MEDIA = ['sesso', 'abuso_minori', 'minori', 'violenza', 'odio', 'illegale', 'personaggio_pubblico'];
 const IN = ['check_down', 'bad_file', 'bad_type', 'no_video', 'too_long', 'too_short', 'too_small', 'too_big', 'minor'];
 // etichetta corta sul file rifiutato dal controllo (NSFW, Minorenne...): vuota per gli errori tecnici
-const TAG = { sesso: 'nsfw', minori: 'minor', minor: 'minor', violenza: 'violence', odio: 'hate', illegale: 'illegal', personaggio_pubblico: 'famous' };
+const TAG = { sesso: 'nsfw', abuso_minori: 'minor', minori: 'minor', minor: 'minor', violenza: 'violence', odio: 'hate', illegale: 'illegal', personaggio_pubblico: 'famous' };
 export function inputTag(i) {
   if (!i) return '';
   const k = i.error === 'blocked' ? (TAG[i.cat] || 'blocked') : (TAG[i.error] || '');
@@ -164,6 +169,11 @@ export function failMsg(j) {
   const e = String((j && j.error) || '');
   if (e === 'safety') return t('tr.f.safety');
   if (e === 'label_failed') return t('tr.f.label');
+  // controllo del risultato e firma C2PA (gen dalla versione 21): i crediti tornano sempre
+  if (e === 'result_blocked') return t('tr.f.result_blocked');
+  if (e === 'result_check_down') return t('tr.f.result_check');
+  if (e === 'mark_failed') return t('tr.f.mark');
+  if (e.startsWith('copy_')) return t('tr.f.copy');
   if (['timeout', 'expired', 'stuck'].includes(e)) return t('tr.f.slow');
   return '';
 }

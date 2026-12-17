@@ -149,6 +149,7 @@ class Page:
             "download": "/#download" if it else "/en/#download",
             "discord": "https://discord.gg/5cQvNEBfee",
             "contact": "mailto:business@noonframe.com",
+            "report": "/segnala.html" if it else "/en/report.html",   # segnalare un contenuto (DSA art. 16): va online insieme a Studio
             "help": "/#domande" if it else "/en/#domande",   # domande frequenti della landing, finché non c'è un centro assistenza
         }
         self.links["ugc"] = "mailto:business@noonframe.com?subject=" + urllib.parse.quote(self.raw("news.ugc.mail"))
@@ -327,7 +328,7 @@ class Page:
             ("foot.tools", [("tr.t2v.t", "video"), ("tr.motion.t", "tr-muovi"), ("tr.recast.t", "tr-sostituisci"), ("tr.v2v.t", "tr-modifica")]),
             ("foot.clips", [("foot.twitch", "clip"), ("foot.youtube", "clip"), ("foot.kick", "clip")]),
             ("foot.brand", [("foot.plans", "plans"), ("acc.title|u", "account"), ("nav.login|g", "login"), ("foot.logout|u", "logout")]),
-            ("foot.legal", [("foot.privacy", "@privacy"), ("foot.terms", "@terms"), ("foot.contact", "@contact")]),
+            ("foot.legal", [("foot.privacy", "@privacy"), ("foot.terms", "@terms"), ("foot.report", "@report"), ("foot.contact", "@contact")]),
         ]
         out = []
         for title, links in cols:
