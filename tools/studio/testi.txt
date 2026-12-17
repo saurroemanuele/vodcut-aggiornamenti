@@ -905,3 +905,19 @@ oc.plan = {p} a {price} al mese ||| {p} for {price} a month ||| {p} à {price} p
 oc.credits = {n} crediti al mese ||| {n} credits a month ||| {n} crédits par mois ||| {n} Credits pro Monat ||| {n} créditos por mês ||| {n} créditos al mes
 oc.upc = {a} crediti al mese invece di {b} ||| {a} credits a month instead of {b} ||| {a} crédits par mois au lieu de {b} ||| {a} Credits pro Monat statt {b} ||| {a} créditos por mês em vez de {b} ||| {a} créditos al mes en lugar de {b}
 pv.pay = Nell’anteprima del pannello i pagamenti sono spenti: apri Studio in una scheda per pagare ||| Payments are off in the panel preview: open Studio in a tab to pay ||| Les paiements sont désactivés dans l’aperçu du panneau : ouvre Studio dans un onglet pour payer ||| In der Vorschau des Panels sind Zahlungen aus: Öffne Studio in einem Tab, um zu bezahlen ||| Na pré-visualização do painel os pagamentos estão desligados: abra o Studio em uma aba para pagar ||| En la vista previa del panel los pagos están desactivados: abre Studio en una pestaña para pagar
+
+# ---- riquadro del voto (feedback.js): dopo una generazione e all'apertura per chi ha già generato
+fb.q.video = Com’è andata la generazione del video? ||| How was video generation? ||| Comment s’est passée la génération de la vidéo ? ||| Wie lief die Videoerstellung? ||| Como foi a geração do vídeo? ||| ¿Qué tal la generación del vídeo?
+fb.q.image = Com’è andata la generazione della foto? ||| How was image generation? ||| Comment s’est passée la génération de l’image ? ||| Wie lief die Bilderstellung? ||| Como foi a geração da imagem? ||| ¿Qué tal la generación de la imagen?
+fb.q.voice = Com’è venuta la voce? ||| How was the voice? ||| Comment était la voix ? ||| Wie war die Stimme? ||| Como ficou a voz? ||| ¿Qué tal la voz?
+fb.q.sound = Com’è venuto l’effetto sonoro? ||| How was the sound effect? ||| Comment était l’effet sonore ? ||| Wie war der Soundeffekt? ||| Como ficou o efeito sonoro? ||| ¿Qué tal el efecto de sonido?
+fb.q.music = Com’è venuta la musica? ||| How was the music? ||| Comment était la musique ? ||| Wie war die Musik? ||| Como ficou a música? ||| ¿Qué tal la música?
+fb.q.clip = Come sono venute le clip? ||| How were your clips? ||| Comment étaient tes clips ? ||| Wie waren deine Clips? ||| Como ficaram seus clipes? ||| ¿Qué tal tus clips?
+fb.q.general = Come ti trovi con Studio? ||| How’s Studio working for you? ||| Comment ça se passe avec Studio ? ||| Wie gefällt dir Studio? ||| Como está sendo usar o Studio? ||| ¿Qué tal te va con Studio?
+fb.label = Il tuo voto ||| Your rating ||| Ta note ||| Deine Bewertung ||| Sua avaliação ||| Tu valoración
+fb.star = {n} stelle su 5 ||| {n} stars out of 5 ||| {n} étoiles sur 5 ||| {n} von 5 Sternen ||| {n} estrelas de 5 ||| {n} estrellas de 5
+fb.star1 = 1 stella su 5 ||| 1 star out of 5 ||| 1 étoile sur 5 ||| 1 von 5 Sternen ||| 1 estrela de 5 ||| 1 estrella de 5
+fb.more = Vuoi aggiungere qualcosa? (facoltativo) ||| Anything to add? (optional) ||| Quelque chose à ajouter ? (facultatif) ||| Möchtest du noch etwas ergänzen? (optional) ||| Quer acrescentar algo? (opcional) ||| ¿Quieres añadir algo? (opcional)
+fb.send = Invia ||| Share feedback ||| Envoyer ||| Senden ||| Enviar ||| Enviar
+fb.thanks = Grazie! Ci aiuta a migliorare Studio. ||| Thanks! It helps us make Studio better. ||| Merci ! Ça nous aide à améliorer Studio. ||| Danke! Das hilft uns, Studio besser zu machen. ||| Obrigado! Isso nos ajuda a melhorar o Studio. ||| ¡Gracias! Nos ayuda a mejorar Studio.
+fb.err = Non siamo riusciti a salvarlo. Riprova tra poco. ||| We couldn’t save it. Try again in a moment. ||| Impossible de l’enregistrer. Réessaie dans un instant. ||| Das konnten wir nicht speichern. Versuch es gleich noch mal. ||| Não conseguimos salvar. Tente de novo em instantes. ||| No hemos podido guardarlo. Inténtalo de nuevo en un momento.

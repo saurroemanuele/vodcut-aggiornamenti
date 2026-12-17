@@ -9,6 +9,7 @@ import { paintAccount, openPortal, forgetSub } from './account.js';
 import { openEdit, pickCover, removeCover, forgetCover } from './profile.js';
 import { initTr, showTr, hideTr, paintTr, resetTr, trTitle, TOOLS, hashOf, useIdea, usePrompt, handoff } from './trasforma.js';
 import { initClip, showClip, hideClip, paintClip, resetClip, clipTitle, useLink } from './clip.js';
+import { askOnOpen, resetFeedback } from './feedback.js';
 
 const root = document.documentElement;
 const HOME_TITLE = document.title;
@@ -140,6 +141,8 @@ on('data', () => {
     const name = (u.name || '').split(' ')[0] || (u.email || '').split('@')[0];
     if (name) toast(t('auth.hello', { name }));
   }
+  // riquadro del voto all'apertura: solo per chi è entrato e ha già generato (lo decide il database; ?feedback=demo anche da ospite)
+  askOnOpen();
 });
 // accesso o uscita (anche da un'altra scheda, o sessione scaduta)
 on('session', () => {
@@ -149,6 +152,7 @@ on('session', () => {
   forgetSub();
   forgetCover();
   forgetProfile();
+  resetFeedback();
   resetTr();
   resetClip();
   syncUser();

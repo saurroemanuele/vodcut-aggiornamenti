@@ -11,6 +11,7 @@ import { signedIn } from './session.js';
 import { D, refresh, upPlan } from './data.js';
 import { openModal, closeModal, openAuth, openPlans } from './modals.js';
 import * as G from './gen.js';
+import { askAfterGen } from './feedback.js';
 
 // Crea video, Foto e audio: tutti i modelli che il server dà per quel modo (models: null); Trasforma: i modelli di ogni strumento.
 // kind = che cosa esce (decide come si mostra il risultato e quali risultati si vedono a destra)
@@ -1118,6 +1119,7 @@ function poll() {
           V.open = V.open.filter((x) => x.id !== j.id);
           if (r.asset) V.assets = [r.asset, ...V.assets.filter((a) => a.id !== r.asset.id)];
           toast(t(byKind('tr.done', kindOf(r.asset || nj))));
+          askAfterGen(nj.id || j.id);
         } else if (nj.status === 'failed' || nj.status === 'cancelled') {
           V.open = V.open.filter((x) => x.id !== j.id);
           V.failed = [nj, ...V.failed.filter((x) => x.id !== j.id)];
