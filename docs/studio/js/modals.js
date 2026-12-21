@@ -1,5 +1,5 @@
 // NoonFrame Studio · finestre: accesso con Google, piani e ricariche (anche per chi è già abbonato), foglio di pagamento.
-import { t, $, $$, el, eur, nfmt, dfmt, toast, errText, svg, ICON, LANG, on } from './core.js';
+import { t, $, $$, el, eur, nfmt, dfmt, toast, errText, svg, ICON, LANG, on, CFG } from './core.js';
 import { IN_APP, login, fn, user, preview } from './session.js';
 import { D, isPaid, offerForPlan, refresh, planOf, bestOffer, salePlans, upPlan, isTopPlan, waitForChange } from './data.js';
 
@@ -340,6 +340,8 @@ const hashOf = (o) => Object.entries(o).filter(([, v]) => v != null && v !== '')
 async function payInPage(item, info) {
   // anteprima nel pannello admin, con l'account vero: i pagamenti non partono (si fanno da Studio in una scheda)
   if (preview()) { toast(t('pv.pay')); return null; }
+  // versione di prova (sottodominio di test, solo per il team): i pagamenti non partono
+  if (CFG.prova) { toast(t('pv.test.pay')); return null; }
   let r;
   try { r = await fn('pay', { op: 'buy', item, lang: LANG, ui: 'elements' }, { auth: true }); }
   catch (e) { if (e.code !== 'no_inapp') throw e; r = await fn('pay', { op: 'buy', item, lang: LANG }, { auth: true }); }
