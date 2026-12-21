@@ -237,6 +237,7 @@ export async function fn(name, body, opts) {
 export function hit(k, d) {
   if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
   if (FRAMED) return;   // l'anteprima del pannello non conta nelle statistiche
+  if (CFG.prova) return;   // nemmeno la versione di prova sul sottodominio di test
   try {
     const q = new URLSearchParams(location.search);
     const body = JSON.stringify({ k, d: d || '', p: location.pathname, l: CFG.lang || 'it', r: document.referrer,

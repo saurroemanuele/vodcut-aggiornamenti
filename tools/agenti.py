@@ -38,7 +38,7 @@ T = {
         "canH": "Può", "cantH": "Non può",
         "can": [
             "Vedere il tuo piano e i crediti",
-            "Leggere un link di Twitch, Kick o YouTube e dirti quanto costa",
+            "Leggere un link di Twitch, Kick, YouTube o Google Drive e dirti quanto costa",
             "Creare le clip, seguirle e mostrarti titoli e video",
             "Modificare una clip: impaginazione, titolo, sottotitoli, inizio e fine",
         ],
@@ -89,7 +89,7 @@ T = {
         "canH": "It can", "cantH": "It can't",
         "can": [
             "See your plan and credits",
-            "Read a Twitch, Kick or YouTube link and tell you the cost",
+            "Read a Twitch, Kick, YouTube or Google Drive link and tell you the cost",
             "Make the clips, follow them and show you titles and videos",
             "Edit a clip: layout, title, subtitles, start and end",
         ],

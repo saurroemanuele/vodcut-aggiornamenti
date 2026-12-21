@@ -1,15 +1,32 @@
 {
- "version": "1.7.9",
+ "version": "1.7.10",
  "runtime": 1,
- "url": "https://raw.githubusercontent.com/saurroemanuele/vodcut-aggiornamenti/main/app/vodcut-1.7.9.zip",
- "size": 12564889,
- "sha256": "9f00677b31fec24b908520517ddc1a0beec184695950fa0fb373b9d4cf3d6411",
+ "url": "https://raw.githubusercontent.com/saurroemanuele/vodcut-aggiornamenti/main/app/vodcut-1.7.10.zip",
+ "size": 12573186,
+ "sha256": "33452858227d63d8ef716436f736c801b26ac72f23fc0fb39b9692224c74711b",
  "sigs": {
-  "Lc1v/OsmgMHltMOvh/btdXpqcHiKhteTredTc1TC1cc=": "n5vKcJ5R2nvtdyj2F86TqnXlelt1g52B3UKOEeJ3fpGzFmRmyL/KDEsXN35uuGWCLXqrbYvd/707svt+u35cCA=="
+  "Lc1v/OsmgMHltMOvh/btdXpqcHiKhteTredTc1TC1cc=": "V7tUgbZzzyNoUh9LrjRNb8GpFkm5VWnoRc7F5ZaSJYDfb4jepru0mPUsURmAHltXfmyg6slG/1zLSljN+UwPAw=="
  },
- "notes": "Correzione: Se la conversione finale di un video scaricato non riesce (per esempio col disco quasi pieno), il video non si perde più: NoonFrame lo sistema o lo tiene così com'è\nCorrezione: Un lavoro che si interrompe per un errore non resta più in caricamento per sempre",
- "date": "2026-10-30",
+ "notes": "Novità: Puoi incollare il link di un video di Google Drive (condiviso con «Chiunque abbia il link»): NoonFrame lo scarica e lo apre\nCorrezione: Link di Vimeo: al posto dell'errore tecnico una frase che spiega cosa fare",
+ "date": "2026-11-12",
  "history": [
+  {
+   "version": "1.7.10",
+   "date": "2026-11-12",
+   "items": [
+    {
+     "type": "feat",
+     "text": "Puoi incollare il link di un video di Google Drive (condiviso con «Chiunque abbia il link»): NoonFrame lo scarica e lo apre",
+     "en": "You can paste the link of a Google Drive video (shared with «Anyone with the link»): NoonFrame downloads and opens it"
+    },
+    {
+     "type": "fix",
+     "text": "Link di Vimeo: al posto dell'errore tecnico una frase che spiega cosa fare",
+     "en": "Vimeo links: a clear message instead of the technical error"
+    }
+   ],
+   "channel": "beta"
+  },
   {
    "version": "1.7.9",
    "date": "2026-10-30",
@@ -525,18 +542,7 @@
      "en": "New Quick clips section: paste a link or pick a video and get vertical clips straight away, without editing the whole stream"
     }
    ]
-  },
-  {
-   "version": "1.5.169",
-   "date": "2026-10-13",
-   "items": [
-    {
-     "type": "impr",
-     "text": "Clip di podcast, interviste e live con più persone (anche a griglia): l'inquadratura segue chi sta parlando e cambia solo quando parla un altro",
-     "en": "Clips from podcasts, interviews and multi-person streams (grids too): framing follows whoever is speaking and only switches when someone else talks"
-    }
-   ]
   }
  ],
- "sig": "OQ4yxd5E5lKmJApVEOsFewcvzxuoX6tbvDiGOES972GqrMk2E/Veg3LiX4AmTS4MQKNDcBhVnyPA0CBOwkX2CQ=="
+ "sig": "N8u2+PWoHwqPDimP1/ZzRxA3Dlynx0f+E4vkLl7FFzbDczvNuapO5caf4UVUHaLDquEvbXoIJQ99OEghi152AQ=="
 }
