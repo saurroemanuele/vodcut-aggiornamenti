@@ -10,6 +10,7 @@ import { openEdit, pickCover, removeCover, forgetCover } from './profile.js';
 import { initTr, showTr, hideTr, paintTr, resetTr, trTitle, TOOLS, hashOf, useIdea, usePrompt, handoff } from './trasforma.js';
 import { initClip, showClip, hideClip, paintClip, resetClip, clipTitle, useLink } from './clip.js';
 import { askOnOpen, resetFeedback } from './feedback.js';
+import { startOnboarding, resetOnboarding } from './onboarding-studio.js';
 
 const root = document.documentElement;
 const HOME_TITLE = document.title;
@@ -153,11 +154,14 @@ on('session', () => {
   forgetCover();
   forgetProfile();
   resetFeedback();
+  resetOnboarding();
   resetTr();
   resetClip();
   syncUser();
   paint();
   refresh();
+  // onboarding a domande: chiede al database se tocca a questa persona (una volta per persona a ogni apertura di Studio)
+  startOnboarding();
 });
 
 // ------------------------------------------------------------ avvio
@@ -178,4 +182,5 @@ addEventListener('hashchange', route);
 route();
 paint();
 refresh();
+startOnboarding();
 requestAnimationFrame(() => root.classList.remove('boot'));

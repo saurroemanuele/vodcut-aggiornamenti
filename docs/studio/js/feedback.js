@@ -33,7 +33,9 @@ let box = null, cur = null, tx = null, rating = 0, changes = 0, firstSent = fals
 let picked = new Set();
 
 const surface = () => (preview() ? 'panel' : 'web');
-const modalOpen = () => !!document.querySelector('.modal:not([hidden])');
+// con una finestra aperta o con l'onboarding a domande a schermo intero (onboarding.js, html.nfob-open) il riquadro non esce
+const obOpen = () => document.documentElement.classList.contains('nfob-open');
+const modalOpen = () => !!document.querySelector('.modal:not([hidden])') || obOpen();
 const onceKey = () => { const u = user(); return u ? 'nf-fb-open:' + u.id : ''; };
 // computer, tablet o telefono: dal tipo di puntatore e dal lato corto dello schermo (niente user agent)
 function device() {
@@ -73,11 +75,11 @@ export function resetFeedback() {
 }
 
 async function ask(p) {
-  if (box || busy || !signedIn()) return;
+  if (box || busy || !signedIn() || obOpen()) return;
   busy = true;
   try {
     const r = await rpc('web_studio_feedback', { p: { op: 'ask', lang: LANG, surface: surface(), force: FORCE || undefined, variant: VARIANT, ...p } });
-    if (r && r.ask && r.id && signedIn()) show(r);
+    if (r && r.ask && r.id && signedIn() && !obOpen()) show(r);
   } catch (e) { /* in silenzio */ }
   busy = false;
 }
@@ -101,7 +103,7 @@ function words(r, kind) {
 
 // ------------------------------------------------------------ il riquadro
 function show(r) {
-  if (box) return;
+  if (box || obOpen()) return;
   cur = r; rating = 0; changes = 0; firstSent = false; sent = false; picked = new Set();
   const kind = KINDS.includes(r.kind) ? r.kind : 'general';
   tx = words(r, kind);

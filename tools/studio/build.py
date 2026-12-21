@@ -35,6 +35,7 @@ SB_KEY = "sb_publishable_vam6nGEE5qCrRCXknhoWqQ_GvrpnvzR"   # chiave pubblica (s
 # parole che possono stare nella pagina senza traduzione (nomi propri e simboli)
 FREE_WORDS = {"NoonFrame", "HappyWan", "Seedance", "Nano", "Banana", "MCP", "Claude", "ChatGPT", "Cursor", "Veo", "Lite", "Fast",
               "Kling", "Wan", "Flux", "dev", "schnell", "Discord", "Google", "NEW", "K", "noonframe", "Studio"}
+CSS = [STUDIO / "css" / "studio.css", STUDIO / "css" / "onboarding.css"]   # fogli di stile della pagina, in quest'ordine
 ERR: list[str] = []
 WARN: list[str] = []
 
@@ -370,9 +371,10 @@ def assets() -> tuple[str, str]:
     js = sorted((STUDIO / "js").glob("*.js"))
     imap = json.dumps({"imports": {f"{BASE}js/{f.name}": f"{BASE}js/{f.name}?v={v(f)}" for f in js}}, separators=(",", ":"))
     csp = "'sha256-" + base64.b64encode(hashlib.sha256(imap.encode("utf-8")).digest()).decode() + "'"
-    tags = (f'<link rel="stylesheet" href="{BASE}css/studio.css?v={v(STUDIO / "css" / "studio.css")}">\n'
-            f'<script type="importmap">{imap}</script>\n'
-            f'<script type="module" src="{BASE}js/app.js?v={v(STUDIO / "js" / "app.js")}"></script>')
+    # studio.css e onboarding.css (l'onboarding a domande: file a parte perché il pannello admin ne usa una copia identica)
+    tags = ("".join(f'<link rel="stylesheet" href="{BASE}css/{f.name}?v={v(f)}">\n' for f in CSS)
+            + f'<script type="importmap">{imap}</script>\n'
+            + f'<script type="module" src="{BASE}js/app.js?v={v(STUDIO / "js" / "app.js")}"></script>')
     return tags, csp
 
 
@@ -473,7 +475,7 @@ def main():
         return
     if PREVIEW:
         box = DOCS / "anteprima" / "studio"
-        for sub, files in (("js", sorted((STUDIO / "js").glob("*.js"))), ("css", [STUDIO / "css" / "studio.css"])):
+        for sub, files in (("js", sorted((STUDIO / "js").glob("*.js"))), ("css", CSS)):
             (box / sub).mkdir(parents=True, exist_ok=True)
             for f in files:
                 (box / sub / f.name).write_bytes(f.read_bytes().replace(b"\r\n", b"\n"))
