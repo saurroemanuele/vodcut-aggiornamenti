@@ -7,7 +7,7 @@
 //   ?onboarding=demo         fase «Primo accesso», variante A della configurazione di base (onboarding-demo.js): nessuna chiamata al
 //                            server, anche da ospite (per il design); &nome=Giulia per il saluto
 //   ?onboarding=primo        (o primo:B) chiede quella fase e quella variante con force: il server lo accetta solo da chi è nel team
-//   ?ref=giada               link di un creator: nelle domande con link: true la scelta arriva già fatta. Attraversa l'accesso con Google
+//   ?ref=nome                link di un creator: nelle domande con link: true la scelta arriva già fatta. Attraversa l'accesso con Google
 //                            dentro l'indirizzo di ritorno (session.js, login()): niente salvato sul dispositivo
 // Nelle cornici del pannello admin (anteprima di Studio) non si apre, salvo ?onboarding=<fase> (allora surface: 'panel').
 // Errori: in silenzio. Senza la migrazione, senza rete o con la funzione che non risponde l'onboarding semplicemente non esce.

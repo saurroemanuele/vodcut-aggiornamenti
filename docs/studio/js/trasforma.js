@@ -130,6 +130,7 @@ const V = {
   models: null, mFor: '', mErr: null, mBusy: false,
   q: null, qFor: '', qErr: null, qBusy: false, qSeq: 0, qT: 0,
   busy: false, goErr: null, open: [], failed: [], assets: [], more: false, lib: 'idle', libFor: '', pollT: 0, restored: {},
+  pause: null, pzFor: '', pzT: 0,   // pausa dopo i tentativi bloccati: { until, asked } finché dura
 };
 const F = {};   // un modulo per strumento: modello, parametri, testo, file, caselle
 let cur = null; // strumento aperto (null = vista chiusa)
@@ -201,6 +202,7 @@ function load() {
   } else if (cur && D.user) { restoreForm(cur); requote(); }   // cambio di strumento coi modelli già arrivati: il prezzo si chiede subito
   if (D.user && (V.libFor !== who || V.lib === 'err')) loadLib(true);
   else if (D.user) loadJobs();
+  if (D.user && V.pzFor !== who) { V.pzFor = who; G.guard().then((r) => setPause(r && r.pause)).catch(() => { V.pzFor = ''; }); }
 }
 
 // ------------------------------------------------------------ modelli e regole del modello scelto
@@ -777,6 +779,7 @@ function requote() {
       const r = await G.quote({ model: m.id, mode: TOOLS[cur].mode, params: params(), inputs: inputsBody(), ...(byChars() ? { prompt: fullPrompt(cur) } : {}) });
       if (my !== V.qSeq) return;
       V.q = r; V.qFor = key; V.qErr = null;
+      if ('paused' in r) setPause(r.paused);
     } catch (e) {
       if (my !== V.qSeq) return;
       V.q = null; V.qFor = key; V.qErr = e;
@@ -804,6 +807,8 @@ function goState() {
   if (g.kind === 'soon') return { txt: t('tr.go.soon'), off: true };
   if (g.kind === 'locked') return { txt: t('tr.locked.cta', { plan: G.planName(g.plan) }), act: () => openPlans({ tab: 'plans', pick: g.plan }) };
   if (g.kind === 'paused') return { txt: t('tr.go.paused'), off: true };
+  const pz = pauseOn();
+  if (pz) return { txt: pzWhen(pz.until), act: openPause };
   const miss = missing();
   if (miss) return { txt: t('tr.go.need.' + (miss === 'wait' ? 'wait' : TOOLS[cur].k)), off: true };
   if (V.busy) return { txt: t('tr.go.sending'), off: true, wait: true };
@@ -855,6 +860,7 @@ function pick(name) {
   const g = gate(cur);
   if (g.kind === 'locked') { openPlans({ tab: 'plans', pick: g.plan }); return; }
   if (g.kind !== 'ok' && g.kind !== 'paused') { toast(g.kind === 'soon' ? t('tr.soon') : t('js.err')); return; }
+  if (pauseOn()) { openPause(); return; }
   const inp = $('#tr-file');
   const kind = name === 'video' ? 'video' : 'image';
   inp.accept = G.ACCEPT[kind];
@@ -867,6 +873,7 @@ function addFiles(name, list) {
   const g = gate(cur);
   if (g.kind === 'locked') { openPlans({ tab: 'plans', pick: g.plan }); return; }
   if (g.kind !== 'ok' && g.kind !== 'paused') return;
+  if (pauseOn()) { openPause(); return; }
   const f = form(cur);
   if (name === 'refs' && !refsSpec()) return;
   let files = list;
@@ -918,6 +925,7 @@ async function upload(tool, name, file) {
   } catch (e) {
     if (e.abort) return;
     if (e.code === 'plan') { V.models = null; G.forgetModels(); load(); }
+    if (e.code === 'paused_user') { const d = e.data || {}; setPause({ until: d.until, asked: !!d.asked }); }
     bad(G.errMsg(e));
   }
 }
@@ -1007,6 +1015,8 @@ async function start() {
       if (e.code === 'credits') { V.q = null; requote(); const up = upPlan(); openPlans(up ? { tab: 'plans', pick: up.id } : { tab: 'packs' }); return; }
       if (e.code === 'plan') { openPlans({ tab: 'plans', pick: d.minPlan || 'starter' }); return; }
       if (e.code === 'input_gone') { dropGone(); toast(G.errMsg(e)); return; }
+      if (e.code === 'paused_user') { setPause({ until: d.until, asked: !!d.asked }); openPause(); return; }
+      if (e.code === 'prompt_blocked' && d.until) setPause({ until: d.until, asked: false });
       if (e.code === 'declare_faces') { V.q = V.q ? { ...V.q, faces: true } : V.q; paintDec(); }
       V.goErr = { key: goKey(), msg: G.errMsg(e) };
     }
@@ -1326,6 +1336,62 @@ async function restoreJob(id) {
   if (ta && cur === rec.tool) ta.value = f.prompt;
   if (gone) toast(t('tr.e.input_gone'));
   saveForms();
+}
+
+// ------------------------------------------------------------ pausa dopo i tentativi bloccati
+// la mette il server (gen) dopo alcuni blocchi gravi: qui si dice fino a quando, perché, e si può chiedere di controllare
+function pauseOn() {
+  const p = V.pause;
+  return p && Date.parse(p.until) > Date.now() ? p : null;
+}
+function setPause(p) {
+  clearTimeout(V.pzT);
+  V.pause = p && p.until && Date.parse(p.until) > Date.now() ? { until: p.until, asked: !!p.asked } : null;
+  // alla fine della pausa il pulsante torna da solo (setTimeout regge al massimo circa 24 giorni)
+  if (V.pause) V.pzT = setTimeout(() => { V.pause = null; if (cur) { paintGo(); requote(); } }, Math.min(Date.parse(V.pause.until) - Date.now() + 1000, 2e9));
+  if (cur) paintGo();
+}
+// «fino alle 18:30», «fino a domani alle 9:00», oltre: con la data
+function pzWhen(iso) {
+  const at = new Date(iso), now = new Date();
+  const time = dfmt(iso, { hour: '2-digit', minute: '2-digit' });
+  const day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diff = Math.round((day(at) - day(now)) / 864e5);
+  if (diff <= 0) return t('tr.go.pz0', { time });
+  if (diff === 1) return t('tr.go.pz1', { time });
+  return t('tr.go.pzd', { date: dfmt(iso, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) });
+}
+function openPause() {
+  const m = openModal('trm');
+  if (!m) return;
+  $('#trm-t').textContent = t('tr.pz.t');
+  const body = $('#trm-b');
+  const closeBtn = (main) => el('button', { class: main ? 'pw-go' : 'pw-link', type: 'button', 'data-close': '', ...(main ? { 'data-focus': '' } : {}) }, t('tr.pz.ok'));
+  const end = (key) => { $('#trm-s').textContent = t(key); body.replaceChildren(closeBtn(true)); };
+  const pz = pauseOn();
+  if (!pz) { end('tr.pz.over'); return; }
+  $('#trm-s').textContent = t('tr.pz.s');
+  // il perché: decisione automatica secondo i Termini (sezione di Studio)
+  const why = [];
+  t('tr.pz.why').split(/(\{terms\})/).forEach((x) => {
+    if (x === '{terms}') why.push(el('a', { href: CFG.links.terms + '#studio', target: '_blank', rel: 'noopener' }, t('auth.terms')));
+    else if (x) why.push(x);
+  });
+  const head = el('p', { class: 'tr-pz-when' }, pzWhen(pz.until));
+  const legal = el('p', { class: 'tr-legal' }, ...why);
+  if (pz.asked) { body.replaceChildren(head, el('p', { class: 'tr-pz-msg' }, t('tr.pz.asked')), legal, closeBtn(true)); return; }
+  const note = el('textarea', { class: 'tr-ta', rows: '3', maxlength: '500', placeholder: t('tr.pz.note'), 'aria-label': t('tr.pz.note') });
+  const ask = el('button', { class: 'pw-go', type: 'button', 'data-focus': '' }, t('tr.pz.ask'));
+  ask.addEventListener('click', async () => {
+    ask.disabled = true;
+    try {
+      const r = await G.appeal(note.value.trim());
+      if (!r || !r.paused) { setPause(null); end('tr.pz.over'); return; }
+      setPause({ until: pz.until, asked: true });
+      end(r.already ? 'tr.pz.asked' : 'tr.pz.sent');
+    } catch (e) { ask.disabled = false; toast(G.errMsg(e)); }
+  });
+  body.replaceChildren(head, legal, note, ask, closeBtn(false));
 }
 
 // segnala un video (persona vera, personaggio noto, minore, contenuto): lo guarda il team

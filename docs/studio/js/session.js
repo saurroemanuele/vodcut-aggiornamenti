@@ -87,7 +87,7 @@ export function login(route) {
   location.href = SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(backTo());
 }
 
-// indirizzo di ritorno da Google: la pagina, più il link del creator (?ref=giada) e la prova dell'onboarding (?onboarding=…), così
+// indirizzo di ritorno da Google: la pagina, più il link del creator (?ref=nome) e la prova dell'onboarding (?onboarding=…), così
 // attraversano l'accesso senza salvare niente sul dispositivo. Solo valori controllati; il resto dell'indirizzo si perde come prima.
 // Supabase accetta il ritorno perché è sullo stesso dominio del sito (Site URL https://noonframe.com), con o senza parametri.
 function backTo() {
@@ -252,6 +252,7 @@ export async function fn(name, body, opts) {
 export function hit(k, d) {
   if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
   if (FRAMED) return;   // l'anteprima del pannello non conta nelle statistiche
+  if (CFG.prova) return;   // nemmeno la versione di prova sul sottodominio di test
   try {
     const q = new URLSearchParams(location.search);
     const body = JSON.stringify({ k, d: d || '', p: location.pathname, l: CFG.lang || 'it', r: document.referrer,

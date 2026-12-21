@@ -3,6 +3,7 @@
 // web_onboarding op get. Si carica solo con ?onboarding=demo: nessuna chiamata al server, niente si salva.
 // In più dell'originale c'è l'inglese (tr.en) per provare la regola delle lingue di txt(); le altre lingue cadono sull'inglese.
 // Generato da uno script a partire da quel file: se la configurazione di base cambia, va rigenerato.
+// I creator hanno nomi d'esempio (Creator 1…5): i nomi veri stanno solo nella configurazione del database (repo pubblico).
 const DATA = {
  "show": true,
  "run": null,
@@ -107,24 +108,24 @@ const DATA = {
    },
    "scelte": [
     {
-     "v": "nathan",
-     "t": "Nathan"
+     "v": "creator1",
+     "t": "Creator 1"
     },
     {
-     "v": "giada",
-     "t": "Giada"
+     "v": "creator2",
+     "t": "Creator 2"
     },
     {
-     "v": "giovanni",
-     "t": "Giovanni"
+     "v": "creator3",
+     "t": "Creator 3"
     },
     {
-     "v": "emanuele",
-     "t": "Emanuele"
+     "v": "creator4",
+     "t": "Creator 4"
     },
     {
-     "v": "profitkid",
-     "t": "Profit Kid"
+     "v": "creator5",
+     "t": "Creator 5"
     },
     {
      "v": "noonframe",

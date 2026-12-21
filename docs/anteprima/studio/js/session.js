@@ -31,6 +31,8 @@ let pvAsked = 0;      // ultima richiesta di un token nuovo al pannello
 const JWT = /^[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,}$/;
 const subOf = (at) => { try { return JSON.parse(atob(at.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { return ''; } };
 export const preview = () => PV;
+// la pagina è dentro una cornice (per esempio l'anteprima del pannello, anche prima che il pannello risponda)
+export const framed = () => FRAMED;
 function askPanel(type) { try { window.parent.postMessage({ type }, ADMIN); } catch (e) { /* niente */ } }
 if (FRAMED) {
   addEventListener('message', (e) => {
@@ -82,7 +84,20 @@ export function login(route) {
     localStorage.setItem(ASKED, String(Date.now()));
     if (route) localStorage.setItem(ROUTE, route); else localStorage.removeItem(ROUTE);
   } catch (e) { /* senza localStorage il ritorno non viene accettato: lo diciamo dopo */ }
-  location.href = SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname);
+  location.href = SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(backTo());
+}
+
+// indirizzo di ritorno da Google: la pagina, più il link del creator (?ref=nome) e la prova dell'onboarding (?onboarding=…), così
+// attraversano l'accesso senza salvare niente sul dispositivo. Solo valori controllati; il resto dell'indirizzo si perde come prima.
+// Supabase accetta il ritorno perché è sullo stesso dominio del sito (Site URL https://noonframe.com), con o senza parametri.
+function backTo() {
+  const q = new URLSearchParams(location.search), keep = new URLSearchParams();
+  const ref = (q.get('ref') || '').trim().toLowerCase();
+  if (/^[a-z0-9_]{1,24}$/.test(ref)) keep.set('ref', ref);
+  const ob = (q.get('onboarding') || '').trim();
+  if (/^(demo|[a-z][a-z0-9_]{0,23}(:[A-D])?)$/.test(ob)) keep.set('onboarding', ob);
+  const s = keep.toString();
+  return location.origin + location.pathname + (s ? '?' + s : '');
 }
 
 export async function logout() {
@@ -237,6 +252,7 @@ export async function fn(name, body, opts) {
 export function hit(k, d) {
   if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
   if (FRAMED) return;   // l'anteprima del pannello non conta nelle statistiche
+  if (CFG.prova) return;   // nemmeno la versione di prova sul sottodominio di test
   try {
     const q = new URLSearchParams(location.search);
     const body = JSON.stringify({ k, d: d || '', p: location.pathname, l: CFG.lang || 'it', r: document.referrer,

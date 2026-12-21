@@ -9,6 +9,12 @@
 I testi stanno tutti in tools/studio/testi.txt (una riga per testo, le 6 lingue affiancate).
 La pagina e' tools/studio/page.html: {{t:chiave}} = testo tradotto, {{b:nome}} = blocco generato qui sotto,
 {{v:nome}} = valore (percorsi, lingua). Gli script e lo stile stanno in docs/studio/js e docs/studio/css.
+
+Versione di prova su un sottodominio di test (solo per il team, fuori da noonframe.com):
+    python tools/studio/build.py --prova=test.noonframe.com --out=CARTELLA
+scrive in CARTELLA un sito completo e a parte (le 6 lingue, script, stile, font, video, CNAME, robots.txt che blocca tutto),
+da pubblicare con GitHub Pages su quel sottodominio. Nella prova i pagamenti sono spenti, le visite non si contano e i link
+a privacy, termini e alle altre pagine portano a noonframe.com. CARTELLA si svuota prima (tranne .git).
 Se un controllo non passa, il generatore si ferma e non scrive niente.
 """
 import base64
@@ -25,6 +31,8 @@ ROOT = HERE.parents[1]
 DOCS = ROOT / "docs"
 STUDIO = DOCS / "studio"
 PREVIEW = "--anteprima" in sys.argv
+PROVA = next((a.split("=", 1)[1].strip().lower() for a in sys.argv if a.startswith("--prova=")), "")
+PROVA_OUT = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--out=")), "")
 BASE = "/anteprima/studio/" if PREVIEW else "/studio/"   # dove stanno script e stile della pagina generata
 LANGS = ["it", "en", "fr", "de", "pt", "es"]
 LANG_NAMES = {"it": "Italiano", "en": "English", "fr": "Français", "de": "Deutsch", "pt": "Português", "es": "Español"}
@@ -150,9 +158,12 @@ class Page:
             "download": "/#download" if it else "/en/#download",
             "discord": "https://discord.gg/5cQvNEBfee",
             "contact": "mailto:business@noonframe.com",
+            "report": "/segnala.html" if it else "/en/report.html",   # segnalare un contenuto (DSA art. 16): va online insieme a Studio
             "help": "/#domande" if it else "/en/#domande",   # domande frequenti della landing, finché non c'è un centro assistenza
         }
         self.links["ugc"] = "mailto:business@noonframe.com?subject=" + urllib.parse.quote(self.raw("news.ugc.mail"))
+        if PROVA:   # sul sottodominio di test le altre pagine non ci sono: si va su noonframe.com
+            self.links = {k: (SITE + v if v.startswith("/") else v) for k, v in self.links.items()}
 
     def raw(self, key: str) -> str:
         if key not in self.T:
@@ -328,7 +339,7 @@ class Page:
             ("foot.tools", [("tr.t2v.t", "video"), ("tr.motion.t", "tr-muovi"), ("tr.recast.t", "tr-sostituisci"), ("tr.v2v.t", "tr-modifica")]),
             ("foot.clips", [("foot.twitch", "clip"), ("foot.youtube", "clip"), ("foot.kick", "clip")]),
             ("foot.brand", [("foot.plans", "plans"), ("acc.title|u", "account"), ("nav.login|g", "login"), ("foot.logout|u", "logout")]),
-            ("foot.legal", [("foot.privacy", "@privacy"), ("foot.terms", "@terms"), ("foot.contact", "@contact")]),
+            ("foot.legal", [("foot.privacy", "@privacy"), ("foot.terms", "@terms"), ("foot.report", "@report"), ("foot.contact", "@contact")]),
         ]
         out = []
         for title, links in cols:
@@ -353,6 +364,8 @@ class Page:
     def config(self) -> str:
         cfg = {"sb": SB, "key": SB_KEY, "lang": self.lang, "path": path_of(self.lang), "links": self.links,
                "langs": {l: path_of(l) for l in LANGS}, "langNames": LANG_NAMES}
+        if PROVA:
+            cfg["prova"] = True
         return json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/")
 
     def texts(self) -> str:
@@ -473,6 +486,9 @@ def main():
     if only_check:
         print(f"Controlli passati: {len(T['it'])} testi in {len(LANGS)} lingue.")
         return
+    if PROVA:
+        write_prova(pages)
+        return
     if PREVIEW:
         box = DOCS / "anteprima" / "studio"
         for sub, files in (("js", sorted((STUDIO / "js").glob("*.js"))), ("css", CSS)):
@@ -488,6 +504,53 @@ def main():
         dest.write_text(out, encoding="utf-8", newline="\n")
         print("scritto", dest.relative_to(ROOT))
     print(f"Fatto: {len(T['it'])} testi in {len(LANGS)} lingue.")
+
+
+def write_prova(pages: dict):
+    """Sito a parte per il sottodominio di test: stessa struttura di noonframe.com (/studio/, /en/studio/...), nient'altro."""
+    import shutil
+    if not re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)*\.noonframe\.com", PROVA):
+        sys.exit(f"--prova vuole un sottodominio di noonframe.com, non «{PROVA}»")
+    if not PROVA_OUT:
+        sys.exit("manca --out=CARTELLA")
+    out = pathlib.Path(PROVA_OUT).resolve()
+    if out == ROOT or ROOT in out.parents or out in ROOT.parents:
+        sys.exit("--out deve stare fuori da questo repo")
+    out.mkdir(parents=True, exist_ok=True)
+    for f in out.iterdir():   # via tutto quello di prima, tranne la storia git
+        if f.name == ".git":
+            continue
+        shutil.rmtree(f) if f.is_dir() else f.unlink()
+    for sub in ("js", "css", "fonts", "media", "brand"):
+        for f in sorted((STUDIO / sub).rglob("*")):
+            if not f.is_file():
+                continue
+            dest = out / "studio" / sub / f.relative_to(STUDIO / sub)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            b = f.read_bytes()
+            dest.write_bytes(b.replace(b"\r\n", b"\n") if f.suffix in (".js", ".css") else b)
+    for name in ("favicon.png", "logo.png"):
+        shutil.copyfile(DOCS / name, out / name)
+    for lang, html_ in pages.items():
+        dest = out / path_of(lang).strip("/") / "index.html"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(html_, encoding="utf-8", newline="\n")
+    go = ('<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">'
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'">'
+          '<meta http-equiv="refresh" content="0; url=/studio/"><title>NoonFrame Studio</title></head>'
+          '<body><a href="/studio/">NoonFrame Studio</a></body></html>\n')
+    (out / "index.html").write_text(go, encoding="utf-8", newline="\n")
+    (out / "404.html").write_text(go, encoding="utf-8", newline="\n")
+    (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8", newline="\n")
+    (out / "CNAME").write_text(PROVA + "\n", encoding="utf-8", newline="\n")
+    (out / ".nojekyll").write_text("", encoding="utf-8")
+    (out / "LEGGIMI.md").write_text(
+        f"# NoonFrame Studio · versione di prova\n\nSito generato da `tools/studio/build.py --prova={PROVA}` "
+        "(repo del sito, ramo `prova/studio-sottodominio`). Non modificare a mano: si rigenera.\n"
+        "Solo per le prove del team: generano solo gli account del team, i pagamenti sono spenti.\n",
+        encoding="utf-8", newline="\n")
+    n = sum(1 for f in out.rglob("*") if f.is_file() and ".git" not in f.parts)
+    print(f"Prova per {PROVA}: {n} file in {out}")
 
 
 if __name__ == "__main__":
