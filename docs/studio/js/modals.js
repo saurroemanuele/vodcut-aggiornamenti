@@ -1,6 +1,6 @@
 // NoonFrame Studio · finestre: accesso con Google, piani e ricariche (anche per chi è già abbonato), foglio di pagamento.
-import { t, $, $$, el, eur, nfmt, dfmt, toast, errText, svg, ICON, LANG } from './core.js';
-import { IN_APP, login, fn, user } from './session.js';
+import { t, $, $$, el, eur, nfmt, dfmt, toast, errText, svg, ICON, LANG, on, CFG } from './core.js';
+import { IN_APP, login, fn, user, preview } from './session.js';
 import { D, isPaid, offerForPlan, refresh, planOf, bestOffer, salePlans, upPlan, isTopPlan, waitForChange } from './data.js';
 
 // ------------------------------------------------------------ apri e chiudi (con il fuoco che torna dove era)
@@ -74,6 +74,15 @@ export function openAuth(mode, route) {
     p && p.catch && p.catch(() => {});
   }
 }
+// nell'anteprima del pannello «Continua con Google» entra con l'account del pannello, senza cambiare pagina:
+// quando la sessione arriva la finestra si chiude e si va dove si voleva andare, come al ritorno da Google
+on('session', (s) => {
+  if (s !== 'in' || !preview()) return;
+  const m = $('#auth');
+  if (!m || m.hidden) return;
+  closeModal('auth');
+  if (authRoute && authRoute !== location.hash) location.hash = authRoute;
+});
 function go(btn) {
   btn.disabled = true;
   $('[data-o="google"]', btn).textContent = t('auth.wait');
@@ -329,6 +338,10 @@ const PAY_PAGE = '/paga.html?v=7';
 const hashOf = (o) => Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(String(v))).join('&');
 
 async function payInPage(item, info) {
+  // anteprima nel pannello admin, con l'account vero: i pagamenti non partono (si fanno da Studio in una scheda)
+  if (preview()) { toast(t('pv.pay')); return null; }
+  // versione di prova (sottodominio di test, solo per il team): i pagamenti non partono
+  if (CFG.prova) { toast(t('pv.test.pay')); return null; }
   let r;
   try { r = await fn('pay', { op: 'buy', item, lang: LANG, ui: 'elements' }, { auth: true }); }
   catch (e) { if (e.code !== 'no_inapp') throw e; r = await fn('pay', { op: 'buy', item, lang: LANG }, { auth: true }); }

@@ -15,7 +15,39 @@ const store = {
 
 let S = valid(store.get(SESS));
 function valid(s) { return s && typeof s.at === 'string' && typeof s.rt === 'string' && Number(s.exp) > 0 ? s : null; }
-function save(s) { S = s; store.set(SESS, s); }
+// nell'anteprima del pannello admin la sessione è solo in memoria: niente localStorage
+function save(s) { S = s; if (!PV) store.set(SESS, s); }
+
+// ---- anteprima nel pannello admin (admin.saurroemanuele.com › Studio › Anteprima)
+// Solo quando questa pagina è la cornice diretta del pannello: il pannello manda il token di accesso del suo account Google
+// (dura al massimo un'ora e lo rinnova lui), così Studio si vede come lo vede chi è entrato. Il token resta solo in memoria:
+// mai in localStorage, mai nei log, mai rinnovato o chiuso da qui (il refresh token non arriva: la sessione del pannello resta sua).
+// Si accettano messaggi solo da quell'origine e solo dalla finestra che contiene la pagina; si risponde solo a quell'origine.
+const ADMIN = 'https://admin.saurroemanuele.com';
+const FRAMED = (() => { try { return window.parent !== window && window.top === window.parent; } catch (e) { return false; } })();
+let PV = false;       // true quando il pannello ha risposto: da lì la sessione arriva solo da lui
+let pvWait = null;    // chi aspetta un token nuovo
+let pvAsked = 0;      // ultima richiesta di un token nuovo al pannello
+const JWT = /^[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,}$/;
+const subOf = (at) => { try { return JSON.parse(atob(at.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { return ''; } };
+export const preview = () => PV;
+function askPanel(type) { try { window.parent.postMessage({ type }, ADMIN); } catch (e) { /* niente */ } }
+if (FRAMED) {
+  addEventListener('message', (e) => {
+    if (e.origin !== ADMIN || e.source !== window.parent) return;
+    const d = e.data;
+    if (!d || typeof d !== 'object' || d.type !== 'nf-preview') return;
+    const at = typeof d.at === 'string' && JWT.test(d.at) ? d.at : null;
+    const exp = Number(d.exp) > Date.now() / 1000 ? Number(d.exp) : Date.now() / 1000 + 300;
+    const before = S ? subOf(S.at) : '';
+    if (!PV) { PV = true; S = null; }
+    S = at ? { at, rt: '', exp, pv: true } : null;
+    if (pvWait) { pvWait(S ? S.at : null); pvWait = null; }
+    const now = S ? subOf(S.at) : '';
+    if (before !== now) emit('session', S ? 'in' : null);
+  });
+  askPanel('nf-preview-ready');
+}
 
 // Google e i browser dentro le app (Instagram, TikTok…) non vanno d'accordo: lì l'accesso si blocca
 export const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|LinkedInApp|\bLine\//i.test(navigator.userAgent || '');
@@ -44,6 +76,8 @@ export function intake() {
 }
 
 export function login(route) {
+  // nell'anteprima del pannello Google non si apre (la cornice non può): entra con l'account del pannello
+  if (PV) { askPanel('nf-preview-login'); return; }
   try {
     localStorage.setItem(ASKED, String(Date.now()));
     if (route) localStorage.setItem(ROUTE, route); else localStorage.removeItem(ROUTE);
@@ -55,6 +89,8 @@ export async function logout() {
   const at = S && S.at;
   save(null);
   emit('session', null);
+  // anteprima: si esce solo qui (vista da visitatore), la sessione del pannello non si chiude mai da Studio
+  if (PV) { askPanel('nf-preview-out'); return; }
   if (!at) return;
   // chiude la sessione anche sul server; se non risponde pazienza, qui sei già fuori
   try {
@@ -69,6 +105,15 @@ let refreshing = null;
 export function token() {
   if (!S) return Promise.resolve(null);
   if (S.exp - 90 > Date.now() / 1000) return Promise.resolve(S.at);
+  if (S.pv) {
+    // anteprima: il token nuovo lo manda il pannello (negli ultimi 90 secondi si chiede, alla scadenza si aspetta al massimo 4 secondi)
+    if (S.exp > Date.now() / 1000 + 5) { if (Date.now() - pvAsked > 20000) { pvAsked = Date.now(); askPanel('nf-preview-ready'); } return Promise.resolve(S.at); }
+    return new Promise((res) => {
+      pvWait = res;
+      askPanel('nf-preview-ready');
+      setTimeout(() => { if (pvWait === res) { pvWait = null; res(S && S.exp > Date.now() / 1000 ? S.at : null); } }, 4000);
+    });
+  }
   if (refreshing) return refreshing;
   const rt = S.rt;
   refreshing = fetch(SB + '/auth/v1/token?grant_type=refresh_token', {
@@ -147,6 +192,18 @@ export async function rpc(name, body) {
   return j;
 }
 
+// ---- funzioni pubbliche del database (anche da ospite), per esempio studio_panels_get (le schede "Novità" scritte dal pannello admin).
+// Con l'accesso manda anche il token: la funzione sa chi è nel team (i pannelli "solo team"). Errori: null, e chi chiama tiene quello che ha.
+export async function pub(name, body) {
+  const headers = { apikey: KEY, 'Content-Type': 'application/json' };
+  try { const at = await token(); if (at) headers.Authorization = 'Bearer ' + at; } catch (e) { /* senza token: da ospite */ }
+  try {
+    const r = await fetch(SB + '/rest/v1/rpc/' + name, { method: 'POST', headers, body: JSON.stringify(body || {}) });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch (e) { return null; }
+}
+
 // ---- chiamate alle funzioni di Supabase
 // auth: true = serve l'accesso (senza, errore {auth:true}); false = anche da ospite
 export async function fn(name, body, opts) {
@@ -169,13 +226,30 @@ export async function fn(name, body, opts) {
     const er = j.error;
     const code = (er && typeof er === 'object' ? er.code : null) || j.code || (typeof er === 'string' ? er : '') || 'http';
     const msg = (er && typeof er === 'object' ? er.message : null) || j.msg || j.message || '';
-    throw Object.assign(new Error(code), { status: r.status, code, msg });
+    // data: il resto della risposta (per esempio i crediti che servono o gli avvisi da confermare)
+    throw Object.assign(new Error(code), { status: r.status, code, msg, data: j });
   }
   return j;
 }
 
+// ---- statistiche anonime del percorso (le stesse della pagina clip): niente cookie, niente dati personali.
+// Chi chiede di non essere tracciato (Global Privacy Control, Do Not Track) non viene contato.
+export function hit(k, d) {
+  if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  if (FRAMED) return;   // l'anteprima del pannello non conta nelle statistiche
+  if (CFG.prova) return;   // nemmeno la versione di prova sul sottodominio di test
+  try {
+    const q = new URLSearchParams(location.search);
+    const body = JSON.stringify({ k, d: d || '', p: location.pathname, l: CFG.lang || 'it', r: document.referrer,
+      us: q.get('utm_source'), um: q.get('utm_medium'), uc: q.get('utm_campaign'), w: innerWidth });
+    const url = SB + '/functions/v1/site-hit';
+    if (!(navigator.sendBeacon && navigator.sendBeacon(url, body))) fetch(url, { method: 'POST', body, keepalive: true, mode: 'no-cors' }).catch(() => {});
+  } catch (e) { /* le statistiche non devono mai rompere la pagina */ }
+}
+
 // accesso o uscita da un'altra scheda: la pagina si aggiorna da sola
 addEventListener('storage', (e) => {
+  if (PV) return;
   if (e.key !== SESS && e.key !== null) return;
   const was = !!S;
   S = valid(store.get(SESS));

@@ -190,7 +190,7 @@ html.has-strip .strip { display: flex; }
   .nnav .avatar { margin-left: auto; width: 34px; height: 34px; }
   .tabbar { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; height: var(--tabh); box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom); display: flex; align-items: stretch;
     background: rgba(13,14,17,.92); border-top: 1px solid var(--ln); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
-  .tb { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--t2); font-size: 11px; font-weight: 500; }
+  .tb { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--t2); font-size: clamp(10px, 2.8vw, 11px); font-weight: 500; }
   .tb span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tb:hover, .tb.on { color: #fff; }
   body { padding-bottom: var(--tabh); }
@@ -868,6 +868,9 @@ video.tr-media { object-fit: contain; background: #000; }
 .tr-reason:has(input:checked) { box-shadow: inset 0 0 0 1.5px var(--ac); background: color-mix(in srgb, var(--ac) 6%, #141414); }
 .tr-reason input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ac); }
 .pw-go.tr-danger { background: #FF5A50; color: #fff; }
+/* pausa dopo i tentativi bloccati: fino a quando, poi il messaggio */
+.tr-pz-when { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; color: #fff; }
+.tr-pz-msg { margin: 0; font-size: 14px; line-height: 1.5; color: #D6D6D6; }
 .pw-go.tr-danger:hover { background: #FF7066; }
 /* sul telefono, nelle pagine degli strumenti, il toast sta in alto: in basso c'è il pulsante */
 @media (max-width: 999px) { html:has(.trv:not([hidden]) .tr-gobar) .toast { top: calc(var(--strip) + var(--navh) + 10px); bottom: auto; } }
@@ -1069,9 +1072,9 @@ html:has(.trv:not([hidden])) .fwrap { display: none; }   /* negli strumenti nien
 /* la frase senza etichetta a vista (resta per i lettori di schermo): parla l'esempio dentro il riquadro */
 #tr-form #tr-plab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #tr-form .tr-lab:has(.tr-cnt:empty) { display: none; }
-.vw:not([data-tool="crea"]) .tr-ta { min-height: 76px; }
-.vw[data-tool="crea"] .tr-ta { min-height: 168px; }
-@media (max-width: 999px) { .vw[data-tool="crea"] .tr-ta { min-height: 0; height: 132px; } }
+.vw:not([data-text]) .tr-ta { min-height: 76px; }
+.vw[data-text] .tr-ta { min-height: 168px; }
+@media (max-width: 999px) { .vw[data-text] .tr-ta { min-height: 0; height: 132px; } }
 
 .as-looks { display: flex; flex-direction: column; gap: 8px; }
 .as-lrow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
@@ -1118,9 +1121,9 @@ html:has(.trv:not([hidden])) .fwrap { display: none; }   /* negli strumenti nien
 .vw-res .as-sec .tr-item { border-radius: 16px; }
 @media (min-width: 1000px) {
   /* Crea video: la frase prende lo spazio che resta, il pulsante sta in fondo */
-  .vw[data-tool="crea"] .vw-body > .tr-pstep { flex: 1 0 auto; }
-  .vw[data-tool="crea"] .tr-pin:not([hidden]) { flex: 1; display: flex; }
-  .vw[data-tool="crea"] .tr-ta { flex: 1; resize: none; }
+  .vw[data-text] .vw-body > .tr-pstep { flex: 1 0 auto; }
+  .vw[data-text] .tr-pin:not([hidden]) { flex: 1; display: flex; }
+  .vw[data-text] .tr-ta { flex: 1; resize: none; }
 }
 @media (max-width: 1399px) { .as-trend { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1199px) { .as-grid, .vw-res .as-sec .tr-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -1348,3 +1351,176 @@ html:has(.trv:not([hidden])) .fwrap { display: none; }   /* negli strumenti nien
   .toast { bottom: calc(var(--tabh) + 14px); }
 }
 
+/* ------------------------------------------------------------ Foto e audio dal testo (16 dic): chi fa il modello, risultati foto e audio, colonna vuota */
+.tr-mby { font-size: 12px; font-weight: 500; color: var(--t2); }
+.tr-img { object-fit: contain; }
+/* audio: in alto l'inizio del testo, in basso il player nostro (play, barra, tempo): quello del browser in una scheda stretta non si legge */
+.tr-aud { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 42px 12px 12px;
+  background: radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, var(--ac) 10%, #0b0c0e) 0%, #070708 70%); }
+.tr-aud-i { display: flex; align-self: center; margin: auto 0; color: var(--ac); opacity: .9; }
+.tr-none { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 260px; padding: 24px; border-radius: 18px;
+  box-shadow: inset 0 0 0 1px var(--ln); text-align: center; }
+.tr-none-i { display: flex; color: var(--t3); }
+.tr-none p { margin: 0; max-width: 30ch; font-size: 14px; line-height: 1.45; color: var(--t2); }
+.tr-aud-p { margin: 0; font-size: 13px; line-height: 1.42; color: #CFD3D9; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.tr-ap { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.tr-apb { flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--ac); color: var(--act); cursor: pointer; transition: filter .2s; }
+.tr-apb:hover { filter: brightness(1.08); }
+.tr-apb:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.tr-apb-i { display: flex; }
+.tr-apr { flex: 1; min-width: 0; height: 4px; margin: 0; border-radius: 4px; -webkit-appearance: none; appearance: none; cursor: pointer;
+  background: linear-gradient(to right, var(--ac) var(--p, 0%), rgba(255,255,255,.16) var(--p, 0%)); }
+.tr-apr::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+.tr-apr::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; }
+.tr-apr:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.tr-apt { flex: none; min-width: 30px; text-align: right; font-size: 11.5px; font-weight: 500; color: var(--t2); font-variant-numeric: tabular-nums; }
+/* il contatore dei caratteri a destra anche quando l'etichetta è nascosta */
+#tr-form .tr-cnt { margin-left: auto; }
+
+/* ---------------------------------------------------------------- riquadro del voto (feedback.js) · design 34 «Riga», design_handoff_feedback (17 dic 2026)
+   Sul computer è una riga sola: domanda, stelline e X. Dopo una stella si aprono da soli i motivi e il campo per scrivere.
+   Col dito (telefono e tablet) le stelle vanno sotto la domanda e ogni cosa da toccare è almeno 44 px.
+   Stesse classi e stessa struttura di feedback.js. Unico cambio nel JS: placeholder: tx.more sul campo (vedi README). */
+.fbk {
+  --fbk-font: "Host Grotesk", "Geist", system-ui, sans-serif;
+  --fbk-bg: rgba(13, 16, 23, .94);
+  --fbk-edge: rgba(255, 255, 255, .08);
+  --fbk-ink: #F3F6FB;
+  --fbk-ink2: #CDD6E4;
+  --fbk-mut: #8E9AB0;
+  --fbk-mut2: #63708A;
+  --fbk-blue: #2F6BFF;
+  --fbk-blue-hover: #2760F0;
+  --fbk-pick: rgba(61, 127, 255, .2);
+  --fbk-pick-edge: rgba(110, 160, 255, .5);
+  --fbk-focus: #8CC4FF;
+  --fbk-err: #FF9F94;
+  --fbk-ease: cubic-bezier(.22, .8, .24, 1);
+  --fbk-arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19V5M6 11l6-6 6 6'/></svg>");
+  --fbk-check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.4 4.4L19 7.2'/></svg>");
+  position: fixed; z-index: 110; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom));
+  width: min(456px, calc(100vw - 28px)); box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 6px;
+  padding: 9px 9px 9px 16px; border-radius: 12px;
+  background: var(--fbk-bg); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 0 0 1px var(--fbk-edge), 0 14px 32px -14px rgba(0, 0, 0, .7);
+  color: var(--fbk-ink); font-family: var(--fbk-font); font-size: 13px; font-weight: 400; line-height: 1.35; text-align: left;
+  interpolate-size: allow-keywords;
+  /* mai più alto dello spazio tra la barra in alto e il fondo: nel caso peggiore (10 motivi lunghi, telefono) scorre dentro */
+  max-height: calc(100dvh - var(--top, 84px) - 30px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .2) transparent;
+  /* uscita (la X, Esc, dopo il grazie): feedback.js toglie .on e cancella il riquadro dopo 220 ms */
+  opacity: 0; transform: translateY(6px); transition: opacity .16s ease-in, transform .18s ease-in;
+}
+/* entrata */
+.fbk.on { opacity: 1; transform: none; transition: opacity .2s var(--fbk-ease), transform .28s var(--fbk-ease); }
+@starting-style { .fbk.on { opacity: 0; transform: translateY(10px); } }
+.fbk *, .fbk *::before, .fbk *::after { box-sizing: border-box; }
+.fbk [hidden] { display: none !important; }
+.fbk p { margin: 0; }
+:where(.fbk) button { margin: 0; font: inherit; -webkit-tap-highlight-color: transparent; }
+.fbk button:focus-visible { outline: 2px solid var(--fbk-focus); outline-offset: 2px; }
+
+/* X */
+.fbk-x { grid-column: 3; grid-row: 1; width: 28px; height: 28px; margin-left: 2px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 7px;
+  background: transparent; color: var(--fbk-mut2); cursor: pointer; transition: background .14s, color .14s; }
+.fbk-x svg { width: 13px; height: 13px; stroke-width: 2; }
+
+/* domanda */
+.fbk-t { grid-column: 1; grid-row: 1; padding: 4px 0; font-weight: 500; color: var(--fbk-ink); text-wrap: pretty; overflow-wrap: anywhere; }
+
+/* stelle: a linea, si riempiono fino a quella sotto il puntatore */
+.fbk-stars { grid-column: 2; grid-row: 1; display: flex; }
+.fbk-star { width: 26px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
+.fbk-star svg { width: 16px; height: 16px; fill: transparent; stroke: var(--fbk-mut2); stroke-width: 1.6; stroke-linejoin: round; transition: fill .12s, stroke .12s; }
+.fbk-star.hot svg, .fbk-star.on svg { fill: var(--fbk-ink); stroke: var(--fbk-ink); }
+
+/* motivi e commento: sotto la riga, su tutta la larghezza. Dopo la prima stella si aprono da soli (il riquadro cresce verso l'alto) */
+.fbk-why, .fbk-more, .fbk-ok { grid-column: 1 / -1; margin-right: 7px; }
+.fbk-why, .fbk-more { overflow: clip; overflow-clip-margin: 10px;
+  transition: height .32s var(--fbk-ease), opacity .22s var(--fbk-ease) .08s, margin-top .32s var(--fbk-ease); }
+@starting-style { .fbk-why, .fbk-more { height: 0; opacity: 0; margin-top: 0; } }
+.fbk-why { margin-top: 10px; }
+.fbk-wl { font-size: 12px; font-weight: 500; color: var(--fbk-mut); }
+.fbk-rs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.fbk-r { position: relative; min-height: 28px; padding: 5px 10px; border: 0; border-radius: 7px; background: rgba(255, 255, 255, .05); color: var(--fbk-ink2);
+  font-size: 12.5px; font-weight: 500; line-height: 1.25; text-align: left; overflow-wrap: anywhere; cursor: pointer;
+  transition: background .14s, box-shadow .14s, color .14s, opacity .18s; }
+@starting-style { .fbk-r { opacity: 0; } }
+.fbk-r[aria-pressed="true"] { background: var(--fbk-pick); box-shadow: inset 0 0 0 1px var(--fbk-pick-edge); color: #fff; }
+
+/* campo: l'etichetta resta per i lettori di schermo, a vista è il testo grigio dentro il campo (placeholder) */
+.fbk-more { position: relative; margin-top: 10px; }
+.fbk-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fbk-ta { display: block; width: 100%; min-height: 36px; max-height: 116px; margin: 0; padding: 8px 44px 8px 11px; border: 0; border-radius: 9px;
+  background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px var(--fbk-edge); color: var(--fbk-ink); font: 400 13px/1.5 var(--fbk-font);
+  resize: none; outline: none; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .2) transparent; transition: box-shadow .14s; }
+/* il campo cresce con il testo fino a 116 px, poi scorre; dove field-sizing non c'è (Safari, Firefox) resta di una riga e scorre */
+@supports (field-sizing: content) { .fbk-ta { field-sizing: content; } }
+@supports not (field-sizing: content) { .fbk-ta { height: 36px; } }
+.fbk-ta::placeholder { color: var(--fbk-mut); opacity: 1; }
+.fbk-ta:focus { box-shadow: inset 0 0 0 1px rgba(110, 160, 255, .7); }
+
+/* Invia: una freccia dentro il campo; la parola resta per i lettori di schermo */
+.fbk .fbk-send { position: absolute; right: 4px; bottom: 4px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: var(--fbk-blue);
+  color: transparent; font-size: 0; cursor: pointer; transition: background .14s; }
+.fbk-send::before { content: ''; position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; background: #fff;
+  -webkit-mask: var(--fbk-arrow) center / contain no-repeat; mask: var(--fbk-arrow) center / contain no-repeat; }
+.fbk .fbk-send:disabled { background: rgba(47, 107, 255, .35); cursor: default; }
+.fbk-send:disabled::before { opacity: .6; }
+
+/* errore: sotto il campo, Invia torna attivo */
+.fbk-ok { margin-top: 8px; font-size: 12.5px; line-height: 1.4; color: var(--fbk-err); }
+/* grazie: al posto di tutto, una riga con la spunta; si chiude da solo dopo 1,8 s */
+.fbk.done .fbk-t { display: none; }
+.fbk.done .fbk-ok { grid-column: 1 / 3; grid-row: 1; margin: 0; padding: 5px 0; display: flex; align-items: flex-start; gap: 8px;
+  font-size: 13px; font-weight: 500; color: var(--fbk-ink); animation: fbkOk .22s var(--fbk-ease) both; }
+.fbk.done .fbk-ok::before { content: ''; flex: none; width: 14px; height: 14px; margin-top: 2px; background: var(--fbk-focus);
+  -webkit-mask: var(--fbk-check) center / contain no-repeat; mask: var(--fbk-check) center / contain no-repeat; }
+@keyframes fbkOk { from { opacity: 0; transform: translateY(4px); } }
+
+/* passaggio del mouse (solo dove c'è un mouse) */
+@media (hover: hover) {
+  .fbk-x:hover { background: rgba(255, 255, 255, .06); color: var(--fbk-ink); }
+  .fbk-stars:hover .fbk-star.on:not(.hot) svg { fill: rgba(243, 246, 251, .2); stroke: rgba(243, 246, 251, .2); }
+  .fbk-r:hover { background: rgba(255, 255, 255, .085); color: var(--fbk-ink); }
+  .fbk-r[aria-pressed="true"]:hover { background: rgba(61, 127, 255, .26); }
+  .fbk .fbk-send:not(:disabled):hover { background: var(--fbk-blue-hover); }
+}
+
+/* sotto i 1000 px: sopra la barra in basso e, quando c'è, sopra la barra di Genera */
+@media (max-width: 999px) {
+  .fbk { right: 14px; bottom: calc(var(--tabh, 0px) + var(--fbk-lift, 0px) + 10px); max-height: calc(100dvh - var(--top, 66px) - var(--tabh, 0px) - var(--fbk-lift, 0px) - 10px); }
+  /* altezza della barra di Genera sul telefono, misurata il 18 dic 2026 sulla pagina vera: Chromium a 390 × 844 col tocco, it e de,
+     getBoundingClientRect() di .tr-gobar con la riga sotto il pulsante che vede chi ha fatto l'accesso (suggerimento, secondi o saldo).
+     108 px in Video, Foto, Voce, Musica e Suoni (107 in Clip). Con la casella dei diritti (.tr-dec) 154 px in Muovi e Sostituisci
+     (frase su 2 righe) e 138 in Modifica (1 riga): lì vale 154. Senza accesso la riga non c'è: 83, 91, 113 e 129 px.
+     Due valori invece di uno: scelta di Emanuele del 18 dic, così il riquadro sta sempre almeno 10 px sopra la barra */
+  html:has(.trv:not([hidden]) .tr-gobar) { --fbk-lift: 108px; }
+  html:has(.trv:not([hidden]) .tr-gobar .tr-dec) { --fbk-lift: 154px; }
+}
+/* telefono: da un bordo all'altro, 10 px per lato */
+@media (max-width: 560px) { .fbk { left: 10px; right: 10px; width: auto; border-radius: 14px; } }
+/* col dito: domanda sopra, stelle sotto, aree da 44 px */
+@media (max-width: 560px), (pointer: coarse) {
+  .fbk { display: block; padding: 12px 14px; }
+  .fbk-t { padding: 0 34px 0 0; font-size: 14px; }
+  .fbk-x { position: absolute; top: 2px; right: 2px; width: 44px; height: 44px; margin: 0; }
+  /* .fbk davanti: senza, vince .fbk button:focus-visible (2 px fuori) e il contorno esce dal riquadro (come nel prototipo) */
+  .fbk .fbk-x:focus-visible { outline-offset: -4px; }
+  .fbk-stars { margin: 2px 0 -6px -10px; }
+  .fbk-star { width: 44px; height: 44px; }
+  .fbk-star svg { width: 20px; height: 20px; }
+  .fbk-why, .fbk-more, .fbk-ok { margin-right: 0; }
+  .fbk-rs { gap: 8px 6px; }
+  .fbk-r { min-height: 36px; padding: 8px 11px; font-size: 13.5px; }
+  .fbk-r::after { content: ''; position: absolute; inset: -4px 0; }
+  .fbk-ta { min-height: 44px; padding: 11px 50px 11px 12px; font-size: 16px; line-height: 1.4; }
+  @supports not (field-sizing: content) { .fbk-ta { height: 44px; } }
+  .fbk .fbk-send { width: 36px; height: 36px; }
+  .fbk-send::after { content: ''; position: absolute; inset: -4px; }
+  .fbk.done .fbk-ok { padding: 2px 34px 2px 0; }
+}
+@media (max-width: 560px) { .fbk-stars { justify-content: space-between; margin-right: -10px; } }
+
+/* movimento ridotto: niente animazioni */
+@media (prefers-reduced-motion: reduce) { .fbk, .fbk *, .fbk *::before, .fbk *::after { transition: none !important; animation: none !important; } }

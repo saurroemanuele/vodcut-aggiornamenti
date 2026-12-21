@@ -16,6 +16,9 @@ export function t(key, vars) {
   return s;
 }
 
+// c'è un testo con questa chiave? (per i testi facoltativi, come la frase sotto il nome di un modello)
+export const hasT = (key) => T[key] != null;
+
 export const nfmt = (n) => new Intl.NumberFormat(LOCALE).format(Math.round(Number(n) || 0));
 // quante volte tanto: ×2,5 (arrotondato per difetto, mai più di quello che è)
 export const xfmt = (r) => '×' + new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 }).format(Math.floor(r * 10) / 10);

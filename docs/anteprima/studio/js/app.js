@@ -9,6 +9,7 @@ import { paintAccount, openPortal, forgetSub } from './account.js';
 import { openEdit, pickCover, removeCover, forgetCover } from './profile.js';
 import { initTr, showTr, hideTr, paintTr, resetTr, trTitle, TOOLS, hashOf, useIdea, usePrompt, handoff } from './trasforma.js';
 import { initClip, showClip, hideClip, paintClip, resetClip, clipTitle, useLink } from './clip.js';
+import { askOnOpen, resetFeedback } from './feedback.js';
 
 const root = document.documentElement;
 const HOME_TITLE = document.title;
@@ -22,7 +23,8 @@ function setIn() { root.classList.toggle('in', signedIn()); }
 setIn();
 
 // ------------------------------------------------------------ viste
-// #account = il tuo profilo; #video = Crea video; #trasforma, #muovi, #sostituisci, #modifica = gli strumenti di Trasforma; #clip = Clip dai tuoi video
+// #account = il tuo profilo; #video = Crea video; #trasforma, #muovi, #sostituisci, #modifica = gli strumenti di Trasforma; #clip = Clip dai tuoi video;
+// #foto = Crea foto; #audio, #voce, #musica, #suoni = gli strumenti dell'audio
 let view = '', tool = '';
 function route() {
   const h = location.hash;
@@ -35,9 +37,12 @@ function route() {
   const k = h.slice(1);
   if (h === '#video') { show('trasforma', 'crea'); return; }
   if (h === '#clip') { show('clip'); return; }
+  if (h === '#audio') { show('trasforma', 'voce'); return; }
   if (h === '#trasforma' || TOOLS[k]) { show('trasforma', TOOLS[k] ? k : 'muovi'); return; }
   show(h === '#account' ? 'account' : 'home');
 }
+// voce della barra accesa per ogni strumento (sotto Trasforma e sotto Audio c'è anche la voce dello strumento)
+const navOf = (tl) => (tl === 'crea' ? 'video' : tl === 'foto' ? 'foto' : TOOLS[tl] && TOOLS[tl].tab === 'audio' ? 'audio' : 'tr');
 function show(v, tl) {
   const nt = v === 'trasforma' ? tl || '' : '';
   if (v === view && nt === tool) return;
@@ -45,7 +50,7 @@ function show(v, tl) {
   view = v;
   tool = nt;
   $$('.view').forEach((x) => { x.hidden = x.dataset.view !== v; });
-  setNav(v === 'home' ? 'home' : v === 'trasforma' ? (tool === 'crea' ? 'video' : 'tr') : v === 'clip' ? 'clip' : v === 'account' ? 'account' : '');
+  setNav(v === 'home' ? 'home' : v === 'trasforma' ? navOf(tool) : v === 'clip' ? 'clip' : v === 'account' ? 'account' : '');
   setSub(v === 'trasforma' && tool !== 'crea' ? tool : '');
   setHomeView(v === 'home');
   setHomeActive(v === 'home');
@@ -74,7 +79,8 @@ function act(a, elx, ev) {
     case 'video': closeModal(); goView('trasforma', 'crea'); break;
     case 'trasforma': closeModal(); goView('trasforma', 'muovi'); break;
     case 'clip': closeModal(); goView('clip'); break;
-    case 'tr-muovi': case 'tr-sostituisci': case 'tr-modifica': closeModal(); goView('trasforma', a.slice(3)); break;
+    case 'tr-muovi': case 'tr-sostituisci': case 'tr-modifica': case 'tr-foto': case 'tr-voce': case 'tr-musica': case 'tr-suoni': closeModal(); goView('trasforma', a.slice(3)); break;
+    case 'audio': closeModal(); goView('trasforma', 'voce'); break;
     case 'account': closeModal(); goView('account'); break;
     case 'plans': closePop(); openPlans(); break;
     // il piano da proporre (anche agli abbonati: quello sopra il loro); chi ha già il più grande va alle ricariche
@@ -135,6 +141,8 @@ on('data', () => {
     const name = (u.name || '').split(' ')[0] || (u.email || '').split('@')[0];
     if (name) toast(t('auth.hello', { name }));
   }
+  // riquadro del voto all'apertura: solo per chi è entrato e ha già generato (lo decide il database; ?feedback=demo anche da ospite)
+  askOnOpen();
 });
 // accesso o uscita (anche da un'altra scheda, o sessione scaduta)
 on('session', () => {
@@ -144,6 +152,7 @@ on('session', () => {
   forgetSub();
   forgetCover();
   forgetProfile();
+  resetFeedback();
   resetTr();
   resetClip();
   syncUser();

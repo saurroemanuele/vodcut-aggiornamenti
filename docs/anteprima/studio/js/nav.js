@@ -14,7 +14,7 @@ export function initNav(act) {
 // ------------------------------------------------------------ voce attiva (barra laterale e barra in basso), e lo strumento sotto Trasforma
 export function setNav(id) {
   $$('[data-nav]').forEach((b) => {
-    const on = b.dataset.nav === id;
+    const on = !!id && b.dataset.nav.split(' ').includes(id);   // una voce può valere per più pagine ("foto audio")
     b.classList.toggle('on', on);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });

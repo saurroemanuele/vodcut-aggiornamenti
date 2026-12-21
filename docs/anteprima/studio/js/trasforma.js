@@ -1,28 +1,45 @@
-// NoonFrame Studio · Video: Crea video (dal testo) e Trasforma (Muovi come nel video, Sostituisci persone, Modifica il video).
+// NoonFrame Studio · Video: Crea video (dal testo) e Trasforma (Muovi come nel video, Sostituisci persone, Modifica il video);
+// Foto e audio (16 dic): Crea foto, Voce (anche dialoghi a due voci), Musica, Effetti sonori, tutti da un testo.
 // Rifatta il 13 dic sullo schema di Higgsfield: pannello corto a sinistra (immagine dello strumento, file in riquadri numerati,
 // modello in una riga, impostazioni a chip, Genera col prezzo) e a destra "Come funziona" in tre passi finché non hai video,
 // poi i tuoi video. Pochissimo testo: limiti e formati si dicono solo quando un file non va.
 // Flusso: carichi i file (link firmato dal server, solo nel nostro storage) → il nostro server li pulisce e li controlla →
 // preventivo del server → due caselle da spuntare → parte. Lavori in corso e video pronti stanno nella colonna dei risultati,
 // anche dopo una ricarica della pagina. Il prezzo mostrato è sempre quello del server.
-import { t, $, $$, el, nfmt, dfmt, toast, svg, ICON, CFG, reducedMotion, saveData } from './core.js';
+import { t, hasT, $, $$, el, nfmt, dfmt, toast, svg, ICON, CFG, reducedMotion, saveData } from './core.js';
 import { signedIn } from './session.js';
 import { D, refresh, upPlan } from './data.js';
 import { openModal, closeModal, openAuth, openPlans } from './modals.js';
 import * as G from './gen.js';
+import { askAfterGen } from './feedback.js';
 
-// Crea video: tutti i modelli che il server dà per il testo (models: null); Trasforma: i modelli di ogni strumento
+// Crea video, Foto e audio: tutti i modelli che il server dà per quel modo (models: null); Trasforma: i modelli di ogni strumento.
+// kind = che cosa esce (decide come si mostra il risultato e quali risultati si vedono a destra)
 export const TOOLS = {
-  crea: { mode: 't2v', k: 't2v', models: null, tab: 'crea' },
-  muovi: { mode: 'motion', k: 'motion', models: ['kling-mc-3', 'kling-mc-26'], tab: 'tr' },
-  sostituisci: { mode: 'recast', k: 'recast', models: ['recast'], tab: 'tr' },
-  modifica: { mode: 'v2v', k: 'v2v', models: ['kling-o1-edit', 'grok-edit'], tab: 'tr' },
+  crea: { mode: 't2v', k: 't2v', models: null, tab: 'crea', kind: 'video' },
+  muovi: { mode: 'motion', k: 'motion', models: ['kling-mc-3', 'kling-mc-26'], tab: 'tr', kind: 'video' },
+  sostituisci: { mode: 'recast', k: 'recast', models: ['recast'], tab: 'tr', kind: 'video' },
+  modifica: { mode: 'v2v', k: 'v2v', models: ['kling-o1-edit', 'grok-edit'], tab: 'tr', kind: 'video' },
+  foto: { mode: 't2i', k: 't2i', models: null, tab: 'foto', kind: 'image' },
+  voce: { mode: 'tts', k: 'tts', models: null, tab: 'audio', kind: 'audio' },
+  musica: { mode: 'music', k: 'music', models: null, tab: 'audio', kind: 'audio' },
+  suoni: { mode: 'sfx', k: 'sfx', models: null, tab: 'audio', kind: 'audio' },
 };
 const IDS = Object.keys(TOOLS);
 const TR_IDS = IDS.filter((x) => TOOLS[x].tab === 'tr');
 const isGen = (tool = cur) => !!tool && TOOLS[tool].mode === 't2v';
+// strumenti che partono solo da un testo (niente file, niente caselle da spuntare)
+const isText = (tool = cur) => !!tool && !TOOLS[tool].models;
+// che cosa esce da un lavoro, dal suo modo (come MODE_KIND di gen)
+const KIND_OF = { t2v: 'video', i2v: 'video', r2v: 'video', motion: 'video', recast: 'video', v2v: 'video', t2i: 'image', i2i: 'image', tts: 'audio', music: 'audio', sfx: 'audio', sts: 'audio', dub: 'audio', iso: 'audio' };
+const kindOf = (x) => x.kind || KIND_OF[x.mode] || 'video';
 export const hashOf = (tool) => '#' + (tool === 'crea' ? 'video' : tool || 'video');
-const toolOf = (modelId) => IDS.find((x) => TOOLS[x].models && TOOLS[x].models.includes(modelId)) || (mById(modelId) ? 'crea' : '');
+const toolOf = (modelId) => {
+  const fixed = IDS.find((x) => TOOLS[x].models && TOOLS[x].models.includes(modelId));
+  if (fixed) return fixed;
+  const m = mById(modelId);
+  return (m && IDS.find((x) => isText(x) && m.modes && m.modes.includes(TOOLS[x].mode))) || '';
+};
 const DL_IC = 'M12 4.5v11M7.5 11l4.5 4.5 4.5-4.5M5 19.5h14';
 const ic = (d, size) => el('span', { class: 'pi-ic', html: svg(d, size || 18) });
 const RESERVED = new Set(['input', 'prompt', 'fal', 'label']);
@@ -34,15 +51,24 @@ const PIC = {
   audio: 'M4.5 9.5h3l4.5-4v13l-4.5-4h-3zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',
   keep_audio: 'M4.5 9.5h3l4.5-4v13l-4.5-4h-3zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',
   orientation: 'M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3',
+  voice: 'M12 3.5a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0v-5a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v3.5',
+  voice_b: 'M9 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM4 19a5 5 0 0 1 10 0M16.5 10.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM15.5 14.2a4.5 4.5 0 0 1 5 4.8',
+  instrumental: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
   dot: 'M12 12h.01',
 };
+// icona grande dei risultati audio e della colonna vuota
+const WAVE_IC = 'M3.5 12h2M7.5 8v8M11.5 5v14M15.5 9v6M19.5 11v2';
 const MEDIA = '/studio/media/';
-// le quattro schede in cima al pannello
-const TABS = ['crea', 'muovi', 'sostituisci', 'modifica'];
-// immagine del riquadro del modello (una per modello, nell'ordine della lista)
-const MIMG = { crea: ['hw-drago', 'hw-eroe', 'hw-auto', 'hw-samurai'], muovi: ['creator', 'hw-eroe'], sostituisci: ['hw-samurai', 'creator'], modifica: ['hw-auto', 'hw-drago'] };
+// le quattro schede in cima al pannello: video (Crea e Trasforma) oppure foto e audio
+const GROUPS = { video: ['crea', 'muovi', 'sostituisci', 'modifica'], media: ['foto', 'voce', 'musica', 'suoni'] };
+const tabsOf = (tool) => (TOOLS[tool] && TOOLS[tool].kind !== 'video' ? GROUPS.media : GROUPS.video);
+const actOf = (tool) => (tool === 'crea' ? 'video' : 'tr-' + tool);
+// immagine del riquadro del modello (una per modello, nell'ordine della lista): video che gira se c'è, se no la foto ferma
+const MIMG = { crea: ['hw-drago', 'hw-eroe', 'hw-auto', 'hw-samurai'], muovi: ['creator', 'hw-eroe'], sostituisci: ['hw-samurai', 'creator'], modifica: ['hw-auto', 'hw-drago'],
+  foto: ['m-ritratto', 'm-medusa', 'm-astronauta', 'm-tokyo', 'm-scarpa', 'm-montagne'], voce: ['m-onde'], musica: ['m-gocce'], suoni: ['m-montagne'] };
+const HAS_VID = new Set(['hw-drago', 'hw-eroe', 'hw-auto', 'hw-samurai', 'creator', 'contest', 'n-discord']);
 // i file da caricare, nell'ordine dei riquadri numerati (Muovi: prima chi si muove, poi i movimenti)
-const SLOTS = { crea: [], muovi: ['image', 'video'], sostituisci: ['video', 'refs'], modifica: ['video', 'refs'] };
+const SLOTS = { crea: [], muovi: ['image', 'video'], sostituisci: ['video', 'refs'], modifica: ['video', 'refs'], foto: [], voce: [], musica: [], suoni: [] };
 // Crea video: stile, camera, luce e colore. Si aggiungono alla frase in inglese (i modelli la capiscono meglio); "Auto" = niente
 const LOOK = {
   style: { img: 'm-medusa', v: { cinema: 'cinematic film look', real: 'photorealistic', anim: '3D animation style', anime: 'anime style' } },
@@ -61,6 +87,9 @@ function loopVid(name, cls) {
   v.muted = true;
   if (!reducedMotion() && !saveData()) { v.autoplay = true; v.preload = 'auto'; v.src = MEDIA + name + '.mp4'; }
   return v;
+}
+function cardPic(name, cls) {
+  return HAS_VID.has(name) ? loopVid(name, cls) : el('img', { class: cls, src: MEDIA + name + '.jpg', alt: '', decoding: 'async' });
 }
 
 let GO = () => {};   // navigazione: la decide app.js
@@ -101,6 +130,7 @@ const V = {
   models: null, mFor: '', mErr: null, mBusy: false,
   q: null, qFor: '', qErr: null, qBusy: false, qSeq: 0, qT: 0,
   busy: false, goErr: null, open: [], failed: [], assets: [], more: false, lib: 'idle', libFor: '', pollT: 0, restored: {},
+  pause: null, pzFor: '', pzT: 0,   // pausa dopo i tentativi bloccati: { until, asked } finché dura
 };
 const F = {};   // un modulo per strumento: modello, parametri, testo, file, caselle
 let cur = null; // strumento aperto (null = vista chiusa)
@@ -169,9 +199,10 @@ function load() {
     G.models().then((list) => { V.models = list; V.mFor = who; V.mErr = null; })
       .catch((e) => { V.mErr = e; })
       .finally(() => { V.mBusy = false; if (cur && D.user) restoreForm(cur); update(); requote(); });
-  } else if (cur && D.user) restoreForm(cur);
+  } else if (cur && D.user) { restoreForm(cur); requote(); }   // cambio di strumento coi modelli già arrivati: il prezzo si chiede subito
   if (D.user && (V.libFor !== who || V.lib === 'err')) loadLib(true);
   else if (D.user) loadJobs();
+  if (D.user && V.pzFor !== who) { V.pzFor = who; G.guard().then((r) => setPause(r && r.pause)).catch(() => { V.pzFor = ''; }); }
 }
 
 // ------------------------------------------------------------ modelli e regole del modello scelto
@@ -248,17 +279,18 @@ function gate(tool) {
 // a sinistra il pannello: schede Crea video / Trasforma, i tre strumenti, il video dello strumento, i file (riquadri numerati),
 // la frase, il modello in una riga, le impostazioni a chip, le due caselle e Genera. A destra "Come funziona" o i tuoi video
 function build(box) {
-  const k = TOOLS[cur].k, f = form(cur), gen = isGen();
+  const k = TOOLS[cur].k, f = form(cur), gen = isGen(), text = isText();
   Object.assign(U, { mOpen: false, chip: '', look: '' });
   const fileIn = el('input', { type: 'file', id: 'tr-file', hidden: true, tabindex: '-1' });
   fileIn.addEventListener('change', () => { const n = fileIn.dataset.for; const fl = Array.from(fileIn.files || []); fileIn.value = ''; if (n && fl.length) addFiles(n, fl); });
-  const ta = el('textarea', { id: 'tr-p', class: 'tr-ta', rows: gen ? '8' : '2', placeholder: t('tr.ph.' + k), spellcheck: 'true', 'aria-labelledby': 'tr-plab' });
+  const ta = el('textarea', { id: 'tr-p', class: 'tr-ta', rows: text ? '8' : '2', placeholder: placeholder(), spellcheck: 'true', 'aria-labelledby': 'tr-plab' });
   ta.value = f.prompt || '';
-  ta.addEventListener('input', () => { form(cur).prompt = ta.value; paintCount(); paintGo(); saveSoon(); });
+  // la voce costa a caratteri: il prezzo si richiede quando il testo passa un migliaio
+  ta.addEventListener('input', () => { form(cur).prompt = ta.value; paintCount(); if (byChars()) requote(); paintGo(); saveSoon(); });
   const slots = SLOTS[cur] || [];
-  box.replaceChildren(el('div', { class: 'vw', 'data-tool': cur },
+  box.replaceChildren(el('div', { class: 'vw', 'data-tool': cur, 'data-kind': TOOLS[cur].kind, 'data-text': text ? '1' : null },
     el('aside', { class: 'vw-panel', 'aria-labelledby': 'vw-h' },
-      el('nav', { class: 'as-tabs', 'aria-label': t('tr.title') }, ...TABS.map((id) => el('a', { class: 'as-tab', href: hashOf(id), 'data-act': id === 'crea' ? 'video' : 'tr-' + id, 'aria-current': id === cur ? 'page' : null },
+      el('nav', { class: 'as-tabs', 'aria-label': t(TOOLS[cur].kind === 'video' ? 'tr.title' : 'tr.media.t') }, ...tabsOf(cur).map((id) => el('a', { class: 'as-tab', href: hashOf(id), 'data-act': actOf(id), 'aria-current': id === cur ? 'page' : null },
         el('span', { class: 'as-dot', 'aria-hidden': 'true' }), t('tr.' + TOOLS[id].k + '.short')))),
       el('div', { class: 'vw-body', id: 'tr-form' },
         el('h1', { class: 'vw-h', id: 'vw-h' }, trTitle()),
@@ -273,17 +305,28 @@ function build(box) {
         el('div', { class: 'tr-opts', id: 'tr-opts' }),
         el('p', { class: 'tr-note', id: 'tr-note', hidden: true })),
       el('div', { class: 'tr-gobar vw-go' },
-        gen ? null : el('div', { class: 'tr-dec', id: 'tr-dec' }, chk()),
+        text ? null : el('div', { class: 'tr-dec', id: 'tr-dec' }, chk()),
         el('button', { class: 'tr-go', id: 'tr-go', type: 'button' }),
         el('p', { class: 'tr-gos', id: 'tr-gos' }),
         el('p', { class: 'tr-goe', id: 'tr-goe', role: 'alert' }))),
-    el('section', { class: 'tr-side vw-res', 'aria-label': t('tr.res') },
+    el('section', { class: 'tr-side vw-res', 'aria-label': t(resKey()) },
       el('div', { class: 'as-sec', id: 'tr-mine', hidden: true },
-        el('h2', { class: 'as-h2', id: 'tr-res-h', tabindex: '-1' }, t('tr.res')),
+        el('h2', { class: 'as-h2', id: 'tr-res-h', tabindex: '-1' }, t(resKey())),
         el('div', { class: 'tr-list', id: 'tr-list' })),
       el('div', { class: 'as-sec', id: 'tr-ideas' }))));
   $('#tr-go', box).addEventListener('click', go);
 }
+// testi che cambiano con quello che esce: "I tuoi video", "Le tue foto", "I tuoi audio"
+const byKind = (base, kind = TOOLS[cur] ? TOOLS[cur].kind : 'video') => (kind === 'video' ? base : base + '.' + kind);
+const resKey = () => byKind('tr.res');
+// esempio dentro il campo del testo: i dialoghi ne hanno uno loro, con una battuta per riga
+function placeholder() {
+  if (!cur) return '';
+  if (TOOLS[cur].mode === 'tts' && spec().voice_b) return t('tr.ph.dlg', { nl: '\n' });
+  return t('tr.ph.' + TOOLS[cur].k);
+}
+// il modello scelto costa a caratteri (voci)
+const byChars = (tool = cur) => { const m = tool ? model(tool) : null; return !!(m && m.rates && Number(m.rates.per_1k_chars) > 0); };
 
 // la frase, sempre aperta: l'etichetta resta per i lettori di schermo, a vista c'è l'esempio
 function promptBox(ta) {
@@ -400,7 +443,7 @@ function paintBan() {
   let kids = null;
   // ospite: niente riquadro, basta il pulsante in basso ("Accedi per iniziare")
   if (g.kind === 'err') kids = [el('span', null, t('tr.merr')), el('button', { class: 'b3 b3-dk', type: 'button', 'data-tr': 'retry-models' }, t('pay.retry'))];
-  else if (g.kind === 'soon') kids = [el('span', null, t(isGen() ? 'tr.soon.t2v' : 'tr.soon'))];
+  else if (g.kind === 'soon') kids = [el('span', null, t(isText() ? 'tr.soon.t2v' : 'tr.soon'))];
   else if (g.kind === 'locked') kids = [el('span', null, t('tr.locked', { plan: G.planName(g.plan) })), btn(t('tr.locked.cta', { plan: G.planName(g.plan) }), 'plans', { 'data-plan': g.plan })];
   else if (g.kind === 'paused') kids = [el('span', null, t('tr.e.paused'))];
   b.hidden = !kids;
@@ -521,17 +564,29 @@ const fmtSec = (x) => new Intl.NumberFormat(undefined, { maximumFractionDigits: 
 
 // ---- modello e impostazioni (si ridisegna tutto: dentro ci sono solo pulsanti). Le impostazioni vengono dal modello:
 // scelte (values) come pulsanti affiancati, interruttori (default vero/falso) come levetta
-const mHint = (m) => t('tr.m.' + m.id.replace(/-/g, '_'));
-// prezzo più basso del modello: al secondo per Trasforma, per video intero per Crea video (dalla tabella del server)
+// frase sotto il nome: quella del server nella lingua della pagina, se no quella scritta qui, se no niente
+const mHint = (m) => { const key = 'tr.m.' + m.id.replace(/-/g, '_'); return m.desc || (hasT(key) ? t(key) : ''); };
+// chi fa il modello (Google, ByteDance, ElevenLabs…): l'informativa promette di dirlo accanto a ogni modello
+const maker = (m) => { const i = m && m.params && m.params.info; return i && typeof i.maker === 'string' ? i.maker.slice(0, 40) : ''; };
+const byLine = (m) => (maker(m) ? t('tr.by', { m: maker(m) }) : '');
+// prezzo più basso del modello: al secondo per Trasforma, per video intero per Crea video (dalla tabella del server),
+// ogni 1.000 caratteri per le voci
 function priceTag(m) {
   if (perSec(m)) return t('tr.perS', { n: nfmt(perSec(m)) });
+  if (m.rates && Number(m.rates.per_1k_chars) > 0) return t('tr.perK', { n: nfmt(m.rates.per_1k_chars) });
   const tab = (m.prices && m.prices[TOOLS[cur].mode]) || {};
   const all = Object.values(tab).flatMap((r) => Object.values(r || {})).map(Number).filter((x) => x > 0);
   return all.length ? t('tr.from.t2v', { n: nfmt(Math.min(...all)) }) : '';
 }
+// nomi delle voci come li scrive il fornitore (luca_it, Wise_Woman): a vista "Luca (it)", "Wise Woman"; al server va il valore vero
+const voiceName = (v) => {
+  const s = String(v).replace(/_([a-z]{2})(_[a-z]{2})?$/, (x, a, b) => ' (' + a + (b ? '-' + b.slice(1) : '') + ')').replace(/_/g, ' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
 function valLabel(k, v) {
   if (k === 'orientation') return t('tr.p.orientation.' + v);
-  if (k === 'duration') return t('tr.st.secs', { n: v });
+  if (k === 'duration') return cur && TOOLS[cur].mode === 'music' && Number(v) % 60 === 0 ? t('tr.min', { n: Number(v) / 60 }) : t('tr.st.secs', { n: v });
+  if (k === 'voice' || k === 'voice_b') return voiceName(v);
   return String(v);
 }
 function focusKey(key) { const b = $(`[data-key="${key}"]`); b && b.focus(); }
@@ -546,20 +601,21 @@ function paintModel() {
   const sig = [m ? m.id : '', pic, many, U.mOpen, m && m.tier].join('|');
   if (card.dataset.sig !== sig) {
     card.dataset.sig = sig;
-    card.replaceChildren(...[loopVid(pic, 'as-mv'), el('span', { class: 'as-mshade', 'aria-hidden': 'true' }),
+    const rate = m ? [byLine(m), priceTag(m)].filter(Boolean).join(' · ') : '';
+    card.replaceChildren(...[cardPic(pic, 'as-mv'), el('span', { class: 'as-mshade', 'aria-hidden': 'true' }),
       m && m.tier === 'top' ? el('span', { class: 'as-badge' }, t('tag.top')) : null,
       many ? el('button', { class: 'as-mpick', type: 'button', 'data-tr': 'mopen', 'data-key': 'mrow', 'aria-expanded': U.mOpen ? 'true' : 'false', 'aria-controls': 'tr-mlist' },
         t('tr.model'), el('span', { class: 'tr-chev', html: svg('M7 10l5 5 5-5', 15, 2.2) })) : null,
       el('b', { class: 'as-mname' }, m ? m.name : t('tr.' + TOOLS[cur].k + '.short')),
-      m && priceTag(m) ? el('span', { class: 'as-mrate' }, priceTag(m)) : null].filter(Boolean));
+      rate ? el('span', { class: 'as-mrate' }, rate) : null].filter(Boolean));
   }
   list.hidden = !(many && U.mOpen);
   if (list.hidden) { list.replaceChildren(); return; }
   list.replaceChildren(...ms.map((x) => {
-    const xp = priceTag(x);
+    const xp = priceTag(x), hint = mHint(x);
     return el('button', { class: 'tr-model', type: 'button', role: 'radio', 'aria-checked': x.id === m.id ? 'true' : 'false', 'data-tr': 'model', 'data-id': x.id, 'data-key': 'm:' + x.id },
-      el('span', { class: 'tr-mt' }, el('b', null, x.name), x.tier === 'top' ? el('span', { class: 'tr-tag' }, t('tag.top')) : null),
-      el('span', { class: 'tr-mh' }, mHint(x)), xp ? el('span', { class: 'tr-rate' }, xp) : null);
+      el('span', { class: 'tr-mt' }, el('b', null, x.name), maker(x) ? el('span', { class: 'tr-mby' }, byLine(x)) : null, x.tier === 'top' ? el('span', { class: 'tr-tag' }, t('tag.top')) : null),
+      hint ? el('span', { class: 'tr-mh' }, hint) : null, xp ? el('span', { class: 'tr-rate' }, xp) : null);
   }));
 }
 // Crea video: quattro tessere (stile, camera, luce, colore), un tocco apre le scelte sotto
@@ -643,6 +699,7 @@ function paintNote() {
   const lines = [];
   if (sp.label) lines.push(t('tr.label.note'));
   if (k === 'v2v' && !refsSpec() && f.refs.length) lines.push(t('tr.norefs'));
+  if (k === 'tts' && sp.voice_b) lines.push(t('tr.dlg.note'));
   n.hidden = !lines.length;
   n.replaceChildren(...lines.map((x) => el('span', null, x)));
 }
@@ -651,7 +708,7 @@ function paintNote() {
 function needFaces() {
   if (V.q && V.qFor === qKey()) return !!V.q.faces;
   const k = TOOLS[cur].k;
-  if (k === 't2v') return false;
+  if (isText()) return false;
   if (k !== 'v2v') return true;
   return usedSlots().some((s) => s.people && s.people !== 'none');
 }
@@ -670,9 +727,12 @@ function paintCount() {
   const pr = spec().prompt || {}, m = model();
   const max = Number(pr.max || (m && m.params && m.params.prompt_max) || 2000), req = Number(pr.min || 0) > 0;
   ta.maxLength = max;
-  $('#tr-plab').textContent = t(isGen() ? 'tr.prompt.t2v' : req ? 'tr.prompt.req' : 'tr.prompt.opt');
+  $('#tr-plab').textContent = t(isText() ? 'tr.prompt.' + TOOLS[cur].k : req ? 'tr.prompt.req' : 'tr.prompt.opt');
+  const ph = placeholder();
+  if (ta.placeholder !== ph) ta.placeholder = ph;
+  // le voci costano a caratteri: il conteggio si vede sempre
   const n = ta.value.length;
-  $('#tr-cnt').textContent = n > max * 0.8 ? nfmt(n) + '/' + nfmt(max) : '';
+  $('#tr-cnt').textContent = n > max * 0.8 || (byChars() && n > 0) ? nfmt(n) + '/' + nfmt(max) : '';
 }
 
 // ---- preventivo
@@ -702,7 +762,9 @@ function missing(tool = cur) {
   if (usedSlots(tool).some((s) => s.status === 'up' || s.status === 'check')) return 'wait';
   return '';
 }
-const qKey = () => (cur ? JSON.stringify([model() && model().id, params(), inputsBody()]) : '');
+// le voci costano ogni 1.000 caratteri iniziati: il prezzo cambia solo quando il testo passa un migliaio
+const kChars = () => (byChars() ? Math.max(1, Math.ceil(form(cur).prompt.trim().length / 1000)) : 0);
+const qKey = () => (cur ? JSON.stringify([model() && model().id, params(), inputsBody(), kChars()]) : '');
 // l'errore dell'ultima partenza resta sotto il pulsante finché non cambiano file, opzioni o frase
 const goKey = () => (cur ? qKey() + '|' + form(cur).prompt.trim() : '');
 function requote() {
@@ -714,9 +776,10 @@ function requote() {
   V.qT = setTimeout(async () => {
     const my = ++V.qSeq, m = model();
     try {
-      const r = await G.quote({ model: m.id, mode: TOOLS[cur].mode, params: params(), inputs: inputsBody() });
+      const r = await G.quote({ model: m.id, mode: TOOLS[cur].mode, params: params(), inputs: inputsBody(), ...(byChars() ? { prompt: fullPrompt(cur) } : {}) });
       if (my !== V.qSeq) return;
       V.q = r; V.qFor = key; V.qErr = null;
+      if ('paused' in r) setPause(r.paused);
     } catch (e) {
       if (my !== V.qSeq) return;
       V.q = null; V.qFor = key; V.qErr = e;
@@ -744,6 +807,8 @@ function goState() {
   if (g.kind === 'soon') return { txt: t('tr.go.soon'), off: true };
   if (g.kind === 'locked') return { txt: t('tr.locked.cta', { plan: G.planName(g.plan) }), act: () => openPlans({ tab: 'plans', pick: g.plan }) };
   if (g.kind === 'paused') return { txt: t('tr.go.paused'), off: true };
+  const pz = pauseOn();
+  if (pz) return { txt: pzWhen(pz.until), act: openPause };
   const miss = missing();
   if (miss) return { txt: t('tr.go.need.' + (miss === 'wait' ? 'wait' : TOOLS[cur].k)), off: true };
   if (V.busy) return { txt: t('tr.go.sending'), off: true, wait: true };
@@ -759,7 +824,7 @@ function goState() {
     return { txt: t('tr.go.more', { n: nfmt(q.credits - q.balance) }), act: () => openPlans(up ? { tab: 'plans', pick: up.id } : { tab: 'packs' }), more: true };
   }
   // "Crea" col prezzo del server; con la frase vuota il prezzo si vede ma il pulsante aspetta
-  if (isGen()) return form(cur).prompt.trim().length < 3 ? { txt: t('tr.go.crea'), n: q.credits, off: true, hint: t('tr.go.prompt.t2v') } : { txt: t('tr.go.crea'), n: q.credits, act: start, ok: true };
+  if (isText()) return form(cur).prompt.trim().length < 3 ? { txt: t('tr.go.crea'), n: q.credits, off: true, hint: t('tr.go.prompt.' + TOOLS[cur].k) } : { txt: t('tr.go.crea'), n: q.credits, act: start, ok: true };
   const pr = spec().prompt || {};
   if (Number(pr.min || 0) > 0 && form(cur).prompt.trim().length < Math.max(3, Number(pr.min))) return { txt: t('tr.go.prompt'), off: true };
   return { txt: t('tr.go.crea'), n: q.credits, act: start, ok: true };
@@ -780,7 +845,7 @@ function paintGo() {
   const sub = $('#tr-gos'), q = V.q && V.qFor === qKey() ? V.q : null;
   const bits = [];
   if (s.hint) bits.push(s.hint);
-  if (q && q.seconds && !isGen()) bits.push(t('tr.secs', { n: q.seconds }));
+  if (q && q.seconds && !isText()) bits.push(t('tr.secs', { n: q.seconds }));
   const shots = form(cur).video && form(cur).video.meta && form(cur).video.meta.shots;
   if (q && TOOLS[cur].k === 'recast' && shots) bits.push(shots === 1 ? t('tr.st.shot1') : t('tr.st.shots', { n: shots }));
   sub.textContent = bits.join(' · ');
@@ -795,6 +860,7 @@ function pick(name) {
   const g = gate(cur);
   if (g.kind === 'locked') { openPlans({ tab: 'plans', pick: g.plan }); return; }
   if (g.kind !== 'ok' && g.kind !== 'paused') { toast(g.kind === 'soon' ? t('tr.soon') : t('js.err')); return; }
+  if (pauseOn()) { openPause(); return; }
   const inp = $('#tr-file');
   const kind = name === 'video' ? 'video' : 'image';
   inp.accept = G.ACCEPT[kind];
@@ -807,6 +873,7 @@ function addFiles(name, list) {
   const g = gate(cur);
   if (g.kind === 'locked') { openPlans({ tab: 'plans', pick: g.plan }); return; }
   if (g.kind !== 'ok' && g.kind !== 'paused') return;
+  if (pauseOn()) { openPause(); return; }
   const f = form(cur);
   if (name === 'refs' && !refsSpec()) return;
   let files = list;
@@ -858,6 +925,7 @@ async function upload(tool, name, file) {
   } catch (e) {
     if (e.abort) return;
     if (e.code === 'plan') { V.models = null; G.forgetModels(); load(); }
+    if (e.code === 'paused_user') { const d = e.data || {}; setPause({ until: d.until, asked: !!d.asked }); }
     bad(G.errMsg(e));
   }
 }
@@ -911,7 +979,7 @@ async function putBack(tool, ins) {
 
 // ------------------------------------------------------------ partenza
 async function start() {
-  const f = form(cur), tool = cur, m = model(), q = V.q, gen = isGen(tool);
+  const f = form(cur), tool = cur, m = model(), q = V.q, gen = isText(tool);
   if (!gen && (!f.dec.rights || (needFaces() && !f.dec.faces))) {
     const d = $('#tr-dec');
     d.classList.remove('want'); void d.offsetWidth; d.classList.add('want');
@@ -947,6 +1015,8 @@ async function start() {
       if (e.code === 'credits') { V.q = null; requote(); const up = upPlan(); openPlans(up ? { tab: 'plans', pick: up.id } : { tab: 'packs' }); return; }
       if (e.code === 'plan') { openPlans({ tab: 'plans', pick: d.minPlan || 'starter' }); return; }
       if (e.code === 'input_gone') { dropGone(); toast(G.errMsg(e)); return; }
+      if (e.code === 'paused_user') { setPause({ until: d.until, asked: !!d.asked }); openPause(); return; }
+      if (e.code === 'prompt_blocked' && d.until) setPause({ until: d.until, asked: false });
       if (e.code === 'declare_faces') { V.q = V.q ? { ...V.q, faces: true } : V.q; paintDec(); }
       V.goErr = { key: goKey(), msg: G.errMsg(e) };
     }
@@ -964,9 +1034,9 @@ function started(tool, job, body) {
   V.q = null;
   saveForms();
   V.open = [job, ...V.open.filter((j) => j.id !== job.id)];
-  toast(t('tr.started'));
+  toast(t(byKind('tr.started', TOOLS[tool].kind)));
   refresh();
-  if (cur === tool) { paintSlots(); paintNote(); paintDec(); paintGo(); paintList(); }
+  if (cur === tool) { paintSlots(); paintNote(); paintDec(); requote(); paintGo(); paintList(); }   // il testo resta: prezzo nuovo per rifarlo
   poll();
   const side = $('.tr-side');
   if (side && !matchMedia('(min-width: 1000px)').matches) side.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1058,7 +1128,8 @@ function poll() {
         if (nj.status === 'done') {
           V.open = V.open.filter((x) => x.id !== j.id);
           if (r.asset) V.assets = [r.asset, ...V.assets.filter((a) => a.id !== r.asset.id)];
-          toast(t('tr.done'));
+          toast(t(byKind('tr.done', kindOf(r.asset || nj))));
+          askAfterGen(nj.id || j.id);
         } else if (nj.status === 'failed' || nj.status === 'cancelled') {
           V.open = V.open.filter((x) => x.id !== j.id);
           V.failed = [nj, ...V.failed.filter((x) => x.id !== j.id)];
@@ -1076,13 +1147,16 @@ function poll() {
 function paintList() {
   const box = $('#tr-list'), mine = $('#tr-mine');
   if (!box || !mine) return;
-  paintIdeas();
   const hid = hidden();
-  const open = V.open;
-  const failed = V.failed.filter((j) => !hid.includes(j.id));
-  const assets = V.assets;
+  // video e foto tutti insieme; gli audio ognuno nel suo strumento (le voci in Voce, la musica in Musica…), quelli di un modello che non c'è più in tutti
+  const toolOfItem = (x) => (x.mode && IDS.find((k) => isText(k) && TOOLS[k].mode === x.mode)) || toolOf(x.model);
+  const here = (x) => { if (kindOf(x) !== TOOLS[cur].kind) return false; if (TOOLS[cur].kind !== 'audio') return true; const tk = toolOfItem(x); return !tk || tk === cur; };
+  const open = V.open.filter(here);
+  const failed = V.failed.filter((j) => !hid.includes(j.id) && here(j));
+  const assets = V.assets.filter(here);
   const wait = D.user && (V.lib === 'busy' || V.lib === 'idle');
   mine.hidden = !D.user || (!open.length && !failed.length && !assets.length && !wait && V.lib !== 'err');
+  paintIdeas();
   if (mine.hidden) { box.dataset.sig = ''; box.replaceChildren(); return; }
   // lavori in corso in cima; poi errori e video pronti insieme, dal più recente
   const when = (x) => Date.parse(x.finished || x.created || '') || 0;
@@ -1093,11 +1167,11 @@ function paintList() {
     else if (V.lib === 'err') kids.push(el('div', { class: 'pw-msg' }, t('tr.res.err'), el('button', { class: 'b-glass', type: 'button', 'data-tr': 'lib-retry' }, t('pay.retry'))));
   }
   if (V.more && assets.length) kids.push(el('button', { class: 'pw-link tr-more', type: 'button', 'data-tr': 'more', disabled: V.lib === 'busy' }, t('tr.more')));
-  // i video che stanno suonando non si fermano: si ridisegna solo se cambia qualcosa
+  // i video e gli audio che stanno suonando non si fermano: si ridisegna solo se cambia qualcosa
   const sig = kids.map((k) => k.dataset.sig || k.className).join('|');
   if (box.dataset.sig === sig) return;
   box.dataset.sig = sig;
-  for (const v of $$('video', box)) {
+  for (const v of $$('video, audio', box)) {
     if (v.paused) continue;
     const keep = v.closest('[data-sig]');
     const i = keep ? kids.findIndex((k) => k.dataset.sig === keep.dataset.sig) : -1;
@@ -1109,6 +1183,16 @@ function paintList() {
 function paintIdeas() {
   const box = $('#tr-ideas');
   if (!box) return;
+  if (TOOLS[cur].kind !== 'video') {
+    const kind = TOOLS[cur].kind, mine = $('#tr-mine');
+    const sig = 'empty:' + kind + ':' + (mine && !mine.hidden ? 1 : 0);
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    box.hidden = !!(mine && !mine.hidden);
+    box.replaceChildren(el('div', { class: 'tr-none' }, el('span', { class: 'tr-none-i', html: svg(kind === 'image' ? ICON.image : WAVE_IC, 30, 1.5) }), el('p', null, t('tr.empty.' + kind))));
+    return;
+  }
+  box.hidden = false;
   const gm = toolModels('crea').find((m) => m.ready && !m.soon && !m.locked) || toolModels('crea')[0] || null;
   const tab = gm && gm.prices && gm.prices.t2v;
   const all = tab ? Object.values(tab).flatMap((r) => Object.values(r || {})).map(Number).filter((x) => x > 0) : [];
@@ -1153,10 +1237,56 @@ function failCard(j) {
       rec ? el('button', { class: 'tr-a', type: 'button', 'data-tr': 'again', 'data-id': j.id }, t('tr.job.retry')) : null,
       el('button', { class: 'tr-a tr-ai', type: 'button', 'data-tr': 'hide', 'data-id': j.id, 'aria-label': t('tr.hide') }, ic(ICON.trash, 16))));
 }
+// il risultato come si usa: video col lettore, foto intera, audio col lettore sopra un'onda
+function assetMedia(a) {
+  const k = kindOf(a);
+  if (k === 'image') return el('img', { class: 'tr-play tr-img', src: a.url || null, alt: '', loading: 'lazy', decoding: 'async' });
+  if (k === 'audio') return audioBox(a);
+  return el('video', { class: 'tr-play', src: a.url || null, controls: true, playsinline: true, preload: 'metadata' });
+}
+// audio: un player nostro (play, barra, tempo) al posto di quello del browser, che in una scheda stretta non si legge;
+// sopra, l'inizio del testo, così si riconosce quale audio è. Ne suona uno alla volta.
+const PLAY_IC = 'M8.5 6.2v11.6a.7.7 0 0 0 1.07.6l9.1-5.8a.7.7 0 0 0 0-1.2l-9.1-5.8a.7.7 0 0 0-1.07.6z';
+const PAUSE_IC = 'M9 6.5v11M15 6.5v11';
+const clock = (s) => { const n = Math.max(0, Math.floor(Number(s) || 0)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+function audioBox(a) {
+  const au = el('audio', { src: a.url || null, preload: 'metadata' });
+  const ic = el('span', { class: 'tr-apb-i', html: svg(PLAY_IC, 17, 2) });
+  const b = el('button', { class: 'tr-apb', type: 'button', 'aria-label': t('tr.a.play') }, ic);
+  const r = el('input', { class: 'tr-apr', type: 'range', min: '0', max: '1000', step: '1', value: '0', 'aria-label': t('tr.a.seek') });
+  const tm = el('span', { class: 'tr-apt' }, clock(a.duration));
+  const dur = () => (Number.isFinite(au.duration) && au.duration > 0 ? au.duration : Number(a.duration) || 0);
+  const show = () => {
+    const d = dur(), p = d ? Math.min(1000, Math.round((au.currentTime / d) * 1000)) : 0;
+    r.value = String(p);
+    r.style.setProperty('--p', p / 10 + '%');
+    tm.textContent = clock(au.currentTime > 0 ? au.currentTime : d);
+  };
+  const mode = () => {
+    const on = !au.paused;
+    ic.innerHTML = svg(on ? PAUSE_IC : PLAY_IC, 17, 2);
+    b.setAttribute('aria-label', t(on ? 'tr.a.pause' : 'tr.a.play'));
+    b.classList.toggle('on', on);
+  };
+  b.addEventListener('click', () => {
+    if (!au.paused) { au.pause(); return; }
+    for (const x of $$('.tr-aud audio')) if (x !== au) x.pause();
+    au.play().catch(() => toast(t('js.err')));
+  });
+  r.addEventListener('input', () => { const d = dur(); if (d) au.currentTime = (Number(r.value) / 1000) * d; show(); });
+  au.addEventListener('timeupdate', show);
+  au.addEventListener('loadedmetadata', show);
+  au.addEventListener('play', mode);
+  au.addEventListener('pause', mode);
+  au.addEventListener('ended', () => { au.currentTime = 0; mode(); show(); });
+  const txt = String(a.prompt || '').trim().replace(/\s+/g, ' ');
+  return el('div', { class: 'tr-aud' },
+    txt ? el('p', { class: 'tr-aud-p' }, txt.length > 160 ? txt.slice(0, 160) + '…' : txt) : el('span', { class: 'tr-aud-i', html: svg(WAVE_IC, 34, 1.6) }),
+    el('div', { class: 'tr-ap' }, b, r, tm), au);
+}
 function assetCard(a) {
-  const v = el('video', { class: 'tr-play', src: a.url || null, controls: true, playsinline: true, preload: 'metadata' });
-  return el('article', { class: 'tr-item', 'data-sig': 'a:' + a.id },
-    el('div', { class: 'tr-vid' }, v, el('span', { class: 'tr-aitag' }, t('tr.ai'))),
+  return el('article', { class: 'tr-item', 'data-sig': 'a:' + a.id, 'data-kind': kindOf(a) },
+    el('div', { class: 'tr-vid' }, assetMedia(a), el('span', { class: 'tr-aitag' }, t('tr.ai'))),
     el('div', { class: 'tr-meta' }, el('b', null, toolName(a.model)), el('span', null, metaLine(a, a.duration ? t('tr.st.secs', { n: fmtSec(a.duration) }) : ''))),
     el('div', { class: 'tr-acts' },
       el('button', { class: 'tr-a', type: 'button', 'data-tr': 'dl', 'data-id': a.id }, ic(DL_IC, 15), t('tr.dl')),
@@ -1206,6 +1336,62 @@ async function restoreJob(id) {
   if (ta && cur === rec.tool) ta.value = f.prompt;
   if (gone) toast(t('tr.e.input_gone'));
   saveForms();
+}
+
+// ------------------------------------------------------------ pausa dopo i tentativi bloccati
+// la mette il server (gen) dopo alcuni blocchi gravi: qui si dice fino a quando, perché, e si può chiedere di controllare
+function pauseOn() {
+  const p = V.pause;
+  return p && Date.parse(p.until) > Date.now() ? p : null;
+}
+function setPause(p) {
+  clearTimeout(V.pzT);
+  V.pause = p && p.until && Date.parse(p.until) > Date.now() ? { until: p.until, asked: !!p.asked } : null;
+  // alla fine della pausa il pulsante torna da solo (setTimeout regge al massimo circa 24 giorni)
+  if (V.pause) V.pzT = setTimeout(() => { V.pause = null; if (cur) { paintGo(); requote(); } }, Math.min(Date.parse(V.pause.until) - Date.now() + 1000, 2e9));
+  if (cur) paintGo();
+}
+// «fino alle 18:30», «fino a domani alle 9:00», oltre: con la data
+function pzWhen(iso) {
+  const at = new Date(iso), now = new Date();
+  const time = dfmt(iso, { hour: '2-digit', minute: '2-digit' });
+  const day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diff = Math.round((day(at) - day(now)) / 864e5);
+  if (diff <= 0) return t('tr.go.pz0', { time });
+  if (diff === 1) return t('tr.go.pz1', { time });
+  return t('tr.go.pzd', { date: dfmt(iso, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) });
+}
+function openPause() {
+  const m = openModal('trm');
+  if (!m) return;
+  $('#trm-t').textContent = t('tr.pz.t');
+  const body = $('#trm-b');
+  const closeBtn = (main) => el('button', { class: main ? 'pw-go' : 'pw-link', type: 'button', 'data-close': '', ...(main ? { 'data-focus': '' } : {}) }, t('tr.pz.ok'));
+  const end = (key) => { $('#trm-s').textContent = t(key); body.replaceChildren(closeBtn(true)); };
+  const pz = pauseOn();
+  if (!pz) { end('tr.pz.over'); return; }
+  $('#trm-s').textContent = t('tr.pz.s');
+  // il perché: decisione automatica secondo i Termini (sezione di Studio)
+  const why = [];
+  t('tr.pz.why').split(/(\{terms\})/).forEach((x) => {
+    if (x === '{terms}') why.push(el('a', { href: CFG.links.terms + '#studio', target: '_blank', rel: 'noopener' }, t('auth.terms')));
+    else if (x) why.push(x);
+  });
+  const head = el('p', { class: 'tr-pz-when' }, pzWhen(pz.until));
+  const legal = el('p', { class: 'tr-legal' }, ...why);
+  if (pz.asked) { body.replaceChildren(head, el('p', { class: 'tr-pz-msg' }, t('tr.pz.asked')), legal, closeBtn(true)); return; }
+  const note = el('textarea', { class: 'tr-ta', rows: '3', maxlength: '500', placeholder: t('tr.pz.note'), 'aria-label': t('tr.pz.note') });
+  const ask = el('button', { class: 'pw-go', type: 'button', 'data-focus': '' }, t('tr.pz.ask'));
+  ask.addEventListener('click', async () => {
+    ask.disabled = true;
+    try {
+      const r = await G.appeal(note.value.trim());
+      if (!r || !r.paused) { setPause(null); end('tr.pz.over'); return; }
+      setPause({ until: pz.until, asked: true });
+      end(r.already ? 'tr.pz.asked' : 'tr.pz.sent');
+    } catch (e) { ask.disabled = false; toast(G.errMsg(e)); }
+  });
+  body.replaceChildren(head, legal, note, ask, closeBtn(false));
 }
 
 // segnala un video (persona vera, personaggio noto, minore, contenuto): lo guarda il team
