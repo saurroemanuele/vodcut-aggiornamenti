@@ -8,6 +8,7 @@
 <title>NoonFrame · Dalla live alle clip, mentre fai altro</title>
 <meta name="description" content="Incolla il link di una live: NoonFrame trova i momenti migliori e li prepara in verticale, pronti per i social. Gratis per Windows e Mac.">
 <link rel="icon" href="/favicon.png">
+<script src="/noonframe-logo.js" defer></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="google-site-verification" content="ARsuTk6v1O_ER9c3LhR758GaG5tOuTTTrLrspeQR910">
 <link rel="canonical" href="https://noonframe.com/">
@@ -45,6 +46,7 @@ html.nf-inner{scrollbar-width:none}html.nf-inner header{padding-top:58px!importa
 .wp{--wp:radial-gradient(60% 50% at 78% 18%,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 60%),radial-gradient(90% 60% at 20% 110%,#F6D9C8 0%,rgba(246,217,200,0) 60%),linear-gradient(180deg,#1A47C9 0%,#3C74F0 34%,#8DB2FF 62%,#DCE6FF 84%,#F2E4DC 100%);--wglass:rgba(255,255,255,.5);--wline:rgba(255,255,255,.7);--wink:#0C1222;--wt3:#4B5568;--wcard:rgba(255,255,255,.6)}
 .wp[data-wp="notte"]{--wp:radial-gradient(50% 40% at 75% 15%,rgba(110,160,255,.35) 0%,rgba(110,160,255,0) 70%),radial-gradient(90% 60% at 30% 110%,rgba(47,123,255,.55) 0%,rgba(47,123,255,0) 65%),linear-gradient(180deg,#04060D 0%,#0A1430 45%,#13306E 80%,#1F4FB8 100%);--wglass:rgba(18,22,32,.5);--wline:rgba(255,255,255,.14);--wink:#F2F4F8;--wt3:#A3AAB8;--wcard:rgba(255,255,255,.07)}
 
+nf-logo:not(:defined){display:inline-block;flex:none;width:20px;height:20px}
 @font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/manrope.ttf) format("truetype")}
 :root{--navLinks:flex;--navLogin:block;--mFrameAR:16/10;--mDesk:inline;--mPill:flex;--mStreamL:6%;--mStreamT:13%;--mStreamW:56%;--mPanelR:5%;--mPanelT:10%;--mPanelW:31%}
 html,body{background:#F7F8FB}html.dark,html.dark body{background:#07090E}
@@ -75,7 +77,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 
 <header style="position:sticky;top:0;z-index:20;display:flex;justify-content:center;padding:12px 16px 12px">
 <nav style="width:100%;max-width:960px;display:flex;align-items:center;gap:16px;padding:6px 6px 6px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--gline);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4)">
-<a href="#top" style="display:flex;align-items:center;gap:7px;color:var(--ink);font-weight:700;font-size:14px"><img src="/logo.png" alt="" style="width:20px;height:20px"><span>NoonFrame</span></a>
+<a href="#top" style="display:flex;align-items:center;gap:7px;color:var(--ink);font-weight:700;font-size:14px"><nf-logo size="20" effect="clip"></nf-logo><span>NoonFrame</span></a>
 <div style="flex:1;display:var(--navLinks);justify-content:center;gap:2px;flex-wrap:wrap">
 <a href="#come-funziona" style="padding:7px 12px;color:var(--t2);font-size:13px;font-weight:500">Come funziona</a>
 <a href="#domande" style="padding:7px 12px;color:var(--t2);font-size:13px;font-weight:500">Domande</a>

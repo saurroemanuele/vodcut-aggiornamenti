@@ -13,6 +13,7 @@
 <meta property="og:description" content="Connect Claude, ChatGPT, Codex or Cursor to NoonFrame: your AI agent finds the best moments of your streams and makes vertical clips with subtitles.">
 <meta property="og:url" content="https://noonframe.com/en/agents.html">
 <link rel="icon" href="../favicon.png">
+<script src="/noonframe-logo.js" defer></script>
 <style>
 @font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900; src: url(../fonts/inter-latin-wght-normal.woff2) format("woff2"); }
 :root { --ink:#050A1C; --card:#0A1430; --blue:#1E6BFF; --blue-hi:#4C8DFF; --fg:#F2F6FF; --fg2:#A6B4D4; --fg3:#6F7FA6; --line:rgba(160,190,255,.16); --ok:#22C55E; --err:#F87171; }
@@ -24,6 +25,7 @@ body { margin: 0; background: var(--ink); color: var(--fg); font: 16px/1.6 "Inte
 header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; font-weight: 650; }
 .brand img { width: 30px; height: 30px; }
+nf-logo:not(:defined) { display: inline-block; flex: none; width: 30px; height: 30px; }
 .lang { color: var(--fg2); text-decoration: none; font-size: 14px; }
 .hero { padding: 48px 0 24px; }
 h1 { margin: 0 0 12px; font-size: clamp(30px, 6vw, 44px); line-height: 1.1; letter-spacing: -.03em; }
@@ -72,7 +74,7 @@ footer a:hover { color: var(--fg2); }
 <script src="../agenti.js" defer></script>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="../index.html"><img src="../logo.png" alt=""><span>NoonFrame</span></a><a class="lang" href="../agenti.html" hreflang="it">Italiano</a></div></header>
+<header><div class="wrap"><a class="brand" href="../index.html"><nf-logo size="30" effect="clip"></nf-logo><span>NoonFrame</span></a><a class="lang" href="../agenti.html" hreflang="it">Italiano</a></div></header>
 <main class="wrap">
   <div class="hero">
     <h1>Connect your AI agent to NoonFrame.</h1>

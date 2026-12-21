@@ -165,6 +165,7 @@ PAGE = r"""<!doctype html>
 <meta property="og:image" content="https://noonframe.com/shots/og.png">
 <meta name="theme-color" content="#050A1C">
 <link rel="icon" href="{root}favicon.png">
+<script src="/noonframe-logo.js" defer></script>
 <style>
 @font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900; src: url({root}fonts/inter-latin-wght-normal.woff2) format("woff2"); }
 :root { --ink-0:#050A1C; --ink-1:#0A1430; --ink-2:#0F1C40; --blue:#1E6BFF; --blue-hi:#4C8DFF; --sky:#8CC2FF; --fg:#F2F6FF; --fg-2:#A6B4D4; --fg-3:#6C7DA6;
@@ -753,6 +754,8 @@ body::before { background: radial-gradient(55% 45% at 30% -10%, var(--amb), tran
 .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 12px; min-height: 100vh; padding: 12px; }
 .sb { position: sticky; top: 12px; height: calc(100vh - 24px); display: flex; flex-direction: column; gap: 8px; padding: 18px 14px 14px; border-radius: 20px; overflow: auto; scrollbar-width: none;
   background: linear-gradient(180deg, rgba(31,107,255,.14), rgba(31,107,255,0) 38%), var(--side); border: 1px solid var(--gline); backdrop-filter: blur(28px) saturate(1.4); -webkit-backdrop-filter: blur(28px) saturate(1.4); box-shadow: inset 0 1px 0 rgba(var(--fg-rgb),.06); }
+nf-logo:not(:defined) { display: inline-block; flex: none; width: 26px; height: 26px; }
+.tb-brand nf-logo:not(:defined) { width: 24px; height: 24px; }
 .sb-brand { display: flex; align-items: center; gap: 9px; padding: 2px 6px 14px; font-weight: 700; font-size: 15px; letter-spacing: -.01em; text-decoration: none; color: var(--fg); }
 .sb-brand em, .tb-brand em { font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: rgba(var(--fg-rgb),.1); color: var(--fg-2); }
 .sb-nav { display: grid; gap: 4px; }
@@ -1123,7 +1126,7 @@ a.jcard:hover .jthumb { transform: translateY(-2px); box-shadow: 0 14px 30px -12
 <body>
 <div class="app">
 <aside class="sb">
-  <a class="sb-brand" href="{home}"><img src="{root}logo.png" alt="" width="26" height="26"><span>NoonFrame</span><em>Web</em></a>
+  <a class="sb-brand" href="{home}"><nf-logo size="26" effect="clip"></nf-logo><span>NoonFrame</span><em>Web</em></a>
   <nav class="sb-nav" aria-label="{navLabel}">
     <button class="nv on" type="button" data-view="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg><span>{navHome}</span></button>
     <button class="nv" type="button" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>{navProj}</span><em id="nprj"></em></button>
@@ -1136,7 +1139,7 @@ a.jcard:hover .jthumb { transform: translateY(-2px); box-shadow: 0 14px 30px -12
 </aside>
 
 <header class="top">
-  <a class="tb-brand" href="{home}"><img src="{root}logo.png" alt="" width="24" height="24"><span>NoonFrame</span></a>
+  <a class="tb-brand" href="{home}"><nf-logo size="24" effect="clip"></nf-logo><span>NoonFrame</span></a>
   <span class="grow"></span>
   <button class="lin hide" id="in2" type="button"></button>
   <button class="btn btn-primary btn-sm hide" id="in" type="button"></button>
@@ -2865,13 +2868,13 @@ def build():
                     langsHtml=('<a class="lang on" aria-current="true">IT</a><a class="lang" href="en/clip.html" lang="en">EN</a>' if lg == "it" else '<a class="lang" href="../clip.html" lang="it">IT</a><a class="lang on" aria-current="true">EN</a>'))
         for k, v in vals.items():
             html = html.replace("{" + k + "}", v)
-        # CSP: solo lo script di questa pagina puo' girare (impronta sha256), niente script inseriti da fuori
+        # CSP: gira solo lo script di questa pagina (impronta sha256) e i file del sito ('self': il logo animato), niente script inseriti da fuori
         a = html.index("<script>") + len("<script>")
         b = html.index("</script>", a)
         digest = base64.b64encode(hashlib.sha256(html[a:b].encode("utf-8")).digest()).decode()
-        assert html.count("<script") == 1
+        assert html.count("<script") == 2 and html.count('<script src="/noonframe-logo.js" defer></script>') == 1
         assert "script-src 'self' 'unsafe-inline'" in html
-        html = html.replace("script-src 'self' 'unsafe-inline'", "script-src 'sha256-" + digest + "'")
+        html = html.replace("script-src 'self' 'unsafe-inline'", "script-src 'self' 'sha256-" + digest + "'")
         out = os.path.join(ROOT, "docs", "clip.html" if lg == "it" else "en/clip.html")
         with open(out, "w", encoding="utf-8") as f:
             f.write(html)

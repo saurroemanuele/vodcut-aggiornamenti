@@ -126,6 +126,7 @@ body { margin: 0; background: var(--ink); color: var(--fg); font: 16px/1.6 "Inte
 header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; font-weight: 650; }
 .brand img { width: 30px; height: 30px; }
+nf-logo:not(:defined) { display: inline-block; flex: none; width: 30px; height: 30px; }
 .lang { color: var(--fg2); text-decoration: none; font-size: 14px; }
 .hero { padding: 48px 0 24px; }
 h1 { margin: 0 0 12px; font-size: clamp(30px, 6vw, 44px); line-height: 1.1; letter-spacing: -.03em; }
@@ -199,11 +200,12 @@ def page(lg: str) -> str:
 <meta property="og:description" content="{e(t["desc"])}">
 <meta property="og:url" content="{canon}">
 <link rel="icon" href="{r}favicon.png">
+<script src="/noonframe-logo.js" defer></script>
 <style>{CSS.replace("{root}", r)}</style>
 <script src="{r}agenti.js" defer></script>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="{r}index.html"><img src="{r}logo.png" alt=""><span>NoonFrame</span></a><a class="lang" href="{r}{t["other"]}" hreflang="{"en" if lg == "it" else "it"}">{e(t["otherLang"])}</a></div></header>
+<header><div class="wrap"><a class="brand" href="{r}index.html"><nf-logo size="30" effect="clip"></nf-logo><span>NoonFrame</span></a><a class="lang" href="{r}{t["other"]}" hreflang="{"en" if lg == "it" else "it"}">{e(t["otherLang"])}</a></div></header>
 <main class="wrap">
   <div class="hero">
     <h1>{e(t["h1"])}</h1>

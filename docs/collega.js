@@ -60,7 +60,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var fill = function (s, o) { return s.replace(/\{(\w+)\}/g, function (_, k) { return o[k] == null ? '' : o[k]; }); };
   var eur = function (n) { n = Number(n); return EN ? '€' + n.toFixed(2) : n.toFixed(2).replace('.', ',') + ' €'; };
-  var TOP = '<div class="top"><img src="logo.png" alt=""><span>NoonFrame</span></div>';
+  var TOP = '<div class="top"><nf-logo size="36" effect="clip"></nf-logo><span>NoonFrame</span></div>';
   function show(html) { card.innerHTML = TOP + html; }
   function waiting() { show('<h1><span class="dot"></span>' + esc(T.wait) + '</h1>'); }
 

@@ -194,6 +194,10 @@ def build(lang):
         m = m.replace("{{ " + v + " }}", "var(--" + v + ")")
     m = re.sub(r'<sc-if value="\{\{ (\w+) \}\}"[^>]*>', r'<div class="dc" data-if="\1">', m).replace("</sc-if>", "</div>")
     m = re.sub(r'\sstyle-hover="[^"]*"', "", m)
+    # logo animato nella barra in alto (noonframe-logo.js, tag <nf-logo>); gli altri loghi restano immagini
+    top = '<img src="web/logo.png" alt="" style="width:20px;height:20px">'
+    assert m.count(top) == 1, 'logo della barra in alto non trovato'
+    m = m.replace(top, '<nf-logo size="20" effect="clip"></nf-logo>')
     # link veri
     m = m.replace('src="web/logo.png"', 'src="/logo.png"')
     m = m.replace('<a href="#" style="display:var(--navLogin)', f'<a href="{T["clip"]}" style="display:var(--navLogin)')
@@ -217,6 +221,7 @@ def build(lang):
         m = m.replace(">Incolla il link di una live<", ">" + EN["Incolla il link di una live"] + "<")
 
     page_css = css + """
+nf-logo:not(:defined){display:inline-block;flex:none;width:20px;height:20px}
 @font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/manrope.ttf) format("truetype")}
 :root{--navLinks:flex;--navLogin:block;--mFrameAR:16/10;--mDesk:inline;--mPill:flex;--mStreamL:6%;--mStreamT:13%;--mStreamW:56%;--mPanelR:5%;--mPanelT:10%;--mPanelW:31%}
 html,body{background:#F7F8FB}html.dark,html.dark body{background:#07090E}
@@ -330,6 +335,7 @@ document.querySelectorAll('.js-send').forEach(function(f){f.addEventListener('su
 {robots}<title>{esc(T["title"])}</title>
 <meta name="description" content="{esc(T["desc"])}">
 <link rel="icon" href="/favicon.png">
+<script src="/noonframe-logo.js" defer></script>
 {head}<style>{page_css}</style>
 </head>
 <body>

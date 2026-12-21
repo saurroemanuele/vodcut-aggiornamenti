@@ -20,6 +20,7 @@ a { color: var(--accent); }
 .nav .wrap { height: 64px; display: flex; align-items: center; justify-content: space-between; width: min(1160px, 100%); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 21px; letter-spacing: -0.02em; }
 .brand img { width: 32px; height: 32px; }
+nf-logo:not(:defined) { display: inline-block; flex: none; width: 32px; height: 32px; }
 .back { font-size: 15px; text-decoration: none; }
 .right { display: flex; gap: 18px; align-items: center; }
 .lng { font-size: 14px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
@@ -38,9 +39,10 @@ footer a:hover { color: var(--ink); }
 @media (max-width: 640px) { .wrap { padding-inline: 16px; } body { font-size: 16px; } .lead { font-size: 19px; } }
 </style>
 <script>if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location = window.location.href; } catch (e) {} }</script>
+<script src="/noonframe-logo.js" defer></script>
 </head>
 <body>
-<header class="nav"><div class="wrap"><a class="brand" href="index.html"><img src="logo.png" alt="">NoonFrame</a><span class="right"><a class="lng" href="en/terms.html">EN</a><a class="back" href="index.html#download">Scarica NoonFrame</a></span></div></header>
+<header class="nav"><div class="wrap"><a class="brand" href="index.html"><nf-logo size="32" effect="clip"></nf-logo>NoonFrame</a><span class="right"><a class="lng" href="en/terms.html">EN</a><a class="back" href="index.html#download">Scarica NoonFrame</a></span></div></header>
 <main class="wrap">
 <h1>Termini d'uso</h1>
 <p class="ver">Versione 1.5 · 23 ottobre 2026</p>
