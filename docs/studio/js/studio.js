@@ -62,28 +62,23 @@ function navOn() { $$('#sb .nv').forEach((a) => a.classList.toggle('on', a.getAt
 // ------------------------------------------------------------ menu dell'account (si apre passandoci sopra col mouse, un clic lo tiene aperto)
 const LONG = { day: 'numeric', month: 'long' };
 function accHtml() {
-  const u = D.user || {}, a = D.acct, per = planPer(), on = per ? Math.round(24 * planLeft() / per) : 0;
-  const dots = per ? `<div class="dots" role="img" aria-label="${esc(t('pop.tip_bar', { n: nfmt(planLeft()), m: nfmt(per) }))}">${Array.from({ length: 24 }, (_, i) => `<i class="${i < on ? 'on' : ''}" style="--d:${i * 16}ms"></i>`).join('')}</div>` : '';
-  let tip = per ? t('pop.tip_bar', { n: nfmt(planLeft()), m: nfmt(per) }) : t('pop.tip_free');
-  if (per && a && a.nextGrant) tip += ' ' + t('tab.renew', { d: dfmt(a.nextGrant, LONG) }) + '.';
-  if (per && a && a.extra > 0) tip += ' ' + t('pop.tip_extra', { x: nfmt(a.extra) });
-  const up = upPlan();
+  const u = D.user || {}, a = D.acct, per = planPer(), pl = planLeft(), up = upPlan();
+  const pct = per ? Math.max(0, Math.min(100, Math.round(100 * pl / per))) : 0;
+  const sub = per ? (a && a.nextGrant ? t('tab.renew', { d: dfmt(a.nextGrant, LONG) }) : '') : t('acc.free_s');
   const langs = Object.keys(CFG.langs || {}).map((l) => `<button type="button" data-act="setlang" data-l="${esc(l)}" aria-checked="${l === CFG.lang}">${esc((CFG.langNames || {})[l] || l)}${l === CFG.lang ? ic('check', 14, 2) : ''}</button>`).join('');
-  const ext = ic('ext', 14, 1.9).replace('class="i"', 'class="i x"');
-  return `<a class="acw-h" href="#account"><span class="avw xl">${ringSvg()}${avHtml(u)}</span><span class="acw-who"><b>${esc(u.name || u.email || '')}</b><small>${esc(isPaid() ? t('pop.plan', { p: planLabel() }) : t('pop.free'))}</small></span>${ic('chevr', 16, 2)}</a>
+  const ext = ic('ext', 13, 1.9).replace('class="i"', 'class="i x"');
+  return `<a class="acw-h" href="#account">${avHtml(u)}<span class="acw-who"><b>${esc(u.name || u.email || '')}</b>${u.name && u.email ? `<small>${esc(u.email)}</small>` : ''}</span></a>
     <div class="acw-c">
-      <div class="acw-ct"><span>${esc(t('tab.credits'))}<button type="button" class="acw-q" data-act="cinfo" aria-expanded="false" aria-label="${esc(t('pop.info'))}">${ic('info', 14)}</button></span><a class="acw-n num" href="#piani">${a ? `<b>${nfmt(credLeft())}</b>${esc(t('s.left'))}` : '<b>…</b>'}${ic('chevr', 14, 2)}</a></div>
-      <p class="acw-tip" hidden>${esc(tip)}</p>
-      ${dots}
-      <div class="acw-a"><span>${esc(t('pop.topup'))}</span><a class="acw-get" href="#piani" data-act="topup">${esc(t('pop.get'))}</a></div>
-      ${up ? `<div class="acw-a"><span>${esc(t('nav.up', { p: up.name }))}</span><a class="acw-get alt" href="#piani" data-act="up">${esc(t('s.see'))}</a></div>` : ''}
+      <div class="acw-ct"><span>${esc(isPaid() ? t('pop.plan', { p: planLabel() }) : t('pop.free'))}</span><a class="acw-n num" href="#piani">${a ? `<b>${nfmt(credLeft())}</b>${esc(t('s.cr'))}` : '<b>…</b>'}</a></div>
+      ${per ? `<div class="acw-bar" role="img" aria-label="${esc(t('pop.tip_bar', { n: nfmt(pl), m: nfmt(per) }))}"><i style="width:${pct}%"></i></div>` : ''}
+      ${sub ? `<p class="acw-s">${esc(sub)}</p>` : ''}
+      <div class="acw-bt"><a class="acw-b" href="#piani" data-act="topup">${esc(t('s.go.more'))}</a>${up ? `<a class="acw-b pri" href="#piani" data-act="up">${esc(t('nav.up', { p: up.name }))}</a>` : ''}</div>
     </div>
-    <div class="acw-l"><a href="#account">${ic('user', 17)}${esc(t('pop.profile'))}</a>${isPaid() ? `<button type="button" data-act="portal">${ic('card', 17)}${esc(t('acc.manage'))}</button>` : ''}<a href="#mcp">${ic('mcp', 17)}MCP</a></div>
-    <div class="acw-l"><a href="${esc(CFG.links.help)}">${ic('help', 17)}${esc(t('pop.help'))}</a><a href="${esc(DISCORD())}" target="_blank" rel="noopener">${DSC(17)}${esc(t('pop.discord'))}${ext}</a>
-      <button type="button" data-act="lang" aria-expanded="false">${ic('globe', 17)}${esc(t('s.lang'))}<em>${esc((CFG.langNames || {})[CFG.lang] || '')}${ic('chev', 13, 2)}</em></button>
-      <div class="acw-lang"><div>${langs}</div></div>
-      <a href="${esc(CFG.links.contact)}?subject=Enterprise">${ic('office', 17)}${esc(t('nav.enterprise'))}<em>${esc(t('s.ent.s'))}</em></a></div>
-    <div class="acw-l"><button type="button" data-act="logout">${ic('logout', 17)}${esc(t('acc.logout'))}</button></div>`;
+    <div class="acw-l"><a href="#account">${ic('user', 16)}${esc(t('s.account'))}</a>${isPaid() ? `<button type="button" data-act="portal">${ic('card', 16)}${esc(t('acc.manage'))}</button>` : ''}<a href="#mcp">${ic('mcp', 16)}MCP</a></div>
+    <div class="acw-l"><a href="${esc(CFG.links.help)}">${ic('help', 16)}${esc(t('pop.help'))}</a><a href="${esc(DISCORD())}" target="_blank" rel="noopener">${DSC(16)}${esc(t('news.discord.chip'))}${ext}</a>
+      <button type="button" data-act="lang" aria-expanded="false">${ic('globe', 16)}${esc(t('s.lang'))}<em>${esc((CFG.langNames || {})[CFG.lang] || '')}${ic('chev', 13, 2)}</em></button>
+      <div class="acw-lang"><div>${langs}</div></div></div>
+    <div class="acw-l"><button type="button" data-act="logout">${ic('logout', 16)}${esc(t('acc.logout'))}</button></div>`;
 }
 let accT = 0, accHover = false;
 function openAcc(btn, focus = true) {
@@ -109,9 +104,9 @@ function closeAcc(refocus) {
 function hoverOpen() {
   clearTimeout(accT);
   if ($('#acw').classList.contains('open')) return;
-  accT = setTimeout(() => { const b = $('#meb'); if (b && b.offsetParent && !$('#acw').classList.contains('open')) { openAcc(b, false); accHover = true; } }, 120);
+  accT = setTimeout(() => { const b = $('#meb'); if (b && b.offsetParent && !$('#acw').classList.contains('open')) { openAcc(b, false); accHover = true; } }, 45);
 }
-function hoverClose() { clearTimeout(accT); if (accHover) accT = setTimeout(() => closeAcc(false), 280); }
+function hoverClose() { clearTimeout(accT); if (accHover) accT = setTimeout(() => closeAcc(false), 220); }
 
 // ------------------------------------------------------------ barra in alto
 export function paintTop() {
@@ -472,7 +467,7 @@ function act(a, x, d, e) {
   switch (a) {
     case 'login': openAuth('login', location.hash || ''); return true;
     case 'signup': openAuth('sign', location.hash || ''); return true;
-    case 'logout': closeAcc(false); closeSheet(false); logout(); toast(t('auth.bye')); go('home'); return true;
+    case 'logout': closeAcc(false); closeSheet(false); logout(); go('home'); return true;
     case 'portal': closeAcc(false); openPortal(x); return true;
     case 'pedit': openEdit(); return true;
     case 'topup': e.preventDefault(); closeAcc(false); closeSheet(false); if (!signedIn()) openAuth('sign', '#piani'); else openPlans({ tab: 'packs', pack: d.pick }); return true;
@@ -488,7 +483,6 @@ function act(a, x, d, e) {
     case 'win-x': closeWin(true); return true;
     case 'tools': toolsSheet(x); return true;
     case 'accsheet': openSheet(t('s.account'), `<div class="acw-in">${accHtml()}</div>`, x); return true;
-    case 'cinfo': { const tp = $('.acw-tip', x.closest('#acw, .acw-in')); tp.hidden = !tp.hidden; x.setAttribute('aria-expanded', String(!tp.hidden)); return true; }
     case 'lang': { const l = $('.acw-lang', x.closest('#acw, .acw-in')), o = !l.classList.contains('open'); l.classList.toggle('open', o); x.setAttribute('aria-expanded', String(o)); return true; }
     case 'setlang': {
       const to = (CFG.langs || {})[d.l];

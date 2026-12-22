@@ -526,8 +526,7 @@ function started(tool, job, body) {
   qOf(tool).q = null;
   saveForms();
   V.open = [{ ...job, mode: job.mode || body.mode, model: job.model || body.model, prompt: job.prompt || body.prompt }, ...V.open.filter((j) => j.id !== job.id)];
-  toast(t('s.queued'), 0, { text: t('s.queued.s') });
-  refresh();
+  refresh();   // il lavoro compare subito nella colonna a destra: niente avviso
   changed(tool);
   note('list');
   poll();

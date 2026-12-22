@@ -655,8 +655,7 @@ async function pollRun() {
         if (j.status === 'done') {
           step('clip_done', j.id);
           if (!open) C.sel = j.id;
-          API.notify({ key: 'c:' + j.id, t: t('cl.done.toast'), s: name, i: 'clip', go: 'clip' });
-          if (open) toast(t('cl.done.toast'));
+          API.notify({ key: 'c:' + j.id, t: t('cl.done.toast'), s: name, i: 'clip', go: 'clip' });   // l'avviso sta solo nella campanella
         } else {
           API.notify({ key: 'cf:' + j.id, t: t(j.status === 'cancelled' ? 'cl.st.cancel' : 'cl.failed'), s: name, i: 'clip', bad: 1, go: 'clip' });
         }
@@ -909,7 +908,6 @@ async function go() {
     }
     // sul telefono l'avanzamento sta sotto i comandi: ci si porta lì
     if (phone()) { const h = $('#clr'); if (h) h.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'start' }); }
-    else toast(t('cl.started'));
     refresh();
     loadJobs();
   } catch (e) {

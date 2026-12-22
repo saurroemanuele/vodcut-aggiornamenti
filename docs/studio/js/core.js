@@ -56,9 +56,8 @@ const bus = new EventTarget();
 export const on = (ev, fn) => bus.addEventListener(ev, (e) => fn(e.detail));
 export const emit = (ev, detail) => bus.dispatchEvent(new CustomEvent(ev, { detail }));
 
-// avviso breve (proposta 36): in alto a destra, con l'icona o la miniatura, il titolo e una riga sotto se c'è.
-// toast(frase) basta per tutti i moduli; toast(titolo, ms, { text, img, icon }) per gli avvisi dei lavori pronti
-const TW_I = '<svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="currentColor" opacity=".2" stroke="none"/><circle cx="12" cy="12" r="8.4"/><path d="M12 16v-4.4M12 8.4h.01"/></svg>';
+// avviso breve: solo per confermare un'azione appena fatta (copiato, salvato, cancellato) o dire cosa non è andato.
+// Gli avvisi dei lavori (pronti, non riusciti) stanno solo nella campanella (studio.js, notify). toast(frase) o toast(frase, ms, { text })
 let toastT = 0;
 export function toast(msg, ms, o) {
   const box = document.getElementById('toast');
@@ -67,14 +66,11 @@ export function toast(msg, ms, o) {
   const dur = ms || Math.min(7000, 2600 + (String(msg).length + String(x.text || '').length) * 35);
   box.classList.remove('on');
   void box.offsetWidth;
-  const pic = document.createElement('span');
-  pic.className = 'tw-i' + (x.img ? ' im' : '');
-  if (x.img) { const im = document.createElement('img'); im.src = x.img; im.alt = ''; pic.append(im); } else pic.innerHTML = x.icon || TW_I;
-  const tx = document.createElement('span');
-  const b = document.createElement('b'); b.textContent = msg; tx.append(b);
-  if (x.text) { const s = document.createElement('small'); s.textContent = x.text; tx.append(s); }
-  const bar = document.createElement('i'); bar.className = 'tw-bar'; bar.style.animationDuration = dur + 'ms';
-  box.replaceChildren(pic, tx, bar);
+  // solo testo: una riga (e una seconda più chiara, se c'è); niente icona né barra del tempo
+  const b = document.createElement('b'); b.textContent = msg;
+  const parts = [b];
+  if (x.text) { const s = document.createElement('small'); s.textContent = x.text; parts.push(s); }
+  box.replaceChildren(...parts);
   box.classList.add('on');
   clearTimeout(toastT);
   toastT = setTimeout(() => box.classList.remove('on'), dur);

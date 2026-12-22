@@ -23,9 +23,32 @@ const MEDIA = '/studio/media/';
 const GET_WAIT = 8000;    // oltre questo tempo l'onboarding non si apre più (la persona sta già usando Studio): riprende alla prossima entrata
 const STEP_WAIT = 8000;   // una chiamata ferma non blocca le successive
 
-let ui = null, run = null, checkedFor = '', busy = false, queue = Promise.resolve();
-
+const COVER_FRESH = 4000; // appena entrato con Google: si aspetta la risposta al massimo così, poi si mostra Studio
+const COVER_AGAIN = 2500; // prima apertura su questo dispositivo con una sessione già aperta
+let ui = null, run = null, checkedFor = '', busy = false, queue = Promise.resolve(), coverT = 0, late = false;
 export const onboardingOpen = () => !!ui;
+
+// ---- la pagina coperta: subito dopo l'accesso (o la prima volta su questo dispositivo) non si vede la Home finché non si sa se tocca
+// all'onboarding, così si vede subito lui. Dopo un «niente da mostrare» il dispositivo se lo ricorda e le aperture dopo non aspettano.
+const seenKey = (id) => 'nf.ob.seen.' + id;
+function seen(id, v) {
+  try { if (v === undefined) return !!localStorage.getItem(seenKey(id)); if (v) localStorage.setItem(seenKey(id), '1'); else localStorage.removeItem(seenKey(id)); } catch (e) { /* senza memoria: si aspetta ogni volta */ }
+  return false;
+}
+export function coverForOnboarding(fresh) {
+  if (DEMO || !signedIn() || framed() || preview()) return;
+  const u = user();
+  if (!u || !u.id || (!fresh && !FORCE && seen(u.id))) return;
+  late = false;
+  document.documentElement.classList.add('ob-wait');
+  clearTimeout(coverT);
+  coverT = setTimeout(() => { late = true; uncover(); }, fresh ? COVER_FRESH : COVER_AGAIN);
+}
+function uncover(after) {
+  clearTimeout(coverT);
+  if (after) coverT = setTimeout(uncover, after);
+  else document.documentElement.classList.remove('ob-wait');
+}
 
 // computer, tablet o telefono: dal tipo di puntatore e dal lato corto dello schermo (come il riquadro del voto, niente user agent)
 function device() {
@@ -52,9 +75,9 @@ export async function startOnboarding() {
     busy = false;
     return;
   }
-  if (!signedIn()) return;
+  if (!signedIn()) { uncover(); return; }
   // anteprima di Studio nel pannello admin: solo se il team lo chiede con ?onboarding=<fase>
-  if ((framed() || preview()) && !(FORCE && preview())) return;
+  if ((framed() || preview()) && !(FORCE && preview())) { uncover(); return; }
   const u = user();
   const id = u && u.id;
   if (!id || checkedFor === id) return;
@@ -66,11 +89,15 @@ export async function startOnboarding() {
     if (FORCE) { p.force = true; p.flow = FORCE.flow; if (FORCE.variant) p.variant = FORCE.variant; }
     const r = await within(rpc('web_onboarding', { p }), GET_WAIT);
     const still = signedIn() && (user() || {}).id === id;
-    if (r && r.show === true && typeof r.run === 'string' && still && !ui) {
+    if (r && r.show === false) seen(id, true);
+    // arrivato dopo che la pagina si è già scoperta: niente onboarding sopra Studio, riprende alla prossima entrata
+    if (r && r.show === true && typeof r.run === 'string' && still && !ui && !late) {
+      seen(id, false);
       const { mountOnboarding } = await import('./onboarding.js');
-      if (signedIn() && (user() || {}).id === id && !ui) mount(mountOnboarding, r, r.run);
-    }
-  } catch (e) { /* in silenzio */ }
+      // si scopre quando l'onboarding è già entrato (la sua dissolvenza dura 0,3 s)
+      if (signedIn() && (user() || {}).id === id && !ui && !late) { mount(mountOnboarding, r, r.run); uncover(400); } else uncover();
+    } else uncover();
+  } catch (e) { uncover(); }
   busy = false;
 }
 
@@ -88,6 +115,16 @@ function mount(mountOnboarding, data, runId) {
       if (m) m.focus({ preventScroll: true });
     },
   });
+  // lo stesso logo animato della barra in alto (onboarding.js resta identico alla copia del pannello: il logo si cambia da qui)
+  const old = document.querySelector('.nfob .nfob-logo');
+  if (old) {
+    const l = document.createElement('nf-logo');
+    l.className = 'nf-logo';
+    l.setAttribute('size', '24');
+    l.setAttribute('effect', 'clip');
+    l.setAttribute('aria-hidden', 'true');
+    old.replaceWith(l);
+  }
 }
 
 // in fila: l'ordine dei passi arriva giusto al server, e l'interfaccia non aspetta mai

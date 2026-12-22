@@ -249,8 +249,6 @@ auth.inapp = Google non permette l’accesso da questa app. Apri la pagina nel b
 auth.copy = Copia il link ||| Copy link ||| Copier le lien ||| Link kopieren ||| Copiar link ||| Copiar enlace
 auth.copied = Link copiato ||| Link copied ||| Lien copié ||| Link kopiert ||| Link copiado ||| Enlace copiado
 auth.fail = L’accesso non è andato a buon fine. Riprova. ||| Sign-in didn’t work. Please try again. ||| La connexion n’a pas abouti. Réessaie. ||| Die Anmeldung hat nicht geklappt. Versuch es noch mal. ||| Não foi possível entrar. Tente de novo. ||| No se pudo iniciar sesión. Inténtalo de nuevo.
-auth.hello = Ciao {name}, sei dentro. ||| Hi {name}, you’re in. ||| Salut {name}, bienvenue ! ||| Hallo {name}, du bist drin. ||| Oi {name}, você entrou. ||| Hola {name}, ya estás dentro.
-auth.bye = Hai chiuso la sessione. ||| You’re signed out. ||| Session fermée. ||| Du bist abgemeldet. ||| Você saiu da conta. ||| Has cerrado sesión.
 
 # ---- piani (foglio semplice: prezzi e offerte arrivano dal catalogo vero)
 pay.title = Sblocca tutto lo studio. ||| Unlock the whole studio. ||| Débloque tout le studio. ||| Schalte das ganze Studio frei. ||| Desbloqueie o estúdio inteiro. ||| Desbloquea todo el estudio.
@@ -877,7 +875,6 @@ cl.v.until = Scaricala entro il {d}: dopo 7 giorni le clip si cancellano. ||| Do
 cl.v.prev = Clip precedente ||| Previous clip ||| Clip précédent ||| Vorheriger Clip ||| Clipe anterior ||| Clip anterior
 cl.v.next = Clip successiva ||| Next clip ||| Clip suivant ||| Nächster Clip ||| Próximo clipe ||| Clip siguiente
 cl.dl.many = Se il browser lo chiede, consenti di scaricare più file. ||| If your browser asks, allow it to download several files. ||| Si ton navigateur le demande, autorise le téléchargement de plusieurs fichiers. ||| Wenn dein Browser fragt, erlaube das Herunterladen mehrerer Dateien. ||| Se o navegador pedir, permita baixar vários arquivos. ||| Si tu navegador lo pide, permite descargar varios archivos.
-cl.started = Partito: trovi l’avanzamento qui accanto. ||| Started: you’ll see the progress here. ||| C’est parti : tu vois l’avancement ici. ||| Gestartet: Den Fortschritt siehst du hier. ||| Começou: você vê o andamento aqui. ||| En marcha: aquí ves el progreso.
 cl.done.toast = Le tue clip sono pronte. ||| Your clips are ready. ||| Tes clips sont prêts. ||| Deine Clips sind fertig. ||| Seus clipes estão prontos. ||| Tus clips están listos.
 cl.e.channel = Questo è il link del canale: apri il video che vuoi e copia il suo link. ||| This is the channel link: open the video you want and copy its link. ||| C’est le lien de la chaîne : ouvre la vidéo que tu veux et copie son lien. ||| Das ist der Link zum Kanal: Öffne das gewünschte Video und kopiere seinen Link. ||| Este é o link do canal: abra o vídeo que você quer e copie o link dele. ||| Este es el enlace del canal: abre el vídeo que quieres y copia su enlace.
 cl.e.clip = Questa è una clip: serve il link del video intero. ||| This is a clip: we need the link to the whole video. ||| C’est un clip : il faut le lien de la vidéo entière. ||| Das ist ein Clip: Wir brauchen den Link zum ganzen Video. ||| Isto é um clipe: precisamos do link do vídeo inteiro. ||| Esto es un clip: necesitamos el enlace del vídeo entero.
@@ -1050,8 +1047,6 @@ s.go.login = Accedi per generare ||| Sign in to generate ||| Connecte-toi pour g
 s.go.why = Perché? ||| Why? ||| Pourquoi ? ||| Warum? ||| Por quê? ||| ¿Por qué?
 s.go.more = Ricarica ||| Top up ||| Recharger ||| Aufladen ||| Recarregar ||| Recargar
 s.go.rights = Conferma di avere i diritti sui file ||| Confirm you have the rights to the files ||| Confirme que tu as les droits sur les fichiers ||| Bestätige, dass du die Rechte an den Dateien hast ||| Confirme que você tem os direitos dos arquivos ||| Confirma que tienes los derechos de los archivos
-s.queued = Ci siamo messi al lavoro ||| We’re on it ||| C’est parti ||| Wir legen los ||| Já estamos trabalhando ||| Manos a la obra
-s.queued.s = Puoi chiudere la pagina, lo trovi nella Libreria quando è pronto. ||| You can close the page, you’ll find it in your Library when it’s ready. ||| Tu peux fermer la page, tu le retrouveras dans ta Bibliothèque une fois prêt. ||| Du kannst die Seite schließen, es liegt in deiner Bibliothek, sobald es fertig ist. ||| Pode fechar a página, você encontra na Biblioteca quando estiver pronto. ||| Puedes cerrar la página, lo encontrarás en tu Biblioteca cuando esté listo.
 s.del.q = Eliminare questo risultato? ||| Delete this result? ||| Supprimer ce résultat ? ||| Dieses Ergebnis löschen? ||| Excluir este resultado? ||| ¿Eliminar este resultado?
 s.del.done = Eliminato ||| Deleted ||| Supprimé ||| Gelöscht ||| Excluído ||| Eliminado
 

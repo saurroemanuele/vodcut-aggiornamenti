@@ -13,6 +13,8 @@ import * as TL from './tools.js';
 let API = {};
 export function init(api) {
   API = api;
+  // lingua dalla pagina Account: si cambia aprendo la stessa pagina nell'altra lingua
+  api.regDD((key) => (key === 'lang' ? { t: t('s.lang'), list: () => Object.keys(CFG.langs || {}).map((l) => ({ v: l, l: (CFG.langNames || {})[l] || l })), cur: () => CFG.lang, set: (v) => { const to = (CFG.langs || {})[v]; if (to && v !== CFG.lang) location.href = to + location.search + location.hash; } } : null));
   api.regDD((key) => (key === 'sort' ? { t: t('s.sort'), list: () => [{ v: 'new', l: t('s.sort.new') }, { v: 'old', l: t('s.sort.old') }], cur: () => S.lib.sort, set: (v) => { S.lib.sort = v === 'old' ? 'old' : 'new'; repaintLib(); } } : null));
   loadPanels();
   loadTrends();
@@ -402,20 +404,36 @@ export function accountC() {
   if (!signedIn()) return `<div class="lib0"><span class="lib0-i">${ic('user', 26, 1.6)}</span><h2>${esc(t('acc.need'))}</h2><p>${esc(t('acc.need_s'))}</p><div class="lib0-a"><button type="button" class="btn pri" data-act="login">${esc(t('nav.login'))}</button></div></div>`;
   const u = D.user || {}, a = D.acct;
   if (!a) return `<div class="empty">${esc(t(D.err ? 'acc.err' : 'acc.loading'))}</div>`;
-  const pl = planLeft(), ex = Math.max(0, a.extra || 0), paid = isPaid(), per = planPer();
-  const up = upPlan();
+  const pl = planLeft(), ex = Math.max(0, a.extra || 0), paid = isPaid(), per = planPer(), up = upPlan(), n = items().length;
   const renew = a.planUntil ? t(a.nextGrant ? 'acc.until' : 'acc.ends', { d: dfmt(a.planUntil, { day: 'numeric', month: 'long' }) }) : '';
-  return `<section class="set"><div class="l"><h3>${esc(t('s.profile'))}</h3></div><div class="prof">${avHtml(u)}<div><b>${esc(u.name || u.email || '')}</b><small>${GOOGLE}${esc(t('acc.google'))}</small></div><button type="button" class="btn" data-act="pedit">${ic('pen', 15)}${esc(t('s.edit'))}</button></div></section>
-    <section class="set"><div class="l"><h3>${esc(t('tab.credits'))}</h3><small>${esc(t('s.cr.what'))}</small></div><div>
-      <div class="big num">${nfmt(credLeft())}<span>${esc(t('s.cr'))}</span></div>
-      ${paid && (pl || ex) ? `<div class="split" aria-hidden="true"><i class="a" style="flex:${pl}"></i><i class="b" style="flex:${ex}"></i></div>
-      <div class="leg"><span><i style="background:var(--acc)"></i>${esc(t('acc.monthly'))}<b class="num">${nfmt(pl)}</b></span><span><i style="background:rgba(140,196,255,.45)"></i>${esc(t('acc.extra'))}<b class="num">${nfmt(ex)}</b></span></div>` : ''}
-      <div class="brow"><button type="button" class="btn pri" data-act="topup">${ic('plus', 15, 2)}${esc(t('pop.topup'))}</button></div></div></section>
-    <section class="set"><div class="l"><h3>${esc(t('s.sub'))}</h3></div><div class="pln"><b>${esc(paid ? planLabel() : t('pop.free'))}</b><p class="num">${esc(paid ? [per ? t('pay.credits', { n: nfmt(per) }) : '', renew].filter(Boolean).join(' · ') : t('acc.free_s'))}</p>
-      <div class="brow">${up ? `<button type="button" class="btn ${paid ? '' : 'pri'}" data-act="up" data-pick="${esc(up.id)}">${esc(t('nav.up', { p: up.name }))}</button>` : ''}${paid ? `<button type="button" class="btn" data-act="portal">${esc(t('acc.manage'))}</button>` : `<a class="btn" href="#piani">${esc(t('acc.choose'))}</a>`}</div></div></section>
-    <section class="set"><div class="l"><h3>${esc(t('s.works'))}</h3></div><div><a class="btn" href="#libreria">${ic('lib', 16)}${esc(t('s.lib.open'))}${items().length ? `<span class="num" style="color:var(--mut)">${nfmt(items().length)}</span>` : ''}</a></div></section>
-    <section class="set"><div class="l"><h3>${esc(t('s.g.more'))}</h3></div><div class="lnks"><a class="btn" href="#mcp">${ic('mcp', 16)}MCP</a><a class="btn" href="${esc(CFG.links.discord)}" target="_blank" rel="noopener">${ic('people', 16)}${esc(t('news.discord.chip'))}${ic('ext', 13, 1.9).replace('class="i"', 'class="i x"')}</a><a class="btn" href="${esc(CFG.links.help)}">${ic('help', 16)}${esc(t('pop.help'))}</a><a class="btn" href="${esc(CFG.links.contact)}?subject=Enterprise">${ic('office', 16)}${esc(t('nav.enterprise'))}</a></div></section>
-    <section class="set"><div class="l"></div><div><button type="button" class="btn" data-act="logout">${ic('logout', 16)}${esc(t('acc.logout'))}</button></div></section>`;
+  const ai = (h) => `<span class="ai">${h}</span>`;
+  const row = (href, icon, label, right, out) => `<a class="arow" href="${esc(href)}"${out ? ' target="_blank" rel="noopener"' : ''}>${ai(icon)}<span class="al">${esc(label)}</span>${right ? `<em class="num">${esc(right)}</em>` : ''}${ic(out ? 'ext' : 'chevr', out ? 13 : 15, out ? 1.9 : 2).replace('class="i"', 'class="i ar"')}</a>`;
+  return `<div class="acc">
+    <section class="acard ame">${avHtml(u)}<div class="ame-t"><b>${esc(u.name || u.email || '')}</b><small>${GOOGLE}<span>${esc(u.name && u.email ? u.email : t('acc.google'))}</span></small></div><button type="button" class="btn" data-act="pedit">${esc(t('s.edit'))}</button></section>
+    <section class="acard">
+      <div class="ah"><h3>${esc(t('tab.credits'))}</h3><button type="button" class="btn" data-act="topup">${ic('plus', 15, 2)}${esc(t('s.go.more'))}</button></div>
+      <div class="abig num">${nfmt(credLeft())}<span>${esc(t('s.cr'))}</span></div>
+      ${paid && (pl || ex) ? `<div class="asplit" aria-hidden="true"><i class="a" style="flex:${pl}"></i><i class="b" style="flex:${ex}"></i></div>
+      <div class="aleg"><span><i class="a"></i>${esc(t('acc.monthly'))}<b class="num">${nfmt(pl)}</b></span><span><i class="b"></i>${esc(t('acc.extra'))}<b class="num">${nfmt(ex)}</b></span></div>` : ''}
+      <p class="anote">${esc(t('s.cr.what'))}</p>
+    </section>
+    <section class="acard">
+      <div class="ah"><h3>${esc(t('s.sub'))}</h3></div>
+      <div class="apl"><div><b>${esc(paid ? planLabel() : t('pop.free'))}</b><small class="num">${esc(paid ? [per ? t('pay.credits', { n: nfmt(per) }) : '', renew].filter(Boolean).join(' · ') : t('acc.free_s'))}</small></div>
+        <div class="abt">${paid ? `<button type="button" class="btn" data-act="portal">${esc(t('acc.manage'))}</button>` : ''}${up ? `<button type="button" class="btn pri" data-act="up" data-pick="${esc(up.id)}">${esc(t('nav.up', { p: up.name }))}</button>` : ''}${!paid && !up ? `<a class="btn" href="#piani">${esc(t('acc.choose'))}</a>` : ''}</div></div>
+    </section>
+    <section class="acard alist">
+      ${row('#libreria', ic('lib', 16), t('s.works'), n ? nfmt(n) : '')}
+      <div class="arow">${ai(ic('globe', 16))}<span class="al">${esc(t('s.lang'))}</span>${dd('lang', `<span>${esc((CFG.langNames || {})[CFG.lang] || CFG.lang)}</span>`, '', 'adl')}</div>
+    </section>
+    <section class="acard alist">
+      ${row(CFG.links.help, ic('help', 16), t('pop.help'))}
+      ${row(CFG.links.discord, DSC(16), t('news.discord.chip'), '', true)}
+      ${row('#mcp', ic('mcp', 16), 'MCP')}
+      ${row(`${CFG.links.contact}?subject=Enterprise`, ic('office', 16), t('nav.enterprise'), t('s.ent.s'))}
+    </section>
+    <div><button type="button" class="alog" data-act="logout">${ic('logout', 16)}${esc(t('acc.logout'))}</button></div>
+  </div>`;
 }
 
 // ------------------------------------------------------------ Piani e crediti (i prezzi veri del listino; si compra nella finestra di pagamento)
