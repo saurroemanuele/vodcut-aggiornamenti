@@ -68,7 +68,14 @@ function modelDD(tool) {
   const order = [];
   ms.forEach((m) => { const k = makerOf(m); if (!order.includes(k)) order.push(k); });
   ms.sort((a, b) => order.indexOf(makerOf(a)) - order.indexOf(makerOf(b)));
-  return { t: t('s.model'), wide: true, search: true, list: () => ms.map((m) => ({ v: m.id, l: m.name, s: m.soon ? t('tr.go.soon') : mDesc(m), r: priceTxt(m, tool), lg: mlogo(m), g: makerOf(m), off: !!m.soon })),
+  // prezzo corto su ogni riga e l'unità una volta sola in cima, se tutti i modelli contano allo stesso modo;
+  // si può scegliere qualsiasi modello anche quando non si può ancora generare (ospite, in arrivo): lo dice il pulsante Genera
+  const fp = ms.map((m) => W.fromPrice(m, tool));
+  const units = [...new Set(fp.filter(Boolean).map((f) => f.unit))];
+  const unit = units.length === 1 ? units[0] : '';
+  const short = (f) => (!f ? '' : unit === 's' || unit === 'img' ? t('s.pu.from', { n: nfmt(f.n) }) : nfmt(f.n));
+  return { t: t('s.model'), wide: true, search: true, unit: unit ? t('s.pu.' + unit) : '',
+    list: () => ms.map((m, i) => ({ v: m.id, l: m.name, s: mDesc(m), r: unit ? short(fp[i]) : priceTxt(m, tool), lg: mlogo(m), g: makerOf(m) })),
     cur: () => (W.model(tool) || {}).id || '', set: (v) => { W.setModel(tool, v); paintLeft(tool); } };
 }
 
@@ -79,9 +86,14 @@ function paramHtml(tool, p, P) {
   if (p.k === 'voice' || p.k === 'voice_b' || p.values.length > 6) return `<div class="ps"><div class="pl">${esc(lab)}</div>${dd(`p:${tool}:${p.k}`, `<span class="v">${esc(vLab(tool, p.k, v))}</span>`, '', 'blk')}</div>`;
   return `<div class="ps"><div class="pl">${esc(lab)}</div>${segHtml(`p:${tool}:${p.k}`, p.values, v, p.values.map((x) => esc(vLab(tool, p.k, x))))}</div>`;
 }
+// la voce come nella 36: un riquadro largo quanto la colonna (etichetta piccola sopra il nome), due affiancati per i dialoghi
+function voicesHtml(tool, P, two) {
+  const one = (k, lab) => dd(`p:${tool}:${k}`, `<small>${esc(lab)}</small><span class="v">${esc(vLab(tool, k, P[k]))}</span>`);
+  return `<div class="ps"><div class="pl">${esc(two ? t('s.voices') : pLab('voice'))}</div><div class="looks${two ? '' : ' one'}">${two ? one('voice', t('s.voice.a')) + one('voice_b', t('s.voice.b')) : one('voice', pLab('voice'))}</div></div>`;
+}
 function winSet(tool) {
-  const P = W.params(tool);
-  let b = shown(tool).map((p) => paramHtml(tool, p, P)).join('');
+  const P = W.params(tool), list = shown(tool), two = list.some((p) => p.k === 'voice_b');
+  let b = list.map((p) => (p.k === 'voice_b' ? '' : p.k === 'voice' && !p.bool ? voicesHtml(tool, P, two) : paramHtml(tool, p, P))).join('');
   if (tool === 'crea' && W.model(tool)) b += `<div class="ps"><div class="pl">${esc(t('s.look'))}<span>${esc(t('cl.opt'))}</span></div><div class="looks">${lookHtml()}</div></div>`;
   return b;
 }

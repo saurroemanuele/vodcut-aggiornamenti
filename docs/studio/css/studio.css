@@ -2211,3 +2211,11 @@ body.tool .mact:empty { display: none; }
 .pop.wide .opt[aria-selected="true"] em { color: var(--ink2); }
 .pop.wide .pop-g { padding: 10px 10px 4px; }
 .pop.wide [role="listbox"] > .pop-g:first-child { padding-top: 6px; }
+
+/* campo Modello mentre arriva l'elenco: il campo resta com'è, luccicano il logo e le due righe */
+.mdd.sk { background: rgba(255, 255, 255, .045); animation: none; }
+.mdd.sk .mm { align-items: center; gap: 10px; }
+.mdd.sk .wm, .mdd.sk .mm b, .mdd.sk .mm small { display: block; border-radius: 5px; background: linear-gradient(100deg, rgba(255, 255, 255, .05) 30%, rgba(255, 255, 255, .13) 50%, rgba(255, 255, 255, .05) 70%); background-size: 250% 100%; animation: shim 1.6s linear infinite; }
+.mdd.sk .mm b { width: 38%; height: 10px; }
+.mdd.sk .mm small { width: 20%; height: 9px; }
+@media (prefers-reduced-motion: reduce) { .mdd.sk .wm, .mdd.sk .mm b, .mdd.sk .mm small { animation: none; } }

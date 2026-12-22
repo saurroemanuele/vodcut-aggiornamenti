@@ -2,7 +2,7 @@
 // caricamento dei file, partenza, lavori in corso, risultati e libreria. Ripreso da trasforma.js (13-17 dic), stesse regole:
 // il prezzo lo calcola sempre il server, i file vanno solo nel nostro storage, i crediti tornano se un lavoro non riesce.
 // La pagina (studio.js) ascolta l'evento 'work' e ridisegna solo il pezzo che è cambiato.
-import { t, $, el, nfmt, dfmt, toast, svg, ICON, CFG, emit } from './core.js';
+import { t, $, el, nfmt, dfmt, toast, svg, ICON, CFG, emit, LANG } from './core.js';
 import { D, refresh, upPlan } from './data.js';
 import { openModal, closeModal, openAuth, openPlans } from './modals.js';
 import * as G from './gen.js';
@@ -37,7 +37,7 @@ export const LOOK = {
 
 // ------------------------------------------------------------ stato
 export const V = {
-  models: null, mFor: '', mErr: null, mBusy: false,
+  models: null, mFor: '', mErr: null, mBusy: false, mOld: false,
   open: [], failed: [], assets: [], more: false, lib: 'idle', libFor: '', pollT: 0, restored: {},
   pause: null, pzFor: '', pzT: 0,
 };
@@ -84,16 +84,32 @@ export function reset() {
   for (const id of IDS) if (F[id]) { slotsOf(F[id]).forEach(dropSlot); delete F[id]; }
   for (const id of Object.keys(Q)) delete Q[id];
   clearTimeout(V.pollT);
-  Object.assign(V, { models: null, mFor: '', mErr: null, open: [], failed: [], assets: [], more: false, lib: 'idle', libFor: '', pollT: 0, restored: {}, pause: null, pzFor: '' });
+  Object.assign(V, { models: null, mFor: '', mErr: null, mOld: false, open: [], failed: [], assets: [], more: false, lib: 'idle', libFor: '', pollT: 0, restored: {}, pause: null, pzFor: '' });
   G.forgetModels();
 }
 
 // ------------------------------------------------------------ caricamento: modelli, libreria, lavori, pausa
+// copia dell'ultimo elenco dei modelli nel browser (per account e lingua, 7 giorni): il campo Modello si riempie subito,
+// poi arriva l'elenco vero del server e prende il suo posto (prezzi e preventivo restano sempre quelli del server)
+const MK = 'nf.st.models';
+function oldModels(who) {
+  const c = store.get(localStorage, MK);
+  const ok = c && c.v === 1 && c.who === who && c.lang === LANG && Date.now() - Number(c.at || 0) < 7 * 864e5;
+  return ok && Array.isArray(c.list) && c.list.length ? c.list : null;
+}
+function keepModels(who, list) {
+  if (Array.isArray(list) && list.length) store.set(localStorage, MK, { v: 1, who, lang: LANG, at: Date.now(), list });
+}
 export function load(tool) {
   const who = D.user ? D.user.id : '';
-  if ((!V.models || V.mFor !== who) && !V.mBusy) {
+  if ((!V.models || V.mFor !== who || V.mOld) && !V.mBusy) {
+    if (!V.models || V.mFor !== who) {
+      const c = oldModels(who);
+      Object.assign(V, { models: c, mFor: c ? who : '', mOld: !!c });
+      if (c) note('models');
+    }
     V.mBusy = true;
-    G.models().then((list) => { V.models = list; V.mFor = who; V.mErr = null; })
+    G.models().then((list) => { V.models = list; V.mFor = who; V.mErr = null; V.mOld = false; keepModels(who, list); })
       .catch((e) => { V.mErr = e; })
       .finally(() => { V.mBusy = false; if (tool && D.user) restoreForm(tool); note('models'); if (tool) requote(tool); });
   } else if (tool && D.user && V.models) { restoreForm(tool); requote(tool); }

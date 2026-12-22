@@ -321,14 +321,19 @@ function openDD(btn) {
     let pre = '';
     if (o.g && o.g !== g0) { g0 = o.g; pre = `<div class="pop-g" data-g="${esc(o.g)}" role="presentation">${esc(o.g)}</div>`; }
     if (o.cls === 'own') pre += '<div class="pop-sep" role="presentation"></div>';
-    return pre + `<button type="button" class="opt ${o.cls || ''}" role="option" data-ov="${esc(o.v)}" data-og="${esc(o.g || '')}" data-q="${esc(norm(`${o.l} ${o.g || ''}`))}" aria-selected="${String(o.v) === cur}" ${o.off ? 'aria-disabled="true"' : ''}>${o.lg || ''}${o.ico ? `<span class="oi">${ic(o.ico, 15)}</span>` : ''}<span class="ol"><b>${esc(o.l)}</b>${o.s ? `<small>${esc(o.s)}</small>` : ''}</span>${o.r ? `<em class="num">${esc(o.r)}</em>` : ''}<span class="oc">${ic('check', 15, 2.2)}</span></button>`;
+    return pre + `<button type="button" class="opt ${o.cls || ''}" role="option" data-ov="${esc(o.v)}" data-og="${esc(o.g || '')}" data-q="${esc(norm(`${o.l} ${o.g || ''}`))}" aria-selected="${String(o.v) === cur}" ${o.off ? 'aria-disabled="true"' : ''}>${o.lg || ''}${o.ico ? `<span class="oi">${ic(o.ico, 15)}</span>` : ''}<span class="ol"><b title="${esc(o.l)}">${esc(o.l)}</b>${o.s ? `<small>${esc(o.s)}</small>` : ''}</span>${o.r ? `<em class="num">${esc(o.r)}</em>` : ''}<span class="oc">${ic('check', 15, 2.2)}</span></button>`;
   }).join('');
   const srch = sp.search && list.length > 8 ? `<div class="pop-s">${ic('search', 15)}<input id="pops" type="search" placeholder="${esc(t('s.pop.search', { n: list.length }))}" aria-label="${esc(t('s.pop.search.a'))}" autocomplete="off" spellcheck="false"></div>` : '';
-  pop.innerHTML = `<div class="pop-t">${esc(sp.t)}</div>${srch}<div role="listbox" aria-label="${esc(sp.t)}">${rows}</div>${srch ? `<p class="pop-0" hidden>${esc(t('s.pop.none'))}</p>` : ''}`;
+  const cols = sp.unit ? `<div class="pop-cols" aria-hidden="true"><span>${esc(sp.t)}</span><span>${esc(sp.unit)}</span></div>` : '';
+  pop.innerHTML = `<div class="pop-t">${esc(sp.t)}</div>${srch}${cols}<div role="listbox" aria-label="${esc(sp.unit ? `${sp.t}, ${sp.unit}` : sp.t)}">${rows}</div>${srch ? `<p class="pop-0" hidden>${esc(t('s.pop.none'))}</p>` : ''}`;
   pop.classList.toggle('wide', !!sp.wide);
   const r = btn.getBoundingClientRect();
   pop.classList.remove('open', 'up');
-  pop.style.minWidth = Math.min(innerWidth - 16, Math.max(r.width, sp.wide ? 340 : 210)) + 'px';
+  // larga quanto il campo che l'ha aperta e allineata ai suoi bordi; i campi piccoli (le pillole della Home) la aprono un po' più larga
+  const vw = innerWidth - 16, fit = !!sp.wide || r.width >= 240;
+  pop.classList.toggle('fit', fit);
+  pop.style.width = fit ? Math.min(vw, Math.max(r.width, sp.wide ? 320 : 210)) + 'px' : '';
+  pop.style.minWidth = fit ? '' : Math.min(vw, Math.max(r.width, 210)) + 'px';
   const ph = pop.offsetHeight, pw = pop.offsetWidth;
   let top = r.bottom + 6, up = false;
   if (top + ph > innerHeight - 8 && r.top - ph - 6 > 8) { top = r.top - ph - 6; up = true; }
