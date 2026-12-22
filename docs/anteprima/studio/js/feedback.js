@@ -6,7 +6,7 @@
 // reasons: [{ id, when: low|high|all, label }] } nella lingua della pagina. Le parole possono cambiare per un test A/B deciso nel
 // pannello admin (Feedback › Domande e test): la stessa persona vede sempre lo stesso testo. Senza `text` (server di prima) si usano
 // i testi fb.* della pagina e niente motivi.
-//   - dopo una generazione riuscita (askAfterGen, chiamata da trasforma.js quando un lavoro finisce);
+//   - dopo una generazione riuscita (askAfterGen, chiamata da work.js quando un lavoro finisce);
 //   - all'apertura di Studio per chi ha già generato (askOnOpen, chiamata da app.js quando i dati dell'account ci sono).
 // Cosa si segna, per misurare bene i test: «seen» quando il riquadro è davvero sullo schermo (con la scheda in primo piano) e il
 // dispositivo (pc, tablet, tel); il voto parte subito alla prima stella (così il server sa la prima stella toccata), i cambi dopo

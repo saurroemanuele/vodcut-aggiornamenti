@@ -1,0 +1,767 @@
+// NoonFrame Studio · motore della generazione (senza disegno): modelli veri, modulo di ogni strumento, preventivo del server,
+// caricamento dei file, partenza, lavori in corso, risultati e libreria. Ripreso da trasforma.js (13-17 dic), stesse regole:
+// il prezzo lo calcola sempre il server, i file vanno solo nel nostro storage, i crediti tornano se un lavoro non riesce.
+// La pagina (studio.js) ascolta l'evento 'work' e ridisegna solo il pezzo che è cambiato.
+import { t, $, el, nfmt, dfmt, toast, svg, ICON, CFG, emit } from './core.js';
+import { D, refresh, upPlan } from './data.js';
+import { openModal, closeModal, openAuth, openPlans } from './modals.js';
+import * as G from './gen.js';
+import { askAfterGen } from './feedback.js';
+
+// strumento → modo di gen. models: null = tutti i modelli del server con quel modo (tolti quelli di Trasforma)
+export const TOOLS = {
+  crea: { mode: 't2v', k: 't2v', models: null, kind: 'video' },
+  foto: { mode: 't2i', k: 't2i', models: null, kind: 'image' },
+  voce: { mode: 'tts', k: 'tts', models: null, kind: 'audio' },
+  musica: { mode: 'music', k: 'music', models: null, kind: 'audio' },
+  sfx: { mode: 'sfx', k: 'sfx', models: null, kind: 'audio' },
+  muovi: { mode: 'motion', k: 'motion', models: ['kling-mc-3', 'kling-mc-26'], kind: 'video' },
+  sostituisci: { mode: 'recast', k: 'recast', models: ['recast'], kind: 'video' },
+  modifica: { mode: 'v2v', k: 'v2v', models: ['kling-o1-edit', 'grok-edit'], kind: 'video' },
+};
+export const TEXT_TOOLS = ['crea', 'foto', 'voce', 'musica', 'sfx'];
+export const TRANS = ['muovi', 'sostituisci', 'modifica'];
+const IDS = Object.keys(TOOLS);
+export const isText = (tool) => !!TOOLS[tool] && !TOOLS[tool].models;
+const KIND_OF = { t2v: 'video', i2v: 'video', r2v: 'video', motion: 'video', recast: 'video', v2v: 'video', t2i: 'image', i2i: 'image', tts: 'audio', music: 'audio', sfx: 'audio', sts: 'audio', dub: 'audio', iso: 'audio' };
+const MODE_TOOL = { t2v: 'crea', t2i: 'foto', tts: 'voce', music: 'musica', sfx: 'sfx', motion: 'muovi', recast: 'sostituisci', v2v: 'modifica' };
+const RESERVED = new Set(['input', 'prompt', 'fal', 'label']);
+
+// Aspetto di Video: si aggiunge alla frase in inglese (i modelli la capiscono meglio); «Scrivi il tuo» aggiunge il testo così com'è
+export const LOOK = {
+  style: { real: 'photorealistic', cinema: 'cinematic film look', anim: '3D animation style', anime: 'anime style', cartoon: 'cartoon style' },
+  camera: { fixed: 'static camera', track: 'smooth tracking shot', drone: 'aerial drone shot', close: 'close-up shot', hand: 'handheld camera' },
+  light: { day: 'natural daylight', golden: 'golden hour light', night: 'moody night lighting', neon: 'neon lights', studio: 'studio lighting' },
+  color: { warm: 'warm color grading', cool: 'cool color grading', vivid: 'vibrant saturated colors', pastel: 'pastel colors', bw: 'black and white' },
+};
+
+// ------------------------------------------------------------ stato
+export const V = {
+  models: null, mFor: '', mErr: null, mBusy: false,
+  open: [], failed: [], assets: [], more: false, lib: 'idle', libFor: '', pollT: 0, restored: {},
+  pause: null, pzFor: '', pzT: 0,
+};
+const F = {};   // un modulo per strumento
+const Q = {};   // preventivo per strumento
+let UID = 0;
+const note = (part, tool) => emit('work', { part, tool: tool || '' });
+
+export function form(id) {
+  if (!F[id]) F[id] = { model: '', params: {}, prompt: '', look: {}, lookC: {}, video: null, image: null, refs: [], rights: false };
+  return F[id];
+}
+const qOf = (id) => (Q[id] || (Q[id] = { q: null, key: '', err: null, busy: false, seq: 0, t: 0, goErr: null, sending: false }));
+
+// ------------------------------------------------------------ memoria: modulo (sessione) e lavori partiti (24 ore, per «Riprova»)
+const SS = 'nf.tr.form', LJ = 'nf.tr.jobs', HID = 'nf.tr.hide';
+const store = {
+  get(s, k) { try { return JSON.parse(s.getItem(k) || 'null'); } catch (e) { return null; } },
+  set(s, k, v) { try { s.setItem(k, JSON.stringify(v)); } catch (e) { /* modalità privata: pazienza */ } },
+};
+function saveForms() {
+  const out = {};
+  for (const id of IDS) {
+    const f = F[id];
+    if (!f) continue;
+    const rid = (s) => (s && s.status === 'ready' && s.id ? s.id : null);
+    out[id] = { model: f.model, params: f.params, prompt: f.prompt, look: f.look, lookC: f.lookC, video: rid(f.video), image: rid(f.image), refs: f.refs.map(rid).filter(Boolean) };
+  }
+  store.set(sessionStorage, SS, { u: D.user ? D.user.id : '', f: out });
+}
+let saveT = 0;
+export function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveForms, 400); }
+export function jobsRec() {
+  const r = store.get(localStorage, LJ);
+  const ok = r && typeof r === 'object' && !Array.isArray(r) ? r : {};
+  const now = Date.now();
+  for (const k of Object.keys(ok)) if (!ok[k] || now - Number(ok[k].at || 0) > 24 * 3600e3) delete ok[k];
+  return ok;
+}
+export function hidden() { const h = store.get(localStorage, HID); return Array.isArray(h) ? h.slice(-50) : []; }
+
+// accesso o uscita: si riparte da zero (niente file o lavori di un altro account)
+export function reset() {
+  for (const id of IDS) if (F[id]) { slotsOf(F[id]).forEach(dropSlot); delete F[id]; }
+  for (const id of Object.keys(Q)) delete Q[id];
+  clearTimeout(V.pollT);
+  Object.assign(V, { models: null, mFor: '', mErr: null, open: [], failed: [], assets: [], more: false, lib: 'idle', libFor: '', pollT: 0, restored: {}, pause: null, pzFor: '' });
+  G.forgetModels();
+}
+
+// ------------------------------------------------------------ caricamento: modelli, libreria, lavori, pausa
+export function load(tool) {
+  const who = D.user ? D.user.id : '';
+  if ((!V.models || V.mFor !== who) && !V.mBusy) {
+    V.mBusy = true;
+    G.models().then((list) => { V.models = list; V.mFor = who; V.mErr = null; })
+      .catch((e) => { V.mErr = e; })
+      .finally(() => { V.mBusy = false; if (tool && D.user) restoreForm(tool); note('models'); if (tool) requote(tool); });
+  } else if (tool && D.user && V.models) { restoreForm(tool); requote(tool); }
+  if (D.user && (V.libFor !== who || V.lib === 'err')) loadLib(true);
+  if (D.user && V.pzFor !== who) { V.pzFor = who; G.guard().then((r) => setPause(r && r.pause)).catch(() => { V.pzFor = ''; }); }
+}
+
+// ------------------------------------------------------------ modelli e regole del modello scelto
+export const mById = (id) => (V.models || []).find((m) => m.id === id) || null;
+const TR_MODELS = IDS.filter((x) => TOOLS[x].models).flatMap((x) => TOOLS[x].models);
+// i modi che gen sa far girare: quelli con i loro parametri (gli altri non si mostrano)
+const usable = (m, mode) => !!(m && m.modes && m.modes.includes(mode) && m.params && m.params[mode]);
+export function toolModels(tool) {
+  const mode = TOOLS[tool].mode;
+  const list = TOOLS[tool].models ? TOOLS[tool].models.map(mById) : (V.models || []).filter((m) => !TR_MODELS.includes(m.id));
+  return list.filter((m) => usable(m, mode));
+}
+export function model(tool) {
+  const ms = toolModels(tool);
+  const f = form(tool);
+  return ms.find((m) => m.id === f.model) || ms[0] || null;
+}
+export function spec(tool) { const m = model(tool); return (m && m.params && m.params[TOOLS[tool].mode]) || {}; }
+export const inSpec = (tool) => spec(tool).input || {};
+export const refsSpec = (tool) => inSpec(tool).refs || null;
+export const refsMax = (tool) => Number((refsSpec(tool) || {}).max || 0);
+export function promptMax(tool) {
+  const pr = spec(tool).prompt || {}, m = model(tool);
+  return Number(pr.max || (m && m.params && m.params.prompt_max) || 2000);
+}
+export function promptMin(tool) { return Number((spec(tool).prompt || {}).min || 0); }
+// parametri del modello: scelte (values) e interruttori (default vero/falso)
+export function paramList(tool) {
+  const sp = spec(tool), out = [];
+  for (const [k, s] of Object.entries(sp)) {
+    if (RESERVED.has(k) || !s || typeof s !== 'object') continue;
+    if (Array.isArray(s.values)) out.push({ k, values: s.values, def: s.default });
+    else if (typeof s.default === 'boolean') out.push({ k, bool: true, def: s.default });
+  }
+  return out;
+}
+export function params(tool) {
+  const f = form(tool), out = {};
+  for (const p of paramList(tool)) {
+    const v = f.params[p.k];
+    out[p.k] = p.bool ? (typeof v === 'boolean' ? v : p.def) : (p.values.map(String).includes(String(v)) ? p.values.find((x) => String(x) === String(v)) : p.def);
+  }
+  return out;
+}
+export function setParam(tool, k, v) {
+  const d = paramList(tool).find((p) => p.k === k);
+  if (!d) return;
+  form(tool).params[k] = d.bool ? !!v : d.values.find((x) => String(x) === String(v));
+  changed(tool);
+}
+export function setModel(tool, id) {
+  const f = form(tool);
+  const old = params(tool);
+  f.model = id;
+  // le scelte uguali restano (durata, formato…), le altre tornano a quelle del modello
+  f.params = {};
+  for (const p of paramList(tool)) if (old[p.k] != null && (p.bool || p.values.map(String).includes(String(old[p.k])))) f.params[p.k] = old[p.k];
+  changed(tool);
+}
+// credito al secondo per un video senza stacchi (Recast conta anche i secondi delle inquadrature)
+export function perSec(m) {
+  const r = (m && m.rates) || {};
+  return (Number(r.out_s) || 0) + (Number(r.billed_s) || 0) + (Number(r.in_s) || 0);
+}
+// prezzo «da» di un modello per le liste (copia del listino del server: il prezzo vero è sempre quello del preventivo)
+export function fromPrice(m, tool) {
+  if (!m) return null;
+  const mode = TOOLS[tool].mode, r = m.rates || {}, p = (m.prices || {})[mode] || {};
+  if (mode === 't2v') {
+    let best = Infinity;
+    for (const row of Object.values(p)) for (const [d, c] of Object.entries(row || {})) { const x = Number(c) / Number(d); if (x > 0 && x < best) best = x; }
+    return Number.isFinite(best) ? { n: Math.ceil(best), unit: 's' } : null;
+  }
+  if (mode === 't2i') {
+    const all = Object.values(p).flatMap((row) => Object.values(row || {})).map(Number).filter((x) => x > 0);
+    if (r.per_image && typeof r.per_image === 'object') all.push(...Object.values(r.per_image).map(Number).filter((x) => x > 0));
+    return all.length ? { n: Math.min(...all), unit: 'img' } : null;
+  }
+  if (mode === 'tts') return r.per_1k_chars ? { n: Number(r.per_1k_chars), unit: 'k' } : null;
+  if (mode === 'music') return r.per_min ? { n: Number(r.per_min), unit: 'min' } : null;
+  if (mode === 'sfx') return r.audio_s ? { n: Number(r.audio_s), unit: 's' } : null;
+  const s = perSec(m);
+  return s ? { n: s, unit: 's' } : null;
+}
+
+// stato dello strumento per chi guarda: ospite, in arrivo, piano, in pausa
+export function gate(tool) {
+  if (!D.user) return { kind: 'guest' };
+  if (V.mErr && !V.models) return { kind: 'err' };
+  if (!V.models) return { kind: 'wait' };
+  const ms = toolModels(tool);
+  if (!ms.length || ms.every((m) => m.soon)) return { kind: 'soon' };
+  const m = model(tool);
+  if (m && m.locked) return { kind: 'locked', plan: m.minPlan || 'starter' };
+  if (m && !m.ready) return { kind: 'paused' };
+  return { kind: 'ok' };
+}
+
+// la frase con le scelte di Aspetto in coda (solo Video), entro il limite di caratteri del modello
+export function fullPrompt(tool) {
+  const f = form(tool), base = f.prompt.trim();
+  if (tool !== 'crea') return base;
+  const bits = [];
+  for (const k of Object.keys(LOOK)) {
+    const v = f.look[k];
+    if (f.lookC[k]) { const own = String(v || '').trim().slice(0, 80); if (own) bits.push(own); }
+    else if (v && LOOK[k][v]) bits.push(LOOK[k][v]);
+  }
+  if (!bits.length) return base;
+  const out = base.replace(/[.\s]+$/, '') + '. ' + bits.join(', ') + '.';
+  return out.length <= promptMax(tool) ? out : base;
+}
+export function setLook(k, v, own) {
+  const f = form('crea');
+  if (own) { f.lookC[k] = true; f.look[k] = typeof v === 'string' ? v : ''; }
+  else { delete f.lookC[k]; if (v && LOOK[k] && LOOK[k][v]) f.look[k] = v; else delete f.look[k]; }
+  saveSoon();
+}
+
+// ------------------------------------------------------------ preventivo
+const byChars = (tool) => TOOLS[tool].mode === 'tts';
+function usedSlots(tool) {
+  const f = form(tool), sp = inSpec(tool), out = [];
+  if (sp.video && f.video) out.push(f.video);
+  if (sp.image && f.image) out.push(f.image);
+  if (sp.refs) out.push(...f.refs.filter((s) => s.status !== 'bad'));
+  return out;
+}
+function inputsBody(tool) {
+  const f = form(tool), sp = inSpec(tool), o = {};
+  if (sp.video && f.video && f.video.status === 'ready') o.video = f.video.id;
+  if (sp.image && f.image && f.image.status === 'ready') o.image = f.image.id;
+  if (sp.refs) o.refs = f.refs.filter((s) => s.status === 'ready').map((s) => s.id);
+  return o;
+}
+// cosa manca prima di poter chiedere il prezzo ('' = niente)
+export function missing(tool) {
+  const f = form(tool), sp = inSpec(tool);
+  if (sp.video && (!f.video || f.video.status === 'bad')) return 'video';
+  if (sp.image && (!f.image || f.image.status === 'bad')) return 'image';
+  if (sp.refs) {
+    const ok = f.refs.filter((s) => s.status === 'ready').length;
+    if (ok < Number(sp.refs.min || 0) && !f.refs.some((s) => s.status === 'up' || s.status === 'check')) return 'refs';
+  }
+  if (usedSlots(tool).some((s) => s.status === 'up' || s.status === 'check')) return 'wait';
+  return '';
+}
+const kChars = (tool) => (byChars(tool) ? Math.max(1, Math.ceil(form(tool).prompt.trim().length / 1000)) : 0);
+const qKey = (tool) => JSON.stringify([model(tool) && model(tool).id, params(tool), inputsBody(tool), kChars(tool)]);
+const goKey = (tool) => qKey(tool) + '|' + form(tool).prompt.trim();
+export function requote(tool) {
+  const s = qOf(tool);
+  clearTimeout(s.t);
+  if (!tool || !D.user || gate(tool).kind !== 'ok' || missing(tool)) { s.busy = false; return; }
+  const key = qKey(tool);
+  if (s.q && s.key === key && !s.err) return;
+  s.busy = true;
+  s.t = setTimeout(async () => {
+    const my = ++s.seq, m = model(tool);
+    try {
+      const r = await G.quote({ model: m.id, mode: TOOLS[tool].mode, params: params(tool), inputs: inputsBody(tool), ...(byChars(tool) ? { prompt: fullPrompt(tool) } : {}) });
+      if (my !== s.seq) return;
+      s.q = r; s.key = key; s.err = null;
+      if ('paused' in r) setPause(r.paused);
+    } catch (e) {
+      if (my !== s.seq) return;
+      s.q = null; s.key = key; s.err = e;
+      if (e.code === 'input_gone') dropGone(tool);
+    }
+    s.busy = false;
+    note('go', tool);
+  }, 250);
+  note('go', tool);
+}
+function dropGone(tool) {
+  slotsOf(form(tool)).forEach((x) => { if (x.status === 'ready') { x.status = 'bad'; x.err = G.errMsg({ code: 'input_gone' }); } });
+  note('slots', tool);
+}
+// il preventivo valido per quello che c'è adesso nel modulo (null se non c'è o è vecchio)
+export function quoteNow(tool) { const s = qOf(tool); return s.q && s.key === qKey(tool) ? s.q : null; }
+// crediti cambiati (pagamento, lavoro finito): il prossimo preventivo si chiede di nuovo, così «ti servono crediti» non resta vecchio
+export function invalidate(tool) { const s = Q[tool]; if (s) { s.q = null; s.key = ''; } }
+
+// Muovi e Sostituisci riguardano sempre persone; Modifica solo se nel video si vede qualcuno (lo dice il controllo del file)
+export function needFaces(tool) {
+  const q = quoteNow(tool);
+  if (q) return !!q.faces;
+  if (isText(tool)) return false;
+  if (TOOLS[tool].k !== 'v2v') return true;
+  return usedSlots(tool).some((s) => s.people && s.people !== 'none');
+}
+
+// ------------------------------------------------------------ pulsante Genera: cosa dice, quanto costa, cosa fa
+// { need: frase al posto del riepilogo, cost, act, off, wait, err, more }
+export function goState(tool) {
+  const g = gate(tool);
+  if (g.kind === 'guest') return { label: t('s.go.login'), act: () => openAuth('login', '#' + tool) };
+  if (g.kind === 'wait') return { need: t('tr.go.wait'), off: true, wait: true };
+  if (g.kind === 'err' || g.kind === 'paused') return { need: t('tr.go.paused'), off: true };
+  if (g.kind === 'soon') return { need: t('tr.go.soon'), off: true };
+  if (g.kind === 'locked') return { label: t('tr.locked.cta', { plan: G.planName(g.plan) }), act: () => openPlans({ tab: 'plans', pick: g.plan }) };
+  const pz = pauseOn();
+  if (pz) return { need: pzWhen(pz.until), label: t('s.go.why'), act: openPause };
+  const miss = missing(tool), s = qOf(tool);
+  if (miss) return { need: t('tr.go.need.' + (miss === 'wait' ? 'wait' : TOOLS[tool].k)), off: true };
+  if (s.sending) return { need: t('tr.go.sending'), off: true, wait: true };
+  const q = quoteNow(tool);
+  if (s.err && s.key === qKey(tool)) return { need: G.errMsg(s.err), off: true, err: true };
+  if (s.busy || !q) return { need: t('tr.go.price'), off: true, wait: true };
+  if (q.soon) return { need: t('tr.go.soon'), off: true };
+  if (q.locked) return { label: t('tr.locked.cta', { plan: G.planName(q.minPlan) }), act: () => openPlans({ tab: 'plans', pick: q.minPlan || 'starter' }) };
+  if (!q.ready) return { need: t('tr.go.paused'), off: true };
+  const goErr = s.goErr && s.goErr.key === goKey(tool) ? s.goErr.msg : '';
+  if (!q.enough) {
+    const up = upPlan();
+    return { cost: q.credits, need: t('tr.go.more', { n: nfmt(q.credits - q.balance) }), label: t('s.go.more'), act: () => openPlans(up ? { tab: 'plans', pick: up.id } : { tab: 'packs' }), more: true };
+  }
+  const f = form(tool);
+  if (isText(tool)) {
+    if (f.prompt.trim().length < 3) return { cost: q.credits, need: t('tr.go.prompt.' + TOOLS[tool].k), off: true };
+    if (f.prompt.length > promptMax(tool)) return { cost: q.credits, need: t('tr.e.prompt_long'), off: true };
+    return { cost: q.credits, act: () => start(tool), err: goErr };
+  }
+  if (promptMin(tool) > 0 && f.prompt.trim().length < Math.max(3, promptMin(tool))) return { cost: q.credits, need: t('tr.go.prompt'), off: true };
+  if (!f.rights) return { cost: q.credits, need: t('s.go.rights'), off: true };
+  return { cost: q.credits, act: () => start(tool), err: goErr };
+}
+
+// ------------------------------------------------------------ file
+export const slotsOf = (f) => [f.video, f.image, ...f.refs].filter(Boolean);
+function alive(tool, s) { const f = F[tool]; return !!f && slotsOf(f).includes(s); }
+function changed(tool) {
+  note('slots', tool);
+  requote(tool);
+  saveSoon();
+}
+export function canPick(tool) {
+  if (!D.user) { openAuth('login', '#' + tool); return false; }
+  const g = gate(tool);
+  if (g.kind === 'locked') { openPlans({ tab: 'plans', pick: g.plan }); return false; }
+  if (g.kind !== 'ok' && g.kind !== 'paused') { toast(g.kind === 'soon' ? t('tr.go.soon') : t('js.err')); return false; }
+  if (pauseOn()) { openPause(); return false; }
+  return true;
+}
+export function addFiles(tool, name, list) {
+  if (!canPick(tool)) return;
+  const f = form(tool);
+  if (name === 'refs' && !refsSpec(tool)) return;
+  let files = list;
+  if (name === 'refs') {
+    const room = refsMax(tool) - f.refs.length;
+    if (room <= 0) { toast(t('tr.e.refs_max', { max: refsMax(tool) })); return; }
+    if (files.length > room) toast(t('tr.e.refs_max', { max: refsMax(tool) }));
+    files = files.slice(0, room);
+  } else files = files.slice(0, 1);
+  for (const file of files) upload(tool, name, file);
+}
+// limiti del video sommati su tutti i modelli dello strumento (per dire subito «troppo lungo» prima di caricare)
+function looseLimits(tool) {
+  let min = Infinity, max = 0;
+  for (const m of toolModels(tool)) {
+    const v = (((m.params || {})[TOOLS[tool].mode] || {}).input || {}).video;
+    if (!v) continue;
+    min = Math.min(min, Number(v.min_s || 0));
+    max = Math.max(max, Number(v.max_s || 0), ...Object.values((v.max_s_by && v.max_s_by.values) || {}).map(Number));
+  }
+  return { min: Number.isFinite(min) ? min : 0, max: max || 60 };
+}
+async function upload(tool, name, file) {
+  const f = form(tool);
+  const kind = name === 'video' ? 'video' : 'image';
+  const s = { uid: ++UID, kind, status: 'up', pct: 0, url: '', err: '', tag: '', meta: null, people: null, id: '', ctrl: new AbortController() };
+  if (name === 'refs') f.refs.push(s);
+  else { if (f[name]) dropSlot(f[name]); f[name] = s; }
+  changed(tool);
+  const bad = (msg, tag) => { if (!alive(tool, s)) return; s.status = 'bad'; s.err = msg; s.tag = tag || ''; changed(tool); };
+  const mime = G.mimeOf(file, kind);
+  if (!mime) return bad(G.errMsg({ code: 'in_type' }));
+  if (file.size > G.MAX[kind]) return bad(t(kind === 'video' ? 'tr.e.big_video' : 'tr.e.big_image'));
+  const pr = await G.probe(file, kind);
+  if (!alive(tool, s)) { if (pr && pr.url) URL.revokeObjectURL(pr.url); return; }
+  if (pr && pr.url) s.url = pr.url;
+  if (kind === 'video' && pr && pr.duration) {
+    s.dur = pr.duration;
+    const lim = looseLimits(tool);
+    if (pr.duration > lim.max + 0.5) return bad(t('tr.e.video_long', { max: lim.max }));
+    if (lim.min && pr.duration < lim.min - 0.1) return bad(t('tr.e.video_short', { min: lim.min }));
+  }
+  changed(tool);
+  try {
+    const i = await G.upload(file, mime, (p) => { s.pct = p; note('progress', tool); }, s.ctrl.signal);
+    if (!alive(tool, s)) return;
+    s.id = i.id; s.status = 'check';
+    changed(tool);
+    const r = await G.waitInput(i.id, s.ctrl.signal);
+    if (!alive(tool, s)) return;
+    if (r.status !== 'ready') return bad(r.status === 'deleted' ? G.errMsg({ code: 'input_gone' }) : G.inputMsg(r), r.status === 'deleted' ? '' : G.inputTag(r));
+    s.status = 'ready'; s.meta = r; s.people = r.people || null;
+    if (r.duration) s.dur = Number(r.duration);
+    saveForms();
+    changed(tool);
+  } catch (e) {
+    if (e.abort) return;
+    if (e.code === 'plan') { V.models = null; G.forgetModels(); load(tool); }
+    if (e.code === 'paused_user') { const d = e.data || {}; setPause({ until: d.until, asked: !!d.asked }); }
+    bad(G.errMsg(e));
+  }
+}
+function dropSlot(s) {
+  try { s.ctrl && s.ctrl.abort(); } catch (e) { /* niente */ }
+  if (s.url && s.url.startsWith('blob:')) URL.revokeObjectURL(s.url);
+}
+export function removeSlot(tool, s) {
+  const f = form(tool);
+  dropSlot(s);
+  if (f.video === s) f.video = null;
+  if (f.image === s) f.image = null;
+  f.refs = f.refs.filter((x) => x !== s);
+  saveForms();
+  changed(tool);
+}
+
+// modulo salvato nella sessione (ricarica della pagina): i file pronti tornano al loro posto
+function restoreForm(tool) {
+  if (V.restored[tool]) return;
+  V.restored[tool] = true;
+  const saved = store.get(sessionStorage, SS);
+  if (!saved || saved.u !== (D.user && D.user.id) || !saved.f || !saved.f[tool]) return;
+  const x = saved.f[tool], f = form(tool);
+  if (typeof x.model === 'string' && !f.model) f.model = x.model;
+  if (x.params && typeof x.params === 'object' && !Object.keys(f.params).length) f.params = x.params;
+  if (x.look && typeof x.look === 'object') f.look = x.look;
+  if (x.lookC && typeof x.lookC === 'object') f.lookC = x.lookC;
+  if (typeof x.prompt === 'string' && !f.prompt) f.prompt = x.prompt;
+  note('form', tool);
+  putBack(tool, { video: x.video, image: x.image, refs: x.refs });
+}
+// rimette nel modulo i file già caricati (solo quelli ancora pronti); restituisce quanti non ci sono più
+async function putBack(tool, ins) {
+  const f = form(tool);
+  let gone = 0;
+  const one = async (id, kind) => {
+    if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/.test(id)) return null;
+    try {
+      const r = await G.getInput(id);
+      const i = r.input || {};
+      if (i.status !== 'ready' || i.kind !== kind) { gone++; return null; }
+      return { uid: ++UID, kind, status: 'ready', pct: 1, url: i.url || '', err: '', tag: '', meta: i, people: i.people || null, id: i.id, dur: Number(i.duration) || 0, ctrl: null };
+    } catch (e) { gone++; return null; }
+  };
+  if (ins.video && !f.video) f.video = await one(ins.video, 'video');
+  if (ins.image && !f.image) f.image = await one(ins.image, 'image');
+  if (Array.isArray(ins.refs)) for (const id of ins.refs.slice(0, 4)) { if (f.refs.some((s) => s.id === id)) continue; const s = await one(id, 'image'); if (s) f.refs.push(s); }
+  changed(tool);
+  return gone;
+}
+
+// ------------------------------------------------------------ partenza
+async function start(tool) {
+  const f = form(tool), m = model(tool), s = qOf(tool), q = quoteNow(tool), text = isText(tool);
+  if (!m || !q) return;
+  s.sending = true;
+  s.goErr = null;
+  note('go', tool);
+  const key = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2, 10);
+  const body = { model: m.id, mode: TOOLS[tool].mode, params: params(tool), inputs: inputsBody(tool), prompt: fullPrompt(tool), credits: q.credits, key };
+  // una sola casella: «ho il diritto di usare questi file e chi si vede mi ha dato il permesso»
+  if (!text) body.declare = { rights: true, faces: !!(needFaces(tool) && f.rights) };
+  const run = async () => {
+    try {
+      // il preventivo dice già quali regole mancano: si chiedono prima, senza una partenza rifiutata (il server controlla comunque)
+      if (Array.isArray(q.missing) && q.missing.length) {
+        s.sending = false; note('go', tool);
+        const ok = await askConsent(q.missing);
+        if (!ok) return;
+        q.missing = [];
+        s.sending = true; note('go', tool);
+      }
+      const r = await G.start(body);
+      started(tool, r.job, body);
+    } catch (e) {
+      const d = e.data || {};
+      if (e.code === 'consent' && Array.isArray(d.missing) && d.missing.length) {
+        s.sending = false; note('go', tool);
+        if (await askConsent(d.missing)) { s.sending = true; note('go', tool); return run(); }
+        return;
+      }
+      if (e.code === 'price_changed' && d.credits) { s.q = { ...s.q, credits: Number(d.credits), enough: s.q.balance >= Number(d.credits) }; toast(G.errMsg(e)); return; }
+      if (e.code === 'credits') { s.q = null; requote(tool); const up = upPlan(); openPlans(up ? { tab: 'plans', pick: up.id } : { tab: 'packs' }); return; }
+      if (e.code === 'plan') { openPlans({ tab: 'plans', pick: d.minPlan || 'starter' }); return; }
+      if (e.code === 'input_gone') { dropGone(tool); toast(G.errMsg(e)); return; }
+      if (e.code === 'paused_user') { setPause({ until: d.until, asked: !!d.asked }); openPause(); return; }
+      if (e.code === 'prompt_blocked' && d.until) setPause({ until: d.until, asked: false });
+      if (e.code === 'declare_faces') { if (s.q) s.q = { ...s.q, faces: true }; f.rights = false; }
+      s.goErr = { key: goKey(tool), msg: G.errMsg(e) };
+      toast(G.errMsg(e));
+    }
+  };
+  try { await run(); } finally { s.sending = false; note('go', tool); }
+}
+function started(tool, job, body) {
+  // i file adesso sono del lavoro: il modulo si svuota (il testo resta), la casella si rispunta a ogni video
+  const rec = jobsRec();
+  const f = form(tool);
+  rec[job.id] = { tool, model: body.model, params: body.params, prompt: f.prompt.trim(), look: { ...f.look }, lookC: { ...f.lookC }, inputs: body.inputs, at: Date.now() };
+  store.set(localStorage, LJ, rec);
+  slotsOf(f).forEach(dropSlot);
+  f.video = null; f.image = null; f.refs = []; f.rights = false;
+  qOf(tool).q = null;
+  saveForms();
+  V.open = [{ ...job, mode: job.mode || body.mode, model: job.model || body.model, prompt: job.prompt || body.prompt }, ...V.open.filter((j) => j.id !== job.id)];
+  toast(t('s.queued'), 0, { text: t('s.queued.s') });
+  refresh();
+  changed(tool);
+  note('list');
+  poll();
+}
+
+// avvisi da confermare una volta (regole su video, persone e contenuti AI): si registrano in ai_consents
+function askConsent(missingList) {
+  return new Promise((resolve) => {
+    const m = openModal('trm');
+    if (!m) { resolve(false); return; }
+    let done = false;
+    const end = (v) => { if (done) return; done = true; obs.disconnect(); resolve(v); };
+    const obs = new MutationObserver(() => { if (m.hidden) end(false); });
+    obs.observe(m, { attributes: true, attributeFilter: ['hidden'] });
+    // Video, Foto e audio chiedono l'avviso generale sui contenuti AI; Trasforma le sue quattro regole
+    const genOnly = missingList.every((v) => String(v).startsWith('studio-gen'));
+    $('#trm-t').textContent = t('tr.cons.t');
+    $('#trm-s').textContent = t(genOnly ? 'tr.cons.g.s' : 'tr.cons.s');
+    const ok = el('button', { class: 'pw-go', type: 'button', 'data-focus': '' }, t('tr.cons.ok'));
+    ok.addEventListener('click', async () => {
+      ok.disabled = true;
+      try { await G.consent(missingList); end(true); closeModal('trm'); } catch (e) { ok.disabled = false; toast(G.errMsg(e)); }
+    });
+    const rules = genOnly ? ['tr.cons.g.1', 'tr.cons.g.2', 'tr.cons.g.3'] : ['tr.cons.1', 'tr.cons.2', 'tr.cons.3', 'tr.cons.4'];
+    $('#trm-b').replaceChildren(
+      el('ul', { class: 'tr-rules' }, ...rules.map((k) => el('li', null, el('span', { class: 'tr-ri', html: svg(ICON.check, 13, 3) }), el('span', null, t(k))))),
+      el('p', { class: 'tr-legal' }, ...legal()),
+      ok,
+      el('button', { class: 'pw-link', type: 'button', 'data-close': '' }, t('tr.cancel')));
+    setTimeout(() => ok.focus(), 40);
+  });
+}
+function legal() {
+  const out = [];
+  t('auth.legal').split(/(\{terms\}|\{privacy\})/).forEach((p) => {
+    if (p === '{terms}') out.push(el('a', { href: CFG.links.terms, target: '_blank', rel: 'noopener' }, t('auth.terms')));
+    else if (p === '{privacy}') out.push(el('a', { href: CFG.links.privacy, target: '_blank', rel: 'noopener' }, t('auth.privacy')));
+    else if (p) out.push(p);
+  });
+  return out;
+}
+
+// ------------------------------------------------------------ lavori e risultati
+export const kindOf = (x) => x.kind || KIND_OF[x.mode] || KIND_OF[((mById(x.model) || {}).modes || [])[0]] || 'video';
+export function toolOfItem(x) {
+  if (x.mode && MODE_TOOL[x.mode]) return MODE_TOOL[x.mode];
+  const fixed = IDS.find((k) => TOOLS[k].models && TOOLS[k].models.includes(x.model));
+  if (fixed) return fixed;
+  const m = mById(x.model);
+  return (m && IDS.find((k) => isText(k) && m.modes && m.modes.includes(TOOLS[k].mode))) || 'crea';
+}
+export async function loadLib(first) {
+  if (!D.user || V.lib === 'busy') return;
+  const who = D.user.id;
+  V.lib = 'busy';
+  if (first) note('list');
+  try {
+    const before = !first && V.assets.length ? V.assets[V.assets.length - 1].created : null;
+    const r = await G.library({ act: 'list', ...(before ? { before } : {}) });
+    if (!D.user || D.user.id !== who) return;
+    const items = Array.isArray(r.items) ? r.items : [];
+    V.assets = first ? items : V.assets.concat(items.filter((a) => !V.assets.some((b) => b.id === a.id)));
+    V.more = !!r.more;
+    V.lib = 'ok';
+    V.libFor = who;
+  } catch (e) {
+    V.lib = 'err';
+  }
+  note('list');
+  if (first) loadJobs();
+}
+async function loadJobs() {
+  if (!D.user) return;
+  try {
+    const r = await G.jobs();
+    V.open = Array.isArray(r.open) ? r.open : [];
+    V.failed = Array.isArray(r.recent) ? r.recent : [];
+  } catch (e) { /* resta quello che c'era */ }
+  note('list');
+  poll();
+}
+// ogni 4 secondi, finché c'è un lavoro in corso (anche fuori dalla pagina dello strumento: l'avviso arriva nella campanella)
+function poll() {
+  clearTimeout(V.pollT);
+  V.pollT = 0;
+  if (!V.open.length) return;
+  V.pollT = setTimeout(async () => {
+    V.pollT = 0;
+    if (document.visibilityState === 'visible' && D.user) {
+      let any = false;
+      for (const j of V.open.slice()) {
+        let r;
+        try { r = await G.status(j.id); } catch (e) { if (e.code === 'job') { V.open = V.open.filter((x) => x.id !== j.id); any = true; } continue; }
+        const nj = { ...j, ...(r.job || {}) };
+        if (nj.status === 'done') {
+          V.open = V.open.filter((x) => x.id !== j.id);
+          if (r.asset) V.assets = [r.asset, ...V.assets.filter((a) => a.id !== r.asset.id)];
+          emit('done', { job: nj, asset: r.asset || null });
+          askAfterGen(nj.id || j.id);
+          any = true;
+        } else if (nj.status === 'failed' || nj.status === 'cancelled') {
+          V.open = V.open.filter((x) => x.id !== j.id);
+          V.failed = [nj, ...V.failed.filter((x) => x.id !== j.id)];
+          emit('failed', { job: nj });
+          refresh();
+          any = true;
+        } else {
+          if (nj.status !== j.status || nj.queue !== j.queue) any = true;
+          V.open = V.open.map((x) => (x.id === j.id ? nj : x));
+        }
+      }
+      if (any) note('list');
+    }
+    poll();
+  }, 4000);
+}
+export async function download(id, b) {
+  if (b) b.disabled = true;
+  try {
+    const r = await G.library({ act: 'url', asset: id });
+    if (r.url && String(r.url).startsWith(CFG.sb + '/storage/v1/')) {
+      const a = el('a', { href: r.url, rel: 'noopener' });
+      document.body.append(a); a.click(); a.remove();
+    }
+  } catch (e) { toast(G.errMsg(e)); }
+  if (b) b.disabled = false;
+}
+export async function cancelJob(id, b) {
+  if (b) b.disabled = true;
+  try {
+    const r = await G.cancel(id);
+    V.open = V.open.filter((x) => x.id !== id);
+    if (r.job) V.failed = [r.job, ...V.failed.filter((x) => x.id !== id)];
+    toast(t('tr.job.cancelled'));
+    refresh();
+  } catch (e) { toast(G.errMsg(e)); if (b) b.disabled = false; }
+  note('list');
+}
+export function hideFailed(id) {
+  const h = hidden();
+  if (!h.includes(id)) h.push(id);
+  store.set(localStorage, HID, h);
+  note('list');
+}
+// «Riprova con gli stessi file»: i file di un lavoro non riuscito restano pronti fino a 24 ore
+export async function restoreJob(id, go) {
+  const rec = jobsRec()[id];
+  if (!rec || !TOOLS[rec.tool]) return;
+  const f = form(rec.tool);
+  slotsOf(f).forEach(dropSlot);
+  Object.assign(f, { model: rec.model || '', params: rec.params || {}, prompt: rec.prompt || '', look: rec.look || {}, lookC: rec.lookC || {}, video: null, image: null, refs: [], rights: false });
+  V.restored[rec.tool] = true;
+  go(rec.tool);
+  const gone = await putBack(rec.tool, rec.inputs || {});
+  if (gone) toast(t('tr.e.input_gone'));
+  saveForms();
+}
+
+// ------------------------------------------------------------ pausa dopo i tentativi bloccati
+export function pauseOn() {
+  const p = V.pause;
+  return p && Date.parse(p.until) > Date.now() ? p : null;
+}
+function setPause(p) {
+  clearTimeout(V.pzT);
+  V.pause = p && p.until && Date.parse(p.until) > Date.now() ? { until: p.until, asked: !!p.asked } : null;
+  // alla fine della pausa il pulsante torna da solo (setTimeout regge al massimo circa 24 giorni)
+  if (V.pause) V.pzT = setTimeout(() => { V.pause = null; note('go'); }, Math.min(Date.parse(V.pause.until) - Date.now() + 1000, 2e9));
+  note('go');
+}
+// «fino alle 18:30», «fino a domani alle 9:00», oltre: con la data
+function pzWhen(iso) {
+  const at = new Date(iso), now = new Date();
+  const time = dfmt(iso, { hour: '2-digit', minute: '2-digit' });
+  const day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diff = Math.round((day(at) - day(now)) / 864e5);
+  if (diff <= 0) return t('tr.go.pz0', { time });
+  if (diff === 1) return t('tr.go.pz1', { time });
+  return t('tr.go.pzd', { date: dfmt(iso, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) });
+}
+export function openPause() {
+  const m = openModal('trm');
+  if (!m) return;
+  $('#trm-t').textContent = t('tr.pz.t');
+  const body = $('#trm-b');
+  const closeBtn = (main) => el('button', { class: main ? 'pw-go' : 'pw-link', type: 'button', 'data-close': '', ...(main ? { 'data-focus': '' } : {}) }, t('tr.pz.ok'));
+  const end = (key) => { $('#trm-s').textContent = t(key); body.replaceChildren(closeBtn(true)); };
+  const pz = pauseOn();
+  if (!pz) { end('tr.pz.over'); return; }
+  $('#trm-s').textContent = t('tr.pz.s');
+  const why = [];
+  t('tr.pz.why').split(/(\{terms\})/).forEach((x) => {
+    if (x === '{terms}') why.push(el('a', { href: CFG.links.terms + '#studio', target: '_blank', rel: 'noopener' }, t('auth.terms')));
+    else if (x) why.push(x);
+  });
+  const head = el('p', { class: 'tr-pz-when' }, pzWhen(pz.until));
+  const lg = el('p', { class: 'tr-legal' }, ...why);
+  if (pz.asked) { body.replaceChildren(head, el('p', { class: 'tr-pz-msg' }, t('tr.pz.asked')), lg, closeBtn(true)); return; }
+  const nt = el('textarea', { class: 'tr-ta', rows: '3', maxlength: '500', placeholder: t('tr.pz.note'), 'aria-label': t('tr.pz.note') });
+  const ask = el('button', { class: 'pw-go', type: 'button', 'data-focus': '' }, t('tr.pz.ask'));
+  ask.addEventListener('click', async () => {
+    ask.disabled = true;
+    try {
+      const r = await G.appeal(nt.value.trim());
+      if (!r || !r.paused) { setPause(null); end('tr.pz.over'); return; }
+      setPause({ until: pz.until, asked: true });
+      end(r.already ? 'tr.pz.asked' : 'tr.pz.sent');
+    } catch (e) { ask.disabled = false; toast(G.errMsg(e)); }
+  });
+  body.replaceChildren(head, lg, nt, ask, closeBtn(false));
+}
+
+// segnala un risultato (persona vera, personaggio noto, minore, contenuto): lo guarda il team
+export function openReport(id) {
+  const m = openModal('trm');
+  if (!m) return;
+  $('#trm-t').textContent = t('tr.rep.t');
+  $('#trm-s').textContent = t('tr.rep.s');
+  const reasons = ['persona_reale', 'personaggio_pubblico', 'minore', 'contenuto', 'altro'];
+  let reason = '';
+  const send = el('button', { class: 'pw-go', type: 'button', disabled: true }, t('tr.rep.send'));
+  const nt = el('textarea', { class: 'tr-ta', rows: '3', maxlength: '500', placeholder: t('tr.rep.note'), 'aria-label': t('tr.rep.note') });
+  const list = el('div', { class: 'tr-reasons', role: 'radiogroup', 'aria-label': t('tr.rep.t') }, ...reasons.map((r) => {
+    const inp = el('input', { type: 'radio', name: 'tr-rep', value: r, id: 'tr-r-' + r });
+    inp.addEventListener('change', () => { reason = r; send.disabled = false; });
+    return el('label', { class: 'tr-reason', for: 'tr-r-' + r }, inp, el('span', null, t('tr.rep.' + r)));
+  }));
+  send.addEventListener('click', async () => {
+    if (!reason) return;
+    send.disabled = true;
+    try { await G.library({ act: 'report', asset: id, reason, note: nt.value.trim() }); closeModal('trm'); toast(t('tr.rep.done')); } catch (e) { send.disabled = false; toast(G.errMsg(e)); }
+  });
+  $('#trm-b').replaceChildren(list, nt, send, el('button', { class: 'pw-link', type: 'button', 'data-close': '' }, t('tr.cancel')));
+}
+export function confirmDel(id, after) {
+  const m = openModal('trm');
+  if (!m) return;
+  $('#trm-t').textContent = t('s.del.q');
+  $('#trm-s').textContent = t('tr.del.s');
+  const ok = el('button', { class: 'pw-go tr-danger', type: 'button' }, t('tr.del.ok'));
+  ok.addEventListener('click', async () => {
+    ok.disabled = true;
+    try {
+      await G.library({ act: 'del', asset: id });
+      V.assets = V.assets.filter((a) => a.id !== id);
+      closeModal('trm');
+      toast(t('s.del.done'));
+      note('list');
+      if (after) after();
+    } catch (e) { ok.disabled = false; toast(G.errMsg(e)); }
+  });
+  $('#trm-b').replaceChildren(ok, el('button', { class: 'pw-link', type: 'button', 'data-close': '', 'data-focus': '' }, t('tr.cancel')));
+}

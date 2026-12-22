@@ -276,7 +276,7 @@ class Page:
 
     # ------------------------------------------------------------ novità
     def news(self) -> str:
-        # Schede "Novità": testi e accensione arrivano dal pannello admin (public.studio_panels_get, home.js) senza ripubblicare.
+        # Schede "Novità": testi e accensione arrivano dal pannello admin (public.studio_panels_get, pages.js) senza ripubblicare.
         # data-panel = id del pannello, data-pf = campo del testo (chip, title, cta, until, date). Il contest parte nascosto: lo mostra
         # solo la lettura del pannello (oggi solo agli account del team, finché non c'è la decisione sul regolamento, DPR 430/2001).
         # Il pannello admin (god.js, ncCard) disegna la stessa scheda: se cambi questa, cambia anche quella.
@@ -456,10 +456,18 @@ def check_js(T: dict) -> set:
             if k not in T["it"]:
                 ERR.append(f"{f.name}: t('{k}') non esiste in testi.txt")
         # niente frasi scritte dentro lo script: i testi visibili passano tutti da t()
+        # (negli attributi delle pagine scritte come testo, placeholder="${esc(t(...))}" passa già da t(): si guarda solo il testo fisso)
         for s in re.findall(r"""(?:textContent|innerText|placeholder|title)\s*=\s*['"]([^'"]{3,})['"]""", src):
+            if s.startswith("${") or s in FREE_WORDS:
+                continue
             if re.search(r"[A-Za-zÀ-ÿ]{3,}", s):
                 ERR.append(f"{f.name}: testo scritto a mano «{s}» (usa t())")
         used.update(re.findall(r"""['"]((?:tab|acc|pay|auth|offer|promo|js|nav|foot|tr|cl)\.[\w.]+)['"]""", src))
+        # le chiavi dello Studio 36 (s.*) scritte negli elenchi, fuori da t(): devono esistere anche loro
+        for k in re.findall(r"""['"](s\.[a-z][\w.]*\w)['"]""", src):
+            used.add(k)
+            if k not in T["it"]:
+                ERR.append(f"{f.name}: '{k}' non esiste in testi.txt")
     return used
 
 

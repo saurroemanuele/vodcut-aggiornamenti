@@ -56,15 +56,28 @@ const bus = new EventTarget();
 export const on = (ev, fn) => bus.addEventListener(ev, (e) => fn(e.detail));
 export const emit = (ev, detail) => bus.dispatchEvent(new CustomEvent(ev, { detail }));
 
-// messaggio breve in basso
+// avviso breve (proposta 36): in alto a destra, con l'icona o la miniatura, il titolo e una riga sotto se c'è.
+// toast(frase) basta per tutti i moduli; toast(titolo, ms, { text, img, icon }) per gli avvisi dei lavori pronti
+const TW_I = '<svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="currentColor" opacity=".2" stroke="none"/><circle cx="12" cy="12" r="8.4"/><path d="M12 16v-4.4M12 8.4h.01"/></svg>';
 let toastT = 0;
-export function toast(msg, ms) {
+export function toast(msg, ms, o) {
   const box = document.getElementById('toast');
   if (!box || !msg) return;
-  box.textContent = msg;
+  const x = o || {};
+  const dur = ms || Math.min(7000, 2600 + (String(msg).length + String(x.text || '').length) * 35);
+  box.classList.remove('on');
+  void box.offsetWidth;
+  const pic = document.createElement('span');
+  pic.className = 'tw-i' + (x.img ? ' im' : '');
+  if (x.img) { const im = document.createElement('img'); im.src = x.img; im.alt = ''; pic.append(im); } else pic.innerHTML = x.icon || TW_I;
+  const tx = document.createElement('span');
+  const b = document.createElement('b'); b.textContent = msg; tx.append(b);
+  if (x.text) { const s = document.createElement('small'); s.textContent = x.text; tx.append(s); }
+  const bar = document.createElement('i'); bar.className = 'tw-bar'; bar.style.animationDuration = dur + 'ms';
+  box.replaceChildren(pic, tx, bar);
   box.classList.add('on');
   clearTimeout(toastT);
-  toastT = setTimeout(() => box.classList.remove('on'), ms || Math.min(7000, 2400 + msg.length * 40));
+  toastT = setTimeout(() => box.classList.remove('on'), dur);
 }
 
 // errore del server -> frase per l'utente. I messaggi delle funzioni sono in italiano: nelle altre lingue si usa una frase nostra

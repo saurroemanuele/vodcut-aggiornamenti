@@ -6,7 +6,7 @@ import { t, $, el, dfmt, toast, emit, ICON, svg } from './core.js';
 import { rpc, user as gUser } from './session.js';
 import { D, setProf, loadProfile } from './data.js';
 import { openModal, closeModal } from './modals.js';
-import { avIn } from './nav.js';
+import { avIn } from './ui.js';
 
 const ic = (d, size) => el('span', { class: 'pi-ic', html: svg(d, size || 18) });
 const LONG = { day: 'numeric', month: 'long', year: 'numeric' };

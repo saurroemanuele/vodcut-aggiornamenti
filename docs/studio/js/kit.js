@@ -1,0 +1,168 @@
+// NoonFrame Studio · pezzi in comune tra guscio, pagine e strumenti (proposta 36): stato della pagina, selettori che scivolano,
+// tendine, pulsante Genera, anello dei crediti, i tuoi lavori in un solo elenco (risultati, lavori in corso, clip).
+import { t, $, $$, nfmt, dfmt, LOCALE } from './core.js';
+import { esc, ic, RM, MQ } from './ui.js';
+import { D, planOf, isPaid } from './data.js';
+import { V, kindOf, toolOfItem, mById, hidden, TRANS } from './work.js';
+
+// ------------------------------------------------------------ rotte e strumenti
+export const WK = ['crea', 'foto', 'voce', 'musica', 'sfx'];
+export const MODES = ['crea', 'foto', 'voce', 'musica', 'sfx', 'clip', 'muovi', 'sostituisci', 'modifica'];
+export const ROUTES = ['home', ...MODES, 'libreria', 'trend', 'mcp', 'account', 'piani'];
+export const TITLE_K = {
+  home: 'nav.home', crea: 'nav.video', foto: 'tr.t2i.short', voce: 'tr.tts.short', musica: 'tr.music.short', sfx: 's.sfx', clip: 's.clip',
+  muovi: 'tr.motion.short', sostituisci: 'tr.recast.short', modifica: 'tr.v2v.short', libreria: 'nav.library', trend: 'tr.trend.t', mcp: 'nav.mcp',
+  account: 's.account', piani: 'foot.plans',
+};
+export const title = (r) => t(TITLE_K[r] || 'nav.home');
+// la riga sotto il titolo di ogni strumento
+export const LINE_K = { crea: 'tr.t2v.h', foto: 's.line.foto', voce: 's.line.voce', musica: 's.line.musica', sfx: 's.line.sfx', clip: 'cl.hero', muovi: 'tr.motion.h', sostituisci: 'tr.recast.h', modifica: 'tr.v2v.h' };
+// icona di ogni strumento nel set del prototipo
+export const TOOL_IC = { crea: 'crea', foto: 'foto', voce: 'voce', musica: 'musica', sfx: 'sfx', clip: 'clip', muovi: 'muovi', sostituisci: 'sostituisci', modifica: 'modifica' };
+
+// ------------------------------------------------------------ stato della pagina
+export const S = {
+  r: 'home',
+  hk: 'crea',            // tipo scelto nel riquadro della Home
+  lib: { filter: 'tutti', sort: 'new', view: 'grid', sel: '' },
+  trf: 'tutti',
+  win: false, pv: null,
+  mg: null,
+  focusTa: false,
+  seen: {},              // lavori già visti (niente «nuovo» dopo il primo disegno)
+};
+
+// ------------------------------------------------------------ selettori e linguette che scivolano
+const GEO = {};
+export function glide(ind, act, key, mode) {
+  if (!ind) return;
+  if (!act || !act.offsetParent) { ind.style.opacity = '0'; return; }
+  const g = { x: act.offsetLeft, y: act.offsetTop, w: act.offsetWidth, h: act.offsetHeight };
+  const put = (v) => { ind.style.transform = mode === 'x' ? `translateX(${v.x}px)` : `translate(${v.x}px, ${v.y}px)`; ind.style.width = v.w + 'px'; if (mode !== 'x') ind.style.height = v.h + 'px'; };
+  const fresh = ind.style.opacity !== '1', p = GEO[key];
+  if (fresh) { ind.style.transition = 'none'; put(p && !RM() ? p : g); void ind.offsetWidth; ind.style.transition = ''; }
+  ind.style.opacity = '1'; put(g); GEO[key] = g;
+}
+export function glideAll() {
+  $$('.seg').forEach((s) => glide($('.sth', s), $('[aria-pressed="true"]', s), 'seg-' + s.dataset.seg, 'x'));
+  $$('.tabs').forEach((tb, i) => glide($('.ul', tb), $('button.on', tb), 'tabs' + i, 'x'));
+}
+// labels: testi già pronti (si mettono così come sono, già con esc); cls 'ic' = solo icone con aria-label
+export function seg(name, opts, cur, labels, cls = '') {
+  return `<div class="seg ${cls}" role="group" data-seg="${esc(name)}"><span class="sth" aria-hidden="true"></span>${opts.map((o, i) => {
+    const lab = labels ? labels[i] : esc(o);
+    return `<button type="button" data-v="${esc(o)}" aria-pressed="${String(o) === String(cur)}" ${cls ? `aria-label="${esc(labels[i][1])}"` : ''}>${cls ? labels[i][0] : lab}</button>`;
+  }).join('')}</div>`;
+}
+export const dd = (key, label, extra = '', cls = '') => `<button type="button" class="dd ${cls}" data-dd="${esc(key)}" aria-haspopup="listbox" aria-expanded="false">${extra}${label}${ic('chev', 13, 2)}</button>`;
+
+// onda finta ma sempre uguale per lo stesso lavoro (i file audio non hanno una copertina)
+export function wave(seed) {
+  let x = (hashNum(seed) + 3) * 7919, out = '';
+  for (let i = 0; i < 30; i++) { x = (x * 9301 + 49297) % 233280; const env = Math.pow(Math.sin(((i + .5) / 30) * Math.PI), .55); out += `<i style="height:${Math.round(14 + (x / 233280) * 86 * env)}%"></i>`; }
+  return `<span class="au-w">${out}</span>`;
+}
+function hashNum(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 100003; return h; }
+
+// pulsante Genera con il costo accanto: il numero «salta» quando cambia
+const LC = {}, LCT = {};
+export function goBtn(act, label, cost, dis, aria, unit) {
+  const key = S.r + act, has = cost != null && cost !== '';
+  if (LC[key] !== undefined && LC[key] !== cost) LCT[key] = Date.now();
+  LC[key] = cost;
+  const bump = Date.now() - (LCT[key] || 0) < 150;
+  const u = unit == null ? t('s.cr') : unit;
+  return `<span class="gw">${has ? `<span class="gcost num" aria-hidden="true"><b class="${bump && !RM() ? 'bump' : ''}">${esc(cost)}</b><small>${esc(u)}</small></span>` : ''}<button type="button" class="go" data-act="${esc(act)}" ${dis ? 'disabled' : ''} aria-label="${esc(aria || label)}" title="${dis ? '' : 'Ctrl + Enter'}"><span class="gl">${esc(label)}</span>${ic('arrow', 15, 2.1)}</button></span>`;
+}
+
+// ------------------------------------------------------------ crediti: quelli del piano rimasti, quelli in tutto, l'anello intorno alla foto
+export const planPer = () => { const a = D.acct; if (!a || !isPaid()) return 0; const p = planOf(a.plan); return (p && p.monthly) || 0; };
+export const planLeft = () => Math.max(0, (D.acct && D.acct.monthly) || 0);
+export const credLeft = () => Math.max(0, (D.acct && D.acct.balance) || 0);
+export const ringPct = () => { const per = planPer(); if (!per) return D.acct && D.acct.balance > 0 ? 100 : 0; return Math.max(0, Math.min(100, 100 * planLeft() / per)); };
+export const accLabel = () => (D.acct ? t('s.acc.aria', { n: nfmt(credLeft()) }) : t('nav.account'));
+export function ringSvg() {
+  const p = ringPct();
+  return `<svg class="cr" viewBox="0 0 40 40" aria-hidden="true"><circle class="cr-t" cx="20" cy="20" r="18.75"/><circle class="cr-a ${p <= 0 ? 'z' : ''}" cx="20" cy="20" r="18.75" pathLength="100" style="stroke-dashoffset:${(100 - p).toFixed(2)}"/></svg>`;
+}
+
+// ------------------------------------------------------------ date: «adesso», «5 min fa», «ieri», poi la data
+const RTF = typeof Intl.RelativeTimeFormat === 'function' ? new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto', style: 'short' }) : null;
+export function when(iso) {
+  const ms = Date.parse(iso || '');
+  if (!ms) return '';
+  const s = Math.round((Date.now() - ms) / 1000);
+  if (RTF) {
+    if (s < 45) return RTF.format(0, 'second');
+    if (s < 3600) return RTF.format(-Math.round(s / 60), 'minute');
+    if (s < 86400) return RTF.format(-Math.round(s / 3600), 'hour');
+    if (s < 7 * 86400) return RTF.format(-Math.round(s / 86400), 'day');
+  }
+  return dfmt(iso, { day: 'numeric', month: 'short' });
+}
+export const secs = (n) => (n >= 60 ? t('cl.m', { m: Math.round(n / 60) }) : t('tr.st.secs', { n: Math.max(1, Math.round(n)) }));
+export function shortTitle(s, max = 56) {
+  s = String(s || '').trim().replace(/\s+/g, ' ');
+  if (s.length <= max) return s;
+  const c = s.slice(0, max), sp = c.lastIndexOf(' ');
+  return (sp > 24 ? c.slice(0, sp) : c).replace(/[\s,.;:–-]+$/, '') + '…';
+}
+
+// ------------------------------------------------------------ i tuoi lavori in un solo elenco
+// id: 'a:' risultato, 'j:' lavoro in corso, 'f:' non riuscito, 'c:' video del clipping
+let CLIP_SRC = () => [];
+export function setClipSource(fn) { CLIP_SRC = fn; }
+const KIND_F = { video: 'video', image: 'foto', audio: 'audio' };
+export function items() {
+  const out = [];
+  const hid = hidden();
+  const name = (x) => { const m = mById(x.model); return m ? m.name : ''; };
+  for (const j of V.open) {
+    const tool = toolOfItem(j);
+    out.push({ id: 'j:' + j.id, src: 'job', raw: j, tool, kind: kindOf(j), state: 'run', title: shortTitle(j.prompt) || title(tool), model: name(j), created: j.created, credits: j.credits });
+  }
+  for (const a of V.assets) {
+    const tool = toolOfItem(a);
+    const dur = a.duration ? secs(Number(a.duration)) : a.width && a.height ? a.width + '×' + a.height : '';
+    out.push({ id: 'a:' + a.id, src: 'asset', raw: a, tool, kind: kindOf(a), state: 'ok', title: shortTitle(a.prompt) || title(tool), model: name(a), created: a.created, credits: a.credits, dur, url: a.url });
+  }
+  for (const j of V.failed) {
+    if (hid.includes(j.id) || j.status === 'done') continue;
+    const tool = toolOfItem(j);
+    out.push({ id: 'f:' + j.id, src: 'failed', raw: j, tool, kind: kindOf(j), state: 'bad', title: shortTitle(j.prompt) || title(tool), model: name(j), created: j.finished || j.created, credits: j.credits });
+  }
+  for (const c of CLIP_SRC()) out.push(c);
+  return out.sort((x, y) => (Date.parse(y.created || '') || 0) - (Date.parse(x.created || '') || 0));
+}
+// filtri della Libreria
+export const FILTERS = ['tutti', 'video', 'foto', 'audio', 'trasforma', 'clip'];
+export const FILTER_K = { tutti: 's.f.all', video: 'nav.video', foto: 'tr.t2i.short', audio: 'nav.audio', trasforma: 'tr.title', clip: 'nav.clip' };
+export function inFilter(w, f) {
+  if (f === 'tutti') return true;
+  if (f === 'clip') return w.kind === 'clip';
+  if (f === 'trasforma') return TRANS.includes(w.tool);
+  if (f === 'video') return w.kind === 'video' && !TRANS.includes(w.tool);
+  return KIND_F[w.kind] === f;
+}
+// anteprima di un lavoro: video (primo fotogramma), foto, onda per l'audio, copertina del clipping
+export function thumb(w, s = 16, big) {
+  if (w.kind === 'audio') return `<span class="au" aria-hidden="true">${wave(w.id)}<span class="au-k">${ic(TOOL_IC[w.tool] || 'voce', s)}</span></span>`;
+  if (w.poster) return `<img src="${esc(w.poster)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
+  if (w.state !== 'ok' || !w.url) return `<span class="th0" aria-hidden="true">${ic(TOOL_IC[w.tool] || 'crea', big ? 22 : 18, 1.6)}</span>`;
+  if (w.kind === 'image') return `<img src="${esc(w.url)}" alt="" loading="lazy">`;
+  return `<video src="${esc(w.url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>`;
+}
+export function stateTxt(w) {
+  if (w.state === 'run') return t('cl.st.run');
+  if (w.state === 'bad') return w.raw && w.raw.status === 'cancelled' ? t('cl.st.cancel') : t('cl.st.failed');
+  return '';
+}
+export function workCard(w) {
+  const run = w.state === 'run', bad = w.state === 'bad';
+  const sub = run || bad ? `<span class="dot ${run ? 'run' : 'bad'}"></span>${esc(stateTxt(w))} · ${esc(title(w.tool))}` : `${esc(title(w.tool))} · ${esc(when(w.created))}`;
+  const fresh = !S.seen[w.id] && Date.now() - (Date.parse(w.created || '') || 0) < 120000;
+  return `<button type="button" class="wc ${S.r === 'libreria' && S.lib.sel === w.id ? 'cur' : ''} ${fresh ? 'new' : ''} ${bad ? 'bad' : ''}" data-sel="${esc(w.id)}"><span class="wc-m">${thumb(w)}${run ? '<span class="wc-run"></span>' : ''}${w.dur ? `<span class="wc-d num">${esc(w.dur)}</span>` : ''}</span>
+    <b>${esc(w.title)}</b><small>${sub}</small></button>`;
+}
+export const markSeen = (list) => { for (const w of list) S.seen[w.id] = 1; };
+export const isPhone = () => MQ.matches;
