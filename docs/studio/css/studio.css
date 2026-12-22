@@ -2179,3 +2179,7 @@ body.tool .mact:empty { display: none; }
 /* barre in basso del telefono: il contenuto sotto non deve leggersi attraverso */
 @media (max-width: 760px) { .tb, body.tool .mact { background: rgba(10, 13, 20, .96); } }
 .lkc + .dd, .dd + .lkc { min-width: 0; }
+/* titoli delle schede Novità: i testi veri scritti dal pannello possono essere più lunghi di una riga, quindi vanno a capo invece di uscire dal riquadro */
+.nc .d, .mxc .d { white-space: normal; text-wrap: balance; overflow-wrap: break-word; padding-bottom: .04em; }
+.nc-com .d.w { font-size: min(48px, 7.4cqw); }
+@media (max-width: 760px) { .nc-com .d.w { font-size: min(40px, 10.5cqw); } }
