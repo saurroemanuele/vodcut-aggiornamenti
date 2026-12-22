@@ -57,23 +57,26 @@
 <div class="modal" id="auth" hidden>
   <div class="m-bg" data-close></div>
   <div class="auth" role="dialog" aria-modal="true" aria-labelledby="auth-t">
-    <div class="auth-media">
+    <button class="auth-x" type="button" data-close aria-label="{{t:a11y.close}}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="auth-media" aria-hidden="true">
       <video muted playsinline loop preload="none" poster="/studio/media/hw-drago.jpg" data-src="/studio/media/hw-drago.mp4"></video>
       <span class="am-shade"></span>
-      <span class="am-txt"><span class="am-t">{{t:auth.media1}}<br>{{t:auth.media2}}</span><span class="am-s">{{t:auth.made}}</span></span>
+      <span class="am-txt"><span class="am-t">{{t:auth.media1}} <i>{{t:auth.media2}}</i></span><span class="am-s">{{t:auth.made}}</span></span>
     </div>
     <div class="auth-b">
-      <button class="auth-x" type="button" data-close aria-label="{{t:a11y.close}}">✕</button>
-      {{b:logo40}}
-      <div class="auth-h"><h2 class="auth-t" id="auth-t" data-o="auth-t">{{t:auth.sign.t}}</h2><p class="auth-s" data-o="auth-s">{{t:auth.sign.s}}</p></div>
-      <div class="perks" id="perks">
-        <div class="perk" data-perk="credits" hidden><span class="pk-i"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pk-t"></span></div>
-        <div class="perk" data-perk="offer" hidden><span class="pk-i"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pk-t"></span></div>
-        <div class="perk" data-perk="clips"><span class="pk-i"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pk-t">{{t:auth.perk.clips}}</span></div>
+      <div class="auth-br"><nf-logo class="nf-logo" size="24" effect="clip"></nf-logo><b>NoonFrame</b><i class="hb-sep" aria-hidden="true"></i><span>Studio</span></div>
+      <div class="auth-main">
+        <div class="auth-h"><h2 class="auth-t" id="auth-t" data-o="auth-t">{{t:auth.sign.t}}</h2><p class="auth-s" data-o="auth-s">{{t:auth.sign.s}}</p></div>
+        <ul class="perks" id="perks">
+          <li class="perk" data-perk="credits" hidden><span class="pk-i"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pk-t"></span></li>
+          <li class="perk" data-perk="offer" hidden><span class="pk-i"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="pk-t"></span></li>
+        </ul>
+        <div class="inapp" id="inapp" hidden><p>{{t:auth.inapp}}</p><button class="btn" type="button" data-act="copylink">{{btn:auth.copy}}</button></div>
+        <div class="auth-go">
+          <button class="b-google" id="google" type="button"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span data-o="google">{{btn:auth.google}}</span></button>
+          <p class="auth-legal">{{b:legal}}</p>
+        </div>
       </div>
-      <div class="inapp" id="inapp" hidden><p>{{t:auth.inapp}}</p><button class="b-dk30" type="button" data-act="copylink">{{btn:auth.copy}}</button></div>
-      <button class="b-google" id="google" type="button"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span data-o="google">{{btn:auth.google}}</span></button>
-      <p class="auth-legal">{{b:legal}}</p>
     </div>
   </div>
 </div>
