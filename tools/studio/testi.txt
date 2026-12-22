@@ -1277,6 +1277,7 @@ s.cast.scene.t = Ambientazione ||| Setting ||| Décor ||| Schauplatz ||| Cenári
 s.cast.photo = Carica la foto del personaggio ||| Upload the character’s photo ||| Importe la photo du personnage ||| Foto der Figur hochladen ||| Envie a foto do personagem ||| Sube la foto del personaje
 s.cast.photo.s = Viso ||| Face ||| Visage ||| Gesicht ||| Rosto ||| Cara
 s.cast.angle = Aggiungi un’altra angolazione ||| Add another angle ||| Ajouter un autre angle ||| Weitere Ansicht hinzufügen ||| Adicionar outro ângulo ||| Añadir otro ángulo
+s.cast.angle.s = Altra angolazione ||| Another angle ||| Autre angle ||| Weitere Ansicht ||| Outro ângulo ||| Otro ángulo
 s.cast.name = Nome del personaggio ||| Character name ||| Nom du personnage ||| Name der Figur ||| Nome do personagem ||| Nombre del personaje
 s.cast.name.ph = Nome, es. Luca ||| Name, e.g. Mia ||| Nom, ex. Léa ||| Name, z. B. Mia ||| Nome, ex. Ana ||| Nombre, ej. Lucía
 s.cast.del = Togli il personaggio ||| Remove the character ||| Retirer le personnage ||| Figur entfernen ||| Remover o personagem ||| Quitar el personaje

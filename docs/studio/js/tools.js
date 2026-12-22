@@ -246,13 +246,12 @@ function charErr(tool, x) {
 }
 function charHtml(tool, x, i, use, warn) {
   const main = x.imgs[0], up = `c:${x.id}`;
-  const lead = main ? ctile(main, warn) : `<button type="button" class="ct add lead" data-up="${up}" aria-label="${esc(t('s.cast.photo'))}">${ic('upload', 18)}<small>${esc(t('s.cast.photo.s'))}</small></button>`;
+  const lead = main ? ctile(main, warn) : `<button type="button" class="ct add lead" data-up="${up}" aria-label="${esc(t('s.cast.photo'))}" title="${esc(t('s.cast.photo'))}">${ic('upload', 16)}<small>${esc(t('s.cast.photo.s'))}</small></button>`;
   const more = x.imgs.slice(1).map((s) => ctile(s, warn)).join('')
-    + (main && x.imgs.length < W.CAST.per_char ? `<button type="button" class="ct add" data-up="${up}" aria-label="${esc(t('s.cast.angle'))}" title="${esc(t('s.cast.angle'))}">${ic('plus', 15)}</button>` : '');
+    + (main && x.imgs.length < W.CAST.per_char ? `<button type="button" class="chr-ad" data-up="${up}" title="${esc(t('s.cast.angle'))}">${ic('plus', 12, 2.2)}${esc(t('s.cast.angle.s'))}</button>` : '');
   return `<div class="chr${use[i] ? ' in' : ''}" data-up="${up}" data-cid="${x.id}"><div class="chr-l">${lead}</div>
-    <div class="chr-r"><div class="chr-t"><label class="chr-n"><span aria-hidden="true">@</span><input type="text" data-cname="${x.id}" value="${esc(x.name)}" maxlength="24" placeholder="${esc(t('s.cast.name.ph'))}" aria-label="${esc(t('s.cast.name'))}" autocomplete="off" spellcheck="false"></label><button type="button" class="chr-x" data-cdel="${x.id}" aria-label="${esc(t('s.cast.del'))}" title="${esc(t('s.cast.del'))}">${ic('x', 13, 2.2)}</button></div>
-    <div class="chr-b"><div class="chr-a">${more}</div><button type="button" class="chr-m" data-cmain="${x.id}" aria-pressed="${!!x.main}">${ic('star', 14)}${esc(t('s.cast.main'))}</button></div></div>
-    <p class="chr-e" role="alert">${esc(charErr(tool, x))}</p></div>`;
+    <div class="chr-r"><div class="chr-t"><label class="chr-n"><span aria-hidden="true">@</span><input type="text" data-cname="${x.id}" value="${esc(x.name)}" maxlength="24" placeholder="${esc(t('s.cast.name.ph'))}" aria-label="${esc(t('s.cast.name'))}" autocomplete="off" spellcheck="false"></label><button type="button" class="chr-m" data-cmain="${x.id}" aria-pressed="${!!x.main}">${ic('star', 13)}${esc(t('s.cast.main'))}</button><button type="button" class="chr-x" data-cdel="${x.id}" aria-label="${esc(t('s.cast.del'))}" title="${esc(t('s.cast.del'))}">${ic('x', 12, 2.2)}</button></div>
+    ${more ? `<div class="chr-a">${more}</div>` : ''}<p class="chr-e" role="alert">${esc(charErr(tool, x))}</p></div></div>`;
 }
 function notesHtml(tool) {
   if (!W.refMode(tool)) return '';
@@ -278,8 +277,7 @@ function castHtml(tool) {
   const sc = c.scene.map((s) => ctile(s, warn)).join('') + (c.scene.length < W.CAST.scene ? `<button type="button" class="ct add" data-up="scene" aria-label="${esc(t('s.cast.scene'))}" title="${esc(t('s.cast.scene'))}">${ic('plus', 16)}</button>` : '');
   const scBad = c.scene.find((s) => s.status === 'bad');
   return `<div class="ps cst"><div class="pl">${esc(t('s.cast.chars'))}<span class="num">${c.chars.length}/${W.CAST.chars}</span></div>
-    ${c.chars.length ? `<div class="chrs">${c.chars.map((x, i) => charHtml(tool, x, i, use, warn)).join('')}</div>` : ''}
-    ${c.chars.length < W.CAST.chars ? `<button type="button" class="cst-more" data-up="cnew">${ic('plus', 15)}${esc(t(c.chars.length ? 's.cast.add.more' : 's.cast.add'))}</button>` : ''}
+    <div class="chrs">${c.chars.map((x, i) => charHtml(tool, x, i, use, warn)).join('')}${c.chars.length < W.CAST.chars ? `<button type="button" class="cst-more" data-up="cnew"><span class="cst-mi">${ic('plus', 15)}</span>${esc(t(c.chars.length ? 's.cast.add.more' : 's.cast.add'))}</button>` : ''}</div>
     <p class="cst-h">${esc(t('s.cast.how'))}</p></div>
     <div class="ps cst"><div class="pl">${esc(t('s.cast.scene.t'))}<span class="num">${c.scene.length}/${W.CAST.scene}</span></div>
     <div class="cst-sc" data-up="scene">${sc}</div>${scBad ? `<p class="chr-e" role="alert">${esc(scBad.err || t('js.err'))}</p>` : ''}
