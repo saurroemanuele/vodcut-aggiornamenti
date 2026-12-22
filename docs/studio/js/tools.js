@@ -119,7 +119,7 @@ function lookDD(k) {
   const f = W.form('crea');
   return { t: t('tr.look.' + k), list: () => [{ v: '', l: t('s.none') }, ...Object.keys(W.LOOK[k]).map((o) => ({ v: o, l: t(`tr.look.${k}.${o}`) })), { v: '__c', l: t('s.look.own'), ico: 'pen', cls: 'own' }],
     cur: () => (f.lookC[k] ? '__c' : f.look[k] || ''),
-    set: (v) => { if (v === '__c') W.setLook(k, f.lookC[k] ? f.look[k] : '', true); else W.setLook(k, v, false); const box = $('.looks'); if (box) box.innerHTML = lookHtml(); if (v === '__c') return `[data-lkc="${k}"]`; return undefined; } };
+    set: (v) => { if (v === '__c') W.setLook(k, f.lookC[k] ? f.look[k] : '', true); else W.setLook(k, v, false); const box = $('.looks'); if (box) box.innerHTML = lookHtml(); paintCount('crea'); if (v === '__c') return `[data-lkc="${k}"]`; return undefined; } };
 }
 function ddSpec(key) {
   if (key.startsWith('m:')) { const tool = key.slice(2); return isTool(tool) ? modelDD(tool) : null; }
@@ -186,7 +186,7 @@ const ph = (tool) => {
 export function composer() {
   const k = S.hk, f = W.form(k);
   return `<div class="cmp"><div class="kt" role="group" aria-label="${esc(t('home.modes'))}">${WK.map((x) => `<button type="button" data-hk="${x}" aria-pressed="${x === k}">${ic(TOOL_IC[x], 16)}${esc(title(x))}</button>`).join('')}</div>
-    <textarea id="pr" rows="4" aria-label="${esc(t('tr.prompt.' + W.TOOLS[k].k))}" placeholder="${esc(ph(k))}" maxlength="${W.promptMax(k)}">${esc(f.prompt)}</textarea>
+    <textarea id="pr" rows="4" aria-label="${esc(t('tr.prompt.' + W.TOOLS[k].k))}" placeholder="${esc(ph(k))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>
     <div class="cmp-f" id="cf" data-ctx="cf">${footInner(k, true)}</div></div>`;
 }
 function paintComposer() {
@@ -194,15 +194,36 @@ function paintComposer() {
   if (!c) return;
   const had = document.activeElement && document.activeElement.id === 'pr';
   c.outerHTML = composer();
+  grow($('#pr'));
   glideAll();
   if (had) { const ta = $('#pr'); ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }
 }
 
 // ------------------------------------------------------------ colonna di sinistra
+// Il testo non si taglia mai da solo (incollando un testo lungo prima si perdeva la fine): oltre il limite del modello il contatore
+// diventa rosso e Genera dice quanti caratteri accetta. Il contatore compare quando il testo si avvicina al limite (la voce sempre),
+// con i crediti in piu' del testo lungo (oltre 2.000 caratteri, come il server)
+const PASTE_MAX = 20000;
+function countHtml(tool) {
+  const n = W.form(tool).prompt.length, max = W.promptMax(tool), x = W.longCr(tool);
+  if (W.TOOLS[tool].mode !== 'tts' && n < Math.min(1500, max * 0.7) && n <= max) return '';
+  const extra = x ? `<span class="pr-x" title="${esc(t('s.pr.long.why', { free: nfmt(W.LONG_FREE), step: nfmt(W.LONG_STEP) }))}">${esc(t(x > 1 ? 's.pr.long' : 's.pr.long1', { n: x }))}</span>` : '';
+  return `<span class="num${n > max ? ' over' : ''}" id="wcc">${extra}${nfmt(n)} / ${nfmt(max)}</span>`;
+}
+const prbHtml = (tool) => chipsHtml(tool) + countHtml(tool);
+// la casella cresce con il testo fino a meta' schermo circa, poi scorre
+function grow(ta) {
+  if (!ta) return;
+  const max = Math.max(220, Math.round(innerHeight * (ta.id === 'pr' ? 0.45 : 0.6)));
+  ta.style.height = 'auto';
+  const h = ta.scrollHeight + 2;
+  ta.style.height = Math.min(h, max) + 'px';
+  ta.style.overflowY = h > max ? 'auto' : 'hidden';
+}
 function promptBox(tool) {
-  const f = W.form(tool), max = W.promptMax(tool), tts = W.TOOLS[tool].mode === 'tts';
-  return `<div class="ps"><div class="win-pr"><textarea id="wpr" rows="6" aria-label="${esc(t('tr.prompt.' + W.TOOLS[tool].k))}" placeholder="${esc(ph(tool))}" maxlength="${max}">${esc(f.prompt)}</textarea>
-    <div class="pr-b" id="tpup">${tts ? `<span class="num ${f.prompt.length > max ? 'over' : ''}" id="wcc">${nfmt(f.prompt.length)} / ${nfmt(max)}</span>` : chipsHtml(tool)}</div></div></div>`;
+  const f = W.form(tool);
+  return `<div class="ps"><div class="win-pr"><textarea id="wpr" rows="6" aria-label="${esc(t('tr.prompt.' + W.TOOLS[tool].k))}" placeholder="${esc(ph(tool))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>
+    <div class="pr-b" id="tpup">${prbHtml(tool)}</div></div></div>`;
 }
 function textLeft(tool) {
   if (tool !== 'crea') return `<div id="tpm">${modelBlock(tool)}</div>${promptBox(tool)}<div id="winset">${winSet(tool)}</div>`;
@@ -284,7 +305,7 @@ function chipsHtml(tool) {
     return `<button type="button" class="cc${on ? ' on' : o.x.main ? ' mn' : ''}${hit ? ' hit' : ''}" data-cins="${o.x.id}" title="${esc(t(on ? 's.cast.chip.on' : o.x.main ? 's.cast.chip.main' : 's.cast.chip.add'))}">${on ? ic('check', 11, 2.6) : o.x.main ? ic('star', 11, 2) : '<span aria-hidden="true">@</span>'}${esc(o.n)}</button>`;
   }).join('')}</div>`;
 }
-function paintChips(tool) { const b = $('#tpup'); if (b && tool === 'crea' && S.r === tool) b.innerHTML = chipsHtml(tool); }
+function paintChips(tool) { const b = $('#tpup'); if (b && tool === 'crea' && S.r === tool) b.innerHTML = prbHtml(tool); }
 function paintNotes(tool) { const b = $('#castnote'); if (b && tool === 'crea' && S.r === tool) b.innerHTML = notesHtml(tool); }
 // nome scritto o principale cambiato: solo errori, stato «nel video», targhette e note (il campo resta dov'è)
 function paintCards(tool) {
@@ -397,7 +418,7 @@ function trLeft(tool) {
   return `<div class="ps"><div class="tp-sl" id="tps">${slotsHtml(tool)}</div>${norefs}</div>
     <div id="tpm">${modelsHtml(tool)}</div>
     <div id="winset">${winSet(tool)}</div>
-    <div class="ps"><div class="pl">${esc(t(need ? 'tr.prompt.req' : 'tr.prompt.opt'))}</div><div class="win-pr"><textarea id="tp" rows="3" maxlength="${W.promptMax(tool)}" aria-label="${esc(t(need ? 'tr.prompt.req' : 'tr.prompt.opt'))}" placeholder="${esc(t('tr.ph.' + k))}">${esc(f.prompt)}</textarea></div></div>
+    <div class="ps"><div class="pl">${esc(t(need ? 'tr.prompt.req' : 'tr.prompt.opt'))}</div><div class="win-pr"><textarea id="tp" rows="3" maxlength="${PASTE_MAX}" aria-label="${esc(t(need ? 'tr.prompt.req' : 'tr.prompt.opt'))}" placeholder="${esc(t('tr.ph.' + k))}">${esc(f.prompt)}</textarea><div class="pr-b" id="tpup">${prbHtml(tool)}</div></div></div>
     <div class="ps" id="tprights">${rightsHtml(tool)}</div>`;
 }
 function leftHtml(tool) { return TEXT.includes(tool) ? textLeft(tool) : trLeft(tool); }
@@ -409,6 +430,7 @@ function paintLeft(tool) {
   if (!box) return;
   const a = document.activeElement, id = a && a.id, cn = a && a.dataset ? a.dataset.cname : '', sel = a && a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null, top = box.scrollTop;
   box.innerHTML = leftHtml(tool);
+  grow($('#wpr') || $('#tp'));
   box.scrollTop = top;
   const back = id && (id === 'wpr' || id === 'tp') ? $('#' + id) : cn ? $(`[data-cname="${cn}"]`) : null;
   if (back) { back.focus({ preventScroll: true }); if (sel) back.setSelectionRange(sel[0], sel[1]); }
@@ -482,6 +504,7 @@ export function afterPaint(r) {
   else if (r === 'home') W.load(S.hk);
   const mact = $('#mact');
   if (mact && r !== 'clip') mact.innerHTML = isTool(r) ? goBits(r).btn : '';   // il clipping mette da sé il suo pulsante
+  grow($('#pr')); grow($('#wpr')); grow($('#tp'));
 }
 let lastBal = null;
 export function onData(r) {
@@ -512,9 +535,16 @@ function onWork(e) {
   }
   if (e.part === 'form') paintLeft(tool);
 }
+// solo il contatore (le targhette dei personaggi le ridisegna paintChips): cambia scrivendo e con le scelte di Aspetto
+function paintCount(tool) {
+  const b = $('#tpup');
+  if (!b || S.r !== tool) return;
+  const c = b.querySelector('#wcc'), h = countHtml(tool);
+  if (c) { if (h) c.outerHTML = h; else c.remove(); } else if (h) b.insertAdjacentHTML('beforeend', h);
+}
 function promptChanged(tool) {
-  const max = W.promptMax(tool), n = W.form(tool).prompt.length, c = $('#wcc');
-  if (c) { c.textContent = `${nfmt(n)} / ${nfmt(max)}`; c.classList.toggle('over', n > max); }
+  paintCount(tool);
+  grow(S.r === 'home' ? $('#pr') : $('#wpr') || $('#tp'));
   if (tool === 'crea' && W.refMode(tool)) paintCards(tool);
   paintFoot(tool);
 }
@@ -567,7 +597,7 @@ export function click(x, d, e) {
   if (d.mo) { W.setModel(tool, d.mo); paintLeft(tool); API.refocus(`[data-mo="${d.mo}"]`); return true; }
   if (d.tgl) { const v = !(x.getAttribute('aria-checked') === 'true'); W.setParam(tool, d.tgl, v); x.setAttribute('aria-checked', String(v)); return true; }
   if (d.widea != null) { useIdea(+d.widea); return true; }
-  if (d.lkx && W.LOOK[d.lkx]) { W.setLook(d.lkx, '', false); const box = $('.looks'); if (box) box.innerHTML = lookHtml(); API.refocus(`[data-dd="look:${d.lkx}"]`); return true; }
+  if (d.lkx && W.LOOK[d.lkx]) { W.setLook(d.lkx, '', false); const box = $('.looks'); if (box) box.innerHTML = lookHtml(); paintCount('crea'); API.refocus(`[data-dd="look:${d.lkx}"]`); return true; }
   return false;
 }
 export function seg(name, v) {
@@ -582,7 +612,8 @@ export function input(x) {
     if (!isTool(tool)) return true;
     W.form(tool).prompt = x.value;
     W.saveSoon();
-    if (W.TOOLS[tool].mode === 'tts' || W.refMode(tool)) W.requote(tool);
+    // il preventivo si chiede di nuovo solo se cambia qualcosa che conta (migliaia di caratteri, nomi): vedi qKey
+    W.requote(tool);
     promptChanged(tool);
     return true;
   }
@@ -593,7 +624,7 @@ export function input(x) {
     paintCards(tool);
     return true;
   }
-  if (x.dataset && x.dataset.lkc) { W.setLook(x.dataset.lkc, x.value, true); return true; }
+  if (x.dataset && x.dataset.lkc) { W.setLook(x.dataset.lkc, x.value, true); paintCount('crea'); return true; }
   return false;
 }
 export function change(x) {

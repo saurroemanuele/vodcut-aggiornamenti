@@ -1529,6 +1529,9 @@ button.cadd:hover { color: var(--ink); background: rgba(255, 255, 255, .085); }
 .cadd-x { position: absolute; right: -6px; top: -6px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #1B2130; box-shadow: 0 0 0 1px rgba(255, 255, 255, .18); }
 .cadd-x:hover { background: #283043; }
 .pr-b .num.over { color: #FF9C9C; }
+.pr-b .num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pr-b .pr-x { color: var(--mut); }
+.pr-b .pr-x::after { content: '·'; margin: 0 8px; color: var(--mut2); }
 .mo:has(.wm) { grid-template-columns: 18px auto minmax(0, 1fr) auto; }
 #tpk { padding-bottom: 4px; }
 

@@ -243,10 +243,20 @@ export function setLook(k, v, own) {
   if (own) { f.lookC[k] = true; f.look[k] = typeof v === 'string' ? v : ''; }
   else { delete f.lookC[k]; if (v && LOOK[k] && LOOK[k][v]) f.look[k] = v; else delete f.look[k]; }
   saveSoon();
+  requote('crea');   // le scelte di Aspetto allungano il testo: possono cambiare il prezzo del testo lungo
 }
 
 // ------------------------------------------------------------ preventivo
 const byChars = (tool) => TOOLS[tool].mode === 'tts';
+// testi lunghi, come il server (gen: LONG_FREE e LONG_STEP): oltre 2.000 caratteri 1 credito ogni 1.000 iniziati, la voce no.
+// Si conta il testo che parte davvero (con Aspetto), pulito come lo pulisce il server, fino al limite del modello
+export const LONG_FREE = 2000, LONG_STEP = 1000;
+const BAD_CH = /[\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g;
+const tidyLen = (v) => String(v || '').replace(BAD_CH, ' ').replace(/ {2,}/g, ' ').trim().length;
+export function longCr(tool) {
+  if (!TOOLS[tool] || byChars(tool)) return 0;
+  return Math.max(0, Math.ceil((Math.min(promptMax(tool), tidyLen(fullPrompt(tool))) - LONG_FREE) / LONG_STEP));
+}
 function usedSlots(tool) {
   const f = form(tool), sp = inSpec(tool), out = [];
   if (refMode(tool)) return castSlots(f.cast).filter((s) => s.status !== 'bad');
@@ -290,7 +300,7 @@ export function missing(tool) {
 }
 const kChars = (tool) => (byChars(tool) ? Math.max(1, Math.ceil(form(tool).prompt.trim().length / 1000)) : 0);
 // con i personaggi conta anche chi è nominato nel testo (cambia quante foto vanno al modello), non ogni lettera scritta
-const qKey = (tool) => JSON.stringify([model(tool) && model(tool).id, modeOf(tool), params(tool), inputsBody(tool), kChars(tool), refMode(tool) ? [...named(tool)].sort() : 0]);
+const qKey = (tool) => JSON.stringify([model(tool) && model(tool).id, modeOf(tool), params(tool), inputsBody(tool), kChars(tool), longCr(tool), refMode(tool) ? [...named(tool)].sort() : 0]);
 const goKey = (tool) => qKey(tool) + '|' + form(tool).prompt.trim();
 export function requote(tool) {
   const s = qOf(tool);
@@ -303,7 +313,7 @@ export function requote(tool) {
   s.t = setTimeout(async () => {
     const my = ++s.seq, m = model(tool);
     try {
-      const r = await G.quote({ model: m.id, mode: modeOf(tool), params: params(tool), inputs: inputsBody(tool), ...(byChars(tool) || refMode(tool) ? { prompt: fullPrompt(tool) } : {}) });
+      const r = await G.quote({ model: m.id, mode: modeOf(tool), params: params(tool), inputs: inputsBody(tool), ...(byChars(tool) || refMode(tool) || longCr(tool) ? { prompt: fullPrompt(tool) } : {}) });
       if (my !== s.seq) return;
       s.q = r; s.key = key; s.err = null;
       if ('paused' in r) setPause(r.paused);
@@ -338,6 +348,8 @@ export function needFaces(tool) {
 }
 
 // ------------------------------------------------------------ pulsante Genera: cosa dice, quanto costa, cosa fa
+// testo oltre il limite: niente si taglia da solo, si dice quanto ne accetta il modello scelto
+function overMsg(tool) { return t('s.pr.over', { n: nfmt(promptMax(tool)) }); }
 // { need: frase al posto del riepilogo, cost, act, off, wait, err, more }
 export function goState(tool) {
   const g = gate(tool);
@@ -366,7 +378,7 @@ export function goState(tool) {
   const f = form(tool);
   if (isText(tool)) {
     if (f.prompt.trim().length < 3) return { cost: q.credits, need: t('tr.go.prompt.' + TOOLS[tool].k), off: true };
-    if (f.prompt.length > promptMax(tool)) return { cost: q.credits, need: t('tr.e.prompt_long'), off: true };
+    if (f.prompt.length > promptMax(tool)) return { cost: q.credits, need: overMsg(tool), off: true };
     if (refMode(tool)) {
       // come il server: con dei personaggi almeno uno deve essere principale o nominato nel testo
       if (f.cast.chars.length && !castUse(tool).some(Boolean)) return { cost: q.credits, need: t('s.cast.need.who'), off: true };
@@ -375,6 +387,7 @@ export function goState(tool) {
     return { cost: q.credits, act: () => start(tool), err: goErr };
   }
   if (promptMin(tool) > 0 && f.prompt.trim().length < Math.max(3, promptMin(tool))) return { cost: q.credits, need: t('tr.go.prompt'), off: true };
+  if (f.prompt.length > promptMax(tool)) return { cost: q.credits, need: overMsg(tool), off: true };
   if (!f.rights) return { cost: q.credits, need: t('s.go.rights'), off: true };
   return { cost: q.credits, act: () => start(tool), err: goErr };
 }
