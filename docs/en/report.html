@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jhoidpugjjvvkjccyrxg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Report content · NoonFrame</title>
+<meta name="description" content="Did you see content made with NoonFrame Studio that uses your image or voice without permission? Report it: we look at it within 24 hours.">
+<link rel="icon" href="/favicon.png">
+<link rel="alternate" hreflang="it" href="https://noonframe.com/segnala.html">
+<link rel="alternate" hreflang="en" href="https://noonframe.com/en/report.html">
+<style>
+@font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900; src: url(/fonts/inter-latin-wght-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900; src: url(/fonts/inter-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+:root { --ink:#050A1C; --card:#0A1430; --field:#0E1B3D; --blue:#1E6BFF; --blue-hi:#4C8DFF; --fg:#F2F6FF; --fg2:#A6B4D4; --fg3:#7F8DAE; --line:rgba(160,190,255,.16); --line2:rgba(160,190,255,.3); --ok:#22C55E; --err:#F87171; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; justify-items: center; align-content: start; padding: 40px 16px 56px; background: var(--ink); color: var(--fg); font: 16px/1.55 "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
+  background-image: radial-gradient(70% 45% at 50% -8%, rgba(30,107,255,.3), transparent 70%); }
+main { width: min(560px, 100%); padding: 28px 24px; border-radius: 22px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line), 0 40px 80px -30px #000; display: grid; gap: 18px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.top img { width: 36px; height: 36px; }
+.top a { color: var(--fg2); font-size: 14px; text-decoration: none; }
+.top a:hover { color: var(--fg); }
+h1 { margin: 0; font-size: 26px; line-height: 1.2; letter-spacing: -.02em; outline: none; }
+p { margin: 0; color: var(--fg2); }
+form { display: grid; gap: 16px; }
+form[hidden] { display: none; }
+label, legend { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--fg); }
+small, .hint { font-weight: 400; font-size: 13px; color: var(--fg3); line-height: 1.45; }
+input[type=text], input[type=email], textarea { width: 100%; padding: 12px 14px; border: 0; border-radius: 12px; background: var(--field); color: var(--fg); font: 15.5px/1.4 inherit; font-family: inherit; box-shadow: inset 0 0 0 1px var(--line); }
+textarea { min-height: 120px; resize: vertical; }
+input::placeholder, textarea::placeholder { color: var(--fg3); }
+input:focus, textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--blue-hi); }
+[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--err) !important; }
+fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
+legend { padding: 0; margin-bottom: 2px; }
+.code { color: var(--fg); font-weight: 600; white-space: nowrap; }
+.opt { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--field); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; cursor: pointer; }
+.opt:has(input:checked) { box-shadow: inset 0 0 0 2px var(--blue-hi); }
+.opt input { margin: 3px 0 0; accent-color: var(--blue); flex: none; }
+.opt span { display: grid; gap: 2px; }
+.agree { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; color: var(--fg2); cursor: pointer; }
+.agree input { margin: 4px 0 0; accent-color: var(--blue); flex: none; width: 18px; height: 18px; }
+.agree[aria-invalid="true"], .agree input[aria-invalid="true"] { box-shadow: none !important; outline: 2px solid var(--err); outline-offset: 2px; border-radius: 4px; }
+.note { padding: 12px 14px; border-radius: 12px; background: rgba(248,113,113,.08); box-shadow: inset 0 0 0 1px rgba(248,113,113,.25); color: var(--fg2); font-size: 14px; }
+button { height: 50px; border: 0; border-radius: 13px; background: var(--blue); color: #fff; font: 600 16px/1 inherit; font-family: inherit; cursor: pointer; }
+button:hover:not(:disabled) { background: var(--blue-hi); }
+button:disabled { opacity: .6; cursor: default; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--blue-hi); outline-offset: 3px; }
+a { color: var(--blue-hi); }
+.msg { min-height: 1.2em; font-size: 14.5px; }
+.msg:empty { display: none; }
+.msg.err { color: var(--err); }
+.small { font-size: 13px; color: var(--fg3); }
+</style>
+<script src="/segnala.js"></script>
+</head>
+<body>
+<main>
+  <div class="top"><a href="/"><img src="/logo.png" alt="NoonFrame"></a><a href="/segnala.html" hreflang="it" lang="it">Italiano</a></div>
+  <h1 id="h" tabindex="-1">Report content</h1>
+  <p id="lead">Did you see a video, photo or audio made with NoonFrame Studio that uses your image or voice without permission, or that shouldn’t exist? Tell us: we look at it within 24 hours.</p>
+  <form id="form" novalidate>
+    <label class="opt" for="minors"><input id="minors" type="checkbox"><span>It involves a minor in a sexual context<small>We look at it right away. You can send it without your name and email.</small></span></label>
+    <label for="name">Full name <small class="if-minor" hidden>Optional</small>
+      <input id="name" type="text" autocomplete="name" maxlength="120" required>
+    </label>
+    <label for="email">Email <small class="if-minor" hidden>Optional. Without an email we can’t reply to you.</small>
+      <input id="email" type="email" autocomplete="email" maxlength="254" required>
+      <small class="no-minor">We write here to confirm and to reply.</small>
+    </label>
+    <fieldset>
+      <legend>Who are you</legend>
+      <label class="opt"><input id="rel-0" type="radio" name="rel" value="sono_io"><span>I am the person in the content</span></label>
+      <label class="opt"><input type="radio" name="rel" value="rappresento"><span>I represent the person<small>For example a parent, guardian, agency or lawyer</small></span></label>
+      <label class="opt"><input type="radio" name="rel" value="altro"><span>Other</span></label>
+    </fieldset>
+    <label for="where">Where you saw it
+      <input id="where" type="text" maxlength="500" placeholder="A link, or for example “TikTok, profile @name”">
+    </label>
+    <label for="code">NF code <small>Optional. If the file has Content Credentials, they hold a code starting with NF-: it helps us find it right away.</small>
+      <input id="code" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="NF-…">
+    </label>
+    <label for="what">What you are asking
+      <textarea id="what" maxlength="2000" placeholder="What the content shows and why it should be removed"></textarea>
+      <small>Don’t attach files or add details we don’t need: if something is missing, we will write to you.</small>
+    </label>
+    <p class="note">If the content shows a minor in a sexual context, also report it to the police in your country right away.</p>
+    <label class="agree" for="agree"><input id="agree" type="checkbox"><span>I confirm in good faith that what I wrote is accurate and complete.</span></label>
+    <button id="send" type="submit">Send the report</button>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
+    <p class="small">We use these details only to handle the report and reply to you, and keep them for 24 months after it is closed. More in the <a href="/en/privacy.html">privacy policy</a>.</p>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jhoidpugjjvvkjccyrxg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Segnala un contenuto · NoonFrame</title>
+<meta name="description" content="Hai visto un contenuto fatto con NoonFrame Studio che usa la tua immagine o la tua voce senza permesso? Segnalacelo: lo guardiamo entro 24 ore.">
+<link rel="icon" href="/favicon.png">
+<link rel="alternate" hreflang="it" href="https://noonframe.com/segnala.html">
+<link rel="alternate" hreflang="en" href="https://noonframe.com/en/report.html">
+<style>
+@font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900; src: url(/fonts/inter-latin-wght-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900; src: url(/fonts/inter-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+:root { --ink:#050A1C; --card:#0A1430; --field:#0E1B3D; --blue:#1E6BFF; --blue-hi:#4C8DFF; --fg:#F2F6FF; --fg2:#A6B4D4; --fg3:#7F8DAE; --line:rgba(160,190,255,.16); --line2:rgba(160,190,255,.3); --ok:#22C55E; --err:#F87171; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; justify-items: center; align-content: start; padding: 40px 16px 56px; background: var(--ink); color: var(--fg); font: 16px/1.55 "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
+  background-image: radial-gradient(70% 45% at 50% -8%, rgba(30,107,255,.3), transparent 70%); }
+main { width: min(560px, 100%); padding: 28px 24px; border-radius: 22px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line), 0 40px 80px -30px #000; display: grid; gap: 18px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.top img { width: 36px; height: 36px; }
+.top a { color: var(--fg2); font-size: 14px; text-decoration: none; }
+.top a:hover { color: var(--fg); }
+h1 { margin: 0; font-size: 26px; line-height: 1.2; letter-spacing: -.02em; outline: none; }
+p { margin: 0; color: var(--fg2); }
+form { display: grid; gap: 16px; }
+form[hidden] { display: none; }
+label, legend { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--fg); }
+small, .hint { font-weight: 400; font-size: 13px; color: var(--fg3); line-height: 1.45; }
+input[type=text], input[type=email], textarea { width: 100%; padding: 12px 14px; border: 0; border-radius: 12px; background: var(--field); color: var(--fg); font: 15.5px/1.4 inherit; font-family: inherit; box-shadow: inset 0 0 0 1px var(--line); }
+textarea { min-height: 120px; resize: vertical; }
+input::placeholder, textarea::placeholder { color: var(--fg3); }
+input:focus, textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--blue-hi); }
+[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--err) !important; }
+fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
+legend { padding: 0; margin-bottom: 2px; }
+.code { color: var(--fg); font-weight: 600; white-space: nowrap; }
+.opt { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--field); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; cursor: pointer; }
+.opt:has(input:checked) { box-shadow: inset 0 0 0 2px var(--blue-hi); }
+.opt input { margin: 3px 0 0; accent-color: var(--blue); flex: none; }
+.opt span { display: grid; gap: 2px; }
+.agree { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; color: var(--fg2); cursor: pointer; }
+.agree input { margin: 4px 0 0; accent-color: var(--blue); flex: none; width: 18px; height: 18px; }
+.agree[aria-invalid="true"], .agree input[aria-invalid="true"] { box-shadow: none !important; outline: 2px solid var(--err); outline-offset: 2px; border-radius: 4px; }
+.note { padding: 12px 14px; border-radius: 12px; background: rgba(248,113,113,.08); box-shadow: inset 0 0 0 1px rgba(248,113,113,.25); color: var(--fg2); font-size: 14px; }
+button { height: 50px; border: 0; border-radius: 13px; background: var(--blue); color: #fff; font: 600 16px/1 inherit; font-family: inherit; cursor: pointer; }
+button:hover:not(:disabled) { background: var(--blue-hi); }
+button:disabled { opacity: .6; cursor: default; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--blue-hi); outline-offset: 3px; }
+a { color: var(--blue-hi); }
+.msg { min-height: 1.2em; font-size: 14.5px; }
+.msg:empty { display: none; }
+.msg.err { color: var(--err); }
+.small { font-size: 13px; color: var(--fg3); }
+</style>
+<script src="/segnala.js"></script>
+</head>
+<body>
+<main>
+  <div class="top"><a href="/"><img src="/logo.png" alt="NoonFrame"></a><a href="/en/report.html" hreflang="en" lang="en">English</a></div>
+  <h1 id="h" tabindex="-1">Segnala un contenuto</h1>
+  <p id="lead">Hai visto un video, una foto o un audio fatto con NoonFrame Studio che usa la tua immagine o la tua voce senza permesso, o che non dovrebbe esistere? Scrivici: lo guardiamo entro 24 ore.</p>
+  <form id="form" novalidate>
+    <label class="opt" for="minors"><input id="minors" type="checkbox"><span>Riguarda un minore in un contesto sessuale<small>La guardiamo subito. Puoi mandarla anche senza nome ed email.</small></span></label>
+    <label for="name">Nome e cognome <small class="if-minor" hidden>Facoltativo</small>
+      <input id="name" type="text" autocomplete="name" maxlength="120" required>
+    </label>
+    <label for="email">Email <small class="if-minor" hidden>Facoltativa. Senza email non possiamo risponderti.</small>
+      <input id="email" type="email" autocomplete="email" maxlength="254" required>
+      <small class="no-minor">Ti scriviamo qui per la conferma e per la risposta.</small>
+    </label>
+    <fieldset>
+      <legend>Chi sei</legend>
+      <label class="opt"><input id="rel-0" type="radio" name="rel" value="sono_io"><span>Sono la persona nel contenuto</span></label>
+      <label class="opt"><input type="radio" name="rel" value="rappresento"><span>Rappresento la persona<small>Per esempio genitore, tutore, agenzia o avvocato</small></span></label>
+      <label class="opt"><input type="radio" name="rel" value="altro"><span>Altro</span></label>
+    </fieldset>
+    <label for="where">Dove l’hai visto
+      <input id="where" type="text" maxlength="500" placeholder="Un link, oppure per esempio «TikTok, profilo @nome»">
+    </label>
+    <label for="code">Codice NF <small>Facoltativo. Se il file ha le credenziali del contenuto, dentro c’è un codice che inizia con NF-: ci aiuta a trovarlo subito.</small>
+      <input id="code" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="NF-…">
+    </label>
+    <label for="what">Cosa ci chiedi
+      <textarea id="what" maxlength="2000" placeholder="Cosa mostra il contenuto e perché va tolto"></textarea>
+      <small>Non allegare file e non scrivere dati che non servono: se ci manca qualcosa, ti scriviamo noi.</small>
+    </label>
+    <p class="note">Se il contenuto mostra un minore in un contesto sessuale, segnalalo subito anche alla Polizia Postale su <a href="https://www.commissariatodips.it" target="_blank" rel="noopener noreferrer">commissariatodips.it</a>.</p>
+    <label class="agree" for="agree"><input id="agree" type="checkbox"><span>Confermo in buona fede che quello che ho scritto è vero e completo.</span></label>
+    <button id="send" type="submit">Manda la segnalazione</button>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
+    <p class="small">Usiamo questi dati solo per gestire la segnalazione e risponderti, e li teniamo 24 mesi dalla chiusura. Più dettagli nell’<a href="/privacy.html">informativa privacy</a>.</p>
+  </form>
+</main>
+</body>
+</html>
