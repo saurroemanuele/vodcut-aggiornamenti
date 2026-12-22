@@ -8,9 +8,10 @@ import { signedIn, logout } from './session.js';
 import { openAuth, openPlans, closeModal } from './modals.js';
 import { openPortal } from './account.js';
 import { openEdit } from './profile.js';
-import { S, WK, MODES, ROUTES, title, TOOL_IC, glideAll, ringSvg, ringPct, accLabel, planLeft, planPer, credLeft, items, thumb, when, markSeen, FILTERS } from './kit.js';
+import { S, WK, MODES, ROUTES, title, TOOL_IC, glideAll, ringSvg, ringPct, accLabel, planLeft, planPer, credLeft, items, thumb, when, markSeen, FILTERS, stateTxt } from './kit.js';
 import * as W from './work.js';
 import { TRANS } from './work.js';
+import { failMsg } from './gen.js';
 import * as P from './pages.js';
 import * as TL from './tools.js';
 import * as CL from './clip.js';
@@ -39,8 +40,9 @@ export function paintSide() {
   const nv = (key, icon, label, extra = '') => `<a class="nv main ${r === key ? 'on' : ''}" href="#${key}" title="${esc(label)}" ${r === key ? 'aria-current="page"' : ''}>${ic(icon, 17)}<span class="t">${esc(label)}</span>${extra}</a>`;
   const tl = (m) => `<a class="nv tl ${r === m ? 'on' : ''}" href="#${m}" title="${esc(title(m))}" ${r === m ? 'aria-current="page"' : ''}>${ic(TOOL_IC[m], 17)}<span class="t">${esc(title(m))}</span></a>`;
   const rec = all.slice(0, 3).map((w) => {
-    const run = w.state === 'run';
-    return `<button type="button" class="rc ${run ? 'run' : ''} ${r === 'libreria' && S.lib.sel === w.id ? 'on' : ''}" data-sel="${esc(w.id)}" title="${esc(w.title)}"><span class="rc-t"><b>${esc(w.title)}</b><small>${run ? `<i class="dot run"></i>${esc(t('cl.st.run'))}` : `${esc(title(w.tool))} · ${esc(when(w.created))}`}</small></span></button>`;
+    const run = w.state === 'run', bad = w.state === 'bad';
+    const sub = run ? `<i class="dot run"></i>${esc(t('cl.st.run'))}` : bad ? `<i class="dot bad"></i>${esc(stateTxt(w))} · ${esc(when(w.created))}` : `${esc(title(w.tool))} · ${esc(when(w.created))}`;
+    return `<button type="button" class="rc ${run ? 'run' : ''} ${r === 'libreria' && S.lib.sel === w.id ? 'on' : ''}" data-sel="${esc(w.id)}" title="${esc(w.title)}"><span class="rc-t"><b>${esc(w.title)}</b><small>${sub}</small></span></button>`;
   }).join('');
   const n = signedIn() ? all.filter((w) => w.state === 'ok').length : 0;
   $('#sb').innerHTML = `<div class="sb-in">
@@ -640,7 +642,7 @@ export function initStudio() {
   });
   on('failed', ({ job }) => {
     const tool = W.toolOfItem(job || {});
-    notify({ key: 'f:' + (job && job.id), t: t(job && job.status === 'cancelled' ? 'tr.job.cancelled' : 'tr.job.failed'), s: title(tool), i: TOOL_IC[tool], bad: 1, sel: 'f:' + (job && job.id) });
+    notify({ key: 'f:' + (job && job.id), t: t(job && job.status === 'cancelled' ? 'tr.job.cancelled' : 'tr.job.failed'), s: job && job.status !== 'cancelled' ? failMsg(job) : title(tool), i: TOOL_IC[tool], bad: 1, sel: 'f:' + (job && job.id) });
   });
   render(false);
 }

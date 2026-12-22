@@ -49,6 +49,8 @@ export const I = {
   link: '<path d="M10.3 13.7a3.9 3.9 0 0 0 5.6.3l2.6-2.6a3.9 3.9 0 0 0-5.6-5.6l-1.2 1.2"/><path d="M13.7 10.3a3.9 3.9 0 0 0-5.6-.3l-2.6 2.6a3.9 3.9 0 0 0 5.6 5.6l1.2-1.2"/>',
   upload: '<path d="M12 15.6V7.4M8.6 10.6 12 7.2l3.4 3.4"/><path d="M5.5 15.2v1.4c0 1.6 1.3 2.9 2.9 2.9h7.2c1.6 0 2.9-1.3 2.9-2.9v-1.4"/>',
   info: '<circle class="f" cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="8.4"/><path d="M12 16v-4.4M12 8.4h.01"/>',
+  alert: '<circle class="f" cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="8.4"/><path d="M12 7.8v4.8M12 15.9h.01"/>',
+  stopc: '<circle cx="12" cy="12" r="8.4"/><path d="M8.8 12h6.4"/>',
   down: '<path d="M12 4.8v10.2M8 11.2l4 4 4-4"/><path d="M5.5 19.4h13"/>',
   list: '<path d="M9.6 7h9.4M9.6 12h9.4M9.6 17h9.4"/><circle cx="5.2" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="5.2" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="5.2" cy="17" r="1.2" fill="currentColor" stroke="none"/>',
   play: '<path class="f" d="M8.5 6.8v10.4c0 .8.9 1.3 1.6.8l7.6-5.2c.6-.4.6-1.2 0-1.6L10.1 6c-.7-.5-1.6 0-1.6.8Z"/><path d="M8.5 6.8v10.4c0 .8.9 1.3 1.6.8l7.6-5.2c.6-.4.6-1.2 0-1.6L10.1 6c-.7-.5-1.6 0-1.6.8Z"/>',

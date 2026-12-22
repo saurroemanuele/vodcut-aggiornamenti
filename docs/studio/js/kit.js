@@ -3,7 +3,8 @@
 import { t, $, $$, nfmt, dfmt, LOCALE } from './core.js';
 import { esc, ic, RM, MQ } from './ui.js';
 import { D, planOf, isPaid } from './data.js';
-import { V, kindOf, toolOfItem, mById, hidden, TRANS } from './work.js';
+import { V, kindOf, toolOfItem, mById, hidden, jobsRec, TRANS } from './work.js';
+import { failMsg } from './gen.js';
 
 // ------------------------------------------------------------ rotte e strumenti
 export const WK = ['crea', 'foto', 'voce', 'musica', 'sfx'];
@@ -127,10 +128,12 @@ export function items() {
     const dur = a.duration ? secs(Number(a.duration)) : a.width && a.height ? a.width + '×' + a.height : '';
     out.push({ id: 'a:' + a.id, src: 'asset', raw: a, tool, kind: kindOf(a), state: 'ok', title: shortTitle(a.prompt) || title(tool), model: name(a), created: a.created, credits: a.credits, dur, url: a.url });
   }
+  const rec = V.failed.length ? jobsRec() : {};
   for (const j of V.failed) {
     if (hid.includes(j.id) || j.status === 'done') continue;
-    const tool = toolOfItem(j);
-    out.push({ id: 'f:' + j.id, src: 'failed', raw: j, tool, kind: kindOf(j), state: 'bad', title: shortTitle(j.prompt) || title(tool), model: name(j), created: j.finished || j.created, credits: j.credits });
+    const tool = toolOfItem(j), r = rec[j.id];
+    // il server toglie il testo ai lavori non riusciti: il titolo viene dal testo salvato in questo browser (24 ore), poi dal modello
+    out.push({ id: 'f:' + j.id, src: 'failed', raw: j, tool, kind: kindOf(j), state: 'bad', title: shortTitle(j.prompt || (r && r.prompt)) || name(j) || title(tool), model: name(j), created: j.finished || j.created, credits: j.credits });
   }
   for (const c of CLIP_SRC()) out.push(c);
   return out.sort((x, y) => (Date.parse(y.created || '') || 0) - (Date.parse(x.created || '') || 0));
@@ -158,8 +161,18 @@ export function stateTxt(w) {
   if (w.state === 'bad') return w.raw && w.raw.status === 'cancelled' ? t('cl.st.cancel') : t('cl.st.failed');
   return '';
 }
+// lavoro non riuscito: anteprima pulita con icona, stato e motivo al centro; «Elimina» sotto, accanto alla data
+function failCard(w) {
+  const j = w.raw || {};
+  const stop = j.status === 'cancelled' || j.error === 'cancelled';
+  const sub = [j.refunded ? t('s.refunded') : '', when(w.created)].filter(Boolean).join(' · ');
+  const del = esc(t('tr.del'));
+  return `<div class="wcw"><button type="button" class="wc bad ${S.r === 'libreria' && S.lib.sel === w.id ? 'cur' : ''}" data-sel="${esc(w.id)}"><span class="wc-m"><span class="wc-f${stop ? ' stop' : ''}">${ic(stop ? 'stopc' : 'alert', 18, 1.6)}<span class="wc-fs">${esc(stateTxt(w))}</span>${stop ? '' : `<span class="wc-fw">${esc(failMsg(j))}</span>`}</span></span>
+    <b>${esc(w.title)}</b><small>${esc(sub)}</small></button><button type="button" class="wc-del" data-act="w-hide" data-id="${esc(j.id)}" aria-label="${del}" title="${del}">${ic('trash', 14, 1.7)}<span>${del}</span></button></div>`;
+}
 export function workCard(w) {
   const run = w.state === 'run', bad = w.state === 'bad';
+  if (bad) return failCard(w);
   const sub = run || bad ? `<span class="dot ${run ? 'run' : 'bad'}"></span>${esc(stateTxt(w))} · ${esc(title(w.tool))}` : `${esc(title(w.tool))} · ${esc(when(w.created))}`;
   const fresh = !S.seen[w.id] && Date.now() - (Date.parse(w.created || '') || 0) < 120000;
   return `<button type="button" class="wc ${S.r === 'libreria' && S.lib.sel === w.id ? 'cur' : ''} ${fresh ? 'new' : ''} ${bad ? 'bad' : ''}" data-sel="${esc(w.id)}"><span class="wc-m">${thumb(w)}${run ? '<span class="wc-run"></span>' : ''}${w.dur ? `<span class="wc-d num">${esc(w.dur)}</span>` : ''}</span>

@@ -169,6 +169,7 @@ export function inputMsg(i) {
 // perché un lavoro non è riuscito (riga in più sotto "ti abbiamo restituito i crediti")
 export function failMsg(j) {
   const e = String((j && j.error) || '');
+  if ((j && j.status === 'cancelled') || e === 'cancelled') return t('tr.f.cancel');
   if (e === 'safety') return t('tr.f.safety');
   if (e === 'label_failed') return t('tr.f.label');
   // controllo del risultato e firma C2PA (gen dalla versione 21): i crediti tornano sempre
@@ -177,5 +178,7 @@ export function failMsg(j) {
   if (e === 'mark_failed') return t('tr.f.mark');
   if (e.startsWith('copy_')) return t('tr.f.copy');
   if (['timeout', 'expired', 'stuck'].includes(e)) return t('tr.f.slow');
-  return '';
+  if (e === 'provider_params') return t('tr.f.params');
+  if (['provider_down', 'provider_reply', 'provider_error', 'input_link'].includes(e)) return t('tr.f.provider');
+  return t('tr.f.other');
 }

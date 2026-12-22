@@ -7,6 +7,7 @@ import { D, isPaid, planOf, planLabel, upPlan, isTopPlan, salePlans, offerForPla
 import { signedIn, pub } from './session.js';
 import { openAuth } from './modals.js';
 import * as W from './work.js';
+import { failMsg } from './gen.js';
 import { S, WK, MODES, title, TOOL_IC, seg as segHtml, dd, glideAll, items, FILTERS, FILTER_K, inFilter, thumb, workCard, when, credLeft, planLeft, planPer, stateTxt, shortTitle, wave } from './kit.js';
 import * as TL from './tools.js';
 
@@ -383,7 +384,7 @@ export function libProps() {
   if (!w) return null;
   if (w.src === 'clip') return { t: t('s.details'), b: CLIP_ACT(w) };
   const raw = w.raw || {}, m = W.mById(raw.model);
-  const media = w.state !== 'ok' || !w.url ? `<span class="dpv0">${thumb(w, 22, true)}</span>`
+  const media = w.state === 'bad' ? '' : w.state !== 'ok' || !w.url ? `<span class="dpv0">${thumb(w, 22, true)}</span>`
     : w.kind === 'image' ? `<img src="${esc(w.url)}" alt="">`
     : w.kind === 'audio' ? `<span class="dpv-au">${wave(w.id)}<audio src="${esc(w.url)}" controls preload="none"></audio></span>`
     : `<video src="${esc(w.url)}" controls playsinline preload="metadata"></video>`;
@@ -393,8 +394,8 @@ export function libProps() {
   if (w.state === 'ok') acts = `<button type="button" class="btn pri lg" data-act="w-dl" data-id="${esc(id)}">${ic('down', 16, 2)}${esc(t('tr.dl'))}</button><a class="btn lg" href="#${w.tool}">${ic(TOOL_IC[w.tool], 16)}${esc(t('s.again'))}</a>
     <div class="bcol-s"><button type="button" class="btn" data-act="w-rep" data-id="${esc(id)}">${ic('flag', 15)}${esc(t('tr.report'))}</button><button type="button" class="btn" data-act="w-del" data-id="${esc(id)}">${ic('trash', 15)}${esc(t('tr.del'))}</button></div>`;
   else if (w.state === 'run') acts = `<p class="dnote">${esc(t(raw.status === 'queued' ? 'tr.job.queued' : 'tr.job.running'))}. ${esc(t('tr.job.away'))}</p><button type="button" class="btn lg" data-act="w-cancel" data-id="${esc(id)}">${esc(t('tr.job.cancel'))}</button>`;
-  else acts = `<p class="dnote">${esc(t(raw.status === 'cancelled' ? 'tr.job.cancelled' : 'tr.job.failed'))}</p>${W.jobsRec()[id] ? `<button type="button" class="btn pri lg" data-act="w-retry" data-id="${esc(id)}">${ic('retry', 16)}${esc(t('tr.job.retry'))}</button>` : ''}<button type="button" class="btn lg" data-act="w-hide" data-id="${esc(id)}">${esc(t('tr.hide'))}</button>`;
-  return { t: t('s.details'), b: `<div class="ps"><div class="dpv ${w.kind === 'audio' ? 'au' : ''}">${media}</div><div class="dt">${esc(raw.prompt ? shortTitle(raw.prompt, 160) : w.title)}</div>
+  else acts = `<p class="dnote">${esc(t(raw.status === 'cancelled' ? 'tr.job.cancelled' : 'tr.job.failed'))}${raw.status === 'cancelled' ? '' : `<span class="dwhy">${esc(failMsg(raw))}</span>`}</p>${W.jobsRec()[id] ? `<button type="button" class="btn pri lg" data-act="w-retry" data-id="${esc(id)}">${ic('retry', 16)}${esc(t('tr.job.retry'))}</button>` : ''}<button type="button" class="btn lg" data-act="w-hide" data-id="${esc(id)}">${ic('trash', 15)}${esc(t('tr.del'))}</button>`;
+  return { t: t('s.details'), b: `<div class="ps">${media ? `<div class="dpv ${w.kind === 'audio' ? 'au' : ''}">${media}</div>` : ''}<div class="dt">${esc(raw.prompt ? shortTitle(raw.prompt, 160) : w.title)}</div>
     <dl class="dl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
     <div class="ps bcol">${acts}</div>${w.state === 'ok' && (w.kind === 'video' || w.kind === 'image') ? `<p class="note">${ic('info', 14)}${esc(t('s.ai.mark'))}</p>` : ''}` };
 }

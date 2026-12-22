@@ -2150,7 +2150,33 @@ button.kup:hover .kup-i { color: var(--ink2); }
 .wc.sk small { height: 10px; width: 42%; margin-top: 8px; border-radius: 5px; }
 .mo.sk { height: 58px; box-shadow: none; }
 .mo.sk + .mo.sk { margin-top: 8px; }
-.wc.bad .wc-m { box-shadow: 0 0 0 1px rgba(255, 122, 102, .28); }
+/* lavoro non riuscito: anteprima pulita con icona, stato e motivo al centro; «Elimina» sotto, accanto alla data (si vede passando il mouse) */
+.wcw { position: relative; min-width: 0; }
+.wc.bad .wc-m { background: #0B0E14; box-shadow: 0 0 0 1px rgba(255, 255, 255, .06); }
+.wc.bad:hover .wc-m { box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); }
+.wc.bad.cur .wc-m { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--acc); }
+.wc-f { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px 20px; text-align: center; }
+.wc-f > .i { color: #EE8E7D; margin-bottom: 2px; }
+.wc-f.stop > .i { color: var(--mut); }
+.wc-fs { font-size: 13px; font-weight: 550; color: var(--ink2); }
+.wc-fw { max-width: 34ch; font-size: 12px; line-height: 1.45; color: var(--mut); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wc.bad small { padding-right: 80px; }
+.wc-del { position: absolute; right: 0; bottom: 0; height: 19px; display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--mut); opacity: 0; transition: opacity .15s, color .15s; }
+.wcw:hover .wc-del, .wc-del:focus-visible { opacity: 1; }
+.wc-del:hover { color: var(--ink); }
+.dwhy { display: block; margin-top: 6px; color: var(--ink2); }
+@media (hover: none) {
+  .wc.bad small { padding-right: 0; }
+  .wc.bad b { padding-right: 28px; }
+  /* sul telefono il cestino sta sulla riga del titolo: il margine in % segue la larghezza, quindi l'altezza dell'anteprima 16:9 */
+  .wc-del { opacity: 1; top: 0; bottom: auto; margin-top: calc(56.25% + 9px); width: 24px; height: 24px; justify-content: flex-end; }
+  .wc-del span { display: none; }
+}
+@media (max-width: 720px) {
+  .wc-f { gap: 4px; padding: 10px 12px; }
+  .wc-f > .i { display: none; }
+  .wc-fw { font-size: 11.5px; }
+}
 
 /* errori e caricamenti */
 .meta.need.err { color: #FFB4A8; }
