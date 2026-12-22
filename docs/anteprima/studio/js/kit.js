@@ -8,11 +8,11 @@ import { V, kindOf, toolOfItem, mById, hidden, TRANS } from './work.js';
 // ------------------------------------------------------------ rotte e strumenti
 export const WK = ['crea', 'foto', 'voce', 'musica', 'sfx'];
 export const MODES = ['crea', 'foto', 'voce', 'musica', 'sfx', 'clip', 'muovi', 'sostituisci', 'modifica'];
-export const ROUTES = ['home', ...MODES, 'libreria', 'trend', 'mcp', 'account', 'piani'];
+export const ROUTES = ['home', ...MODES, 'libreria', 'trend', 'mcp', 'account', 'piani', 'assistenza'];
 export const TITLE_K = {
   home: 'nav.home', crea: 'nav.video', foto: 'tr.t2i.short', voce: 'tr.tts.short', musica: 'tr.music.short', sfx: 's.sfx', clip: 's.clip',
   muovi: 'tr.motion.short', sostituisci: 'tr.recast.short', modifica: 'tr.v2v.short', libreria: 'nav.library', trend: 'tr.trend.t', mcp: 'nav.mcp',
-  account: 's.account', piani: 'foot.plans',
+  account: 's.account', piani: 'foot.plans', assistenza: 'pop.help',
 };
 export const title = (r) => t(TITLE_K[r] || 'nav.home');
 // la riga sotto il titolo di ogni strumento
@@ -29,6 +29,7 @@ export const S = {
   win: false, pv: null,
   mg: null,
   focusTa: false,
+  hc: '', hcq: '',        // Centro assistenza: domanda aperta (#assistenza/<id>) e ricerca
   seen: {},              // lavori già visti (niente «nuovo» dopo il primo disegno)
 };
 

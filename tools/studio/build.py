@@ -159,7 +159,7 @@ class Page:
             "discord": "https://discord.gg/5cQvNEBfee",
             "contact": "mailto:business@noonframe.com",
             "report": "/segnala.html" if it else "/en/report.html",   # segnalare un contenuto (DSA art. 16): va online insieme a Studio
-            "help": "/#domande" if it else "/en/#domande",   # domande frequenti della landing, finché non c'è un centro assistenza
+            "help": "#assistenza",   # Centro assistenza dentro Studio (pages.js, helpC)
         }
         self.links["ugc"] = "mailto:business@noonframe.com?subject=" + urllib.parse.quote(self.raw("news.ugc.mail"))
         if PROVA:   # sul sottodominio di test le altre pagine non ci sono: si va su noonframe.com

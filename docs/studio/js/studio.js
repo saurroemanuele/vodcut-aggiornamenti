@@ -207,14 +207,17 @@ function srItems(q) {
     { g: t('s.sr.pages'), t: 'MCP', i: 'mcp', k: 'claude chatgpt cursor codex', go: 'mcp' },
     { g: t('s.sr.pages'), t: t('foot.plans'), i: 'card', k: 'pro starter ultimate', go: 'piani' },
     { g: t('s.sr.pages'), t: t('s.account'), i: 'user', go: 'account' },
+    { g: t('s.sr.pages'), t: t('pop.help'), i: 'help', k: 'faq aiuto help hilfe aide ayuda ajuda supporto support', go: 'assistenza' },
   ];
+  // le domande del Centro assistenza: si cercano nella domanda e nella risposta
+  const faqs = P.hcFaq().map((x) => ({ g: t('pop.help'), t: x.q, i: 'help', k: x.a, go: 'assistenza/' + x.id }));
   const works = signedIn() ? items().slice(0, 40).map((w) => ({ g: t('prof.works'), t: w.title, i: TOOL_IC[w.tool] || 'crea', sub: w.state === 'run' ? t('cl.st.run') : title(w.tool), k: title(w.tool), sel: w.id })) : [];
   // le parole chiave della pagina (nf-search) restano: nomi degli strumenti in ogni lingua
   const extra = (SEARCH || []).map((x) => ({ k: norm(x.l || '') }));
   void extra;
   const n = norm(q.trim());
   if (!n) return [...tools, ...works.slice(0, 3)];
-  return [...tools, ...pages, ...works].filter((x) => norm(x.t + ' ' + (x.k || '')).includes(n)).slice(0, 8);
+  return [...tools, ...pages, ...works, ...faqs].filter((x) => norm(x.t + ' ' + (x.k || '')).includes(n)).slice(0, 8);
 }
 function paintSearch() {
   const q = $('#q'), box = $('#sres');
@@ -252,7 +255,7 @@ function srGo(i) {
 }
 
 // ------------------------------------------------------------ intestazioni (computer, telefono, barra in basso)
-const SUB_K = { trend: 's.trend.sub', mcp: 's.mcp.sub' };
+const SUB_K = { trend: 's.trend.sub', mcp: 's.mcp.sub', assistenza: 'hc.sub' };
 function paintHead() {
   const r = S.r, tool = MODES.includes(r);
   $('#ph').innerHTML = `<h1>${esc(title(r))}</h1>${SUB_K[r] ? `<span class="phs">${esc(t(SUB_K[r]))}</span>` : ''}`;
@@ -268,7 +271,7 @@ function paintHead() {
     + (P.hasTrends() ? it('#trend', 'trend', t('tr.trend.t'), r === 'trend') : it('#mcp', 'mcp', 'MCP', r === 'mcp'))
     + `<button type="button" data-act="tools" aria-haspopup="dialog" ${tool ? 'aria-current="page"' : ''}><span class="pl2">${ic('plus', 17, 2.2)}</span>${esc(t('tr.go.crea'))}</button>`
     + it('#libreria', 'lib', t('nav.library'), r === 'libreria')
-    + it('#account', 'user', t('s.account'), r === 'account' || r === 'piani' || (r === 'mcp' && P.hasTrends()));
+    + it('#account', 'user', t('s.account'), r === 'account' || r === 'piani' || r === 'assistenza' || (r === 'mcp' && P.hasTrends()));
 }
 
 // ------------------------------------------------------------ centro e pannello a destra
@@ -280,7 +283,7 @@ function paintCenter(enter) {
   if (r === 'clip') { cv.innerHTML = CL.clipC(); CL.showClip(); }
   else {
     CL.hideClip();
-    cv.innerHTML = r === 'home' ? P.homeC() : r === 'trend' ? P.trendC() : r === 'mcp' ? P.mcpC() : tp ? TL.toolC(r) : r === 'libreria' ? P.libC() : r === 'account' ? P.accountC() : P.plansC();
+    cv.innerHTML = r === 'home' ? P.homeC() : r === 'trend' ? P.trendC() : r === 'mcp' ? P.mcpC() : tp ? TL.toolC(r) : r === 'libreria' ? P.libC() : r === 'account' ? P.accountC() : r === 'assistenza' ? P.helpC() : P.plansC();
   }
   paintAvatars(D.user, cv);
   P.afterPaint(r);
@@ -415,6 +418,8 @@ function parse() {
   r0 = OLD[r0] || r0;
   const r = ROUTES.includes(r0) ? r0 : 'home';
   if (r === 'libreria' && sub && FILTERS.includes(sub)) S.lib.filter = sub;
+  // #assistenza/<domanda>: quella domanda aperta; entrando nella pagina (o con una domanda precisa) la ricerca riparte vuota
+  if (r === 'assistenza') { S.hc = sub && /^[a-z]{2,20}$/.test(sub) ? sub : ''; if (S.hc || S.r !== 'assistenza') S.hcq = ''; }
   return r;
 }
 export function go(r, replace) {

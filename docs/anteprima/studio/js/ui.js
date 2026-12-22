@@ -31,6 +31,7 @@ export const I = {
   mcp: '<path class="f" d="M7 10h10v2.4a5 5 0 0 1-10 0Z"/><path d="M7 10h10v2.4a5 5 0 0 1-10 0Z"/><path d="M9.6 10V5.4M14.4 10V5.4M12 17.4v2.8"/>',
   people: '<circle class="f" cx="9" cy="9" r="3.2"/><circle cx="9" cy="9" r="3.2"/><path d="M3.6 19c.9-2.7 2.9-4.1 5.4-4.1s4.5 1.4 5.4 4.1"/><path d="M15.3 6.2a3 3 0 0 1 0 5.6M17.4 14.9c1.5.6 2.5 1.9 3 4.1"/>',
   ext: '<path d="M9.6 6.6h7.8v7.8M17.1 6.9 7 17"/>',
+  mail: '<rect class="f" x="3.5" y="5.5" width="17" height="13" rx="3.2"/><rect x="3.5" y="5.5" width="17" height="13" rx="3.2"/><path d="m4.6 7.8 7.4 5.3 7.4-5.3"/>',
   help: '<circle class="f" cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="8.4"/><path d="M9.8 9.7a2.3 2.3 0 0 1 4.4.8c0 1.6-2.2 2-2.2 3.5M12 16.8h.01"/>',
   office: '<rect class="f" x="5" y="4" width="10" height="16" rx="2.4"/><rect x="5" y="4" width="10" height="16" rx="2.4"/><path d="M15 9.5h2.6c1.3 0 2.4 1.1 2.4 2.4V20M8.5 8h3M8.5 11.6h3M8.5 15.2h3M3.5 20h17"/>',
   pause: '<path d="M9 6.5v11M15 6.5v11"/>',

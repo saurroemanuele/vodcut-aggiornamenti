@@ -436,6 +436,106 @@ export function accountC() {
   </div>`;
 }
 
+// ------------------------------------------------------------ Centro assistenza (#assistenza, #assistenza/<domanda>)
+// [categoria, icona, [[domanda, dove porta]]]: testi hc.<domanda>.q e .a, categorie hc.c.<categoria>.
+// Solo risposte controllate su termini, privacy e testi di Studio: niente prezzi, niente cose non ancora online.
+const HC = [
+  ['inizio', 'home', [['cosa'], ['scarica'], ['entra'], ['inapp'], ['libreria', 'lib']]],
+  ['crediti', 'coin', [['crediti', 'piani'], ['saldo', 'account'], ['scadenza'], ['cambio', 'piani'], ['disdetta', 'account'], ['pagato', 'mail'], ['rimborso', 'mail']]],
+  ['crea', 'crea', [['modello'], ['tempo', 'lib'], ['annulla'], ['durata'], ['elimina', 'lib']]],
+  ['clip', 'clip', [['clip', 'clip'], ['lunghezza'], ['clipdurata'], ['mcp', 'mcp'], ['mcplimiti', 'connect']]],
+  ['problemi', 'retry', [['fallito'], ['bloccato'], ['risultato'], ['pochi', 'piani']]],
+  ['sicurezza', 'flag', [['regole', 'terms'], ['etichetta'], ['pausa'], ['segnala'], ['faccia', 'report']]],
+  ['account', 'user', [['google'], ['addestra'], ['profilo', 'account'], ['dati', 'mail'], ['cookie', 'privacy']]],
+];
+const HC_GO = {
+  piani: () => ['#piani', t('hc.go.piani')], account: () => ['#account', t('hc.go.account')], lib: () => ['#libreria', t('hc.go.lib')],
+  clip: () => ['#clip', t('hc.go.clip')], mcp: () => ['#mcp', t('hc.go.mcp')], mail: () => [CFG.links.contact, t('hc.mail')],
+  connect: () => [CFG.links.connect, t('hc.go.connect'), 1], terms: () => [CFG.links.terms, t('hc.go.terms'), 1],
+  privacy: () => [CFG.links.privacy, t('hc.go.privacy'), 1], report: () => [CFG.links.report, t('foot.report'), 1],
+};
+const hcQ = (id) => t('hc.' + id + '.q'), hcA = (id) => t('hc.' + id + '.a');
+const hcAll = () => HC.flatMap(([c, , qs]) => qs.map(([id, go]) => ({ c, id, go })));
+const nrm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+// per la ricerca in alto (⌘K)
+export const hcFaq = () => hcAll().map((x) => ({ id: x.id, q: hcQ(x.id), a: hcA(x.id) }));
+const hcLink = (h, icon, label, out) => `<a class="arow" href="${esc(h)}"${out ? ' target="_blank" rel="noopener"' : ''}><span class="ai">${icon}</span><span class="al">${esc(label)}</span>${ic(out ? 'ext' : 'chevr', out ? 13 : 15, out ? 1.9 : 2).replace('class="i"', 'class="i ar"')}</a>`;
+function hcItem(x, open, cat) {
+  const g = x.go && HC_GO[x.go] ? HC_GO[x.go]() : null;
+  const go = g && g[0] ? `<a class="hc-go" href="${esc(g[0])}"${g[2] ? ' target="_blank" rel="noopener"' : ''}>${esc(g[1])}${ic(g[2] ? 'ext' : 'chevr', 13, 2)}</a>` : '';
+  return `<div class="hc-i${open ? ' open' : ''}" id="hq-${x.id}"><h3><button type="button" class="hc-q" data-hcq="${x.id}" aria-expanded="${open}" aria-controls="ha-${x.id}"><span>${esc(hcQ(x.id))}${cat ? `<small>${esc(t('hc.c.' + x.c))}</small>` : ''}</span>${ic('chev', 16, 2)}</button></h3><div class="hc-a" id="ha-${x.id}" role="region" aria-label="${esc(hcQ(x.id))}"><div><p>${esc(hcA(x.id))}</p>${go}</div></div></div>`;
+}
+function hcBody() {
+  const q = S.hcq.trim(), w = nrm(q).split(/\s+/).filter(Boolean);
+  if (!w.length) return HC.map(([c, , qs]) => `<section class="hc-s" id="hc-${c}" aria-labelledby="hch-${c}"><h2 id="hch-${c}">${esc(t('hc.c.' + c))}</h2><div class="hc-l">${qs.map(([id, go]) => hcItem({ c, id, go }, S.hc === id)).join('')}</div></section>`).join('');
+  const hits = hcAll().filter((x) => { const s = nrm(hcQ(x.id) + ' ' + hcA(x.id) + ' ' + t('hc.c.' + x.c)); return w.every((k) => s.includes(k)); });
+  if (!hits.length) return `<p class="hc-none" role="status">${esc(t('hc.none', { q }))}</p>`;
+  return `<p class="hc-n num" role="status">${esc(t('hc.res', { n: hits.length }))}</p><div class="hc-l">${hits.map((x) => hcItem(x, hits.length === 1, true)).join('')}</div>`;
+}
+export function helpC() {
+  return `<div class="hc${S.hcq.trim() ? ' srch' : ''}">
+    <label class="hc-f">${ic('search', 17)}<input id="hcq" type="search" value="${esc(S.hcq)}" placeholder="${esc(t('hc.search'))}" aria-label="${esc(t('hc.search'))}" aria-controls="hcb" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="80"></label>
+    <div class="hc-w">
+      <nav class="hc-nav" aria-label="${esc(t('hc.cats'))}">${HC.map(([c, icon]) => `<button type="button" data-hcc="${c}">${ic(icon, 16)}<span>${esc(t('hc.c.' + c))}</span></button>`).join('')}</nav>
+      <div class="hc-m">
+        <div id="hcb">${hcBody()}</div>
+        <section class="acard alist hc-more" aria-labelledby="hcmt"><div class="hc-mh"><h2 id="hcmt">${esc(t('hc.more.t'))}</h2><p>${esc(t('hc.more.s'))}</p></div>
+          ${hcLink(CFG.links.contact, ic('mail', 16), t('hc.mail'))}
+          ${hcLink(CFG.links.discord, DSC(16), t('news.discord.chip'), true)}
+          ${hcLink(CFG.links.report, ic('flag', 16), t('foot.report'), true)}
+        </section>
+      </div>
+    </div>
+  </div>`;
+}
+// la categoria che si sta leggendo, accesa nell'elenco a sinistra (sul telefono la riga in alto la tiene in vista)
+let hcIO = null;
+function hcMark(c) {
+  const nav = $('.hc-nav');
+  if (!nav) return;
+  let on = null;
+  $$('[data-hcc]', nav).forEach((b) => { const y = b.dataset.hcc === c; b.classList.toggle('on', y); if (y) { b.setAttribute('aria-current', 'true'); on = b; } else b.removeAttribute('aria-current'); });
+  if (on && phone()) nav.scrollTo({ left: Math.max(0, on.offsetLeft - 16), behavior: RM() ? 'auto' : 'smooth' });
+}
+function hcSpy() {
+  if (hcIO) { hcIO.disconnect(); hcIO = null; }
+  const secs = $$('.hc-s');
+  if (!secs.length) { hcMark(''); return; }
+  if (!('IntersectionObserver' in window)) { hcMark(secs[0].id.slice(3)); return; }
+  const vis = {};
+  hcIO = new IntersectionObserver((es) => {
+    es.forEach((en) => { vis[en.target.id] = en.isIntersecting; });
+    const s = secs.find((x) => vis[x.id]);
+    if (s) hcMark(s.id.slice(3));
+  }, { rootMargin: phone() ? '-130px 0px -55% 0px' : '-8px 0px -55% 0px' });
+  secs.forEach((s) => hcIO.observe(s));
+}
+function paintHC() {
+  const b = $('#hcb'), w = $('.hc');
+  if (!b) return;
+  b.innerHTML = hcBody();
+  if (w) w.classList.toggle('srch', !!S.hcq.trim());
+  hcSpy();
+}
+function hcToggle(id) {
+  const it = document.getElementById('hq-' + id);
+  if (!it) return;
+  const open = !it.classList.contains('open');
+  it.classList.toggle('open', open);
+  const b = $('.hc-q', it);
+  if (b) b.setAttribute('aria-expanded', String(open));
+  if (open) S.hc = id; else if (S.hc === id) S.hc = '';
+  // il link della domanda aperta si può copiare e mandare (#assistenza/<domanda>)
+  if (!S.hcq.trim()) history.replaceState(null, '', location.pathname + location.search + '#assistenza' + (S.hc ? '/' + S.hc : ''));
+}
+function hcCat(c) {
+  if (S.hcq.trim()) { S.hcq = ''; const q = $('#hcq'); if (q) q.value = ''; paintHC(); }
+  const s = document.getElementById('hc-' + c);
+  if (!s) return;
+  hcMark(c);
+  s.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'start' });
+}
+
 // ------------------------------------------------------------ Piani e crediti (i prezzi veri del listino; si compra nella finestra di pagamento)
 export function plansC() {
   const plans = salePlans();
@@ -468,6 +568,11 @@ export function syncArrows(row) {
 export function afterPaint(r) {
   $$('.tnr', $('#cv')).forEach(syncArrows);
   if (r === 'home' || r === 'libreria') { W.load(null); }
+  if (r === 'assistenza') {
+    hcSpy();
+    // la domanda del link aperta e in vista (dopo che la pagina è tornata in cima)
+    if (S.hc) setTimeout(() => { const it = document.getElementById('hq-' + S.hc); if (it && S.r === 'assistenza') it.scrollIntoView({ block: 'start', behavior: 'auto' }); }, 30);
+  } else if (hcIO) { hcIO.disconnect(); hcIO = null; }
 }
 export function refreshPage(r) {
   if (r === 'home') { paintNews(); paintTools(); paintRecent(); return; }
@@ -485,6 +590,8 @@ export function click(x, d, e) {
   if (d.scr) { const row = x.closest('.sh').nextElementSibling; row.scrollBy({ left: +d.scr * row.clientWidth * 0.8, behavior: RM() ? 'auto' : 'smooth' }); return true; }
   if (d.mga != null) { S.mg = { a: +d.mga, s: 0, p: S.mg.p }; $('#mgw').innerHTML = mgHtml(); API.refocus(`[data-mga="${d.mga}"]`); return true; }
   if (d.mgs != null) { mgStep(+d.mgs); return true; }
+  if (d.hcq) { hcToggle(d.hcq); return true; }
+  if (d.hcc) { hcCat(d.hcc); return true; }
   switch (d.act) {
     case 'pv-use': if (S.pv) useTrend(S.pv); return true;
     case 'pv-copy': if (S.pv) copyText(S.pv.prompt); return true;
@@ -507,5 +614,8 @@ export function seg(name, v) {
   if (name === 'view') { S.lib.view = v === 'list' ? 'list' : 'grid'; API.repaint('center'); API.refocus(`[data-seg="view"] [data-v="${S.lib.view}"]`); return true; }
   return false;
 }
-export function input() { return false; }
+export function input(x) {
+  if (x && x.id === 'hcq') { S.hcq = String(x.value || '').slice(0, 80); paintHC(); return true; }
+  return false;
+}
 void openAuth; void planOf; void phone; void mlogo;
