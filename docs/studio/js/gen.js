@@ -127,7 +127,9 @@ const SAME = {
 const CODES = ['auth', 'blocked', 'rate', 'soon', 'paused', 'busy', 'input_busy', 'provider', 'prompt_short', 'prompt_long',
   'video_short', 'video_long', 'video_small', 'video_big', 'video_shot', 'video_cuts', 'image_small', 'image_big', 'image_ratio',
   'need_video', 'need_image', 'input_gone', 'in_type', 'in_size', 'model', 'cancel_late', 'bad_reason', 'moderation_down', 'gone',
-  'reload', 'upload_failed', 'up_big', 'declare_rights', 'declare_faces'];
+  'reload', 'upload_failed', 'up_big', 'declare_rights', 'declare_faces',
+  // personaggi e ambientazione
+  'cast_many', 'scene_many', 'cast_name', 'cast_twice', 'cast_same', 'cast_photo', 'cast_photos', 'cast_unused', 'need_refs'];
 const MOD = ['minori', 'sesso', 'persone_reali', 'violenza', 'odio', 'autolesionismo', 'illegale', 'inganno', 'sicurezza'];
 export function errMsg(e) {
   if (!e) return t('js.err');
@@ -143,7 +145,7 @@ export function errMsg(e) {
   if (c === 'video_fps') return d.min ? t('tr.e.fps_min', { n: d.min }) : t('tr.e.fps_max', { n: d.max });
   if (c === 'refs_count') return Number(d.min) > 0 ? t('tr.e.refs_count', { min: d.min, max: d.max }) : t('tr.e.refs_max', { max: d.max });
   if (c === 'in_big') return Number(d.max) > MAX.image ? t('tr.e.big_video') : t('tr.e.big_image');
-  if (CODES.includes(c)) return t('tr.e.' + c, { min: d.min, max: d.max });
+  if (CODES.includes(c)) return t('tr.e.' + c, { min: d.min, max: d.max, name: d.name || '' });
   return e.msg && LANG === 'it' ? e.msg : t('js.err');
 }
 

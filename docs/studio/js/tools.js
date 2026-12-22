@@ -29,6 +29,14 @@ export function init(api) {
     const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
     if (files.length) W.addFiles(S.r, s.dataset.up, files);
   });
+  // selettore dei file chiuso senza scegliere: il personaggio appena creato, ancora vuoto, se ne va
+  document.addEventListener('cancel', (e) => {
+    if (!e.target || e.target.id !== 'fin' || !pick) return;
+    const p = pick;
+    pick = null;
+    const x = p.fresh ? W.charOf(p.tool, p.fresh) : null;
+    if (x && !x.imgs.length && !x.name.trim()) W.removeChar(p.tool, p.fresh);
+  }, true);
 }
 
 // ------------------------------------------------------------ guscio della pagina di uno strumento (anche il clipping lo usa)
@@ -143,7 +151,8 @@ function quick(tool) {
   const P = W.params(tool), want = { crea: ['duration', 'resolution'], foto: ['aspect_ratio', 'resolution'], voce: ['voice'], musica: ['duration'], sfx: ['duration'] }[tool] || [];
   return md + want.map((k) => W.paramList(tool).find((p) => p.k === k && !p.bool)).filter(Boolean).map((p) => dd(`p:${tool}:${p.k}`, `<span class="num">${esc(vLab(tool, p.k, P[p.k]))}</span>`)).join('');
 }
-function goBits(tool) {
+function goBits(tool, home) {
+  if (home && W.refMode(tool)) return { g: { info: true, need: t('s.cast.home', { n: W.form(tool).cast.chars.length + W.form(tool).cast.scene.length }) }, btn: goBtn('go:' + tool, t('s.cast.go'), '', false, t('s.cast.go')) };
   const g = W.goState(tool);
   const cost = g.cost != null ? nfmt(g.cost) : '';
   const label = g.label || t('tr.g.go');
@@ -151,11 +160,12 @@ function goBits(tool) {
   return { g, btn };
 }
 function footInner(tool, home) {
-  const { g, btn } = goBits(tool);
+  const { g, btn } = goBits(tool, home);
   const left = home ? `<span class="cmp-q">${quick(tool)}</span>` : g.need ? `<span class="meta need ${g.err && !g.cost ? 'err' : ''}">${esc(g.need)}</span>` : `<span class="meta"><span class="num">${esc(summary(tool))}</span></span>`;
   const noteTxt = g.err && typeof g.err === 'string' ? g.err : home && g.need && !g.wait ? g.need : '';
   const ai = !home && (tool === 'crea' || TRANS.includes(tool)) ? t('tr.label.note') : '';
-  return `${left}<span class="sp"></span>${btn}${noteTxt ? `<p class="tp-n err" role="alert">${ic('info', 13)}${esc(noteTxt)}</p>` : ai ? `<p class="tp-n">${ic('info', 13)}${esc(ai)}</p>` : ''}`;
+  const nt = noteTxt ? (g.info ? `<p class="tp-n">${ic('info', 13)}${esc(noteTxt)}</p>` : `<p class="tp-n err" role="alert">${ic('info', 13)}${esc(noteTxt)}</p>`) : '';
+  return `${left}<span class="sp"></span>${btn}${nt || (ai ? `<p class="tp-n">${ic('info', 13)}${esc(ai)}</p>` : '')}`;
 }
 export function paintFoot(tool) {
   if (!tool || tool !== cur() || !isTool(tool)) return;
@@ -192,10 +202,150 @@ function paintComposer() {
 function promptBox(tool) {
   const f = W.form(tool), max = W.promptMax(tool), tts = W.TOOLS[tool].mode === 'tts';
   return `<div class="ps"><div class="win-pr"><textarea id="wpr" rows="6" aria-label="${esc(t('tr.prompt.' + W.TOOLS[tool].k))}" placeholder="${esc(ph(tool))}" maxlength="${max}">${esc(f.prompt)}</textarea>
-    <div class="pr-b" id="tpup">${tts ? `<span class="num ${f.prompt.length > max ? 'over' : ''}" id="wcc">${nfmt(f.prompt.length)} / ${nfmt(max)}</span>` : ''}</div></div></div>`;
+    <div class="pr-b" id="tpup">${tts ? `<span class="num ${f.prompt.length > max ? 'over' : ''}" id="wcc">${nfmt(f.prompt.length)} / ${nfmt(max)}</span>` : chipsHtml(tool)}</div></div></div>`;
 }
 function textLeft(tool) {
-  return `<div id="tpm">${modelBlock(tool)}</div>${promptBox(tool)}<div id="winset">${winSet(tool)}</div>`;
+  if (tool !== 'crea') return `<div id="tpm">${modelBlock(tool)}</div>${promptBox(tool)}<div id="winset">${winSet(tool)}</div>`;
+  return `<div id="tpm">${modelBlock(tool)}</div>${promptBox(tool)}<div id="cast">${castHtml(tool)}</div><div id="winset">${winSet(tool)}</div>${W.hasCast(tool) ? `<div class="ps" id="tprights">${rightsHtml(tool)}</div>` : ''}`;
+}
+
+// ------------------------------------------------------------ personaggi e ambientazione (Video)
+// Ogni personaggio: un nome da scrivere nel testo, la foto del viso e fino a 2 angolazioni, «Principale» (c'è sempre).
+// Fino a 4 foto dell'ambientazione. Il server mette accanto a ogni nome le foto di quel personaggio.
+const tidyN = (v) => String(v || '').trim().replace(/\s+/g, ' ');
+function ctile(s, warn) {
+  const pop = s.shown ? '' : ' pop';
+  s.shown = true;
+  const busy = s.status === 'up' || s.status === 'check', w = warn.has(s);
+  return `<span class="ct ${s.status}${pop}${w ? ' warn' : ''}">${s.url ? `<img src="${esc(s.url)}" alt="">` : ''}${busy ? `<i class="rg-w" role="status" aria-label="${esc(t('s.up.check'))}"></i>` : ''}${s.status === 'bad' || w ? `<i class="rg-x" title="${esc(s.err || '')}">${ic('info', 14)}</i>` : ''}<button type="button" class="rm" data-rm="${s.uid}" aria-label="${esc(t('tr.del'))}">${ic('x', 11, 2.4)}</button></span>`;
+}
+function charErr(tool, x) {
+  const e = W.nameErr(tool, x), bad = x.imgs.find((s) => s.status === 'bad');
+  return e === 'bad' ? t('s.cast.name.bad') : e === 'twice' ? t('s.cast.name.twice') : bad ? bad.err || t('js.err') : '';
+}
+function charHtml(tool, x, i, use, warn) {
+  const main = x.imgs[0], up = `c:${x.id}`;
+  const lead = main ? ctile(main, warn) : `<button type="button" class="ct add lead" data-up="${up}" aria-label="${esc(t('s.cast.photo'))}">${ic('upload', 18)}<small>${esc(t('s.cast.photo.s'))}</small></button>`;
+  const more = x.imgs.slice(1).map((s) => ctile(s, warn)).join('')
+    + (main && x.imgs.length < W.CAST.per_char ? `<button type="button" class="ct add" data-up="${up}" aria-label="${esc(t('s.cast.angle'))}" title="${esc(t('s.cast.angle'))}">${ic('plus', 15)}</button>` : '');
+  return `<div class="chr${use[i] ? ' in' : ''}" data-up="${up}" data-cid="${x.id}"><div class="chr-l">${lead}</div>
+    <div class="chr-r"><div class="chr-t"><label class="chr-n"><span aria-hidden="true">@</span><input type="text" data-cname="${x.id}" value="${esc(x.name)}" maxlength="24" placeholder="${esc(t('s.cast.name.ph'))}" aria-label="${esc(t('s.cast.name'))}" autocomplete="off" spellcheck="false"></label><button type="button" class="chr-x" data-cdel="${x.id}" aria-label="${esc(t('s.cast.del'))}" title="${esc(t('s.cast.del'))}">${ic('x', 13, 2.2)}</button></div>
+    <div class="chr-b"><div class="chr-a">${more}</div><button type="button" class="chr-m" data-cmain="${x.id}" aria-pressed="${!!x.main}">${ic('star', 14)}${esc(t('s.cast.main'))}</button></div></div>
+    <p class="chr-e" role="alert">${esc(charErr(tool, x))}</p></div>`;
+}
+function notesHtml(tool) {
+  if (!W.refMode(tool)) return '';
+  const c = W.form(tool).cast, m = W.model(tool), q = W.quoteNow(tool), cs = W.inSpec(tool).cast || {}, use = W.castUse(tool), out = [];
+  const off = c.chars.filter((x, i) => !use[i] && tidyN(x.name) && !W.nameErr(tool, x)).map((x) => tidyN(x.name));
+  if (off.length) out.push(['warn', t(off.length > 1 ? 's.cast.off.n' : 's.cast.off', { names: off.join(', ') })]);
+  const iss = W.castIssues(tool)[0];
+  if (iss) out.push(['err', t('s.cast.img', { model: m ? m.name : '', why: t('tr.e.' + iss.code, { min: iss.min, max: iss.max }) })]);
+  if (m && c.scene.length && cs.scene != null && Number(cs.scene) === 0) out.push(['warn', t('s.cast.noscene', { model: m.name })]);
+  else if (m && q && q.cast && Number(q.cast.trimmed) > 0) out.push(['warn', t('s.cast.trim', { n: q.cast.trimmed, model: m.name })]);
+  if (m && m.refRate && m.refRate.per_img) out.push(['', t(m.refRate.free ? 's.cast.rate.free' : 's.cast.rate', { n: nfmt(m.refRate.per_img), free: m.refRate.free, model: m.name })]);
+  return out.map(([k, x]) => `<p class="cst-n ${k}">${ic('info', 13)}<span>${esc(x)}</span></p>`).join('');
+}
+function castHtml(tool) {
+  if (!W.castOn(tool)) return '';
+  const c = W.form(tool).cast;
+  if (!c.chars.length && !c.scene.length) {
+    return `<div class="ps cst"><div class="pl">${esc(t('s.cast.t'))}<span>${esc(t('cl.opt'))}</span></div>
+      <div class="cst0"><button type="button" class="cst-a" data-up="cnew">${ic('user', 17)}<span>${esc(t('s.cast.add'))}</span></button><button type="button" class="cst-a" data-up="scene">${ic('foto', 17)}<span>${esc(t('s.cast.scene'))}</span></button></div>
+      <p class="cst-h">${esc(t('s.cast.how'))}</p></div>`;
+  }
+  const use = W.castUse(tool), warn = new Set(W.castIssues(tool).map((x) => x.s));
+  const sc = c.scene.map((s) => ctile(s, warn)).join('') + (c.scene.length < W.CAST.scene ? `<button type="button" class="ct add" data-up="scene" aria-label="${esc(t('s.cast.scene'))}" title="${esc(t('s.cast.scene'))}">${ic('plus', 16)}</button>` : '');
+  const scBad = c.scene.find((s) => s.status === 'bad');
+  return `<div class="ps cst"><div class="pl">${esc(t('s.cast.chars'))}<span class="num">${c.chars.length}/${W.CAST.chars}</span></div>
+    ${c.chars.length ? `<div class="chrs">${c.chars.map((x, i) => charHtml(tool, x, i, use, warn)).join('')}</div>` : ''}
+    ${c.chars.length < W.CAST.chars ? `<button type="button" class="cst-more" data-up="cnew">${ic('plus', 15)}${esc(t(c.chars.length ? 's.cast.add.more' : 's.cast.add'))}</button>` : ''}
+    <p class="cst-h">${esc(t('s.cast.how'))}</p></div>
+    <div class="ps cst"><div class="pl">${esc(t('s.cast.scene.t'))}<span class="num">${c.scene.length}/${W.CAST.scene}</span></div>
+    <div class="cst-sc" data-up="scene">${sc}</div>${scBad ? `<p class="chr-e" role="alert">${esc(scBad.err || t('js.err'))}</p>` : ''}
+    <div id="castnote">${notesHtml(tool)}</div></div>`;
+}
+// la parola che si sta scrivendo dopo una @ (per completare il nome), null se non c'è
+function atTok() {
+  const ta = $('#wpr');
+  if (!ta || document.activeElement !== ta || ta.selectionStart !== ta.selectionEnd) return null;
+  const m = /(?:^|[^\p{L}\p{N}_@])@([\p{L}\p{N}'’.-]{0,24})$/u.exec(ta.value.slice(0, ta.selectionStart));
+  return m ? m[1].toLocaleLowerCase('it') : null;
+}
+function castNames(tool) {
+  return W.form(tool).cast.chars.map((x, i) => ({ x, i, n: tidyN(x.name) })).filter((o) => o.n && !W.nameErr(tool, o.x));
+}
+function chipsHtml(tool) {
+  if (tool !== 'crea' || !W.refMode(tool)) return '';
+  const list = castNames(tool);
+  if (!list.length) return '';
+  const named = W.named(tool), tok = atTok();
+  return `<div class="ccs" role="group" aria-label="${esc(t('s.cast.chips'))}">${list.map((o) => {
+    const on = named.has(o.i), hit = tok != null && o.n.toLocaleLowerCase('it').startsWith(tok);
+    return `<button type="button" class="cc${on ? ' on' : o.x.main ? ' mn' : ''}${hit ? ' hit' : ''}" data-cins="${o.x.id}" title="${esc(t(on ? 's.cast.chip.on' : o.x.main ? 's.cast.chip.main' : 's.cast.chip.add'))}">${on ? ic('check', 11, 2.6) : o.x.main ? ic('star', 11, 2) : '<span aria-hidden="true">@</span>'}${esc(o.n)}</button>`;
+  }).join('')}</div>`;
+}
+function paintChips(tool) { const b = $('#tpup'); if (b && tool === 'crea' && S.r === tool) b.innerHTML = chipsHtml(tool); }
+function paintNotes(tool) { const b = $('#castnote'); if (b && tool === 'crea' && S.r === tool) b.innerHTML = notesHtml(tool); }
+// nome scritto o principale cambiato: solo errori, stato «nel video», targhette e note (il campo resta dov'è)
+function paintCards(tool) {
+  if (tool !== 'crea' || S.r !== tool) return;
+  const c = W.form(tool).cast, use = W.castUse(tool);
+  c.chars.forEach((x, i) => {
+    const card = $(`.chr[data-cid="${x.id}"]`);
+    if (!card) return;
+    card.classList.toggle('in', !!use[i]);
+    const e = $('.chr-e', card); if (e) e.textContent = charErr(tool, x);
+    const mb = $('.chr-m', card); if (mb) mb.setAttribute('aria-pressed', String(!!x.main));
+  });
+  paintChips(tool);
+  paintNotes(tool);
+}
+// foto caricate, tolte, personaggi aggiunti: il riquadro di nuovo (il campo del nome resta col cursore dov'era);
+// quando i personaggi compaiono o spariscono cambia anche il modello (solo quelli che li sanno usare): tutta la colonna
+function paintCast(tool) {
+  if (tool !== 'crea' || S.r !== tool) return;
+  if (!!$('#tprights') !== W.hasCast(tool)) { paintLeft(tool); return; }
+  const box = $('#cast');
+  if (!box) return;
+  const a = document.activeElement, cn = a && a.dataset ? a.dataset.cname : '', sel = cn ? [a.selectionStart, a.selectionEnd] : null;
+  box.innerHTML = castHtml(tool);
+  if (cn) { const x = $(`[data-cname="${cn}"]`); if (x) { x.focus({ preventScroll: true }); if (sel) x.setSelectionRange(sel[0], sel[1]); } }
+  const rg = $('#tprights'); if (rg) rg.innerHTML = rightsHtml(tool);
+  paintChips(tool);
+}
+// un nome nel testo: al posto della @ che si sta scrivendo, oppure dove c'è il cursore
+function insertName(tool, x, replaceTok) {
+  const ta = $('#wpr'), n = x ? tidyN(x.name) : '';
+  if (!ta || !n) return;
+  const v = ta.value;
+  let a = ta.selectionStart != null ? ta.selectionStart : v.length, b = ta.selectionEnd != null ? ta.selectionEnd : v.length;
+  if (document.activeElement !== ta && !replaceTok) { a = v.length; b = v.length; }
+  if (replaceTok) { const m = /@[\p{L}\p{N}'’.-]{0,24}$/u.exec(v.slice(0, a)); if (m) a -= m[0].length; }
+  const pre = v.slice(0, a), post = v.slice(b);
+  const ins = (pre && !/\s$/.test(pre) ? ' ' : '') + '@' + n + (post && /^\s/.test(post) ? '' : ' ');
+  const max = W.promptMax(tool);
+  if ((pre + ins + post).length > max) return;
+  ta.value = pre + ins + post;
+  const at = (pre + ins).length;
+  ta.focus({ preventScroll: true });
+  ta.setSelectionRange(at, at);
+  W.form(tool).prompt = ta.value;
+  W.saveSoon();
+  W.requote(tool);
+  promptChanged(tool);
+}
+// @ e Tab (o Invio) completa il nome del personaggio
+export function key(e) {
+  if (!e.target || e.target.id !== 'wpr' || (e.key !== 'Tab' && e.key !== 'Enter') || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
+  const tool = cur();
+  if (tool !== 'crea' || !W.refMode(tool)) return false;
+  const tok = atTok();
+  if (tok == null) return false;
+  const hit = castNames(tool).find((o) => o.n.toLocaleLowerCase('it').startsWith(tok));
+  if (!hit) return false;
+  e.preventDefault();
+  insertName(tool, hit.x, true);
+  return true;
 }
 // Trasforma: i file, il modello, le scelte, la frase, la casella dei diritti
 function slotHtml(tool, name, s, sp) {
@@ -257,10 +407,11 @@ function paintLeft(tool) {
   if (S.r !== tool) return;
   const box = $('.tp-s');
   if (!box) return;
-  const a = document.activeElement, id = a && a.id, sel = a && a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null, top = box.scrollTop;
+  const a = document.activeElement, id = a && a.id, cn = a && a.dataset ? a.dataset.cname : '', sel = a && a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null, top = box.scrollTop;
   box.innerHTML = leftHtml(tool);
   box.scrollTop = top;
-  if (id && (id === 'wpr' || id === 'tp')) { const x = $('#' + id); if (x) { x.focus({ preventScroll: true }); if (sel) x.setSelectionRange(sel[0], sel[1]); } }
+  const back = id && (id === 'wpr' || id === 'tp') ? $('#' + id) : cn ? $(`[data-cname="${cn}"]`) : null;
+  if (back) { back.focus({ preventScroll: true }); if (sel) back.setSelectionRange(sel[0], sel[1]); }
   paintFoot(tool);
   glideAll();
 }
@@ -349,12 +500,13 @@ function onWork(e) {
   }
   if (e.part === 'list') return;
   if (!tool || tool !== c) { if (e.part === 'go' && !tool) paintFoot(c); return; }
-  if (e.part === 'go') { paintFoot(tool); return; }
+  if (e.part === 'go') { paintFoot(tool); paintNotes(tool); return; }
   if (e.part === 'slots' || e.part === 'progress') {
     if (S.r === tool && TRANS.includes(tool)) {
       const s = $('#tps'); if (s) s.innerHTML = slotsHtml(tool);
       const rg = $('#tprights'); if (rg && e.part === 'slots') rg.innerHTML = rightsHtml(tool);
     }
+    if (e.part === 'slots') paintCast(tool);
     if (e.part === 'slots') paintFoot(tool);
     return;
   }
@@ -363,18 +515,19 @@ function onWork(e) {
 function promptChanged(tool) {
   const max = W.promptMax(tool), n = W.form(tool).prompt.length, c = $('#wcc');
   if (c) { c.textContent = `${nfmt(n)} / ${nfmt(max)}`; c.classList.toggle('over', n > max); }
+  if (tool === 'crea' && W.refMode(tool)) paintCards(tool);
   paintFoot(tool);
 }
 
 // ------------------------------------------------------------ clic, selettori, campi
 let pick = null;
-function pickFile(tool, name) {
+function pickFile(tool, name, fresh) {
   if (!W.canPick(tool)) return;
   const fin = $('#fin');
   if (!fin) return;
-  pick = { tool, name };
+  pick = { tool, name, fresh: fresh || '' };
   fin.accept = name === 'video' ? G.ACCEPT.video : G.ACCEPT.image;
-  fin.multiple = name === 'refs';
+  fin.multiple = name === 'refs' || name === 'scene' || name.startsWith('c:');
   fin.value = '';
   fin.click();
 }
@@ -390,12 +543,25 @@ export function click(x, d, e) {
   if (d.act && d.act.startsWith('go:')) {
     const tool = d.act.slice(3);
     if (!isTool(tool)) return true;
+    if (S.r === 'home' && W.refMode(tool)) { location.hash = '#' + tool; return true; }
     const g = W.goState(tool);
     if (g.act) g.act();
     return true;
   }
   if (!isTool(S.r) && S.r !== 'home') return false;
   const tool = cur();
+  if (d.up === 'cnew') {
+    e.preventDefault();
+    const nc = W.addChar(tool);
+    if (!nc) return true;
+    const inp = $(`[data-cname="${nc.id}"]`);
+    if (inp) inp.focus({ preventScroll: true });
+    pickFile(tool, 'c:' + nc.id, String(nc.id));
+    return true;
+  }
+  if (d.cdel) { W.removeChar(tool, d.cdel); return true; }
+  if (d.cmain) { W.setCharMain(tool, d.cmain, x.getAttribute('aria-pressed') !== 'true'); paintCards(tool); return true; }
+  if (d.cins) { insertName(tool, W.charOf(tool, d.cins), false); return true; }
   if (d.up) { e.preventDefault(); if (d.again) { const s = W.slotsOf(W.form(tool)).find((z) => String(z.uid) === d.again); if (s) W.removeSlot(tool, s); } pickFile(tool, d.up); return true; }
   if (d.rm) { const s = W.slotsOf(W.form(tool)).find((z) => String(z.uid) === d.rm); if (s) W.removeSlot(tool, s); return true; }
   if (d.mo) { W.setModel(tool, d.mo); paintLeft(tool); API.refocus(`[data-mo="${d.mo}"]`); return true; }
@@ -416,8 +582,15 @@ export function input(x) {
     if (!isTool(tool)) return true;
     W.form(tool).prompt = x.value;
     W.saveSoon();
-    if (W.TOOLS[tool].mode === 'tts') W.requote(tool);
+    if (W.TOOLS[tool].mode === 'tts' || W.refMode(tool)) W.requote(tool);
     promptChanged(tool);
+    return true;
+  }
+  if (x.dataset && x.dataset.cname) {
+    const tool = cur();
+    if (tool !== 'crea') return true;
+    W.setCharName(tool, x.dataset.cname, x.value);
+    paintCards(tool);
     return true;
   }
   if (x.dataset && x.dataset.lkc) { W.setLook(x.dataset.lkc, x.value, true); return true; }

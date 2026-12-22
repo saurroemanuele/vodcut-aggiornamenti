@@ -54,6 +54,7 @@ export const I = {
   play: '<path class="f" d="M8.5 6.8v10.4c0 .8.9 1.3 1.6.8l7.6-5.2c.6-.4.6-1.2 0-1.6L10.1 6c-.7-.5-1.6 0-1.6.8Z"/><path d="M8.5 6.8v10.4c0 .8.9 1.3 1.6.8l7.6-5.2c.6-.4.6-1.2 0-1.6L10.1 6c-.7-.5-1.6 0-1.6.8Z"/>',
   trash: '<path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.9 12.2h9.2L17.5 7M10.3 10.8v5M13.7 10.8v5"/>',
   flag: '<path class="f" d="M5.5 4.8h11.2l-2 3.9 2 3.9H5.5Z"/><path d="M5.5 20.2V4.8h11.2l-2 3.9 2 3.9H5.5"/>',
+  star: '<path class="f" d="m12 4.6 2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7Z"/><path d="m12 4.6 2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7Z"/>',
   retry: '<path d="M5.2 12a6.8 6.8 0 0 1 11.9-4.5M18.8 12a6.8 6.8 0 0 1-11.9 4.5"/><path d="M17.6 4.2v3.6H14M6.4 19.8v-3.6H10"/>',
 };
 export const ic = (n, s = 16, w = 1.7) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n] || ''}</svg>`;

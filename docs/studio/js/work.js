@@ -47,7 +47,7 @@ let UID = 0;
 const note = (part, tool) => emit('work', { part, tool: tool || '' });
 
 export function form(id) {
-  if (!F[id]) F[id] = { model: '', params: {}, prompt: '', look: {}, lookC: {}, video: null, image: null, refs: [], rights: false };
+  if (!F[id]) F[id] = { model: '', params: {}, prompt: '', look: {}, lookC: {}, video: null, image: null, refs: [], rights: false, cast: { chars: [], scene: [] } };
   return F[id];
 }
 const qOf = (id) => (Q[id] || (Q[id] = { q: null, key: '', err: null, busy: false, seq: 0, t: 0, goErr: null, sending: false }));
@@ -64,7 +64,9 @@ function saveForms() {
     const f = F[id];
     if (!f) continue;
     const rid = (s) => (s && s.status === 'ready' && s.id ? s.id : null);
-    out[id] = { model: f.model, params: f.params, prompt: f.prompt, look: f.look, lookC: f.lookC, video: rid(f.video), image: rid(f.image), refs: f.refs.map(rid).filter(Boolean) };
+    const c = f.cast;
+    out[id] = { model: f.model, params: f.params, prompt: f.prompt, look: f.look, lookC: f.lookC, video: rid(f.video), image: rid(f.image), refs: f.refs.map(rid).filter(Boolean),
+      cast: { chars: c.chars.map((x) => ({ name: x.name, main: !!x.main, imgs: x.imgs.map(rid).filter(Boolean) })), scene: c.scene.map(rid).filter(Boolean) } };
   }
   store.set(sessionStorage, SS, { u: D.user ? D.user.id : '', f: out });
 }
@@ -122,8 +124,17 @@ export const mById = (id) => (V.models || []).find((m) => m.id === id) || null;
 const TR_MODELS = IDS.filter((x) => TOOLS[x].models).flatMap((x) => TOOLS[x].models);
 // i modi che gen sa far girare: quelli con i loro parametri (gli altri non si mostrano)
 const usable = (m, mode) => !!(m && m.modes && m.modes.includes(mode) && m.params && m.params[mode]);
+// personaggi e ambientazione (solo Video): il riquadro c'è solo se almeno un modello li sa usare; con un personaggio o una foto
+// dell'ambientazione il modo diventa r2v (stesso testo, e accanto a ogni nome le foto di quel personaggio)
+export const REF = 'r2v';
+export const CAST = { chars: 4, per_char: 3, scene: 4 };   // gli stessi limiti del server (CAST_MAX in gen)
+export const refModels = () => (V.models || []).filter((m) => !TR_MODELS.includes(m.id) && usable(m, REF));
+export const castOn = (tool) => tool === 'crea' && refModels().length > 0;
+export function hasCast(tool) { const c = form(tool).cast; return castOn(tool) && (c.chars.length > 0 || c.scene.length > 0); }
+export const modeOf = (tool) => (hasCast(tool) ? REF : TOOLS[tool].mode);
+export const refMode = (tool) => modeOf(tool) === REF;
 export function toolModels(tool) {
-  const mode = TOOLS[tool].mode;
+  const mode = modeOf(tool);
   const list = TOOLS[tool].models ? TOOLS[tool].models.map(mById) : (V.models || []).filter((m) => !TR_MODELS.includes(m.id));
   return list.filter((m) => usable(m, mode));
 }
@@ -132,7 +143,7 @@ export function model(tool) {
   const f = form(tool);
   return ms.find((m) => m.id === f.model) || ms[0] || null;
 }
-export function spec(tool) { const m = model(tool); return (m && m.params && m.params[TOOLS[tool].mode]) || {}; }
+export function spec(tool) { const m = model(tool); return (m && m.params && m.params[modeOf(tool)]) || {}; }
 export const inSpec = (tool) => spec(tool).input || {};
 export const refsSpec = (tool) => inSpec(tool).refs || null;
 export const refsMax = (tool) => Number((refsSpec(tool) || {}).max || 0);
@@ -182,8 +193,8 @@ export function perSec(m) {
 // prezzo «da» di un modello per le liste (copia del listino del server: il prezzo vero è sempre quello del preventivo)
 export function fromPrice(m, tool) {
   if (!m) return null;
-  const mode = TOOLS[tool].mode, r = m.rates || {}, p = (m.prices || {})[mode] || {};
-  if (mode === 't2v') {
+  const mode = modeOf(tool), r = m.rates || {}, p = (m.prices || {})[mode] || {};
+  if (mode === 't2v' || mode === REF) {
     let best = Infinity;
     for (const row of Object.values(p)) for (const [d, c] of Object.entries(row || {})) { const x = Number(c) / Number(d); if (x > 0 && x < best) best = x; }
     return Number.isFinite(best) ? { n: Math.ceil(best), unit: 's' } : null;
@@ -238,6 +249,7 @@ export function setLook(k, v, own) {
 const byChars = (tool) => TOOLS[tool].mode === 'tts';
 function usedSlots(tool) {
   const f = form(tool), sp = inSpec(tool), out = [];
+  if (refMode(tool)) return castSlots(f.cast).filter((s) => s.status !== 'bad');
   if (sp.video && f.video) out.push(f.video);
   if (sp.image && f.image) out.push(f.image);
   if (sp.refs) out.push(...f.refs.filter((s) => s.status !== 'bad'));
@@ -245,6 +257,10 @@ function usedSlots(tool) {
 }
 function inputsBody(tool) {
   const f = form(tool), sp = inSpec(tool), o = {};
+  if (refMode(tool)) {
+    const ok = (s) => s.status === 'ready' && s.id, c = f.cast;
+    return { chars: c.chars.map((x) => ({ name: tidyName(x.name), main: !!x.main, imgs: x.imgs.filter(ok).map((s) => s.id) })), scene: c.scene.filter(ok).map((s) => s.id) };
+  }
   if (sp.video && f.video && f.video.status === 'ready') o.video = f.video.id;
   if (sp.image && f.image && f.image.status === 'ready') o.image = f.image.id;
   if (sp.refs) o.refs = f.refs.filter((s) => s.status === 'ready').map((s) => s.id);
@@ -253,6 +269,16 @@ function inputsBody(tool) {
 // cosa manca prima di poter chiedere il prezzo ('' = niente)
 export function missing(tool) {
   const f = form(tool), sp = inSpec(tool);
+  if (refMode(tool)) {
+    const c = f.cast;
+    if (castSlots(c).some((s) => s.status === 'up' || s.status === 'check')) return 'wait';
+    if (c.chars.some((x) => !x.imgs.some((s) => s.status === 'ready'))) return 'cast_photo';
+    if (c.chars.some((x) => nameErr(tool, x) === 'empty')) return 'cast_name';
+    if (c.chars.some((x) => nameErr(tool, x))) return 'cast_fix';
+    if (!c.chars.length && !c.scene.some((s) => s.status === 'ready')) return 'cast_photo';
+    if (castIssues(tool).length) return 'cast_img';
+    return '';
+  }
   if (sp.video && (!f.video || f.video.status === 'bad')) return 'video';
   if (sp.image && (!f.image || f.image.status === 'bad')) return 'image';
   if (sp.refs) {
@@ -263,11 +289,13 @@ export function missing(tool) {
   return '';
 }
 const kChars = (tool) => (byChars(tool) ? Math.max(1, Math.ceil(form(tool).prompt.trim().length / 1000)) : 0);
-const qKey = (tool) => JSON.stringify([model(tool) && model(tool).id, params(tool), inputsBody(tool), kChars(tool)]);
+// con i personaggi conta anche chi è nominato nel testo (cambia quante foto vanno al modello), non ogni lettera scritta
+const qKey = (tool) => JSON.stringify([model(tool) && model(tool).id, modeOf(tool), params(tool), inputsBody(tool), kChars(tool), refMode(tool) ? [...named(tool)].sort() : 0]);
 const goKey = (tool) => qKey(tool) + '|' + form(tool).prompt.trim();
 export function requote(tool) {
   const s = qOf(tool);
   clearTimeout(s.t);
+  if (tool && refMode(tool)) expire(tool);
   if (!tool || !D.user || gate(tool).kind !== 'ok' || missing(tool)) { s.busy = false; return; }
   const key = qKey(tool);
   if (s.q && s.key === key && !s.err) return;
@@ -275,22 +303,23 @@ export function requote(tool) {
   s.t = setTimeout(async () => {
     const my = ++s.seq, m = model(tool);
     try {
-      const r = await G.quote({ model: m.id, mode: TOOLS[tool].mode, params: params(tool), inputs: inputsBody(tool), ...(byChars(tool) ? { prompt: fullPrompt(tool) } : {}) });
+      const r = await G.quote({ model: m.id, mode: modeOf(tool), params: params(tool), inputs: inputsBody(tool), ...(byChars(tool) || refMode(tool) ? { prompt: fullPrompt(tool) } : {}) });
       if (my !== s.seq) return;
       s.q = r; s.key = key; s.err = null;
       if ('paused' in r) setPause(r.paused);
     } catch (e) {
       if (my !== s.seq) return;
       s.q = null; s.key = key; s.err = e;
-      if (e.code === 'input_gone') dropGone(tool);
+      if (e.code === 'input_gone') dropGone(tool, key);
     }
     s.busy = false;
     note('go', tool);
   }, 250);
   note('go', tool);
 }
-function dropGone(tool) {
-  slotsOf(form(tool)).forEach((x) => { if (x.status === 'ready') { x.status = 'bad'; x.err = G.errMsg({ code: 'input_gone' }); } });
+function dropGone(tool, key) {
+  if (refMode(tool)) { recheck(tool, key); return; }
+  trSlots(form(tool)).forEach((x) => { if (x.status === 'ready') { x.status = 'bad'; x.err = G.errMsg({ code: 'input_gone' }); } });
   note('slots', tool);
 }
 // il preventivo valido per quello che c'è adesso nel modulo (null se non c'è o è vecchio)
@@ -302,6 +331,7 @@ export function invalidate(tool) { const s = Q[tool]; if (s) { s.q = null; s.key
 export function needFaces(tool) {
   const q = quoteNow(tool);
   if (q) return !!q.faces;
+  if (refMode(tool)) return castSlots(form(tool).cast).some((s) => s.people && s.people !== 'none');
   if (isText(tool)) return false;
   if (TOOLS[tool].k !== 'v2v') return true;
   return usedSlots(tool).some((s) => s.people && s.people !== 'none');
@@ -319,7 +349,8 @@ export function goState(tool) {
   const pz = pauseOn();
   if (pz) return { need: pzWhen(pz.until), label: t('s.go.why'), act: openPause };
   const miss = missing(tool), s = qOf(tool);
-  if (miss) return { need: t('tr.go.need.' + (miss === 'wait' ? 'wait' : TOOLS[tool].k)), off: true };
+  const CAST_NEED = { cast_photo: 's.cast.need.photo', cast_name: 's.cast.need.name', cast_fix: 's.cast.need.fix', cast_img: 's.cast.need.img' };
+  if (miss) return { need: t(miss === 'wait' ? 'tr.go.need.wait' : CAST_NEED[miss] || 'tr.go.need.' + TOOLS[tool].k), off: true };
   if (s.sending) return { need: t('tr.go.sending'), off: true, wait: true };
   const q = quoteNow(tool);
   if (s.err && s.key === qKey(tool)) return { need: G.errMsg(s.err), off: true, err: true };
@@ -336,6 +367,11 @@ export function goState(tool) {
   if (isText(tool)) {
     if (f.prompt.trim().length < 3) return { cost: q.credits, need: t('tr.go.prompt.' + TOOLS[tool].k), off: true };
     if (f.prompt.length > promptMax(tool)) return { cost: q.credits, need: t('tr.e.prompt_long'), off: true };
+    if (refMode(tool)) {
+      // come il server: con dei personaggi almeno uno deve essere principale o nominato nel testo
+      if (f.cast.chars.length && !castUse(tool).some(Boolean)) return { cost: q.credits, need: t('s.cast.need.who'), off: true };
+      if (!f.rights) return { cost: q.credits, need: t('s.go.rights'), off: true };
+    }
     return { cost: q.credits, act: () => start(tool), err: goErr };
   }
   if (promptMin(tool) > 0 && f.prompt.trim().length < Math.max(3, promptMin(tool))) return { cost: q.credits, need: t('tr.go.prompt'), off: true };
@@ -344,7 +380,9 @@ export function goState(tool) {
 }
 
 // ------------------------------------------------------------ file
-export const slotsOf = (f) => [f.video, f.image, ...f.refs].filter(Boolean);
+const trSlots = (f) => [f.video, f.image, ...f.refs].filter(Boolean);
+export const castSlots = (c) => [...c.chars.flatMap((x) => x.imgs), ...c.scene];
+export const slotsOf = (f) => [...trSlots(f), ...castSlots(f.cast)];
 function alive(tool, s) { const f = F[tool]; return !!f && slotsOf(f).includes(s); }
 function changed(tool) {
   note('slots', tool);
@@ -364,6 +402,20 @@ export function addFiles(tool, name, list) {
   const f = form(tool);
   if (name === 'refs' && !refsSpec(tool)) return;
   let files = list;
+  if (name === 'scene' || name === 'cnew' || name.startsWith('c:')) {
+    if (!castOn(tool)) return;
+    let dest = name, room;
+    if (name === 'cnew') { const x = addChar(tool); if (!x) return; dest = 'c:' + x.id; }
+    if (dest === 'scene') room = CAST.scene - f.cast.scene.length;
+    else { const x = charOf(tool, dest.slice(2)); if (!x) return; room = CAST.per_char - x.imgs.length; }
+    const max = dest === 'scene' ? CAST.scene : CAST.per_char;
+    if (room <= 0) { toast(t(dest === 'scene' ? 's.cast.max.scene' : 's.cast.max.photos', { max })); return; }
+    if (files.length > room) toast(t(dest === 'scene' ? 's.cast.max.scene' : 's.cast.max.photos', { max }));
+    const was = hasCast(tool);
+    for (const file of files.slice(0, room)) upload(tool, dest, file);
+    if (!was) castStarted(tool);
+    return;
+  }
   if (name === 'refs') {
     const room = refsMax(tool) - f.refs.length;
     if (room <= 0) { toast(t('tr.e.refs_max', { max: refsMax(tool) })); return; }
@@ -386,8 +438,10 @@ function looseLimits(tool) {
 async function upload(tool, name, file) {
   const f = form(tool);
   const kind = name === 'video' ? 'video' : 'image';
-  const s = { uid: ++UID, kind, status: 'up', pct: 0, url: '', err: '', tag: '', meta: null, people: null, id: '', ctrl: new AbortController() };
+  const s = { uid: ++UID, kind, status: 'up', pct: 0, url: '', err: '', tag: '', meta: null, people: null, id: '', w: 0, h: 0, exp: '', ctrl: new AbortController() };
   if (name === 'refs') f.refs.push(s);
+  else if (name === 'scene') f.cast.scene.push(s);
+  else if (name.startsWith('c:')) { const x = charOf(tool, name.slice(2)); if (!x) return; x.imgs.push(s); }
   else { if (f[name]) dropSlot(f[name]); f[name] = s; }
   changed(tool);
   const bad = (msg, tag) => { if (!alive(tool, s)) return; s.status = 'bad'; s.err = msg; s.tag = tag || ''; changed(tool); };
@@ -397,6 +451,7 @@ async function upload(tool, name, file) {
   const pr = await G.probe(file, kind);
   if (!alive(tool, s)) { if (pr && pr.url) URL.revokeObjectURL(pr.url); return; }
   if (pr && pr.url) s.url = pr.url;
+  if (pr && pr.width) { s.w = pr.width; s.h = pr.height; }
   if (kind === 'video' && pr && pr.duration) {
     s.dur = pr.duration;
     const lim = looseLimits(tool);
@@ -414,6 +469,8 @@ async function upload(tool, name, file) {
     if (r.status !== 'ready') return bad(r.status === 'deleted' ? G.errMsg({ code: 'input_gone' }) : G.inputMsg(r), r.status === 'deleted' ? '' : G.inputTag(r));
     s.status = 'ready'; s.meta = r; s.people = r.people || null;
     if (r.duration) s.dur = Number(r.duration);
+    if (r.width) { s.w = Number(r.width); s.h = Number(r.height) || 0; }
+    s.exp = r.expires || '';
     saveForms();
     changed(tool);
   } catch (e) {
@@ -433,6 +490,116 @@ export function removeSlot(tool, s) {
   if (f.video === s) f.video = null;
   if (f.image === s) f.image = null;
   f.refs = f.refs.filter((x) => x !== s);
+  f.cast.scene = f.cast.scene.filter((x) => x !== s);
+  f.cast.chars.forEach((x) => { x.imgs = x.imgs.filter((y) => y !== s); });
+  saveForms();
+  changed(tool);
+}
+
+// ------------------------------------------------------------ personaggi e ambientazione
+let castT = 0;
+const tidyName = (v) => String(v || '').trim().replace(/\s+/g, ' ');
+// come il server (readCast): una lettera all'inizio, al massimo 24 caratteri, niente nomi che sembrano segnaposto
+const NAME_RE = /^\p{L}[\p{L}\p{N} '’.-]{0,23}$/u;
+const NAME_TOKEN = /^(image|immagine|imagen|element|elemento|character|personaggio|video|audio|foto|photo)\s*\d*$/iu;
+export const charOf = (tool, id) => form(tool).cast.chars.find((x) => String(x.id) === String(id)) || null;
+export function nameErr(tool, x) {
+  const n = tidyName(x.name);
+  if (!n) return 'empty';
+  if (!NAME_RE.test(n) || NAME_TOKEN.test(n)) return 'bad';
+  const k = n.toLocaleLowerCase('it');
+  return form(tool).cast.chars.some((y) => y !== x && tidyName(y.name).toLocaleLowerCase('it') === k) ? 'twice' : '';
+}
+// i personaggi nominati nel testo, come li trova il server: il nome intero, anche con la @ davanti, prima i nomi più lunghi
+const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const nameRe = (name) => new RegExp(`(?<![\\p{L}\\p{N}_@])@?${reEsc(name).replace(/ /g, '\\s+')}(?![\\p{L}\\p{N}_])`, 'giu');
+export function named(tool) {
+  const c = form(tool).cast, out = new Set();
+  let text = fullPrompt(tool);
+  const names = c.chars.map((x) => (nameErr(tool, x) ? '' : tidyName(x.name)));
+  for (const i of names.map((_, i) => i).sort((a, b) => names[b].length - names[a].length)) {
+    if (!names[i]) continue;
+    text = text.replace(nameRe(names[i]), () => { out.add(i); return '\u0000'; });
+  }
+  return out;
+}
+// chi entra nel video: i principali e i nominati
+export function castUse(tool) { const n = named(tool); return form(tool).cast.chars.map((x, i) => !!x.main || n.has(i)); }
+export function addChar(tool) {
+  if (!canPick(tool) || !castOn(tool)) return null;
+  const c = form(tool).cast;
+  if (c.chars.length >= CAST.chars) { toast(t('s.cast.max.chars', { max: CAST.chars })); return null; }
+  const was = hasCast(tool);
+  // il primo personaggio è il protagonista: c'è anche se non si scrive il suo nome
+  const x = { id: ++UID, name: '', main: c.chars.length === 0, imgs: [] };
+  c.chars.push(x);
+  if (!was) castStarted(tool);
+  changed(tool);
+  return x;
+}
+export function removeChar(tool, id) {
+  const c = form(tool).cast, x = charOf(tool, id);
+  if (!x) return;
+  x.imgs.forEach(dropSlot);
+  c.chars = c.chars.filter((y) => y !== x);
+  saveForms();
+  changed(tool);
+}
+export function setCharName(tool, id, v) {
+  const x = charOf(tool, id);
+  if (!x) return;
+  x.name = String(v || '').slice(0, 24);
+  saveSoon();
+  clearTimeout(castT);
+  castT = setTimeout(() => requote(tool), 300);
+  note('go', tool);
+}
+export function setCharMain(tool, id, v) {
+  const x = charOf(tool, id);
+  if (!x) return;
+  x.main = !!v;
+  saveSoon();
+  requote(tool);
+  note('go', tool);
+}
+// con i personaggi si usano solo i modelli che li sanno usare: se quello scelto non li usa, lo si dice una volta
+function castStarted(tool) {
+  const m = mById(form(tool).model), next = refModels()[0];
+  if (m && next && !usable(m, REF)) toast(t('s.cast.model', { old: m.name, new: next.name }));
+}
+// foto che non vanno bene per il modello scelto (misure del modello: lato minimo, forma)
+export function castIssues(tool) {
+  const cs = inSpec(tool).cast || {}, out = [], c = form(tool).cast;
+  // solo le foto che il modello può usare (il server controlla quelle che gli manda): niente luogo se non lo usa, angolazioni nel limite
+  const per = Math.max(1, Number(cs.per_char || CAST.per_char)), sc = cs.scene == null ? CAST.scene : Number(cs.scene);
+  for (const s of [...c.chars.flatMap((x) => x.imgs.slice(0, per)), ...c.scene.slice(0, Math.max(0, sc))]) {
+    if (s.status !== 'ready' || !s.w || !s.h) continue;
+    const ar = s.w / s.h;
+    if (cs.min_px && Math.min(s.w, s.h) < cs.min_px) out.push({ s, code: 'image_small', min: cs.min_px });
+    else if (cs.max_px && Math.max(s.w, s.h) > cs.max_px) out.push({ s, code: 'image_big', max: cs.max_px });
+    else if ((cs.ar_min && ar < cs.ar_min) || (cs.ar_max && ar > cs.ar_max)) out.push({ s, code: 'image_ratio' });
+  }
+  return out;
+}
+// una foto resta 24 ore; per partire deve averne ancora almeno mezz'ora (come il server)
+function expire(tool) {
+  let any = false;
+  for (const s of castSlots(form(tool).cast)) {
+    if (s.status === 'ready' && s.exp && Date.parse(s.exp) - Date.now() < 32 * 60e3) { s.status = 'bad'; s.err = t('s.cast.old'); any = true; }
+  }
+  if (any) { saveForms(); note('slots', tool); }
+}
+// il server dice che una foto non c'è più: si controllano una per una (una volta per preventivo) e si segna solo quella
+async function recheck(tool, key) {
+  const s0 = qOf(tool);
+  if (s0.re === key) return;
+  s0.re = key;
+  for (const s of castSlots(form(tool).cast).filter((x) => x.status === 'ready')) {
+    try {
+      const r = await G.getInput(s.id), i = r.input || {};
+      if (i.status !== 'ready' || (i.expires && Date.parse(i.expires) - Date.now() < 32 * 60e3)) { s.status = 'bad'; s.err = t('s.cast.old'); }
+    } catch (e) { /* resta com'è */ }
+  }
   saveForms();
   changed(tool);
 }
@@ -450,7 +617,7 @@ function restoreForm(tool) {
   if (x.lookC && typeof x.lookC === 'object') f.lookC = x.lookC;
   if (typeof x.prompt === 'string' && !f.prompt) f.prompt = x.prompt;
   note('form', tool);
-  putBack(tool, { video: x.video, image: x.image, refs: x.refs });
+  putBack(tool, { video: x.video, image: x.image, refs: x.refs, cast: x.cast });
 }
 // rimette nel modulo i file già caricati (solo quelli ancora pronti); restituisce quanti non ci sono più
 async function putBack(tool, ins) {
@@ -462,12 +629,24 @@ async function putBack(tool, ins) {
       const r = await G.getInput(id);
       const i = r.input || {};
       if (i.status !== 'ready' || i.kind !== kind) { gone++; return null; }
-      return { uid: ++UID, kind, status: 'ready', pct: 1, url: i.url || '', err: '', tag: '', meta: i, people: i.people || null, id: i.id, dur: Number(i.duration) || 0, ctrl: null };
+      return { uid: ++UID, kind, status: 'ready', pct: 1, url: i.url || '', err: '', tag: '', meta: i, people: i.people || null, id: i.id, dur: Number(i.duration) || 0, w: Number(i.width) || 0, h: Number(i.height) || 0, exp: i.expires || '', shown: true, ctrl: null };
     } catch (e) { gone++; return null; }
   };
   if (ins.video && !f.video) f.video = await one(ins.video, 'video');
   if (ins.image && !f.image) f.image = await one(ins.image, 'image');
   if (Array.isArray(ins.refs)) for (const id of ins.refs.slice(0, 4)) { if (f.refs.some((s) => s.id === id)) continue; const s = await one(id, 'image'); if (s) f.refs.push(s); }
+  const ic = ins.cast;
+  if (ic && typeof ic === 'object' && castOn(tool) && !f.cast.chars.length && !f.cast.scene.length) {
+    const chars = [], scene = [];
+    for (const x of (Array.isArray(ic.chars) ? ic.chars : []).slice(0, CAST.chars)) {
+      if (!x || typeof x !== 'object') continue;
+      const ch = { id: ++UID, name: String(x.name || '').slice(0, 24), main: x.main === true, imgs: [] };
+      for (const id of (Array.isArray(x.imgs) ? x.imgs : []).slice(0, CAST.per_char)) { const s = await one(id, 'image'); if (s) ch.imgs.push(s); }
+      if (ch.imgs.length) chars.push(ch);
+    }
+    for (const id of (Array.isArray(ic.scene) ? ic.scene : []).slice(0, CAST.scene)) { const s = await one(id, 'image'); if (s) scene.push(s); }
+    if (!f.cast.chars.length && !f.cast.scene.length) { f.cast.chars = chars; f.cast.scene = scene; }
+  }
   changed(tool);
   return gone;
 }
@@ -480,9 +659,9 @@ async function start(tool) {
   s.goErr = null;
   note('go', tool);
   const key = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2, 10);
-  const body = { model: m.id, mode: TOOLS[tool].mode, params: params(tool), inputs: inputsBody(tool), prompt: fullPrompt(tool), credits: q.credits, key };
+  const body = { model: m.id, mode: modeOf(tool), params: params(tool), inputs: inputsBody(tool), prompt: fullPrompt(tool), credits: q.credits, key };
   // una sola casella: «ho il diritto di usare questi file e chi si vede mi ha dato il permesso»
-  if (!text) body.declare = { rights: true, faces: !!(needFaces(tool) && f.rights) };
+  if (!text || refMode(tool)) body.declare = { rights: true, faces: !!(needFaces(tool) && f.rights) };
   const run = async () => {
     try {
       // il preventivo dice già quali regole mancano: si chiedono prima, senza una partenza rifiutata (il server controlla comunque)
@@ -505,7 +684,7 @@ async function start(tool) {
       if (e.code === 'price_changed' && d.credits) { s.q = { ...s.q, credits: Number(d.credits), enough: s.q.balance >= Number(d.credits) }; toast(G.errMsg(e)); return; }
       if (e.code === 'credits') { s.q = null; requote(tool); const up = upPlan(); openPlans(up ? { tab: 'plans', pick: up.id } : { tab: 'packs' }); return; }
       if (e.code === 'plan') { openPlans({ tab: 'plans', pick: d.minPlan || 'starter' }); return; }
-      if (e.code === 'input_gone') { dropGone(tool); toast(G.errMsg(e)); return; }
+      if (e.code === 'input_gone') { dropGone(tool, goKey(tool)); toast(G.errMsg(e)); return; }
       if (e.code === 'paused_user') { setPause({ until: d.until, asked: !!d.asked }); openPause(); return; }
       if (e.code === 'prompt_blocked' && d.until) setPause({ until: d.until, asked: false });
       if (e.code === 'declare_faces') { if (s.q) s.q = { ...s.q, faces: true }; f.rights = false; }
@@ -516,12 +695,13 @@ async function start(tool) {
   try { await run(); } finally { s.sending = false; note('go', tool); }
 }
 function started(tool, job, body) {
-  // i file adesso sono del lavoro: il modulo si svuota (il testo resta), la casella si rispunta a ogni video
+  // i file adesso sono del lavoro: il modulo si svuota (il testo resta), la casella si rispunta a ogni video.
+  // Personaggi e ambientazione restano: le loro foto servono anche al prossimo video (fino a 24 ore dal caricamento)
   const rec = jobsRec();
   const f = form(tool);
   rec[job.id] = { tool, model: body.model, params: body.params, prompt: f.prompt.trim(), look: { ...f.look }, lookC: { ...f.lookC }, inputs: body.inputs, at: Date.now() };
   store.set(localStorage, LJ, rec);
-  slotsOf(f).forEach(dropSlot);
+  trSlots(f).forEach(dropSlot);
   f.video = null; f.image = null; f.refs = []; f.rights = false;
   qOf(tool).q = null;
   saveForms();
@@ -543,14 +723,16 @@ function askConsent(missingList) {
     obs.observe(m, { attributes: true, attributeFilter: ['hidden'] });
     // Video, Foto e audio chiedono l'avviso generale sui contenuti AI; Trasforma le sue quattro regole
     const genOnly = missingList.every((v) => String(v).startsWith('studio-gen'));
+    // personaggi e ambientazione: le regole sulle persone vere senza quelle sul video di partenza (Trasforma)
+    const people = !genOnly && !missingList.some((v) => String(v).startsWith('studio-video'));
     $('#trm-t').textContent = t('tr.cons.t');
-    $('#trm-s').textContent = t(genOnly ? 'tr.cons.g.s' : 'tr.cons.s');
+    $('#trm-s').textContent = t(genOnly ? 'tr.cons.g.s' : people ? 's.cons.r.s' : 'tr.cons.s');
     const ok = el('button', { class: 'pw-go', type: 'button', 'data-focus': '' }, t('tr.cons.ok'));
     ok.addEventListener('click', async () => {
       ok.disabled = true;
       try { await G.consent(missingList); end(true); closeModal('trm'); } catch (e) { ok.disabled = false; toast(G.errMsg(e)); }
     });
-    const rules = genOnly ? ['tr.cons.g.1', 'tr.cons.g.2', 'tr.cons.g.3'] : ['tr.cons.1', 'tr.cons.2', 'tr.cons.3', 'tr.cons.4'];
+    const rules = genOnly ? ['tr.cons.g.1', 'tr.cons.g.2', 'tr.cons.g.3'] : people ? ['s.cons.r.1', 's.cons.r.2', 's.cons.r.3'] : ['tr.cons.1', 'tr.cons.2', 'tr.cons.3', 'tr.cons.4'];
     $('#trm-b').replaceChildren(
       el('ul', { class: 'tr-rules' }, ...rules.map((k) => el('li', null, el('span', { class: 'tr-ri', html: svg(ICON.check, 13, 3) }), el('span', null, t(k))))),
       el('p', { class: 'tr-legal' }, ...legal()),
@@ -677,10 +859,12 @@ export async function restoreJob(id, go) {
   if (!rec || !TOOLS[rec.tool]) return;
   const f = form(rec.tool);
   slotsOf(f).forEach(dropSlot);
-  Object.assign(f, { model: rec.model || '', params: rec.params || {}, prompt: rec.prompt || '', look: rec.look || {}, lookC: rec.lookC || {}, video: null, image: null, refs: [], rights: false });
+  Object.assign(f, { model: rec.model || '', params: rec.params || {}, prompt: rec.prompt || '', look: rec.look || {}, lookC: rec.lookC || {}, video: null, image: null, refs: [], rights: false, cast: { chars: [], scene: [] } });
   V.restored[rec.tool] = true;
   go(rec.tool);
-  const gone = await putBack(rec.tool, rec.inputs || {});
+  // con i personaggi i file del lavoro sono { chars, scene }
+  const ins = rec.inputs || {};
+  const gone = await putBack(rec.tool, Array.isArray(ins.chars) || Array.isArray(ins.scene) ? { cast: ins } : ins);
   if (gone) toast(t('tr.e.input_gone'));
   saveForms();
 }
