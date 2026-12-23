@@ -237,12 +237,55 @@ export function masonry(g, resized) {
 function masScan(nd) {
   const list = nd.matches && nd.matches('.wg[data-mas]') ? [nd] : nd.querySelectorAll ? [...nd.querySelectorAll('.wg[data-mas]')] : [];
   for (const g of list) if (!g.dataset.cols) masonry(g, false);
+  const rows = nd.matches && nd.matches('.rb[data-row]') ? [nd] : nd.querySelectorAll ? [...nd.querySelectorAll('.rb[data-row]')] : [];
+  for (const g of rows) rowFit(g);
+}
+
+// Recenti della Home: una riga sola con la stessa altezza per tutti e ogni anteprima nel suo formato vero.
+// Si prendono le anteprime finché la riga si riempie; la riga finisce esattamente al bordo (niente buchi) con
+// un'altezza tenuta fra l'85% e il 120% di quella giusta: se per arrivare al bordo servirebbe di più, le anteprime
+// si ritagliano di poco. Con poche anteprime restano all'altezza giusta, allineate a sinistra.
+// Sul telefono una striscia da scorrere col dito.
+const ROW_GAP = 12;
+const rowH = (H, h) => Math.max(H * 0.85, Math.min(H * 1.2, h));
+// quanto si allontana dal formato vero (ritaglio) e dall'altezza giusta: si sceglie la chiusura della riga che pesa meno
+const rowCost = (H, h) => (Number.isFinite(h) && h > 0 ? Math.abs(Math.log(rowH(H, h) / h)) + 0.35 * Math.abs(Math.log(rowH(H, h) / H)) : Infinity);
+export function rowFit(g) {
+  const w = g.clientWidth;
+  if (!w) return;
+  const cards = [...g.children].filter((c) => c.dataset.ar);
+  const strip = matchMedia('(max-width: 760px)').matches;
+  g.dataset.w = String(w);
+  g.classList.toggle('strip', strip);
+  if (strip) { g.classList.remove('short', 'full'); cards.forEach((c) => c.classList.remove('rb-off')); return; }
+  const H = w < 1000 ? 190 : 230;
+  let sum = 0, n = 0, full = false;
+  for (const c of cards) {
+    const a = Number(c.dataset.ar) || 16 / 9;
+    if ((sum + a) * H + n * ROW_GAP <= w) { sum += a; n++; continue; }
+    // questa non ci sta: la riga si chiude con lei (più bassa) o senza (più alta), quella che pesa meno
+    const hIn = (w - n * ROW_GAP) / (sum + a), hOut = n ? (w - (n - 1) * ROW_GAP) / sum : Infinity;
+    if (rowCost(H, hIn) <= rowCost(H, hOut)) { sum += a; n++; }
+    full = true;
+    break;
+  }
+  if (!full && n && sum * H + (n - 1) * ROW_GAP >= w * 0.85) full = true;
+  cards.forEach((c, i) => c.classList.toggle('rb-off', i >= n));
+  g.classList.toggle('short', !full);
+  g.classList.toggle('full', full);
+  g.style.setProperty('--rh', Math.round(full ? rowH(H, (w - (n - 1) * ROW_GAP) / sum) : H) + 'px');
 }
 if (typeof MutationObserver === 'function') {
   new MutationObserver((ms) => { for (const m of ms) for (const nd of m.addedNodes) if (nd.nodeType === 1) masScan(nd); }).observe(document.documentElement, { childList: true, subtree: true });
 }
 let masT = 0;
-addEventListener('resize', () => { cancelAnimationFrame(masT); masT = requestAnimationFrame(() => $$('.wg[data-mas]').forEach((g) => masonry(g, true))); });
+addEventListener('resize', () => {
+  cancelAnimationFrame(masT);
+  masT = requestAnimationFrame(() => {
+    $$('.wg[data-mas]').forEach((g) => masonry(g, true));
+    $$('.rb[data-row]').forEach((g) => { if (String(g.clientWidth) !== g.dataset.w) rowFit(g); });
+  });
+});
 // il tempo dei lavori in corso va avanti anche senza ridisegnare
 setInterval(() => { for (const e of $$('[data-since]')) e.textContent = since(e.dataset.since); }, 15000);
 export const markSeen = (list) => { for (const w of list) S.seen[w.id] = 1; };

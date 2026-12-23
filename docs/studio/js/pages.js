@@ -206,14 +206,17 @@ function toolCard(o) {
 }
 
 // ------------------------------------------------------------ Recenti
-function recentCard(w, i) {
-  const run = w.state === 'run', bad = w.state === 'bad', big = i === 0;
-  const media = w.kind === 'audio' ? thumb(w, big ? 20 : 16) : w.poster || w.kind === 'image' || !w.url ? thumb(w, 16, big).replace('<img ', '<img class="rb-im" ') : `<video src="${esc(w.url)}#t=0.1" muted loop playsinline preload="metadata" aria-hidden="true"></video>`;
-  return `<button type="button" class="rb-c ${big ? 'rb-xl' : 'hv'} ${run ? 'run' : ''} ${bad ? 'bad' : ''}" data-sel="${esc(w.id)}" aria-label="${esc(w.title + ', ' + (run || bad ? stateTxt(w) : title(w.tool)))}">${media}<span class="rb-k" aria-hidden="true">${ic(TOOL_IC[w.tool] || 'crea', big ? 17 : 15)}</span>${w.dur ? `<span class="rb-d num">${esc(w.dur)}</span>` : ''}<span class="rb-t"><b>${esc(w.title)}</b><small>${run || bad ? esc(stateTxt(w)) : `${esc(title(w.tool))} · ${esc(when(w.created))}`}</small></span>${run ? '<i class="rb-bar"></i>' : ''}</button>`;
+// una riga sola: stessa altezza, ogni anteprima nel suo formato vero (rowFit in kit.js sceglie quante ne stanno);
+// sul telefono una striscia da scorrere. Sulle foto niente misure in pixel, sui video la durata. I lavori in corso come
+// nella Libreria (rotellina e tempo, senza scritte sotto), quelli non riusciti solo nella Libreria e nella pagina dello strumento.
+function recentCard(w) {
+  const run = w.state === 'run', bad = w.state === 'bad', a = arOf(w).toFixed(4);
+  const media = run ? runMedia(w) : w.kind === 'audio' ? thumb(w, 16) : w.poster || w.kind === 'image' || !w.url ? thumb(w, 16).replace('<img ', '<img class="rb-im" ') : `<video src="${esc(w.url)}#t=0.1" muted loop playsinline preload="metadata" aria-hidden="true"></video>`;
+  return `<button type="button" class="rb-c ${run ? 'run' : ''} ${bad ? 'bad' : ''}" style="--ar:${a}" data-ar="${a}" data-sel="${esc(w.id)}" aria-label="${esc(w.title + ', ' + (run || bad ? stateTxt(w) : title(w.tool)))}">${media}<span class="rb-k" aria-hidden="true">${ic(TOOL_IC[w.tool] || 'crea', 15)}</span>${w.dur && w.kind !== 'image' ? `<span class="rb-d num">${esc(w.dur)}</span>` : ''}${run ? '<i class="rb-bar"></i>' : `<span class="rb-t"><b>${esc(w.title)}</b><small>${bad ? esc(stateTxt(w)) : `${esc(title(w.tool))} · ${esc(when(w.created))}`}</small></span>`}</button>`;
 }
 function recentHtml() {
-  const list = signedIn() ? items().slice(0, 5) : [];
-  return list.length ? `<div class="sh"><h2>${esc(t('s.recent'))}</h2><a href="#libreria">${esc(t('nav.library'))}</a></div><div class="rb">${list.map(recentCard).join('')}</div>` : '';
+  const list = signedIn() ? items().filter((w) => w.state !== 'bad').slice(0, 10) : [];
+  return list.length ? `<div class="sh"><h2>${esc(t('s.recent'))}</h2><a href="#libreria">${esc(t('nav.library'))}</a></div><div class="rb" data-row>${list.map(recentCard).join('')}</div>` : '';
 }
 export function paintRecent() { const b = $('#rcbox'); if (b) b.innerHTML = recentHtml(); }
 
