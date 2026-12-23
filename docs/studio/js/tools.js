@@ -48,7 +48,16 @@ export function shell(r, body, foot, right) {
 
 // ------------------------------------------------------------ etichette di modelli e parametri
 const vName = (v) => { const x = /^([a-z]+)_(it|en|es|fr|de|pt_br)$/.exec(String(v)); return x ? x[1][0].toUpperCase() + x[1].slice(1) + ` (${x[2].slice(0, 2)})` : String(v).replace(/_/g, ' '); };
-const mDesc = (m) => { const k = 'tr.m.' + String(m.id).replace(/-/g, '_'); return hasT(k) ? t(k) : String(m.desc || ''); };
+// la riga sotto il nome del modello: per Video, Musica e SFX la durata massima del modello scelto nel modo di adesso
+// (dai suoi parametri, così cambia da sola quando cambiano i modelli), con «con audio» se l'audio si può accendere
+export function mDesc(m, tool) {
+  const k = 'tr.m.' + String(m.id).replace(/-/g, '_');
+  if (hasT(k)) return t(k);
+  const sp = tool && m.params ? m.params[W.modeOf(tool)] : null;
+  const ds = sp && sp.duration && Array.isArray(sp.duration.values) ? sp.duration.values.map(Number).filter((x) => x > 0) : [];
+  if (ds.length) return t(sp.audio && typeof sp.audio.default === 'boolean' ? 'tr.m.upto.a' : 'tr.m.upto', { d: vLab(tool, 'duration', Math.max(...ds)) });
+  return String(m.desc || '');
+}
 function priceTxt(m, tool) {
   const f = W.fromPrice(m, tool);
   if (!f) return '';
@@ -68,7 +77,7 @@ const shown = (tool) => W.paramList(tool).filter((p) => pLab(p.k));
 function modelBlock(tool) {
   const ms = W.toolModels(tool), m = W.model(tool);
   if (!m) return W.V.models ? '' : `<div class="ps"><div class="pl">${esc(t('s.model'))}</div><div class="dd mdd one sk"><span class="wm"></span><span class="mm"><b></b><small></small></span></div></div>`;
-  const inner = `<span class="mm"><b>${esc(m.name)}</b><small>${esc(makerOf(m) ? t('tr.by', { m: makerOf(m) }) : mDesc(m))}</small></span>`;
+  const inner = `<span class="mm"><b>${esc(m.name)}</b><small>${esc(makerOf(m) ? t('tr.by', { m: makerOf(m) }) : mDesc(m, tool))}</small></span>`;
   return `<div class="ps"><div class="pl">${esc(t('s.model'))}<span class="num" id="kper">${esc(priceTxt(m, tool))}</span></div>${ms.length > 1 ? dd('m:' + tool, inner, mlogo(m), 'mdd') : `<div class="dd mdd one">${mlogo(m)}${inner}</div>`}</div>`;
 }
 function modelDD(tool) {
@@ -83,7 +92,7 @@ function modelDD(tool) {
   const unit = units.length === 1 ? units[0] : '';
   const short = (f) => (!f ? '' : unit === 's' || unit === 'img' ? t('s.pu.from', { n: nfmt(f.n) }) : nfmt(f.n));
   return { t: t('s.model'), wide: true, search: true, unit: unit ? t('s.pu.' + unit) : '',
-    list: () => ms.map((m, i) => ({ v: m.id, l: m.name, s: mDesc(m), r: unit ? short(fp[i]) : priceTxt(m, tool), lg: mlogo(m), g: makerOf(m) })),
+    list: () => ms.map((m, i) => ({ v: m.id, l: m.name, s: mDesc(m, tool), r: unit ? short(fp[i]) : priceTxt(m, tool), lg: mlogo(m), g: makerOf(m) })),
     cur: () => (W.model(tool) || {}).id || '', set: (v) => { W.setModel(tool, v); paintLeft(tool); } };
 }
 
@@ -304,7 +313,7 @@ function chipsHtml(tool) {
   const named = W.named(tool), tok = atTok(), sx = tool === 'foto' ? '.i' : '';
   return `<div class="ccs" role="group" aria-label="${esc(t('s.cast.chips'))}">${list.map((o) => {
     const on = named.has(o.i), hit = tok != null && o.n.toLocaleLowerCase('it').startsWith(tok);
-    return `<button type="button" class="cc${on ? ' on' : o.x.main ? ' mn' : ''}${hit ? ' hit' : ''}" data-cins="${o.x.id}" title="${esc(t(on ? 's.cast.chip.on' + sx : o.x.main ? 's.cast.chip.main' + sx : 's.cast.chip.add'))}">${on ? ic('check', 11, 2.6) : o.x.main ? ic('star', 11, 2) : '<span aria-hidden="true">@</span>'}${esc(o.n)}</button>`;
+    return `<button type="button" class="cc${on ? ' on' : o.x.main ? ' cc-st' : ''}${hit ? ' hit' : ''}" data-cins="${o.x.id}" title="${esc(t(on ? 's.cast.chip.on' + sx : o.x.main ? 's.cast.chip.main' + sx : 's.cast.chip.add'))}">${on ? ic('check', 11, 2.6) : o.x.main ? ic('star', 11, 2) : '<span aria-hidden="true">@</span>'}${esc(o.n)}</button>`;
   }).join('')}</div>`;
 }
 function paintChips(tool) { const b = $('#tpup'); if (b && W.REFS[tool] && S.r === tool) b.innerHTML = prbHtml(tool); }
@@ -408,7 +417,7 @@ function modelsHtml(tool) {
   const ms = W.toolModels(tool), m = W.model(tool);
   if (!ms.length) return W.V.models ? '' : `<div class="ps"><div class="pl">${esc(t('s.model'))}</div>${'<span class="mo sk"></span>'.repeat(2)}</div>`;
   if (ms.length === 1) return '';
-  return `<div class="ps"><div class="pl">${esc(t('s.model'))}</div>${ms.map((x) => { const on = m && m.id === x.id, ps = W.perSec(x); return `<button type="button" class="mo ${on ? 'on' : ''}" data-mo="${esc(x.id)}" aria-pressed="${on}"><span class="rd"></span>${mlogo(x)}<span><b>${esc(x.name)}</b><small>${esc(mDesc(x))}</small></span>${ps ? `<em class="num">${esc(t('s.p.s', { n: nfmt(ps) }))}</em>` : ''}</button>`; }).join('')}</div>`;
+  return `<div class="ps"><div class="pl">${esc(t('s.model'))}</div>${ms.map((x) => { const on = m && m.id === x.id, ps = W.perSec(x); return `<button type="button" class="mo ${on ? 'on' : ''}" data-mo="${esc(x.id)}" aria-pressed="${on}"><span class="rd"></span>${mlogo(x)}<span><b>${esc(x.name)}</b><small>${esc(mDesc(x, tool))}</small></span>${ps ? `<em class="num">${esc(t('s.p.s', { n: nfmt(ps) }))}</em>` : ''}</button>`; }).join('')}</div>`;
 }
 function rightsHtml(tool) {
   const f = W.form(tool);

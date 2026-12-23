@@ -10,6 +10,7 @@ import { D, offerForPlan, planOf, salePlans, refresh } from './data.js';
 import { openModal, closeModal, openAuth, openPlans, confirmBox } from './modals.js';
 import { S, seg as segHtml, dd, goBtn, glideAll, setClipSource, thumb } from './kit.js';
 import { shell } from './tools.js';
+import { playerHtml, mountPlayer, playerKey } from './player.js';
 import * as P from './pages.js';
 
 const KEEP_DAYS = 7;
@@ -334,6 +335,7 @@ export function init(api) {
     });
     document.addEventListener('keydown', (e) => {
       if (v.hidden || e.target.closest('input, textarea')) return;
+      if (playerKey($('#clv-b'), e)) return;   // spazio, K, M, F e le frecce sulla barra del video
       if (e.key === 'ArrowLeft') { e.preventDefault(); viewer(C.vi - 1); }
       if (e.key === 'ArrowRight') { e.preventDefault(); viewer(C.vi + 1); }
     });
@@ -784,7 +786,8 @@ function viewer(i) {
   if (!box) return;
   const pfRows = Object.keys(PF_NAME).filter((k) => c.pf[k] != null);
   const end = endOf(j);
-  const vidEl = c.video ? el('video', { class: 'clv-v', src: c.video, poster: c.poster || null, controls: true, playsinline: true, preload: 'metadata', 'aria-label': t('cl.v.of', { i: idx + 1, n: list.length }) })
+  // il lettore coi comandi nostri, come nel visore della Libreria (quelli di Chrome si disegnavano più stretti del video)
+  const vidEl = c.video ? el('div', { class: 'clv-v', 'aria-label': t('cl.v.of', { i: idx + 1, n: list.length }), role: 'group', html: playerHtml(c.video, { poster: c.poster || '', auto: false, loop: false }) })
     : el('span', { class: 'clv-v cl-np' });
   put(box,
     el('div', { class: 'clv-stage' },
@@ -806,6 +809,7 @@ function viewer(i) {
         c.hook ? el('div', { class: 'clv-hook' }, el('span', null, t('cl.v.hook')), el('b', null, c.hook)) : null),
       el('button', { class: 'btn pri lg clv-dl', type: 'button', 'data-cv': 'dl', 'data-n': String(c.n), disabled: !c.video, html: ic('down', 17, 2.1) + esc(t('cl.v.dl')) }),
       end ? el('span', { class: 'clv-until' }, t('cl.v.until', { d: dfmt(new Date(end).toISOString(), { day: 'numeric', month: 'long' }) })) : null));
+  mountPlayer(box);
   if ($('#clv').hidden) openModal('clv');
 }
 function fileName(c) { return 'noonframe-clip-' + String(c.n).padStart(2, '0') + '.mp4'; }

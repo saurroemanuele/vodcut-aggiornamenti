@@ -2411,7 +2411,7 @@ html.ob-wait body::after { content: ""; position: fixed; left: 50%; top: 50%; z-
 .cc { height: 24px; display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border-radius: 6px; color: var(--mut); font-size: 12.5px; font-weight: 550; transition: background .15s, color .15s, box-shadow .15s; }
 .cc span { color: var(--mut2); }
 .cc:hover { background: rgba(255, 255, 255, .05); color: var(--ink2); }
-.cc.mn { color: var(--ink2); }
+.cc.cc-st { color: var(--ink2); }
 .cc.on { color: var(--accl); }
 .cc.on:hover { background: rgba(61, 127, 255, .08); }
 .cc.hit { box-shadow: inset 0 0 0 1px rgba(91, 151, 255, .6); color: var(--ink); }
@@ -2480,6 +2480,33 @@ html.ob-wait body::after { content: ""; position: fixed; left: 50%; top: 50%; z-
 .mv-media { position: relative; width: min(100cqw, 100cqh * var(--ar, 1.7778)); aspect-ratio: var(--ar, 16 / 9); border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .06); animation: mvIn .24s var(--ease); }
 @keyframes mvIn { from { opacity: 0; transform: scale(.985); } }
 .mv-media img, .mv-media video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+/* lettore video coi comandi nostri (player.js) */
+.vp { position: relative; width: 100%; height: 100%; background: #000; overflow: hidden; container-type: inline-size; }
+.vp video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; cursor: pointer; }
+.vp-ui { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; align-items: center; gap: 4px; padding: 36px 12px 10px; background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .58) 70%); color: #fff; transition: opacity .28s var(--ease); }
+.vp.idle { cursor: none; }
+.vp.idle video { cursor: none; }
+.vp.idle .vp-ui { opacity: 0; pointer-events: none; }
+.vp-b { width: 34px; height: 34px; flex: none; border-radius: 8px; display: grid; place-items: center; color: rgba(255, 255, 255, .86); transition: background-color .15s, color .15s; }
+@media (hover: hover) { .vp-b:hover { color: #fff; background: rgba(255, 255, 255, .1); } }
+.vp-b:focus-visible, .vp-seek:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.vp-time { flex: none; display: flex; gap: 5px; padding: 0 6px 0 4px; font-size: 12.5px; color: rgba(255, 255, 255, .82); white-space: nowrap; }
+.vp-sep, .vp-dur { color: rgba(255, 255, 255, .5); }
+.vp-seek { position: relative; flex: 1; min-width: 40px; height: 30px; margin: 0 8px; display: flex; align-items: center; cursor: pointer; touch-action: none; border-radius: 6px; }
+.vp-trk { position: relative; width: 100%; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .2); transition: height .15s var(--ease); }
+.vp-seek:hover .vp-trk, .vp.drag .vp-trk, .vp-seek:focus-visible .vp-trk { height: 5px; }
+.vp-buf, .vp-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: inherit; }
+.vp-buf { background: rgba(255, 255, 255, .2); }
+.vp-fill { background: var(--acc); }
+.vp-knob { position: absolute; top: 50%; left: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); transform: scale(0); transition: transform .15s var(--ease); }
+.vp-seek:hover .vp-knob, .vp.drag .vp-knob, .vp-seek:focus-visible .vp-knob { transform: scale(1); }
+.vp-tip { position: absolute; bottom: 28px; left: 0; padding: 3px 7px; border-radius: 6px; background: rgba(10, 13, 20, .92); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); font-size: 11.5px; color: #fff; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity .12s; }
+@media (hover: hover) { .vp-seek:hover .vp-tip { opacity: 1; } }
+.vp.drag .vp-tip { opacity: 1; }
+.vp.fs { width: 100vw; height: 100vh; }
+@media (max-width: 760px) { .vp-ui { padding: 30px 6px 4px; gap: 0; } .vp-seek { margin: 0 6px; } .vp-time { font-size: 12px; padding: 0 2px; } }
+/* video stretti (le clip verticali): resta solo il tempo che passa, la barra ha più spazio */
+@container (max-width: 320px) { .vp-ui { padding: 30px 4px 4px; gap: 0; } .vp-sep, .vp-dur { display: none; } .vp-seek { margin: 0 4px; } }
 .mv-media.au { width: min(100cqw, 640px); aspect-ratio: auto; background: transparent; box-shadow: none; overflow: visible; }
 .mv-au { display: flex; flex-direction: column; gap: 22px; align-items: center; width: 100%; padding: 28px; border-radius: 16px; background: #0D1017; box-shadow: 0 0 0 1px rgba(255, 255, 255, .07); }
 .mv-au .au-w { width: 100%; height: 120px; }

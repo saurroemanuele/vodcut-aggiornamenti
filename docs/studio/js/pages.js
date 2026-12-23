@@ -172,8 +172,8 @@ function tools() {
   const out = [];
   const add = (o) => out.push(o);
   const crea = W.mById('happywan') || W.toolModels('crea')[0];
-  if (crea || !W.V.models) add({ k: 'crea', cls: 'mw mbig', go: 'crea', m: crea, name: crea ? crea.name : 'HappyWan', sub: t('tr.m.happywan'), tool: 'crea',
-    card: () => `${vid('hw-tram', true)}<span class="pb" aria-hidden="true"><span>${esc(t('tr.ex.tram'))}</span><em>${UP}</em></span>`, cc: 'dim', p: t('tr.ex.tram') });
+  if (crea || !W.V.models) add({ k: 'crea', cls: 'mw mbig', go: 'crea', m: crea, name: crea ? crea.name : 'HappyWan', sub: crea ? TL.mDesc(crea, 'crea') : '', tool: 'crea',
+    card: () => `${vid('hw-tram2', true)}<span class="pb" aria-hidden="true"><span>${esc(t('tr.ex.tram'))}</span><em>${UP}</em></span>`, cc: 'dim', p: t('tr.ex.tram') });
   add({ k: 'clip', cls: 'mw mbig', go: 'clip', name: t('s.clip'), sub: t('cl.hero'), clip: true,
     card: () => `<img class="bg" src="${M}creator.jpg" alt=""><span class="pf pa"><img src="${M}creator.jpg" alt="" style="object-position:22% 50%"></span><span class="pf pz"><img src="${M}creator.jpg" alt="" style="object-position:78% 50%"></span><span class="pf pc"><img src="${M}creator.jpg" alt="" style="object-position:47% 50%"><b>${esc(t('cl.g.cap'))}</b></span>`, cc: 'cl' });
   const tr = [

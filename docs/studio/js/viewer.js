@@ -5,6 +5,7 @@ import { esc, ic, phone } from './ui.js';
 import { openModal, closeModal } from './modals.js';
 import { items, title, TOOL_IC, wave, arOf } from './kit.js';
 import * as W from './work.js';
+import { playerHtml, mountPlayer, playerKey } from './player.js';
 
 let LIST = [], CUR = '', FROM = null, AGAIN = () => {};
 const box = () => $('#mv-b');
@@ -28,8 +29,12 @@ export function initViewer(o) {
   // prima degli altri tasti della pagina, solo quando sopra non c'è un'altra finestra (Segnala, Elimina)
   document.addEventListener('keydown', (e) => {
     if (!isOpen() || $('.modal:not([hidden])') !== $('#mv')) return;
+    // Esc con il video a schermo intero esce solo dallo schermo intero
+    if (e.key === 'Escape' && document.fullscreenElement) { e.preventDefault(); e.stopPropagation(); document.exitFullscreen().catch(() => {}); return; }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeView(); return; }
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    // spazio, K, M, F per il video; le frecce sulla barra del video spostano il video, non il risultato
+    if (playerKey(box(), e)) return;
     if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
     if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
   }, true);
@@ -48,6 +53,7 @@ export function openView(id, list, from) {
 }
 export function closeView() {
   if (!isOpen()) return;
+  if (document.fullscreenElement && box() && box().contains(document.fullscreenElement)) document.exitFullscreen().catch(() => {});
   closeModal('mv');
   const f = FROM;
   setTimeout(() => { if (f && f.isConnected && f.focus) f.focus(); }, 170);
@@ -62,7 +68,7 @@ function step(d) {
 function media(w) {
   if (w.kind === 'image') return `<img src="${esc(w.url)}" alt="${esc(w.title)}" decoding="async">`;
   if (w.kind === 'audio') return `<span class="mv-au">${wave(w.id)}<audio src="${esc(w.url)}" controls autoplay preload="auto"></audio></span>`;
-  return `<video src="${esc(w.url)}" controls autoplay loop playsinline preload="auto"></video>`;
+  return playerHtml(w.url);
 }
 function paint() {
   const b = box(), w = itemOf(CUR);
@@ -92,6 +98,7 @@ function paint() {
         <div class="qa"><button type="button" class="qb" data-mv="rep">${ic('flag', 14)}${esc(t('tr.report'))}</button><button type="button" class="qb del" data-mv="del">${ic('trash', 14)}${esc(t('tr.del'))}</button></div></div>
       ${w.kind === 'video' || w.kind === 'image' ? `<p class="mv-note">${ic('info', 13)}${esc(t('s.ai.mark'))}</p>` : ''}
     </aside>`;
+  mountPlayer(b);
   // il video parte da solo; se il browser non lo lascia partire con l'audio, parte senza
   const v = $('video, audio', b);
   if (v && v.play) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });

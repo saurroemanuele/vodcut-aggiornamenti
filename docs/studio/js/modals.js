@@ -53,7 +53,8 @@ export function initModals() {
   document.addEventListener('keydown', (e) => {
     const m = $('.modal:not([hidden])');
     if (!m) return;
-    if (e.key === 'Escape') { e.preventDefault(); closeModal(m.id); }
+    // Esc col video a schermo intero esce solo dallo schermo intero (il riquadro resta aperto)
+    if (e.key === 'Escape') { e.preventDefault(); if (document.fullscreenElement && m.contains(document.fullscreenElement)) { document.exitFullscreen().catch(() => {}); return; } closeModal(m.id); }
     if (e.key === 'Tab') trapTab(e, m);
   });
   const g = $('#google');
