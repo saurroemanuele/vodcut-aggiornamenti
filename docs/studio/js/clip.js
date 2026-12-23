@@ -7,7 +7,7 @@ import { t, $, el, nfmt, eur, dfmt, toast, svg, CFG, on, emit } from './core.js'
 import { esc, ic, vid, RM, phone } from './ui.js';
 import { signedIn, fn, hit } from './session.js';
 import { D, offerForPlan, planOf, salePlans, refresh } from './data.js';
-import { openModal, openAuth, openPlans } from './modals.js';
+import { openModal, closeModal, openAuth, openPlans } from './modals.js';
 import { S, seg as segHtml, dd, goBtn, glideAll, setClipSource, thumb } from './kit.js';
 import { shell } from './tools.js';
 import * as P from './pages.js';
@@ -258,10 +258,41 @@ function listChanged() {
 
 // ------------------------------------------------------------ i video del clipping nei tuoi lavori (Libreria, Recenti, ricerca)
 function itemOf(j) {
+  const pos = posterOf(j), bad = !isRun(j) && j.status !== 'done';
   return { id: 'c:' + j.id, src: 'clip', raw: j, tool: 'clip', kind: 'clip', state: isRun(j) ? 'run' : j.status === 'done' ? 'ok' : 'bad',
     title: j.title || t('cl.untitled'), model: PLAT[j.platform] || '', created: j.created_at, credits: j.refunded ? 0 : j.credits,
-    dur: j.duration ? durTxt(j.duration) : '', poster: posterOf(j) };
+    dur: j.duration ? durTxt(j.duration) : '', poster: pos, why: bad && j.status !== 'cancelled' ? jobErr(j) : '',
+    cover: !pos && j.status === 'done' ? coverHtml(j) : '' };
 }
+// clip già cancellate (dopo 7 giorni) o senza copertina: da dove viene il video e perché non c'è l'anteprima
+function coverHtml(j) {
+  return `<span class="th0 cv" aria-hidden="true"><span class="th0-i">${platBadge(j.platform)}</span>${PLAT[j.platform] ? `<span class="th0-l">${esc(PLAT[j.platform])}</span>` : ''}<span class="th0-n">${esc(stateOf(j))}</span></span>`;
+}
+// «Elimina» di un progetto: le clip si cancellano subito dal server (webclip, op remove), la riga sparisce dai tuoi lavori
+function askRemove(id) {
+  const j = C.jobs.find((x) => x.id === id);
+  if (!j || isRun(j)) return;
+  const m = openModal('trm');
+  if (!m) return;
+  document.getElementById('trm-t').textContent = t('cl.del.q');
+  document.getElementById('trm-s').textContent = t('cl.del.s');
+  const ok = el('button', { class: 'pw-go tr-danger', type: 'button' }, t('tr.del.ok'));
+  ok.addEventListener('click', async () => {
+    ok.disabled = true;
+    try {
+      await fn('webclip', { op: 'remove', job: id }, { auth: true });
+      C.jobs = C.jobs.filter((x) => x.id !== id);
+      if (C.sel === id) { C.sel = ''; C.job = null; const nx = runJob() || C.jobs.find(isOk) || C.jobs[0]; if (nx) select(nx.id, true); }
+      if (S.lib.sel === 'c:' + id) S.lib.sel = '';
+      closeModal('trm');
+      toast(t('s.del.done'));
+      listChanged();
+      update();
+    } catch (e) { ok.disabled = false; if (!e.auth) toast(errMsg(e)); }
+  });
+  document.getElementById('trm-b').replaceChildren(ok, el('button', { class: 'pw-link', type: 'button', 'data-close': '', 'data-focus': '' }, t('tr.cancel')));
+}
+const delBtn = (j, cls = 'qb del') => isRun(j) ? '' : `<button type="button" class="${cls}" data-act="cl-del" data-id="${esc(j.id)}">${ic('trash', 14)}${esc(t('tr.del'))}</button>`;
 function stateOf(j) {
   const n = j.clips.length;
   if (isRun(j)) return t('cl.st.run') + ' · ' + Math.round(j.progress * 100) + '%';
@@ -277,7 +308,7 @@ function details(w) {
   const left = isOk(j) ? delTxt(j) : '';
   return `<div class="ps"><div class="dpv cl-dpv">${media}</div><div class="dt">${esc(w.title)}</div>
     <dl class="dl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
-    <div class="ps bcol"><button type="button" class="btn pri lg" data-act="cl-open" data-id="${esc(j.id)}">${ic('clip', 16)}${esc(t(isOk(j) ? 's.cl.see' : 's.lib.open'))}</button>${left ? `<p class="dnote">${esc(left)}</p>` : ''}</div>`;
+    <div class="ps bcol"><button type="button" class="btn pri lg" data-act="cl-open" data-id="${esc(j.id)}">${ic('clip', 16)}${esc(t(isOk(j) ? 's.cl.see' : 's.lib.open'))}</button>${left ? `<p class="dnote">${esc(left)}</p>` : ''}${isRun(j) ? '' : `<div class="qa">${delBtn(j)}</div>`}</div>`;
 }
 
 // ------------------------------------------------------------ avvio, apertura e chiusura della pagina
@@ -719,8 +750,8 @@ function endedHtml(j) {
   if (j.status === 'cancelled') h = `<b>${esc(t('cl.st.cancel'))}</b>${j.refunded ? `<p>${esc(t('cl.refunded'))}</p>` : ''}`;
   else if (j.status === 'done') h = `<b>${esc(t('cl.st.gone'))}</b><p>${esc(j.title || t('cl.untitled'))}</p>`;
   else h = `<b>${esc(t('cl.failed'))}</b><p>${esc(jobErr(j))}</p>${j.refunded && !/ours|find/.test(srvKey(j.error)) ? `<p>${esc(t('cl.refunded'))}</p>` : ''}`;
-  if (j.url && readLink(j.url).url) h += `<button type="button" class="btn" data-act="cl-retry" data-id="${j.id}">${ic('retry', 15)}${esc(t('cl.retry'))}</button>`;
-  return `<div class="cl-end">${h}</div>`;
+  const again = j.url && readLink(j.url).url ? `<button type="button" class="btn" data-act="cl-retry" data-id="${j.id}">${ic('retry', 15)}${esc(t('cl.retry'))}</button>` : '';
+  return `<div class="cl-end">${h}<div class="cl-end-a">${again}${delBtn(j)}</div></div>`;
 }
 function doneHtml(j) {
   const full = C.job && C.job.id === j.id ? C.job : null;
@@ -729,7 +760,7 @@ function doneHtml(j) {
   const used = Math.max(0, j.credits || 0);
   const meta = [j.title || t('cl.untitled'), used && !j.refunded ? t('cl.used', { n: nfmt(used) }) : '', delTxt(j)].filter(Boolean).join(' · ');
   const err = !full && C.jobErr ? `<div class="cl-end sm"><p>${esc(t('cl.proj.err'))}</p><button type="button" class="btn" data-act="cl-rejob">${ic('retry', 15)}${esc(t('pay.retry'))}</button></div>` : '';
-  return `<div class="cl-dh"><span class="cl-dt"><b>${esc(n === 1 ? t('cl.ready1') : t('cl.ready', { n }))}</b><small>${esc(meta)}</small></span><button type="button" class="btn" data-act="cl-dlall" ${!full || !list.some((c) => c.video && !c.locked) ? 'disabled' : ''}>${ic('down', 15, 2)}${esc(t('cl.dlall'))}</button></div>${err}
+  return `<div class="cl-dh"><span class="cl-dt"><b>${esc(n === 1 ? t('cl.ready1') : t('cl.ready', { n }))}</b><small>${esc(meta)}</small></span><span class="cl-dha">${delBtn(j)}<button type="button" class="btn" data-act="cl-dlall" ${!full || !list.some((c) => c.video && !c.locked) ? 'disabled' : ''}>${ic('down', 15, 2)}${esc(t('cl.dlall'))}</button></span></div>${err}
     <p class="cl-note">${esc(t('cl.sorted'))}</p><div class="cl-grid">${list.map((c, i) => cardHtml(c, i, !!full)).join('')}</div>`;
 }
 function cardHtml(c, i, ready) {
@@ -835,6 +866,7 @@ export function click(x, d) {
       return true;
     }
     case 'cl-cancel': cancel(d.id); return true;
+    case 'cl-del': askRemove(d.id); return true;
     case 'cl-retry': retry(d.id); return true;
     case 'cl-reload': loadJobs(); return true;
     case 'cl-rejob': if (C.sel) loadJob(C.sel); return true;

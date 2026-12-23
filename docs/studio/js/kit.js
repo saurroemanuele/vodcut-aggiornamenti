@@ -1,6 +1,6 @@
 // NoonFrame Studio · pezzi in comune tra guscio, pagine e strumenti (proposta 36): stato della pagina, selettori che scivolano,
 // tendine, pulsante Genera, anello dei crediti, i tuoi lavori in un solo elenco (risultati, lavori in corso, clip).
-import { t, $, $$, nfmt, dfmt, LOCALE } from './core.js';
+import { t, $, $$, el, nfmt, dfmt, LOCALE } from './core.js';
 import { esc, ic, RM, MQ } from './ui.js';
 import { D, planOf, isPaid } from './data.js';
 import { V, kindOf, toolOfItem, mById, hidden, jobsRec, TRANS } from './work.js';
@@ -148,11 +148,31 @@ export function inFilter(w, f) {
   if (f === 'video') return w.kind === 'video' && !TRANS.includes(w.tool);
   return KIND_F[w.kind] === f;
 }
+// formato vero di un lavoro (larghezza / altezza): misure del file, poi il formato chiesto, poi quello di base del tipo.
+// Le copertine del clipping sono clip verticali 9:16; l'audio resta largo.
+const AR_RE = /^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/;
+export function arOf(w) {
+  const r = w.raw || {};
+  let a = 0;
+  if (w.src === 'clip') a = w.poster ? 9 / 16 : 16 / 9;
+  else if (w.kind === 'audio') a = 16 / 9;
+  else {
+    if (Number(r.width) > 0 && Number(r.height) > 0) a = Number(r.width) / Number(r.height);
+    else { const m = AR_RE.exec(String((r.params || {}).aspect_ratio || '')); if (m && Number(m[2]) > 0) a = Number(m[1]) / Number(m[2]); }
+    if (!a) a = w.kind === 'image' ? 1 : 16 / 9;
+  }
+  return Math.max(0.5, Math.min(2.4, a));
+}
+const arAttr = (w) => { const a = arOf(w).toFixed(4); return `style="--ar:${a}" data-ar="${a}"`; };
+// da quanto è partito: «35 s», «4 min» (si aggiorna da solo, vedi sotto)
+const since = (iso) => { const ms = Date.parse(iso || ''); return ms ? secs(Math.max(1, (Date.now() - ms) / 1000)) : ''; };
+
 // anteprima di un lavoro: video (primo fotogramma), foto, onda per l'audio, copertina del clipping
 export function thumb(w, s = 16, big) {
   if (w.kind === 'audio') return `<span class="au" aria-hidden="true">${wave(w.id)}<span class="au-k">${ic(TOOL_IC[w.tool] || 'voce', s)}</span></span>`;
   if (w.poster) return `<img src="${esc(w.poster)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
-  if (w.state !== 'ok' || !w.url) return `<span class="th0" aria-hidden="true">${ic(TOOL_IC[w.tool] || 'crea', big ? 22 : 18, 1.6)}</span>`;
+  if (w.cover) return w.cover;
+  if (w.state !== 'ok' || !w.url) return `<span class="th0" aria-hidden="true"><span class="th0-i">${ic(TOOL_IC[w.tool] || 'crea', big ? 20 : 17, 1.6)}</span></span>`;
   if (w.kind === 'image') return `<img src="${esc(w.url)}" alt="" loading="lazy">`;
   return `<video src="${esc(w.url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>`;
 }
@@ -161,22 +181,69 @@ export function stateTxt(w) {
   if (w.state === 'bad') return w.raw && w.raw.status === 'cancelled' ? t('cl.st.cancel') : t('cl.st.failed');
   return '';
 }
-// lavoro non riuscito: anteprima pulita con icona, stato e motivo al centro; «Elimina» sotto, accanto alla data
+// lavoro non riuscito: anteprima pulita con icona, stato e motivo al centro; «Elimina» sotto, accanto alla data.
+// I progetti del clipping si eliminano davvero (webclip, op remove); i lavori di Studio si tolgono da questo browser.
 function failCard(w) {
   const j = w.raw || {};
   const stop = j.status === 'cancelled' || j.error === 'cancelled';
   const sub = [j.refunded ? t('s.refunded') : '', when(w.created)].filter(Boolean).join(' · ');
   const del = esc(t('tr.del'));
-  return `<div class="wcw"><button type="button" class="wc bad ${S.r === 'libreria' && S.lib.sel === w.id ? 'cur' : ''}" data-sel="${esc(w.id)}"><span class="wc-m"><span class="wc-f${stop ? ' stop' : ''}">${ic(stop ? 'stopc' : 'alert', 18, 1.6)}<span class="wc-fs">${esc(stateTxt(w))}</span>${stop ? '' : `<span class="wc-fw">${esc(failMsg(j))}</span>`}</span></span>
-    <b>${esc(w.title)}</b><small>${esc(sub)}</small></button><button type="button" class="wc-del" data-act="w-hide" data-id="${esc(j.id)}" aria-label="${del}" title="${del}">${ic('trash', 14, 1.7)}<span>${del}</span></button></div>`;
+  return `<div class="wcw" ${arAttr(w)}><button type="button" class="wc bad ${S.r === 'libreria' && S.lib.sel === w.id ? 'cur' : ''}" data-sel="${esc(w.id)}"><span class="wc-m"><span class="wc-f${stop ? ' stop' : ''}">${ic(stop ? 'stopc' : 'alert', 18, 1.6)}<span class="wc-fs">${esc(stateTxt(w))}</span>${stop ? '' : `<span class="wc-fw">${esc(w.why || failMsg(j))}</span>`}</span></span>
+    <b>${esc(w.title)}</b><small>${esc(sub)}</small></button><button type="button" class="wc-del" data-act="${w.src === 'clip' ? 'cl-del' : 'w-hide'}" data-id="${esc(j.id)}" aria-label="${del}" title="${del}">${ic('trash', 14, 1.7)}<span>${del}</span></button></div>`;
+}
+// lavoro in corso: anteprima del formato chiesto, giro sottile, stato e tempo passato; sotto una riga che scorre
+// (o che si riempie, quando il server dice a che punto è: clipping)
+export function runMedia(w) {
+  const j = w.raw || {};
+  const q = j.status === 'queued' || j.status === 'new';
+  const pct = w.src === 'clip' && !q && Number(j.progress) > 0 ? Math.max(3, Math.min(100, Math.round(Number(j.progress) * 100))) : 0;
+  const tm = since(w.created);
+  return `<span class="wc-g"><span class="wc-sp" aria-hidden="true"></span><span class="wc-gs">${esc(q ? t('tr.job.queued') : t('cl.st.run'))}${pct ? ` · <span class="num">${pct}%</span>` : ''}</span>${tm ? `<span class="wc-gt num" data-since="${esc(w.created)}">${esc(tm)}</span>` : ''}</span><i class="wc-bar ${pct ? 'det' : ''}" ${pct ? `style="--p:${pct}%"` : ''} aria-hidden="true"></i>`;
 }
 export function workCard(w) {
   const run = w.state === 'run', bad = w.state === 'bad';
   if (bad) return failCard(w);
-  const sub = run || bad ? `<span class="dot ${run ? 'run' : 'bad'}"></span>${esc(stateTxt(w))} · ${esc(title(w.tool))}` : `${esc(title(w.tool))} · ${esc(when(w.created))}`;
+  const sub = run ? `<span class="dot run"></span>${esc(w.model || title(w.tool))}` : `${esc(title(w.tool))} · ${esc(when(w.created))}`;
   const fresh = !S.seen[w.id] && Date.now() - (Date.parse(w.created || '') || 0) < 120000;
-  return `<button type="button" class="wc ${S.r === 'libreria' && S.lib.sel === w.id ? 'cur' : ''} ${fresh ? 'new' : ''} ${bad ? 'bad' : ''}" data-sel="${esc(w.id)}"><span class="wc-m">${thumb(w)}${run ? '<span class="wc-run"></span>' : ''}${w.dur ? `<span class="wc-d num">${esc(w.dur)}</span>` : ''}</span>
+  return `<button type="button" class="wc ${S.r === 'libreria' && S.lib.sel === w.id ? 'cur' : ''} ${fresh ? 'new' : ''} ${run ? 'run' : ''}" data-sel="${esc(w.id)}" ${arAttr(w)}><span class="wc-m">${run ? runMedia(w) : thumb(w)}${!run && w.dur ? `<span class="wc-d num">${esc(w.dur)}</span>` : ''}${!run && w.src === 'asset' && w.kind !== 'audio' && w.url ? `<span class="wc-x" aria-hidden="true">${ic('expand', 14, 1.9)}</span>` : ''}</span>
     <b>${esc(w.title)}</b><small>${sub}</small></button>`;
 }
+
+// ------------------------------------------------------------ griglia a colonne: ogni anteprima col suo formato vero
+// Le schede arrivano in fila (dalla più recente) con data-ar; qui si mettono nella colonna più bassa, da sinistra,
+// prima che la pagina si disegni. Senza questo passo resta la griglia normale (stesso formato, tre colonne).
+const MAS_GAP = 16, MAS_TXT = 52;
+const masCols = (w) => Math.max(2, Math.min(6, Math.floor((w + MAS_GAP) / ((w < 560 ? 150 : 226) + MAS_GAP))));
+export function masonry(g, resized) {
+  const w = g.clientWidth;
+  if (!w) return;
+  const n = masCols(w);
+  if (resized && g.dataset.cols === String(n)) return;
+  const cards = [...g.querySelectorAll('[data-ar]')].filter((c) => c.parentElement === g || c.parentElement.parentElement === g);
+  cards.forEach((c, i) => { if (c.dataset.i == null) c.dataset.i = i; if (resized) c.classList.remove('new'); });
+  cards.sort((a, b) => a.dataset.i - b.dataset.i);
+  const colW = (w - (n - 1) * MAS_GAP) / n, hs = new Array(n).fill(0);
+  const cols = hs.map(() => el('div', { class: 'wg-col' }));
+  for (const c of cards) {
+    let k = 0;
+    for (let i = 1; i < n; i++) if (hs[i] < hs[k] - 1) k = i;
+    cols[k].append(c);
+    hs[k] += colW / (Number(c.dataset.ar) || 16 / 9) + MAS_TXT;
+  }
+  g.replaceChildren(...cols);
+  g.dataset.cols = String(n);
+  g.classList.add('mas');
+}
+function masScan(nd) {
+  const list = nd.matches && nd.matches('.wg[data-mas]') ? [nd] : nd.querySelectorAll ? [...nd.querySelectorAll('.wg[data-mas]')] : [];
+  for (const g of list) if (!g.dataset.cols) masonry(g, false);
+}
+if (typeof MutationObserver === 'function') {
+  new MutationObserver((ms) => { for (const m of ms) for (const nd of m.addedNodes) if (nd.nodeType === 1) masScan(nd); }).observe(document.documentElement, { childList: true, subtree: true });
+}
+let masT = 0;
+addEventListener('resize', () => { cancelAnimationFrame(masT); masT = requestAnimationFrame(() => $$('.wg[data-mas]').forEach((g) => masonry(g, true))); });
+// il tempo dei lavori in corso va avanti anche senza ridisegnare
+setInterval(() => { for (const e of $$('[data-since]')) e.textContent = since(e.dataset.since); }, 15000);
 export const markSeen = (list) => { for (const w of list) S.seen[w.id] = 1; };
 export const isPhone = () => MQ.matches;

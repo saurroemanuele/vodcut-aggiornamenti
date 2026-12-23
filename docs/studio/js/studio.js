@@ -15,6 +15,7 @@ import { failMsg } from './gen.js';
 import * as P from './pages.js';
 import * as TL from './tools.js';
 import * as CL from './clip.js';
+import { canView, openView, initViewer, viewerSync } from './viewer.js';
 
 const DISCORD = () => CFG.links.discord;
 const PLAN_ROUTES = { plans: 'piani' };
@@ -184,9 +185,19 @@ function closeNtf(refocus) {
   $$('.ntb').forEach((b) => b.setAttribute('aria-expanded', 'false'));
   if (refocus && ntfFrom && ntfFrom.offsetParent) ntfFrom.focus();
 }
-export function openWork(id) {
+// un lavoro scelto da una notifica, dalla ricerca o dai Recenti: un risultato pronto si apre a schermo intero dove sei,
+// il resto (in corso, non riuscito, clipping) nella Libreria
+export function openWork(id, from) {
+  if (canView(id)) { openView(id, viewIds(), from); return; }
   S.lib.sel = id;
   if (location.hash === '#libreria') render(false); else location.hash = '#libreria';
+}
+// i risultati da scorrere nel visualizzatore: quelli della Libreria (filtro scelto), dello strumento aperto, o tutti
+const okAsset = (w) => w.src === 'asset' && w.state === 'ok' && w.url;
+function viewIds(x) {
+  if (S.r === 'libreria' && !(x && x.closest && x.closest('#sb'))) return P.libIds();
+  if (WK.includes(S.r) && x && x.closest && x.closest('#tpw')) return items().filter((w) => w.tool === S.r && okAsset(w)).map((w) => w.id);
+  return items().filter(okAsset).map((w) => w.id);
 }
 function ntfGo(i) {
   const x = NTF[i];
@@ -463,6 +474,7 @@ export function onData() {
 }
 export function onWorkList() {
   syncSide();
+  viewerSync();
   if (S.r === 'libreria' && !S.win) { paintCenter(false); paintProps(false); glideAll(); }
   else if (S.r === 'home') P.paintRecent();
   else if (MODES.includes(S.r) && S.r !== 'clip') TL.paintWorks(S.r);
@@ -533,6 +545,12 @@ function onClick(e) {
     return;
   }
   if (d.sel != null) {
+    // un risultato pronto si apre a schermo intero (nella Libreria resta anche scelto, coi dettagli a destra)
+    if (canView(d.sel)) {
+      if (S.r === 'libreria') { S.lib.sel = d.sel; $$('[data-sel]').forEach((b) => b.classList.toggle(b.classList.contains('rc') ? 'on' : 'cur', b.dataset.sel === S.lib.sel)); paintProps(); }
+      openView(d.sel, viewIds(x), x);
+      return;
+    }
     S.lib.sel = d.sel;
     if (S.r !== 'libreria') { location.hash = '#libreria'; return; }
     $$('[data-sel]').forEach((b) => b.classList.toggle(b.classList.contains('rc') ? 'on' : 'cur', b.dataset.sel === S.lib.sel));
@@ -635,6 +653,7 @@ export function initStudio() {
   P.init({ regDD, render, go, openWin, closeWin, openSheet, repaint, refocus, notify, openWork });
   TL.init({ regDD, render, go, repaint, refocus, notify });
   CL.init({ regDD, go, refocus, notify, openWork });
+  initViewer({ again: P.again });
   on('work', (e) => { if (!e) return; if (e.part === 'list') onWorkList(); else if (e.part === 'models') { P.onModels(); syncSide(); } });
   on('done', ({ job, asset }) => {
     const tool = W.toolOfItem(asset || job || {}), kind = W.kindOf(asset || job || {});

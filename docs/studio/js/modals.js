@@ -23,8 +23,7 @@ export function closeModal(id) {
     m.hidden = true;
     m.classList.remove('out');
     if (!$('.modal:not([hidden])')) document.documentElement.classList.remove('noscroll');
-    const v = $('video', m);
-    if (v) v.pause();
+    $$('video, audio', m).forEach((v) => v.pause());
   }, 160);
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }

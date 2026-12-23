@@ -8,7 +8,7 @@ import { signedIn, pub } from './session.js';
 import { openAuth } from './modals.js';
 import * as W from './work.js';
 import { failMsg } from './gen.js';
-import { S, WK, MODES, title, TOOL_IC, seg as segHtml, dd, glideAll, items, FILTERS, FILTER_K, inFilter, thumb, workCard, when, credLeft, planLeft, planPer, stateTxt, shortTitle, wave } from './kit.js';
+import { S, WK, MODES, title, TOOL_IC, seg as segHtml, dd, glideAll, items, FILTERS, FILTER_K, inFilter, thumb, workCard, when, credLeft, planLeft, planPer, stateTxt, shortTitle, wave, arOf, runMedia } from './kit.js';
 import * as TL from './tools.js';
 
 let API = {};
@@ -357,6 +357,22 @@ function libList() {
   if (S.lib.sort === 'old') l = l.slice().reverse();
   return l;
 }
+// i risultati pronti della Libreria, nell'ordine scelto (per scorrerli a schermo intero)
+export const libIds = () => libList().filter((w) => w.src === 'asset' && w.state === 'ok' && w.url).map((w) => w.id);
+// «Rifai»: lo strumento con la stessa frase, lo stesso modello e le stesse scelte (i file caricati no: vanno rimessi)
+export function again(w) {
+  const raw = (w && w.raw) || {}, tool = w && w.tool;
+  if (!tool) return;
+  if (W.isText(tool)) {
+    const f = W.form(tool);
+    if (raw.prompt) f.prompt = String(raw.prompt);
+    if (raw.model && W.toolModels(tool).some((m) => m.id === raw.model)) W.setModel(tool, raw.model);
+    for (const [k, v] of Object.entries(raw.params || {})) W.setParam(tool, k, v);
+    W.saveSoon();
+    S.focusTa = true;
+  }
+  API.go(tool);
+}
 export function libC() {
   if (!signedIn()) return `<div class="lib0"><span class="lib0-i">${ic('lib', 26, 1.6)}</span><h2>${esc(t('s.lib.guest'))}</h2><p>${esc(t('s.lib.guest.s'))}</p><div class="lib0-a"><button type="button" class="btn pri" data-act="login">${esc(t('nav.login'))}</button></div></div>`;
   const all = items();
@@ -367,7 +383,7 @@ export function libC() {
   const l = libList();
   const row = (w) => `<button type="button" class="lr ${S.lib.sel === w.id ? 'cur' : ''}" data-sel="${esc(w.id)}" role="row">${w.kind === 'audio' ? `<span class="lr-au">${ic(TOOL_IC[w.tool] || 'voce', 16)}</span>` : `<span class="lr-m">${thumb(w, 14)}</span>`}<b>${esc(w.title)}</b><span class="m c-t">${esc(title(w.tool))}</span><span class="m num c-d">${esc(w.dur || '')}</span><span class="m c-q">${esc(w.model || '')}</span><span class="m c-w">${esc(when(w.created))}</span><span class="sts"><span class="dot ${w.state === 'run' ? 'run' : w.state === 'bad' ? 'bad' : ''}"></span>${esc(w.state === 'ok' ? t('s.ready') : stateTxt(w))}</span></button>`;
   const body = !l.length ? `<div class="empty">${esc(t('s.empty'))}</div>` : S.lib.view === 'grid'
-    ? `<div class="wg">${l.map(workCard).join('')}</div>`
+    ? `<div class="wg" data-mas>${l.map(workCard).join('')}</div>`
     : `<div class="lst" role="table"><div class="lr hd" role="row"><span></span><span>${esc(t('s.col.title'))}</span><span class="c-t">${esc(t('s.tool'))}</span><span class="c-d">${esc(t('tr.p.duration'))}</span><span class="c-q">${esc(t('s.model'))}</span><span class="c-w">${esc(t('s.col.date'))}</span><span>${esc(t('s.col.state'))}</span></div>${l.map(row).join('')}</div>`;
   const more = W.V.more && S.lib.filter !== 'clip' ? `<div class="lib-more"><button type="button" class="btn" data-act="lib-more" ${W.V.lib === 'busy' ? 'disabled' : ''}>${esc(t('s.lib.more'))}</button></div>` : '';
   return `<div class="ltop"><div class="tabs" role="group" aria-label="${esc(t('s.filter'))}"><span class="ul" aria-hidden="true"></span>${FILTERS.map((k) => `<button type="button" data-filter="${k}" class="${S.lib.filter === k ? 'on' : ''}" aria-pressed="${S.lib.filter === k}">${esc(t(FILTER_K[k]))}<span class="num">${count(k)}</span></button>`).join('')}</div>
@@ -384,18 +400,25 @@ export function libProps() {
   if (!w) return null;
   if (w.src === 'clip') return { t: t('s.details'), b: CLIP_ACT(w) };
   const raw = w.raw || {}, m = W.mById(raw.model);
-  const media = w.state === 'bad' ? '' : w.state !== 'ok' || !w.url ? `<span class="dpv0">${thumb(w, 22, true)}</span>`
+  // anteprima col formato vero; un risultato pronto (foto o video) si apre a schermo intero
+  const open = w.state === 'ok' && w.url && w.kind !== 'audio';
+  const media = w.state === 'bad' ? '' : w.state === 'run' ? runMedia(w) : w.state !== 'ok' || !w.url ? `<span class="dpv0">${thumb(w, 22, true)}</span>`
     : w.kind === 'image' ? `<img src="${esc(w.url)}" alt="">`
     : w.kind === 'audio' ? `<span class="dpv-au">${wave(w.id)}<audio src="${esc(w.url)}" controls preload="none"></audio></span>`
-    : `<video src="${esc(w.url)}" controls playsinline preload="metadata"></video>`;
-  const rows = [[t('s.tool'), title(w.tool)], ...(m ? [[t('s.model'), m.name]] : []), [t('s.col.date'), dfmt(w.created, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })], ...(w.dur ? [[t('s.size'), w.dur]] : []), ...(w.credits ? [[t('tab.credits'), nfmt(w.credits)]] : []), [t('s.col.state'), w.state === 'ok' ? t('s.ready') : stateTxt(w)]];
+    : `<video src="${esc(w.url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video><span class="dpv-p" aria-hidden="true">${ic('play', 18, 1.6)}</span>`;
+  const size = w.kind === 'image' && raw.width && raw.height ? `${raw.width}×${raw.height}` : '';
+  const rows = [[t('s.tool'), title(w.tool)], ...(m ? [[t('s.model'), m.name]] : []), [t('s.col.date'), dfmt(w.created, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })], ...(size ? [[t('s.dim'), size]] : w.dur ? [[t('s.size'), w.dur]] : []), ...(w.credits ? [[t('tab.credits'), nfmt(w.credits)]] : []), [t('s.col.state'), w.state === 'ok' ? t('s.ready') : stateTxt(w)]];
   const id = raw.id;
+  const qb = (a, icn, k, cls = '') => `<button type="button" class="qb ${cls}" data-act="${a}" data-id="${esc(id)}">${ic(icn, 14)}${esc(t(k))}</button>`;
   let acts = '';
-  if (w.state === 'ok') acts = `<button type="button" class="btn pri lg" data-act="w-dl" data-id="${esc(id)}">${ic('down', 16, 2)}${esc(t('tr.dl'))}</button><a class="btn lg" href="#${w.tool}">${ic(TOOL_IC[w.tool], 16)}${esc(t('s.again'))}</a>
-    <div class="bcol-s"><button type="button" class="btn" data-act="w-rep" data-id="${esc(id)}">${ic('flag', 15)}${esc(t('tr.report'))}</button><button type="button" class="btn" data-act="w-del" data-id="${esc(id)}">${ic('trash', 15)}${esc(t('tr.del'))}</button></div>`;
+  if (w.state === 'ok') acts = `<button type="button" class="btn pri lg" data-act="w-dl" data-id="${esc(id)}">${ic('down', 16, 2)}${esc(t('tr.dl'))}</button><button type="button" class="btn lg" data-act="w-again">${ic('retry', 16)}${esc(t('s.again'))}</button>
+    <div class="qa">${qb('w-rep', 'flag', 'tr.report')}${qb('w-del', 'trash', 'tr.del', 'del')}</div>`;
   else if (w.state === 'run') acts = `<p class="dnote">${esc(t(raw.status === 'queued' ? 'tr.job.queued' : 'tr.job.running'))}. ${esc(t('tr.job.away'))}</p><button type="button" class="btn lg" data-act="w-cancel" data-id="${esc(id)}">${esc(t('tr.job.cancel'))}</button>`;
-  else acts = `<p class="dnote">${esc(t(raw.status === 'cancelled' ? 'tr.job.cancelled' : 'tr.job.failed'))}${raw.status === 'cancelled' ? '' : `<span class="dwhy">${esc(failMsg(raw))}</span>`}</p>${W.jobsRec()[id] ? `<button type="button" class="btn pri lg" data-act="w-retry" data-id="${esc(id)}">${ic('retry', 16)}${esc(t('tr.job.retry'))}</button>` : ''}<button type="button" class="btn lg" data-act="w-hide" data-id="${esc(id)}">${ic('trash', 15)}${esc(t('tr.del'))}</button>`;
-  return { t: t('s.details'), b: `<div class="ps">${media ? `<div class="dpv ${w.kind === 'audio' ? 'au' : ''}">${media}</div>` : ''}<div class="dt">${esc(raw.prompt ? shortTitle(raw.prompt, 160) : w.title)}</div>
+  else acts = `<p class="dnote">${esc(t(raw.status === 'cancelled' ? 'tr.job.cancelled' : 'tr.job.failed'))}${raw.status === 'cancelled' ? '' : `<span class="dwhy">${esc(failMsg(raw))}</span>`}</p>${W.jobsRec()[id] ? `<button type="button" class="btn pri lg" data-act="w-retry" data-id="${esc(id)}">${ic('retry', 16)}${esc(t('tr.job.retry'))}</button>` : ''}<div class="qa">${qb('w-hide', 'trash', 'tr.del', 'del')}</div>`;
+  const pv = !media ? '' : open
+    ? `<button type="button" class="dpv dpv-o" style="--ar:${arOf(w).toFixed(4)}" data-act="mv-open" data-id="${esc(w.id)}" aria-label="${esc(t('s.mv.open'))}">${media}<span class="dpv-x" aria-hidden="true">${ic('expand', 14, 1.9)}</span></button>`
+    : `<div class="dpv ${w.kind === 'audio' ? 'au' : ''} ${w.state === 'run' ? 'run' : ''}" style="--ar:${arOf(w).toFixed(4)}">${media}</div>`;
+  return { t: t('s.details'), b: `<div class="ps">${pv}<div class="dt">${esc(raw.prompt ? shortTitle(raw.prompt, 160) : w.title)}</div>
     <dl class="dl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
     <div class="ps bcol">${acts}</div>${w.state === 'ok' && (w.kind === 'video' || w.kind === 'image') ? `<p class="note">${ic('info', 14)}${esc(t('s.ai.mark'))}</p>` : ''}` };
 }
@@ -607,6 +630,8 @@ export function click(x, d, e) {
     case 'w-del': W.confirmDel(d.id, () => { S.lib.sel = ''; }); return true;
     case 'w-cancel': W.cancelJob(d.id, x); return true;
     case 'w-hide': W.hideFailed(d.id); S.lib.sel = ''; return true;
+    case 'w-again': { const w = items().find((y) => y.id === S.lib.sel); if (w) again(w); return true; }
+    case 'mv-open': API.openWork(d.id, x); return true;
     case 'w-retry': W.restoreJob(d.id, (tool) => API.go(tool)); return true;
     default: return false;
   }

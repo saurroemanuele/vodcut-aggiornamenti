@@ -443,7 +443,7 @@ function tpWorks(r) {
   if (!signedIn()) return '';
   const list = items().filter((w) => w.tool === r && w.src !== 'clip');
   if (!list.length) return '';
-  return `<div class="sh" id="res-h"><h2>${esc(t(RES_K[r] || 'tr.res'))}<span class="num">${nfmt(list.length)}</span></h2><a href="#libreria/${LIB_F[r] || 'trasforma'}">${esc(t('nav.library'))}</a></div><div id="res"><div class="wg">${list.slice(0, 12).map(workCard).join('')}</div></div>`;
+  return `<div class="sh" id="res-h"><h2>${esc(t(RES_K[r] || 'tr.res'))}<span class="num">${nfmt(list.length)}</span></h2><a href="#libreria/${LIB_F[r] || 'trasforma'}">${esc(t('nav.library'))}</a></div><div id="res"><div class="wg" data-mas>${list.slice(0, 12).map(workCard).join('')}</div></div>`;
 }
 export function paintWorks(r) { const b = $('#tpw'); if (b) b.innerHTML = tpWorks(r); }
 // esempi: i video della vetrina con la loro frase
