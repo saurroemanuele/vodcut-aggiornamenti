@@ -205,7 +205,7 @@ export function workCard(w) {
   if (bad) return failCard(w);
   const sub = run ? `<span class="dot run"></span>${esc(w.model || title(w.tool))}` : `${esc(title(w.tool))} · ${esc(when(w.created))}`;
   const fresh = !S.seen[w.id] && Date.now() - (Date.parse(w.created || '') || 0) < 120000;
-  return `<button type="button" class="wc ${S.r === 'libreria' && S.lib.sel === w.id ? 'cur' : ''} ${fresh ? 'new' : ''} ${run ? 'run' : ''}" data-sel="${esc(w.id)}" ${arAttr(w)}><span class="wc-m">${run ? runMedia(w) : thumb(w)}${!run && w.dur ? `<span class="wc-d num">${esc(w.dur)}</span>` : ''}${!run && w.src === 'asset' && w.kind !== 'audio' && w.url ? `<span class="wc-x" aria-hidden="true">${ic('expand', 14, 1.9)}</span>` : ''}</span>
+  return `<button type="button" class="wc ${S.r === 'libreria' && S.lib.sel === w.id ? 'cur' : ''} ${fresh ? 'new' : ''} ${run ? 'run' : ''}" data-sel="${esc(w.id)}" ${arAttr(w)}><span class="wc-m">${run ? runMedia(w) : thumb(w)}${!run && w.dur && !w.cover ? `<span class="wc-d num">${esc(w.dur)}</span>` : ''}${!run && w.src === 'asset' && w.kind !== 'audio' && w.url ? `<span class="wc-x" aria-hidden="true">${ic('expand', 14, 1.9)}</span>` : ''}</span>
     <b>${esc(w.title)}</b><small>${sub}</small></button>`;
 }
 

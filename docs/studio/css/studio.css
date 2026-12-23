@@ -2025,11 +2025,7 @@ button.kup:hover .kup-i { color: var(--ink2); }
 .det-e { display: flex; gap: 8px; margin: 0; padding: 10px 14px 12px; color: #FFB4A8; font-size: 12.5px; line-height: 1.45; box-shadow: inset 0 1px 0 var(--line2); }
 .det-e .i { flex: none; margin-top: 2px; color: #FF8A7A; }
 .cl-sp { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .14); border-top-color: var(--accl); animation: spin .8s linear infinite; }
-.cl-pb { flex: none; width: 68px; height: 38px; border-radius: 9px; display: grid; place-items: center; color: #fff; background: #1B2131; }
-.cl-pb[data-p="youtube"] { background: #B8232D; }
-.cl-pb[data-p="twitch"] { background: #6F3BD6; }
-.cl-pb[data-p="kick"] { background: #2A9A12; }
-.cl-pb[data-p="drive"] { background: #1A5FCC; }
+.cl-pb { flex: none; width: 68px; height: 38px; border-radius: 9px; display: grid; place-items: center; color: #AEB8C9; background: #121620; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
 .cl-pres { display: flex; flex-wrap: wrap; gap: 6px; }
 .cl-pre { display: inline-flex; align-items: center; gap: 6px; height: 32px; max-width: 100%; padding: 0 12px; border-radius: 10px; background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); color: var(--ink2); font-size: 12.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background .2s, box-shadow .2s, color .2s; }
 .cl-pre:hover { color: var(--ink); background: rgba(255, 255, 255, .07); }
@@ -2414,7 +2410,13 @@ html.ob-wait body::after { content: ""; position: fixed; left: 50%; top: 50%; z-
 .th0-i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: var(--mut); background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
 .th0-l { margin-top: 4px; font-size: 12.5px; font-weight: 550; color: var(--ink2); }
 .th0-n { font-size: 11.5px; color: var(--mut2); }
-.th0.cv .th0-i { width: auto; min-width: 34px; padding: 0 9px; }
+/* progetto del clipping senza copertina (scaduto): logo della piattaforma a una tinta e una riga */
+.th0.cv { gap: 10px; }
+.cv-l { display: grid; place-items: center; color: #7F8A9E; }
+.cv-t { font-size: 12px; font-weight: 500; color: var(--mut2); }
+.lr-m .th0.cv { gap: 0; }
+.lr-m .cv-t { display: none; }
+.lr-m .cv-l .pl { width: 15px; height: 15px; }
 .lr-m .th0 { padding: 0; }
 .lr-m .th0-i { width: 22px; height: 22px; border-radius: 7px; box-shadow: none; background: none; }
 
@@ -2507,3 +2509,16 @@ html.ob-wait body::after { content: ""; position: fixed; left: 50%; top: 50%; z-
 .cl-end.sm .qb.del { margin-left: 0; }
 .cl-end-a { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .cl-end-a .btn { margin: 0; }
+
+/* conferma breve (Elimina): piccola, i due pulsanti a destra, il rosso solo nel testo */
+.trm.dlgc { max-width: 400px; padding: 22px 22px 18px; gap: 20px; }
+.trm.dlgc .pw-x { display: none; }
+.trm.dlgc .pw-h { padding-right: 0; gap: 6px; }
+.trm.dlgc .pw-t { font-size: 17px; letter-spacing: -.015em; }
+.trm.dlgc .pw-s { font-size: 13.5px; line-height: 1.55; }
+.trm.dlgc .pw-body { gap: 0; }
+.dlgc-a { display: flex; justify-content: flex-end; gap: 8px; }
+.dlgc-a .btn { height: 36px; padding: 0 14px; border-radius: 10px; font-size: 13.5px; font-weight: 550; }
+.btn.dlgc-go.del { color: #FF9D92; background: rgba(229, 72, 77, .1); box-shadow: inset 0 0 0 1px rgba(229, 72, 77, .26); }
+.btn.dlgc-go.del:hover { color: #FFC2BA; background: rgba(229, 72, 77, .17); }
+@media (max-width: 560px) { .trm.dlgc { max-width: none; } .dlgc-a .btn { flex: 1; height: 40px; } }

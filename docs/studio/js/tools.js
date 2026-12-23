@@ -161,10 +161,13 @@ function goBits(tool, home) {
 }
 function footInner(tool, home) {
   const { g, btn } = goBits(tool, home);
-  const left = home ? `<span class="cmp-q">${quick(tool)}</span>` : g.need ? `<span class="meta need ${g.err && !g.cost ? 'err' : ''}">${esc(g.need)}</span>` : `<span class="meta"><span class="num">${esc(summary(tool))}</span></span>`;
-  const noteTxt = g.err && typeof g.err === 'string' ? g.err : home && g.need && !g.wait ? g.need : '';
+  // testo vuoto: niente frase (il pulsante è spento e il riquadro dice già cosa scrivere); il rosso solo per gli errori veri
+  const say = g.need && g.hint !== 'p';
+  const left = home ? `<span class="cmp-q">${quick(tool)}</span>` : say ? `<span class="meta need ${g.err && !g.cost ? 'err' : ''}">${esc(g.need)}</span>` : `<span class="meta"><span class="num">${esc(summary(tool))}</span></span>`;
+  const noteTxt = g.err && typeof g.err === 'string' ? g.err : home && g.need && !g.wait && !g.hint ? g.need : '';
   const ai = !home && (tool === 'crea' || TRANS.includes(tool)) ? t('tr.label.note') : '';
-  const nt = noteTxt ? (g.info ? `<p class="tp-n">${ic('info', 13)}${esc(noteTxt)}</p>` : `<p class="tp-n err" role="alert">${ic('info', 13)}${esc(noteTxt)}</p>`) : '';
+  const red = !!g.err && !g.info;
+  const nt = noteTxt ? `<p class="tp-n${red ? ' err' : ''}"${red ? ' role="alert"' : ''}>${ic('info', 13)}${esc(noteTxt)}</p>` : '';
   return `${left}<span class="sp"></span>${btn}${nt || (ai ? `<p class="tp-n">${ic('info', 13)}${esc(ai)}</p>` : '')}`;
 }
 export function paintFoot(tool) {

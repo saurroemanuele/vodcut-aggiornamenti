@@ -4,7 +4,7 @@
 // La pagina (studio.js) ascolta l'evento 'work' e ridisegna solo il pezzo che è cambiato.
 import { t, $, el, nfmt, dfmt, toast, svg, ICON, CFG, emit, LANG } from './core.js';
 import { D, refresh, upPlan } from './data.js';
-import { openModal, closeModal, openAuth, openPlans } from './modals.js';
+import { openModal, closeModal, openAuth, openPlans, confirmBox } from './modals.js';
 import * as G from './gen.js';
 import { askAfterGen } from './feedback.js';
 
@@ -362,7 +362,7 @@ export function goState(tool) {
   if (pz) return { need: pzWhen(pz.until), label: t('s.go.why'), act: openPause };
   const miss = missing(tool), s = qOf(tool);
   const CAST_NEED = { cast_photo: 's.cast.need.photo', cast_name: 's.cast.need.name', cast_fix: 's.cast.need.fix', cast_img: 's.cast.need.img' };
-  if (miss) return { need: t(miss === 'wait' ? 'tr.go.need.wait' : CAST_NEED[miss] || 'tr.go.need.' + TOOLS[tool].k), off: true };
+  if (miss) return { need: t(miss === 'wait' ? 'tr.go.need.wait' : CAST_NEED[miss] || 'tr.go.need.' + TOOLS[tool].k), off: true, hint: miss === 'wait' || CAST_NEED[miss] ? '' : 'f' };
   if (s.sending) return { need: t('tr.go.sending'), off: true, wait: true };
   const q = quoteNow(tool);
   if (s.err && s.key === qKey(tool)) return { need: G.errMsg(s.err), off: true, err: true };
@@ -377,7 +377,7 @@ export function goState(tool) {
   }
   const f = form(tool);
   if (isText(tool)) {
-    if (f.prompt.trim().length < 3) return { cost: q.credits, need: t('tr.go.prompt.' + TOOLS[tool].k), off: true };
+    if (f.prompt.trim().length < 3) return { cost: q.credits, need: t('tr.go.prompt.' + TOOLS[tool].k), off: true, hint: 'p' };
     if (f.prompt.length > promptMax(tool)) return { cost: q.credits, need: overMsg(tool), off: true };
     if (refMode(tool)) {
       // come il server: con dei personaggi almeno uno deve essere principale o nominato nel testo
@@ -386,7 +386,7 @@ export function goState(tool) {
     }
     return { cost: q.credits, act: () => start(tool), err: goErr };
   }
-  if (promptMin(tool) > 0 && f.prompt.trim().length < Math.max(3, promptMin(tool))) return { cost: q.credits, need: t('tr.go.prompt'), off: true };
+  if (promptMin(tool) > 0 && f.prompt.trim().length < Math.max(3, promptMin(tool))) return { cost: q.credits, need: t('tr.go.prompt'), off: true, hint: 'p' };
   if (f.prompt.length > promptMax(tool)) return { cost: q.credits, need: overMsg(tool), off: true };
   if (!f.rights) return { cost: q.credits, need: t('s.go.rights'), off: true };
   return { cost: q.credits, act: () => start(tool), err: goErr };
@@ -959,13 +959,7 @@ export function openReport(id) {
   $('#trm-b').replaceChildren(list, nt, send, el('button', { class: 'pw-link', type: 'button', 'data-close': '' }, t('tr.cancel')));
 }
 export function confirmDel(id, after) {
-  const m = openModal('trm');
-  if (!m) return;
-  $('#trm-t').textContent = t('s.del.q');
-  $('#trm-s').textContent = t('tr.del.s');
-  const ok = el('button', { class: 'pw-go tr-danger', type: 'button' }, t('tr.del.ok'));
-  ok.addEventListener('click', async () => {
-    ok.disabled = true;
+  confirmBox({ title: t('s.del.q'), text: t('tr.del.s'), ok: t('tr.del.ok'), danger: true, onOk: async () => {
     try {
       await G.library({ act: 'del', asset: id });
       V.assets = V.assets.filter((a) => a.id !== id);
@@ -973,7 +967,6 @@ export function confirmDel(id, after) {
       toast(t('s.del.done'));
       note('list');
       if (after) after();
-    } catch (e) { ok.disabled = false; toast(G.errMsg(e)); }
-  });
-  $('#trm-b').replaceChildren(ok, el('button', { class: 'pw-link', type: 'button', 'data-close': '', 'data-focus': '' }, t('tr.cancel')));
+    } catch (e) { toast(G.errMsg(e)); throw e; }
+  } });
 }

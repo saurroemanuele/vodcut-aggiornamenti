@@ -20,12 +20,33 @@ export function closeModal(id) {
   if (!m || m.hidden) return;
   m.classList.add('out');
   setTimeout(() => {
+    if (!m.classList.contains('out')) return;
     m.hidden = true;
     m.classList.remove('out');
     if (!$('.modal:not([hidden])')) document.documentElement.classList.remove('noscroll');
     $$('video, audio', m).forEach((v) => v.pause());
+    $$('.dlgc', m).forEach((x) => x.classList.remove('dlgc'));
   }, 160);
   if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+// conferma breve (Elimina e simili): titolo, una riga, «Annulla» e il pulsante a destra; il fuoco parte da «Annulla».
+// onOk può essere asincrona: mentre lavora i pulsanti restano fermi; se fallisce (lancia) si possono ripremere.
+export function confirmBox(o) {
+  const m = openModal('trm');
+  if (!m) return null;
+  const box = $('.trm', m);
+  if (box) box.classList.add('dlgc');
+  $('#trm-t').textContent = o.title || '';
+  $('#trm-s').textContent = o.text || '';
+  const no = el('button', { class: 'btn dlgc-no', type: 'button', 'data-close': '', 'data-focus': '' }, t('tr.cancel'));
+  const ok = el('button', { class: 'btn dlgc-go' + (o.danger ? ' del' : ''), type: 'button' }, o.ok || t('tr.del.ok'));
+  ok.addEventListener('click', async () => {
+    ok.disabled = true; no.disabled = true;
+    try { await o.onOk(); } catch (e) { /* il messaggio lo mostra chi ha chiesto */ }
+    ok.disabled = false; no.disabled = false;
+  });
+  $('#trm-b').replaceChildren(el('div', { class: 'dlgc-a' }, no, ok));
+  return m;
 }
 export function initModals() {
   document.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeModal(e.target.closest('.modal').id); });

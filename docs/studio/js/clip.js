@@ -7,7 +7,7 @@ import { t, $, el, nfmt, eur, dfmt, toast, svg, CFG, on, emit } from './core.js'
 import { esc, ic, vid, RM, phone } from './ui.js';
 import { signedIn, fn, hit } from './session.js';
 import { D, offerForPlan, planOf, salePlans, refresh } from './data.js';
-import { openModal, closeModal, openAuth, openPlans } from './modals.js';
+import { openModal, closeModal, openAuth, openPlans, confirmBox } from './modals.js';
 import { S, seg as segHtml, dd, goBtn, glideAll, setClipSource, thumb } from './kit.js';
 import { shell } from './tools.js';
 import * as P from './pages.js';
@@ -24,6 +24,14 @@ const SB_FILES = new RegExp('^' + String(CFG.sb || 'https://jhoidpugjjvvkjccyrxg
 const THUMB = /^https:\/\/(i\.ytimg\.com|i[0-9]\.ytimg\.com|static-cdn\.jtvnw\.net|images\.kick\.com)\//;
 const PLAT = { youtube: 'YouTube', twitch: 'Twitch', kick: 'Kick', drive: 'Drive' };
 const PF_NAME = { tiktok: 'TikTok', reels: 'Reels', shorts: 'Shorts' };
+// loghi veri delle piattaforme, a una tinta (Simple Icons, CC0): niente tessere colorate
+const PLAT_D = {
+  youtube: 'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z',
+  twitch: 'M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z',
+  kick: 'M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z',
+  drive: 'M12.01 1.485c-2.082 0-3.754.02-3.743.047.01.02 1.708 3.001 3.774 6.62l3.76 6.574h3.76c2.081 0 3.753-.02 3.742-.047-.005-.02-1.708-3.001-3.775-6.62l-3.76-6.574zm-4.76 1.73a789.828 789.861 0 0 0-3.63 6.319L0 15.868l1.89 3.298 1.885 3.297 3.62-6.335 3.618-6.33-1.88-3.287C8.1 4.704 7.255 3.22 7.25 3.214zm2.259 12.653-.203.348c-.114.198-.96 1.672-1.88 3.287a423.93 423.948 0 0 1-1.698 2.97c-.01.026 3.24.042 7.222.042h7.244l1.796-3.157c.992-1.734 1.85-3.23 1.906-3.323l.104-.167h-7.249z',
+};
+const platLogo = (p, s = 16) => (PLAT_D[p] ? `<svg class="pl" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${PLAT_D[p]}"/></svg>` : ic('link', s));
 const STAGE = { queued: 0, start: 0, download: 0, prepare: 1, clips: 2, render: 3, upload: 3, done: 4 };
 const STEPS = ['dl', 'an', 'find', 'make', 'end'];
 
@@ -266,19 +274,13 @@ function itemOf(j) {
 }
 // clip già cancellate (dopo 7 giorni) o senza copertina: da dove viene il video e perché non c'è l'anteprima
 function coverHtml(j) {
-  return `<span class="th0 cv" aria-hidden="true"><span class="th0-i">${platBadge(j.platform)}</span>${PLAT[j.platform] ? `<span class="th0-l">${esc(PLAT[j.platform])}</span>` : ''}<span class="th0-n">${esc(stateOf(j))}</span></span>`;
+  return `<span class="th0 cv" aria-hidden="true"><span class="cv-l">${platLogo(j.platform, 22)}</span><span class="cv-t">${esc(stateOf(j))}</span></span>`;
 }
 // «Elimina» di un progetto: le clip si cancellano subito dal server (webclip, op remove), la riga sparisce dai tuoi lavori
 function askRemove(id) {
   const j = C.jobs.find((x) => x.id === id);
   if (!j || isRun(j)) return;
-  const m = openModal('trm');
-  if (!m) return;
-  document.getElementById('trm-t').textContent = t('cl.del.q');
-  document.getElementById('trm-s').textContent = t('cl.del.s');
-  const ok = el('button', { class: 'pw-go tr-danger', type: 'button' }, t('tr.del.ok'));
-  ok.addEventListener('click', async () => {
-    ok.disabled = true;
+  confirmBox({ title: t('cl.del.q'), text: t('cl.del.s'), ok: t('tr.del.ok'), danger: true, onOk: async () => {
     try {
       await fn('webclip', { op: 'remove', job: id }, { auth: true });
       C.jobs = C.jobs.filter((x) => x.id !== id);
@@ -288,9 +290,8 @@ function askRemove(id) {
       toast(t('s.del.done'));
       listChanged();
       update();
-    } catch (e) { ok.disabled = false; if (!e.auth) toast(errMsg(e)); }
-  });
-  document.getElementById('trm-b').replaceChildren(ok, el('button', { class: 'pw-link', type: 'button', 'data-close': '', 'data-focus': '' }, t('tr.cancel')));
+    } catch (e) { if (!e.auth) toast(errMsg(e)); throw e; }
+  } });
 }
 const delBtn = (j, cls = 'qb del') => isRun(j) ? '' : `<button type="button" class="${cls}" data-act="cl-del" data-id="${esc(j.id)}">${ic('trash', 14)}${esc(t('tr.del'))}</button>`;
 function stateOf(j) {
@@ -452,7 +453,7 @@ async function estimate(url, quiet) {
 }
 function platBadge(p) {
   const k = PLAT[p] ? p : 'other';
-  return `<span class="cl-pb" data-p="${k}" aria-hidden="true">${PLAT[p] ? ic('play', 15) : ic('link', 15)}</span>`;
+  return `<span class="cl-pb" data-p="${k}" aria-hidden="true">${platLogo(p, 17)}</span>`;
 }
 function detHtml() {
   if (C.estBusy && !C.est) return `<div class="det"><span class="cl-sp" aria-hidden="true"></span><span><small>${esc(t('cl.reading'))}</small></span></div>`;
