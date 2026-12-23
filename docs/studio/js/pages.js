@@ -173,13 +173,13 @@ function tools() {
   const add = (o) => out.push(o);
   const crea = W.mById('happywan') || W.toolModels('crea')[0];
   if (crea || !W.V.models) add({ k: 'crea', cls: 'mw mbig', go: 'crea', m: crea, name: crea ? crea.name : 'HappyWan', sub: t('tr.m.happywan'), tool: 'crea',
-    card: () => `${vid('hw-tram', true)}<span class="pb" aria-hidden="true"><span>${esc(t('tr.ex.tram'))}<i class="cr"></i></span><em>${UP}</em></span>`, cc: 'dim', p: t('tr.ex.tram') });
+    card: () => `${vid('hw-tram', true)}<span class="pb" aria-hidden="true"><span>${esc(t('tr.ex.tram'))}</span><em>${UP}</em></span>`, cc: 'dim', p: t('tr.ex.tram') });
   add({ k: 'clip', cls: 'mw mbig', go: 'clip', name: t('s.clip'), sub: t('cl.hero'), clip: true,
     card: () => `<img class="bg" src="${M}creator.jpg" alt=""><span class="pf pa"><img src="${M}creator.jpg" alt="" style="object-position:22% 50%"></span><span class="pf pz"><img src="${M}creator.jpg" alt="" style="object-position:78% 50%"></span><span class="pf pc"><img src="${M}creator.jpg" alt="" style="object-position:47% 50%"><b>${esc(t('cl.g.cap'))}</b></span>`, cc: 'cl' });
   const tr = [
     ['muovi', 'kling-mc-3', '', () => `<span class="mvs" data-sync aria-hidden="true">${vid('mv-ballo', true)}${vid('mv-cavaliere-balla', true)}</span><span class="rf rs" aria-hidden="true"><img src="${M}mv-cavaliere.jpg" alt="">${ic('arrow', 13, 2)}</span>`],
     ['sostituisci', 'recast', '', () => `<img class="bg" src="${M}hw-samurai.jpg" alt="" style="object-position:20% 50%"><span class="rf" aria-hidden="true"><img src="${M}m-ritratto.jpg" alt="">${esc(t('tr.slot.recast.refs'))}${SWAP}</span>`],
-    ['modifica', 'kling-o1-edit', 'hv', () => `<video src="${M}hw-auto.mp4" poster="${M}hw-auto.jpg" muted loop playsinline preload="none" aria-hidden="true" style="object-position:0% 50%"></video><span class="pb psm" aria-hidden="true"><span>${esc(t('tr.ph.v2v'))}<i class="cr"></i></span><em>${UP}</em></span><span class="msel" style="left:50%;top:32%;width:34%;height:23%"><i></i><i></i><i></i><i></i>${CURSOR}</span>`],
+    ['modifica', 'kling-o1-edit', 'hv', () => `<video src="${M}hw-auto.mp4" poster="${M}hw-auto.jpg" muted loop playsinline preload="none" aria-hidden="true" style="object-position:0% 50%"></video><span class="pb" aria-hidden="true"><span>${esc(t('tr.ph.v2v'))}</span><em>${UP}</em></span><span class="msel" style="left:50%;top:39%;width:34%;height:20%"><i></i><i></i><i></i><i></i>${CURSOR}</span>`],
     ['modifica', 'grok-edit', 'mw', () => `<img class="bg" src="${M}hw-eroe.jpg" alt=""><img class="bg af" src="${M}hw-eroe.jpg" alt=""><span class="spl" aria-hidden="true"><em>${LR}</em></span>`],
   ];
   for (const [tool, id, cls, card] of tr) {

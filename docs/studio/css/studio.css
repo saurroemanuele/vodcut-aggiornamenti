@@ -532,13 +532,13 @@ button.slot:hover { background: rgba(61, 127, 255, .05); box-shadow: inset 0 0 0
 .mxi.mbig .mxc { height: 330px; }
 .mxi:hover .mxc, .mxi:focus-visible .mxc { box-shadow: 0 0 0 1px rgba(255, 255, 255, .24); }
 .mxc > video, .mxc > .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-.pb { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); width: min(76%, 470px); height: 54px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 18px; border-radius: 16px; background: rgba(13, 17, 26, .84); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 22px 44px -18px rgba(0, 0, 0, .8); font-size: 14px; color: #DCE4F0; text-align: left; }
+/* prompt sulle schede di HappyWan e Modifica: una riga di vetro sottile in alto a sinistra, alla stessa altezza del prezzo */
+.pb { position: absolute; left: 22px; top: 18px; z-index: 1; max-width: min(calc(100% - 196px), 400px); height: 34px; display: flex; align-items: center; gap: 10px; padding: 0 4px 0 12px; border-radius: 10px; background: rgba(8, 11, 18, .44); -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09); font-size: 13px; line-height: 1; color: rgba(255, 255, 255, .82); text-align: left; }
 .pb span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pb .cr { display: inline-block; width: 1.5px; height: 17px; margin-left: 2px; vertical-align: -3px; background: #fff; animation: crb 1.1s var(--ease) infinite; }
 @keyframes crb { 0%, 45% { opacity: 1; } 55%, 100% { opacity: 0; } }
-.pb em { width: 38px; height: 38px; flex: none; border-radius: 11px; display: grid; place-items: center; background: linear-gradient(180deg, #3A78FF, #2C66F5); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2); }
-.pb.psm { top: 16px; left: 16px; right: auto; width: auto; max-width: calc(100% - 150px); transform: none; height: 44px; padding-left: 14px; border-radius: 13px; font-size: 13px; }
-.pb.psm em { width: 30px; height: 30px; border-radius: 9px; }
+.pb em { width: 26px; height: 26px; flex: none; border-radius: 7px; display: grid; place-items: center; background: rgba(255, 255, 255, .07); color: rgba(255, 255, 255, .72); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.pb em .i { width: 13px; height: 13px; }
+@container (max-width: 470px) { .pb { top: 58px; max-width: calc(100% - 44px); } }
 .mph { position: absolute; z-index: 2; width: 74px; height: 92px; border-radius: 10px; overflow: hidden; border: 3px solid #F4F6FA; box-shadow: 0 16px 30px -12px rgba(0, 0, 0, .8); transform: rotate(-5deg); background: #222; }
 .mph img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .brk { position: absolute; z-index: 2; --c: rgba(255, 255, 255, .95); background: linear-gradient(var(--c), var(--c)) top left / 20px 2px, linear-gradient(var(--c), var(--c)) top left / 2px 20px, linear-gradient(var(--c), var(--c)) top right / 20px 2px, linear-gradient(var(--c), var(--c)) top right / 2px 20px, linear-gradient(var(--c), var(--c)) bottom left / 20px 2px, linear-gradient(var(--c), var(--c)) bottom left / 2px 20px, linear-gradient(var(--c), var(--c)) bottom right / 20px 2px, linear-gradient(var(--c), var(--c)) bottom right / 2px 20px; background-repeat: no-repeat; }
@@ -1384,7 +1384,6 @@ button.kup:hover { color: var(--ink); background: rgba(61, 127, 255, .1); box-sh
   .mxi.mbig .mxc { height: 300px; }
   .pf.pa, .pf.pz { top: 16%; }
   .pf.pc { top: 12%; }
-  .pb { top: 64px; width: 86%; }
   .fon { right: 18px; width: 118px; }
   .ag-t { left: 20px; }
   .tnr { grid-auto-columns: 214px; margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; }
@@ -1507,7 +1506,6 @@ button.kup:hover { color: var(--ink); background: rgba(61, 127, 255, .1); box-sh
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pb .cr { animation: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
