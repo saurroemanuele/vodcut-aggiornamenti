@@ -19,6 +19,7 @@ export function init(api) {
   api.regDD((key) => (key === 'sort' ? { t: t('s.sort'), list: () => [{ v: 'new', l: t('s.sort.new') }, { v: 'old', l: t('s.sort.old') }], cur: () => S.lib.sort, set: (v) => { S.lib.sort = v === 'old' ? 'old' : 'new'; repaintLib(); } } : null));
   loadPanels();
   loadTrends();
+  loadShowcase();
   on('session', () => { loadPanels(); });
   document.addEventListener('animationend', (e) => {
     if (e.animationName !== 'mgfill' || S.r !== 'mcp' || !S.mg || S.mg.p) return;
@@ -162,6 +163,39 @@ function useTrend(x) {
   API.go(x.tool);
 }
 
+// ------------------------------------------------------------ vetrina degli Strumenti: i modelli video più nuovi, ognuno con un video fatto da lui
+// La riempie da sola la funzione trend (pannello admin › Trend di Studio › Vetrina). Finché è vuota restano le schede fisse.
+const VTK = 'nf.studio.vt.' + LANG;
+let VT = [];
+try { const c = JSON.parse(localStorage.getItem(VTK) || 'null'); if (Array.isArray(c)) VT = c; } catch (e) { /* niente */ }
+function cleanShow(x) {
+  if (!x || typeof x !== 'object' || typeof x.model !== 'string' || x.mode !== 't2v') return null;
+  const cover = okMedia(x.cover) ? x.cover : '', poster = okMedia(x.poster) ? x.poster : '';
+  if (!cover) return null;
+  return { id: String(x.id || ''), model: x.model.slice(0, 60), name: typeof x.name === 'string' ? x.name.slice(0, 60) : x.model, prompt: typeof x.prompt === 'string' ? x.prompt.slice(0, 600) : '',
+    cover, poster, video: x.type !== 'image' && /\.(mp4|webm)(\?|$)/i.test(cover), fresh: x.fresh === true };
+}
+async function loadShowcase() {
+  const list = await pub('studio_showcase_get', { p_lang: LANG });
+  if (!Array.isArray(list)) return;   // non ancora online o rete giù: resta quello di prima
+  VT = list.map(cleanShow).filter(Boolean).slice(0, 12);
+  try { localStorage.setItem(VTK, JSON.stringify(VT)); } catch (e) { /* spazio pieno */ }
+  if (S.r === 'home' && !S.win) paintTools();
+}
+const vtMedia = (x, auto) => (x.video ? `<video src="${esc(x.cover)}"${x.poster ? ` poster="${esc(x.poster)}"` : ''} muted loop playsinline ${auto && !RM() ? 'autoplay preload="auto"' : `preload="${x.poster ? 'none' : 'metadata'}"`} aria-hidden="true"></video>` : `<img class="bg" src="${esc(x.cover)}" alt="" loading="lazy">`);
+// larghezze: righe piene da 3 schede; con 2 in più le ultime due a metà riga, con 1 in più le ultime quattro a metà (una sola: tutta la riga).
+// Sul tablet (2 colonne) con un numero dispari l'ultima prende tutta la riga (vodd), così non resta un buco.
+function vtCls(i, n) {
+  if (n === 1) return 'mx6 mbig';
+  const half = n % 3 === 2 ? i >= n - 2 : n % 3 === 1 ? i >= n - 4 : false;
+  return (half ? 'mw ' : '') + (n % 2 && i === n - 1 ? 'vodd ' : '') + 'hv';
+}
+function showcase(add) {
+  const list = VT.filter((x) => x.model !== 'happywan').map((x) => ({ x, m: W.mById(x.model) })).filter((v) => v.m || !W.V.models);
+  list.forEach(({ x, m }, i) => add({ k: 'crea', cls: vtCls(i, list.length), go: 'crea', m, name: m ? m.name : x.name, sub: m ? TL.mDesc(m, 'crea') : '', tool: 'crea', model: x.model,
+    kick: x.fresh ? t('s.vt.new') : '', card: () => `${vtMedia(x, list.length === 1)}${x.prompt ? `<span class="pb" aria-hidden="true"><span>${esc(x.prompt)}</span><em>${UP}</em></span>` : ''}` }));
+}
+
 // ------------------------------------------------------------ Strumenti della Home: i modelli veri, col prezzo «da» del listino
 const UP = '<svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5.5M6.5 11 12 5.5l5.5 5.5"/></svg>';
 const SWAP = '<svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h13l-3.5-3.5M19 15H6l3.5 3.5"/></svg>';
@@ -176,6 +210,7 @@ function tools() {
     card: () => `${vid('hw-tram2', true)}<span class="pb" aria-hidden="true"><span>${esc(t('tr.ex.tram'))}</span><em>${UP}</em></span>`, cc: 'dim', p: t('tr.ex.tram') });
   add({ k: 'clip', cls: 'mw mbig', go: 'clip', name: t('s.clip'), sub: t('cl.hero'), clip: true,
     card: () => `<img class="bg" src="${M}creator.jpg" alt=""><span class="pf pa"><img src="${M}creator.jpg" alt="" style="object-position:22% 50%"></span><span class="pf pz"><img src="${M}creator.jpg" alt="" style="object-position:78% 50%"></span><span class="pf pc"><img src="${M}creator.jpg" alt="" style="object-position:47% 50%"><b>${esc(t('cl.g.cap'))}</b></span>`, cc: 'cl' });
+  showcase(add);
   const tr = [
     ['muovi', 'kling-mc-3', '', () => `<span class="mvs" data-sync aria-hidden="true">${vid('mv-ballo', true)}${vid('mv-cavaliere-balla', true)}</span><span class="rf rs" aria-hidden="true"><img src="${M}mv-cavaliere.jpg" alt="">${ic('arrow', 13, 2)}</span>`],
     ['sostituisci', 'recast', '', () => `<img class="bg" src="${M}hw-samurai.jpg" alt="" style="object-position:20% 50%"><span class="rf" aria-hidden="true"><img src="${M}m-ritratto.jpg" alt="">${esc(t('tr.slot.recast.refs'))}${SWAP}</span>`],
@@ -200,7 +235,7 @@ function ptHtml(o) {
 let C_PER = () => 0;
 export function setClipRate(fn) { C_PER = fn; }
 function toolCard(o) {
-  const cap = o.mcp ? 'MCP' : title(o.k);
+  const cap = (o.mcp ? 'MCP' : title(o.k)) + (o.kick ? ' · ' + o.kick : '');
   const tx = `<span class="mx-tx"><span class="nc-k">${ic(TOOL_IC[o.k] || 'mcp', 14)}${esc(cap)}</span><span class="d">${o.mcp ? esc(t('s.mcp.t')) : nameHtml(o.name)}</span><span class="nc-s">${esc(o.sub)}</span></span>`;
   return `<a class="mxi ${o.cls}" href="#${o.go}" ${o.model ? `data-model="${esc(o.model)}"` : ''} data-mk="${esc(o.k)}" aria-label="${esc(cap + ', ' + o.name + ': ' + o.sub)}"><span class="mxc ${o.cc || ''}"><span class="mx-ov"></span>${o.card()}${ptHtml(o)}${tx}</span></a>`;
 }

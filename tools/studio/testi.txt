@@ -976,6 +976,7 @@ s.a.sres = Risultati della ricerca ||| Search results ||| Résultats de recherch
 s.acc.aria = Account, {n} crediti ||| Account, {n} credits ||| Compte, {n} crédits ||| Konto, {n} Credits ||| Conta, {n} créditos ||| Cuenta, {n} créditos
 !s.account = Account ||| Account ||| Compte ||| Konto ||| Conta ||| Cuenta
 s.g.tools = Strumenti ||| Tools ||| Outils ||| Werkzeuge ||| Ferramentas ||| Herramientas
+s.vt.new = Nuovo ||| New ||| Nouveau ||| Neu ||| Novo ||| Nuevo
 s.g.more = Altro ||| More ||| Plus ||| Mehr ||| Mais ||| Más
 s.recent = Recenti ||| Recent ||| Récents ||| Zuletzt ||| Recentes ||| Recientes
 s.all = Tutti ||| All ||| Tout ||| Alle ||| Todos ||| Todos
