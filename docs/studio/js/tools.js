@@ -478,12 +478,12 @@ function howHtml(r) {
   const sub = r === 'muovi' ? ['tr.g.motion.2.s', 'tr.g.motion.1.s', 'tr.g.motion.3.s'] : r === 'sostituisci' ? ['tr.g.recast.1.s', 'tr.g.recast.2.s', 'tr.g.recast.3.s'] : ['tr.g.v2v.1.s', 'tr.g.v2v.2.s', 'tr.g.v2v.3.s'];
   return `<div class="sh"><h2>${esc(t('tr.g.t'))}</h2></div><div class="hw" ${r === 'muovi' ? 'data-sync' : ''}>${HOW[r].map((x, i) => `<figure class="hw-c ${x.p ? 'tx' : ''}"><span class="hw-m ${x.nt ? 'ngt' : ''}">${x.v ? vid(x.v, true) : x.img ? `<img src="${M}${x.img}.jpg" alt="" loading="lazy">` : `<span class="hw-p">“${esc(t(x.p))}”</span>`}<span class="hw-ov" aria-hidden="true"></span></span><figcaption class="hw-tx"><span class="hw-n num" aria-hidden="true">${i + 1}</span><span class="d">${esc(t(lab[i] || 's.result'))}</span><span class="s">${esc(t(sub[i]))}</span></figcaption></figure>`).join('')}</div>`;
 }
-// Muovi: il video da copiare e il risultato vanno a tempo, cosi' si vede che i movimenti sono gli stessi
+// Muovi (Come funziona e scheda della Home): il video da copiare e il risultato vanno a tempo, cosi' si vede che i movimenti sono gli stessi
 // (gli eventi dei video non salgono: si ascoltano in cattura)
 document.addEventListener('timeupdate', (e) => {
   const v = e.target;
   if (!(v instanceof HTMLVideoElement)) return;
-  const g = v.closest('.hw[data-sync]');
+  const g = v.closest('[data-sync]');
   if (!g) return;
   const vs = [...g.querySelectorAll('video')];
   if (vs.length < 2 || v !== vs[0]) return;
