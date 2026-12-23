@@ -474,7 +474,9 @@ function howHtml(r) {
   const k = W.TOOLS[r].k;
   const lab = r === 'muovi' ? ['tr.slot.motion.video', 'tr.slot.motion.image'] : r === 'sostituisci' ? ['tr.slot.recast.video', 'tr.slot.recast.refs'] : ['tr.slot.v2v.video', 'tr.prompt.req'];
   void k;
-  return `<div class="sh"><h2>${esc(t('tr.g.t'))}</h2></div><div class="hw" ${r === 'muovi' ? 'data-sync' : ''}>${HOW[r].map((x, i) => `<figure class="hw-c ${x.p ? 'tx' : ''}"><span class="hw-m ${x.nt ? 'ngt' : ''}">${x.v ? vid(x.v, true) : x.img ? `<img src="${M}${x.img}.jpg" alt="" loading="lazy">` : `<span class="hw-p">“${esc(t(x.p))}”</span>`}</span><figcaption><span class="hw-n num" aria-hidden="true">${i + 1}</span>${esc(t(lab[i] || 's.result'))}</figcaption></figure>`).join('')}</div>`;
+  // frase sotto il titolo di ogni passo (le stesse dei passi di prima, 6 lingue)
+  const sub = r === 'muovi' ? ['tr.g.motion.2.s', 'tr.g.motion.1.s', 'tr.g.motion.3.s'] : r === 'sostituisci' ? ['tr.g.recast.1.s', 'tr.g.recast.2.s', 'tr.g.recast.3.s'] : ['tr.g.v2v.1.s', 'tr.g.v2v.2.s', 'tr.g.v2v.3.s'];
+  return `<div class="sh"><h2>${esc(t('tr.g.t'))}</h2></div><div class="hw" ${r === 'muovi' ? 'data-sync' : ''}>${HOW[r].map((x, i) => `<figure class="hw-c ${x.p ? 'tx' : ''}"><span class="hw-m ${x.nt ? 'ngt' : ''}">${x.v ? vid(x.v, true) : x.img ? `<img src="${M}${x.img}.jpg" alt="" loading="lazy">` : `<span class="hw-p">“${esc(t(x.p))}”</span>`}<span class="hw-ov" aria-hidden="true"></span></span><figcaption class="hw-tx"><span class="hw-n num" aria-hidden="true">${i + 1}</span><span class="d">${esc(t(lab[i] || 's.result'))}</span><span class="s">${esc(t(sub[i]))}</span></figcaption></figure>`).join('')}</div>`;
 }
 // Muovi: il video da copiare e il risultato vanno a tempo, cosi' si vede che i movimenti sono gli stessi
 // (gli eventi dei video non salgono: si ascoltano in cattura)
