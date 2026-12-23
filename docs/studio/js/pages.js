@@ -20,6 +20,7 @@ export function init(api) {
   loadPanels();
   loadTrends();
   loadShowcase();
+  loadTools();
   on('session', () => { loadPanels(); });
   document.addEventListener('animationend', (e) => {
     if (e.animationName !== 'mgfill' || S.r !== 'mcp' || !S.mg || S.mg.p) return;
@@ -185,46 +186,86 @@ async function loadShowcase() {
 const vtMedia = (x, auto) => (x.video ? `<video src="${esc(x.cover)}"${x.poster ? ` poster="${esc(x.poster)}"` : ''} muted loop playsinline ${auto && !RM() ? 'autoplay preload="auto"' : `preload="${x.poster ? 'none' : 'metadata'}"`} aria-hidden="true"></video>` : `<img class="bg" src="${esc(x.cover)}" alt="" loading="lazy">`);
 // larghezze: righe piene da 3 schede; con 2 in più le ultime due a metà riga, con 1 in più le ultime quattro a metà (una sola: tutta la riga).
 // Sul tablet (2 colonne) con un numero dispari l'ultima prende tutta la riga (vodd), così non resta un buco.
-function vtCls(i, n) {
-  if (n === 1) return 'mx6 mbig';
+// La stessa regola riempie le righe delle schede fisse sotto la vetrina (rowCls): una scheda da sola prende tutta la riga.
+function rowCls(i, n, big) {
+  if (n === 1) return big ? 'mx6 mbig ' : 'mx6 ';
   const half = n % 3 === 2 ? i >= n - 2 : n % 3 === 1 ? i >= n - 4 : false;
-  return (half ? 'mw ' : '') + (n % 2 && i === n - 1 ? 'vodd ' : '') + 'hv';
+  return (half ? 'mw ' : '') + (n % 2 && i === n - 1 ? 'vodd ' : '');
+}
+function vtCls(i, n) { return n === 1 ? 'mx6 mbig' : rowCls(i, n) + 'hv'; }
+
+// Dal pannello (Trend di Studio › Vetrina, public.studio_tools_get): le schede fisse nascoste (`hide`, chiavi `hk` di tools() qui sotto) e le
+// parti blu dei titoli (`blue`: chiave della scheda, o 'm:<modello>' per la vetrina → posizioni delle parti di titleParts). Le stesse chiavi
+// stanno in FIXED di supabase/functions/trend/vetrina.ts. Una scheda nascosta sparisce solo dalla Home: il modello resta acceso nel resto di Studio.
+const TK = 'nf.studio.tools';
+const HKEYS = ['happywan', 'clipping', 'muovi', 'sostituisci', 'modifica-kling', 'modifica-grok', 'mcp'];
+const BKEY = /^(happywan|clipping|muovi|sostituisci|modifica-kling|modifica-grok|mcp|m:[a-z0-9][a-z0-9._-]{0,63})$/;
+let HIDE = new Set(), BLUE = {};
+function setTools(r) {
+  const h = new Set((Array.isArray(r.hide) ? r.hide : []).filter((k) => HKEYS.includes(k)));
+  const b = {};
+  if (r.blue && typeof r.blue === 'object' && !Array.isArray(r.blue)) {
+    for (const [k, a] of Object.entries(r.blue)) if (BKEY.test(k) && Array.isArray(a)) b[k] = a.filter((i) => Number.isInteger(i) && i >= 0 && i < 20);
+  }
+  const same = h.size === HIDE.size && [...h].every((k) => HIDE.has(k)) && JSON.stringify(b) === JSON.stringify(BLUE);
+  HIDE = h; BLUE = b;
+  return same;
+}
+try { const c = JSON.parse(localStorage.getItem(TK) || 'null'); if (c && typeof c === 'object') setTools(c); } catch (e) { /* niente */ }
+async function loadTools() {
+  const r = await pub('studio_tools_get', {});
+  if (!r || !Array.isArray(r.hide)) return;   // non ancora online o rete giù: resta quello di prima
+  const same = setTools(r);
+  try { localStorage.setItem(TK, JSON.stringify({ hide: [...HIDE], blue: BLUE })); } catch (e) { /* spazio pieno */ }
+  if (!same && S.r === 'home' && !S.win) paintTools();
+}
+// titoli bianco e blu (Emanuele, 23 dic: «un gioco di colori come fa pollo.ai… nel nostro caso blu e bianco»). Parti: parole separate da spazi,
+// e una parola attaccata si divide dove ricomincia una maiuscola (HappyWan → Happy|Wan). Senza scelta dal pannello è blu l'ultima parte, se ce
+// n'è più d'una. Stessa regola di titleParts in supabase/functions/trend/vetrina.ts e in trend.js del pannello.
+function titleParts(s) {
+  return String(s).trim().split(/\s+/).filter(Boolean).flatMap((w, i) => w.replace(/([a-z])([A-Z])/g, '$1\n$2').split('\n').map((x, j) => ({ x, sp: i > 0 && j === 0 })));
+}
+function titleHtml(s, pick) {
+  const ps = titleParts(s), n = ps.length;
+  const on = new Set(Array.isArray(pick) ? pick : n > 1 ? [n - 1] : []);
+  return ps.map((o, i) => (o.sp ? ' ' : '') + (on.has(i) ? `<i>${esc(o.x)}</i>` : esc(o.x))).join('').replace(/<\/i>( ?)<i>/g, '$1');
 }
 function showcase(add) {
   const list = VT.filter((x) => x.model !== 'happywan').map((x) => ({ x, m: W.mById(x.model) })).filter((v) => v.m || !W.V.models);
-  list.forEach(({ x, m }, i) => add({ k: 'crea', cls: vtCls(i, list.length), go: 'crea', m, name: m ? m.name : x.name, sub: m ? TL.mDesc(m, 'crea') : '', tool: 'crea', model: x.model,
-    kick: x.fresh ? t('s.vt.new') : '', card: () => `${vtMedia(x, list.length === 1)}${x.prompt ? `<span class="pb" aria-hidden="true"><span>${esc(x.prompt)}</span><em>${UP}</em></span>` : ''}` }));
+  list.forEach(({ x, m }, i) => add({ k: 'crea', bk: 'm:' + x.model, cls: vtCls(i, list.length), go: 'crea', m, name: m ? m.name : x.name, sub: m ? TL.mDesc(m, 'crea') : '', tool: 'crea', model: x.model,
+    card: () => vtMedia(x, list.length === 1) }));
 }
 
 // ------------------------------------------------------------ Strumenti della Home: i modelli veri, col prezzo «da» del listino
-const UP = '<svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5.5M6.5 11 12 5.5l5.5 5.5"/></svg>';
 const SWAP = '<svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h13l-3.5-3.5M19 15H6l3.5 3.5"/></svg>';
 const CURSOR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5 19 12l-6.2 1.4L9.6 19.5Z" fill="#fff" stroke="#0A0D14" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 const LR = '<svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 7-5 5 5 5M15 7l5 5-5 5"/></svg>';
-const nameHtml = (n) => { const p = esc(n).split(' '); return p.length > 1 ? `${p.slice(0, -1).join(' ')} <i>${p[p.length - 1]}</i>` : p[0]; };
 function tools() {
-  const out = [];
-  const add = (o) => out.push(o);
+  const top = [], mid = [], tail = [];
   const crea = W.mById('happywan') || W.toolModels('crea')[0];
-  if (crea || !W.V.models) add({ k: 'crea', cls: 'mw mbig', go: 'crea', m: crea, name: crea ? crea.name : 'HappyWan', sub: crea ? TL.mDesc(crea, 'crea') : '', tool: 'crea',
-    card: () => `${vid('hw-tram2', true)}<span class="pb" aria-hidden="true"><span>${esc(t('tr.ex.tram'))}</span><em>${UP}</em></span>`, cc: 'dim', p: t('tr.ex.tram') });
-  add({ k: 'clip', cls: 'mw mbig', go: 'clip', name: t('s.clip'), sub: t('cl.hero'), clip: true,
+  if (crea || !W.V.models) top.push({ hk: 'happywan', k: 'crea', go: 'crea', m: crea, name: crea ? crea.name : 'HappyWan', sub: crea ? TL.mDesc(crea, 'crea') : '', tool: 'crea',
+    card: () => vid('hw-tram2', true), cc: 'dim', p: t('tr.ex.tram') });
+  top.push({ hk: 'clipping', k: 'clip', go: 'clip', name: t('s.clip'), sub: t('cl.hero'), clip: true,
     card: () => `<img class="bg" src="${M}creator.jpg" alt=""><span class="pf pa"><img src="${M}creator.jpg" alt="" style="object-position:22% 50%"></span><span class="pf pz"><img src="${M}creator.jpg" alt="" style="object-position:78% 50%"></span><span class="pf pc"><img src="${M}creator.jpg" alt="" style="object-position:47% 50%"><b>${esc(t('cl.g.cap'))}</b></span>`, cc: 'cl' });
-  showcase(add);
+  showcase((o) => mid.push(o));
   const tr = [
-    ['muovi', 'kling-mc-3', '', () => `<span class="mvs" data-sync aria-hidden="true">${vid('mv-ballo', true)}${vid('mv-cavaliere-balla', true)}</span><span class="rf rs" aria-hidden="true"><img src="${M}mv-cavaliere.jpg" alt="">${ic('arrow', 13, 2)}</span>`],
-    ['sostituisci', 'recast', '', () => `<img class="bg" src="${M}hw-samurai.jpg" alt="" style="object-position:20% 50%"><span class="rf" aria-hidden="true"><img src="${M}m-ritratto.jpg" alt="">${esc(t('tr.slot.recast.refs'))}${SWAP}</span>`],
-    ['modifica', 'kling-o1-edit', 'hv', () => `<video src="${M}hw-auto.mp4" poster="${M}hw-auto.jpg" muted loop playsinline preload="none" aria-hidden="true" style="object-position:0% 50%"></video><span class="pb" aria-hidden="true"><span>${esc(t('tr.ph.v2v'))}</span><em>${UP}</em></span><span class="msel" style="left:50%;top:39%;width:34%;height:20%"><i></i><i></i><i></i><i></i>${CURSOR}</span>`],
-    ['modifica', 'grok-edit', 'mw', () => `<img class="bg" src="${M}hw-eroe.jpg" alt=""><img class="bg af" src="${M}hw-eroe.jpg" alt=""><span class="spl" aria-hidden="true"><em>${LR}</em></span>`],
+    ['muovi', 'muovi', 'kling-mc-3', false, () => `<span class="mvs" data-sync aria-hidden="true">${vid('mv-ballo', true)}${vid('mv-cavaliere-balla', true)}</span><span class="rf rs" aria-hidden="true"><img src="${M}mv-cavaliere.jpg" alt="">${ic('arrow', 13, 2)}</span>`],
+    ['sostituisci', 'sostituisci', 'recast', false, () => `<img class="bg" src="${M}hw-samurai.jpg" alt="" style="object-position:20% 50%"><span class="rf" aria-hidden="true"><img src="${M}m-ritratto.jpg" alt="">${esc(t('tr.slot.recast.refs'))}${SWAP}</span>`],
+    ['modifica-kling', 'modifica', 'kling-o1-edit', true, () => `<video src="${M}hw-auto.mp4" poster="${M}hw-auto.jpg" muted loop playsinline preload="none" aria-hidden="true" style="object-position:0% 50%"></video><span class="msel" style="left:50%;top:39%;width:34%;height:20%"><i></i><i></i><i></i><i></i>${CURSOR}</span>`],
+    ['modifica-grok', 'modifica', 'grok-edit', false, () => `<img class="bg" src="${M}hw-eroe.jpg" alt=""><img class="bg af" src="${M}hw-eroe.jpg" alt=""><span class="spl" aria-hidden="true"><em>${LR}</em></span>`],
   ];
-  for (const [tool, id, cls, card] of tr) {
+  for (const [hk, tool, id, hv, card] of tr) {
     const m = W.mById(id);
     if (!m && W.V.models) continue;
-    add({ k: tool, cls, go: tool, m, name: m ? m.name : id, sub: id === 'grok-edit' ? t('tr.m.grok_edit') : t(tool === 'muovi' ? 'tr.motion.h' : tool === 'sostituisci' ? 'tr.recast.h' : 'tr.v2v.h'), tool, card, model: id });
+    tail.push({ hk, hv, k: tool, go: tool, m, name: m ? m.name : id, sub: id === 'grok-edit' ? t('tr.m.grok_edit') : t(tool === 'muovi' ? 'tr.motion.h' : tool === 'sostituisci' ? 'tr.recast.h' : 'tr.v2v.h'), tool, card, model: id });
   }
-  add({ k: 'mcp', cls: 'mw mfull', go: 'mcp', name: 'MCP', sub: t('s.mcp.card'), mcp: true,
+  tail.push({ hk: 'mcp', k: 'mcp', go: 'mcp', name: 'MCP', sub: t('s.mcp.card'), mcp: true,
     card: () => `<span class="ag-lg" aria-hidden="true">${['claude', 'openai', 'cursor', 'vscode'].map((k) => `<i>${LG(k, 19)}</i>`).join('')}</span><span class="fon" aria-hidden="true"><span class="fq">${esc(t('s.mcp.q'))}</span><span class="fa">${ic('check', 12, 2.4)}${esc(t('s.mcp.a'))}</span><span class="fv"><img src="${M}creator.jpg" alt="" style="object-position:47% 50%"></span></span>`, cc: 'ag' });
-  return out;
+  // schede nascoste dal pannello fuori; le righe si ricompongono senza buchi (con tutte visibili: stesse misure di prima)
+  const T = top.filter((o) => !HIDE.has(o.hk)), L = tail.filter((o) => !HIDE.has(o.hk));
+  T.forEach((o) => { o.cls = T.length === 1 ? 'mx6 mbig' : 'mw mbig'; });
+  L.forEach((o, i) => { o.cls = (rowCls(i, L.length, false) + (o.hv ? 'hv' : '')).trim(); });
+  return [...T, ...mid, ...L];
 }
 function ptHtml(o) {
   if (o.clip) return C_PER() ? `<span class="pt"><b>${nfmt(C_PER())}<small>${esc(t('s.cr.hour'))}</small></b></span>` : '';
@@ -235,8 +276,8 @@ function ptHtml(o) {
 let C_PER = () => 0;
 export function setClipRate(fn) { C_PER = fn; }
 function toolCard(o) {
-  const cap = (o.mcp ? 'MCP' : title(o.k)) + (o.kick ? ' · ' + o.kick : '');
-  const tx = `<span class="mx-tx"><span class="nc-k">${ic(TOOL_IC[o.k] || 'mcp', 14)}${esc(cap)}</span><span class="d">${o.mcp ? esc(t('s.mcp.t')) : nameHtml(o.name)}</span><span class="nc-s">${esc(o.sub)}</span></span>`;
+  const cap = o.mcp ? 'MCP' : title(o.k);   // solo per chi usa un lettore di schermo: sulla scheda niente targhetta
+  const tx = `<span class="mx-tx"><span class="d">${titleHtml(o.mcp ? t('s.mcp.t') : o.name, BLUE[o.bk || o.hk])}</span><span class="nc-s">${esc(o.sub)}</span></span>`;
   return `<a class="mxi ${o.cls}" href="#${o.go}" ${o.model ? `data-model="${esc(o.model)}"` : ''} data-mk="${esc(o.k)}" aria-label="${esc(cap + ', ' + o.name + ': ' + o.sub)}"><span class="mxc ${o.cc || ''}"><span class="mx-ov"></span>${o.card()}${ptHtml(o)}${tx}</span></a>`;
 }
 

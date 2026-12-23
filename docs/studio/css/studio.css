@@ -10,7 +10,7 @@
   --hover: rgba(255, 255, 255, .045); --hover2: rgba(255, 255, 255, .075);
   --line: rgba(255, 255, 255, .075); --line2: rgba(255, 255, 255, .05);
   --ink: #F3F6FB; --ink2: #CDD6E4; --mut: #8E9AB0; --mut2: #63708A;
-  --acc: #3D7FFF; --acc2: #2F6BFF; --accl: #8CC4FF; --accs: rgba(61, 127, 255, .14);
+  --acc: #3D7FFF; --acc2: #2F6BFF; --accl: #8CC4FF; --accs: rgba(61, 127, 255, .14); --tblue: #4A8DFF;
   --ok: #3DC978; --warn: #FFB547; --stage: #0B0E15;
   --disp: 'Archivo', 'Geist', system-ui, sans-serif; --out: cubic-bezier(.16, 1, .3, 1);
   --ease: cubic-bezier(.22, .8, .24, 1); --spring: cubic-bezier(.25, .8, .25, 1); --glide: cubic-bezier(.3, .7, .2, 1);
@@ -416,7 +416,9 @@ button.slot:hover { background: rgba(61, 127, 255, .05); box-shadow: inset 0 0 0
 .nc-k { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 9px; font-size: 12px; font-weight: 600; letter-spacing: .01em; color: rgba(255, 255, 255, .72); text-shadow: 0 1px 10px rgba(0, 0, 0, .5); }
 .nc-k .i { flex: none; color: var(--accl); }
 .nc .d, .mxc .d { display: block; max-width: 100%; font-family: 'Host Grotesk', 'Geist', sans-serif; font-weight: 700; line-height: .98; letter-spacing: -.03em; color: #fff; white-space: nowrap; text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
-.nc .d i, .mxc .d i { font-style: normal; font-weight: 300; letter-spacing: -.02em; color: rgba(255, 255, 255, .88); }
+.nc .d i { font-style: normal; font-weight: 300; letter-spacing: -.02em; color: rgba(255, 255, 255, .88); }
+/* Strumenti: titolo bianco e blu (parti blu scelte dal pannello, titleHtml in pages.js) */
+.mxc .d i { font-style: normal; color: var(--tblue); }
 .nc .d { font-size: min(27px, 7.6cqw); }
 .nc-com .d { font-size: min(54px, 9cqw); letter-spacing: -.035em; }
 .nc-s { display: block; max-width: 440px; margin-top: 8px; font-size: 13px; line-height: 1.45; color: rgba(255, 255, 255, .7); text-wrap: pretty; text-shadow: 0 1px 10px rgba(0, 0, 0, .45); }
