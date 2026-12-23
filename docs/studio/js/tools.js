@@ -464,8 +464,9 @@ function exRow(r, x, i) {
   const use = t(r === 'voce' ? 's.ex.text' : 's.ex.prompt');
   return `<button type="button" class="exl-r" data-widea="${i}" aria-label="${esc(use + ': ' + t(x[0]))}"><span class="exl-i" aria-hidden="true">${ic(TOOL_IC[r], 16)}</span><span class="exl-t">${esc(t(x[0]))}</span><span class="exl-u" aria-hidden="true"><span>${esc(use)}</span>${ic('arrow', 13, 2.1)}</span></button>`;
 }
+// esempi di «Come funziona»; Muovi coi file di Emanuele del 23 dic (ballerino, foto del cavaliere, il cavaliere che balla)
 const HOW = {
-  muovi: [{ img: 'creator' }, { img: 'm-astronauta' }, { v: 'hw-eroe' }],
+  muovi: [{ v: 'mv-ballo' }, { img: 'mv-cavaliere' }, { v: 'mv-cavaliere-balla' }],
   sostituisci: [{ img: 'hw-samurai' }, { img: 'm-ritratto' }, { v: 'hw-samurai' }],
   modifica: [{ img: 'hw-auto' }, { p: 's.how.v2v' }, { v: 'hw-auto', nt: 1 }],
 };
@@ -473,8 +474,19 @@ function howHtml(r) {
   const k = W.TOOLS[r].k;
   const lab = r === 'muovi' ? ['tr.slot.motion.video', 'tr.slot.motion.image'] : r === 'sostituisci' ? ['tr.slot.recast.video', 'tr.slot.recast.refs'] : ['tr.slot.v2v.video', 'tr.prompt.req'];
   void k;
-  return `<div class="sh"><h2>${esc(t('tr.g.t'))}</h2></div><div class="hw">${HOW[r].map((x, i) => `<figure class="hw-c ${x.p ? 'tx' : ''}"><span class="hw-m ${x.nt ? 'ngt' : ''}">${x.v ? vid(x.v, true) : x.img ? `<img src="${M}${x.img}.jpg" alt="" loading="lazy">` : `<span class="hw-p">“${esc(t(x.p))}”</span>`}</span><figcaption><span class="hw-n num" aria-hidden="true">${i + 1}</span>${esc(t(lab[i] || 's.result'))}</figcaption></figure>`).join('')}</div>`;
+  return `<div class="sh"><h2>${esc(t('tr.g.t'))}</h2></div><div class="hw" ${r === 'muovi' ? 'data-sync' : ''}>${HOW[r].map((x, i) => `<figure class="hw-c ${x.p ? 'tx' : ''}"><span class="hw-m ${x.nt ? 'ngt' : ''}">${x.v ? vid(x.v, true) : x.img ? `<img src="${M}${x.img}.jpg" alt="" loading="lazy">` : `<span class="hw-p">“${esc(t(x.p))}”</span>`}</span><figcaption><span class="hw-n num" aria-hidden="true">${i + 1}</span>${esc(t(lab[i] || 's.result'))}</figcaption></figure>`).join('')}</div>`;
 }
+// Muovi: il video da copiare e il risultato vanno a tempo, cosi' si vede che i movimenti sono gli stessi
+// (gli eventi dei video non salgono: si ascoltano in cattura)
+document.addEventListener('timeupdate', (e) => {
+  const v = e.target;
+  if (!(v instanceof HTMLVideoElement)) return;
+  const g = v.closest('.hw[data-sync]');
+  if (!g) return;
+  const vs = [...g.querySelectorAll('video')];
+  if (vs.length < 2 || v !== vs[0]) return;
+  for (const o of vs.slice(1)) if (!o.paused && o.readyState > 2 && Math.abs(o.currentTime - v.currentTime) > 0.2) o.currentTime = v.currentTime;
+}, true);
 function tpRight(r) {
   let ex = '';
   if (TRANS.includes(r)) ex = howHtml(r);
