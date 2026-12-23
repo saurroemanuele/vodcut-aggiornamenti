@@ -38,7 +38,7 @@ export const LOOK = {
 // ------------------------------------------------------------ stato
 export const V = {
   models: null, mFor: '', mErr: null, mBusy: false, mOld: false,
-  open: [], failed: [], assets: [], more: false, lib: 'idle', libFor: '', pollT: 0, restored: {},
+  open: [], failed: [], assets: [], more: false, lib: 'idle', libFor: '', libAt: 0, libTry: 0, pollT: 0, restored: {},
   pause: null, pzFor: '', pzT: 0,
 };
 const F = {};   // un modulo per strumento
@@ -782,11 +782,12 @@ export function toolOfItem(x) {
   const m = mById(x.model);
   return (m && IDS.find((k) => isText(k) && m.modes && m.modes.includes(TOOLS[k].mode))) || 'crea';
 }
-export async function loadLib(first) {
+// quiet: si rinnova l'elenco senza togliere quello che si vede (vedi freshLib)
+export async function loadLib(first, quiet) {
   if (!D.user || V.lib === 'busy') return;
   const who = D.user.id;
   V.lib = 'busy';
-  if (first) note('list');
+  if (first && !quiet) note('list');
   try {
     const before = !first && V.assets.length ? V.assets[V.assets.length - 1].created : null;
     const r = await G.library({ act: 'list', ...(before ? { before } : {}) });
@@ -796,12 +797,33 @@ export async function loadLib(first) {
     V.more = !!r.more;
     V.lib = 'ok';
     V.libFor = who;
+    if (first) V.libAt = Date.now();
   } catch (e) {
     V.lib = 'err';
   }
   note('list');
-  if (first) loadJobs();
+  if (first && !quiet) loadJobs();
 }
+// I link dei file della libreria li firma gen e valgono un'ora: con la pagina aperta più a lungo foto e video restavano neri
+// finché non si ricaricava. Si chiede di nuovo l'elenco (con le stesse pagine già aperte) dopo 45 minuti, quando si torna
+// sulla scheda del browser, ogni 5 minuti con la pagina in vista, e subito se un file firmato non si carica.
+const LIB_TTL = 45 * 60e3;
+export async function freshLib(force) {
+  if (!D.user || V.lib === 'busy' || V.libFor !== D.user.id || !V.libAt) return;
+  const age = Date.now() - V.libAt;
+  if (force ? age < 5 * 60e3 : age < LIB_TTL) return;   // un file che non va con link appena firmati non è un link scaduto
+  if (Date.now() - V.libTry < 20e3) return;
+  V.libTry = Date.now();
+  const had = V.assets.length;
+  await loadLib(true, true);
+  for (let k = 0; k < 3 && V.lib === 'ok' && V.more && V.assets.length < had; k++) await loadLib(false);
+}
+document.addEventListener('error', (e) => {
+  const x = e.target;
+  if (CFG.sb && x && (x.tagName === 'IMG' || x.tagName === 'VIDEO') && String(x.currentSrc || x.src || '').startsWith(CFG.sb + '/storage/v1/object/sign/')) freshLib(true);
+}, true);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') freshLib(false); });
+setInterval(() => { if (document.visibilityState === 'visible') freshLib(false); }, 5 * 60e3);
 async function loadJobs() {
   if (!D.user) return;
   try {
