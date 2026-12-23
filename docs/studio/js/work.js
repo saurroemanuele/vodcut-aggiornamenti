@@ -24,7 +24,7 @@ export const TRANS = ['muovi', 'sostituisci', 'modifica'];
 const IDS = Object.keys(TOOLS);
 export const isText = (tool) => !!TOOLS[tool] && !TOOLS[tool].models;
 const KIND_OF = { t2v: 'video', i2v: 'video', r2v: 'video', motion: 'video', recast: 'video', v2v: 'video', t2i: 'image', i2i: 'image', tts: 'audio', music: 'audio', sfx: 'audio', sts: 'audio', dub: 'audio', iso: 'audio' };
-const MODE_TOOL = { t2v: 'crea', t2i: 'foto', tts: 'voce', music: 'musica', sfx: 'sfx', motion: 'muovi', recast: 'sostituisci', v2v: 'modifica' };
+const MODE_TOOL = { t2v: 'crea', r2v: 'crea', t2i: 'foto', i2i: 'foto', tts: 'voce', music: 'musica', sfx: 'sfx', motion: 'muovi', recast: 'sostituisci', v2v: 'modifica' };
 const RESERVED = new Set(['input', 'prompt', 'fal', 'label']);
 
 // Aspetto di Video: si aggiunge alla frase in inglese (i modelli la capiscono meglio); «Scrivi il tuo» aggiunge il testo così com'è
@@ -124,15 +124,24 @@ export const mById = (id) => (V.models || []).find((m) => m.id === id) || null;
 const TR_MODELS = IDS.filter((x) => TOOLS[x].models).flatMap((x) => TOOLS[x].models);
 // i modi che gen sa far girare: quelli con i loro parametri (gli altri non si mostrano)
 const usable = (m, mode) => !!(m && m.modes && m.modes.includes(mode) && m.params && m.params[mode]);
-// personaggi e ambientazione (solo Video): il riquadro c'è solo se almeno un modello li sa usare; con un personaggio o una foto
-// dell'ambientazione il modo diventa r2v (stesso testo, e accanto a ogni nome le foto di quel personaggio)
+// personaggi e ambientazione (Video e Foto): il riquadro c'è solo se almeno un modello li sa usare; con un personaggio o una foto
+// dell'ambientazione il modo diventa r2v (Video) o i2i (Foto): stesso testo, e accanto a ogni nome le foto di quel personaggio
 export const REF = 'r2v';
+export const REFS = { crea: 'r2v', foto: 'i2i' };
 export const CAST = { chars: 4, per_char: 3, scene: 4 };   // gli stessi limiti del server (CAST_MAX in gen)
-export const refModels = () => (V.models || []).filter((m) => !TR_MODELS.includes(m.id) && usable(m, REF));
-export const castOn = (tool) => tool === 'crea' && refModels().length > 0;
+export const refModels = (tool) => (REFS[tool] ? (V.models || []).filter((m) => !TR_MODELS.includes(m.id) && usable(m, REFS[tool])) : []);
+export const castOn = (tool) => !!REFS[tool] && refModels(tool).length > 0;
 export function hasCast(tool) { const c = form(tool).cast; return castOn(tool) && (c.chars.length > 0 || c.scene.length > 0); }
-export const modeOf = (tool) => (hasCast(tool) ? REF : TOOLS[tool].mode);
-export const refMode = (tool) => modeOf(tool) === REF;
+export const modeOf = (tool) => (hasCast(tool) ? REFS[tool] : TOOLS[tool].mode);
+export const refMode = (tool) => !!REFS[tool] && modeOf(tool) === REFS[tool];
+// crediti per ogni foto in più del modello scelto: un numero, oppure uno per risoluzione (Krea)
+export function refPerImg(tool) {
+  const m = model(tool), r = m && m.refRate;
+  if (!r || r.per_img == null) return 0;
+  if (typeof r.per_img === 'number') return r.per_img;
+  const v = r.per_img[params(tool).resolution];
+  return Number(v != null ? v : Math.max(0, ...Object.values(r.per_img).map(Number).filter(Number.isFinite))) || 0;
+}
 export function toolModels(tool) {
   const mode = modeOf(tool);
   const list = TOOLS[tool].models ? TOOLS[tool].models.map(mById) : (V.models || []).filter((m) => !TR_MODELS.includes(m.id));
@@ -194,12 +203,12 @@ export function perSec(m) {
 export function fromPrice(m, tool) {
   if (!m) return null;
   const mode = modeOf(tool), r = m.rates || {}, p = (m.prices || {})[mode] || {};
-  if (mode === 't2v' || mode === REF) {
+  if (mode === 't2v' || mode === 'r2v') {
     let best = Infinity;
     for (const row of Object.values(p)) for (const [d, c] of Object.entries(row || {})) { const x = Number(c) / Number(d); if (x > 0 && x < best) best = x; }
     return Number.isFinite(best) ? { n: Math.ceil(best), unit: 's' } : null;
   }
-  if (mode === 't2i') {
+  if (mode === 't2i' || mode === 'i2i') {
     const all = Object.values(p).flatMap((row) => Object.values(row || {})).map(Number).filter((x) => x > 0);
     if (r.per_image && typeof r.per_image === 'object') all.push(...Object.values(r.per_image).map(Number).filter((x) => x > 0));
     return all.length ? { n: Math.min(...all), unit: 'img' } : null;
@@ -577,8 +586,8 @@ export function setCharMain(tool, id, v) {
 }
 // con i personaggi si usano solo i modelli che li sanno usare: se quello scelto non li usa, lo si dice una volta
 function castStarted(tool) {
-  const m = mById(form(tool).model), next = refModels()[0];
-  if (m && next && !usable(m, REF)) toast(t('s.cast.model', { old: m.name, new: next.name }));
+  const m = mById(form(tool).model), next = refModels(tool)[0];
+  if (m && next && !usable(m, REFS[tool])) toast(t('s.cast.model', { old: m.name, new: next.name }));
 }
 // foto che non vanno bene per il modello scelto (misure del modello: lato minimo, forma)
 export function castIssues(tool) {

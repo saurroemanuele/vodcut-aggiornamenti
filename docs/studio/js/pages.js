@@ -99,7 +99,7 @@ function paintNews() {
 const TRK = 'nf.studio.trends.' + LANG;
 let TRENDS = null, trLoaded = false;
 try { const c = JSON.parse(localStorage.getItem(TRK) || 'null'); if (Array.isArray(c)) TRENDS = c; } catch (e) { /* niente */ }
-const MODE_TOOL = { t2v: 'crea', t2i: 'foto', tts: 'voce', music: 'musica', sfx: 'sfx', motion: 'muovi', recast: 'sostituisci', v2v: 'modifica' };
+const MODE_TOOL = { t2v: 'crea', r2v: 'crea', t2i: 'foto', i2i: 'foto', tts: 'voce', music: 'musica', sfx: 'sfx', motion: 'muovi', recast: 'sostituisci', v2v: 'modifica' };
 const SB_PUB = String(CFG.sb || '') + '/storage/v1/object/public/';
 const okMedia = (u) => typeof u === 'string' && !!CFG.sb && u.startsWith(SB_PUB);
 function cleanTrend(x) {

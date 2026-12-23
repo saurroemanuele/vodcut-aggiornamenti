@@ -152,7 +152,7 @@ function quick(tool) {
   return md + want.map((k) => W.paramList(tool).find((p) => p.k === k && !p.bool)).filter(Boolean).map((p) => dd(`p:${tool}:${p.k}`, `<span class="num">${esc(vLab(tool, p.k, P[p.k]))}</span>`)).join('');
 }
 function goBits(tool, home) {
-  if (home && W.refMode(tool)) return { g: { info: true, need: t('s.cast.home', { n: W.form(tool).cast.chars.length + W.form(tool).cast.scene.length }) }, btn: goBtn('go:' + tool, t('s.cast.go'), '', false, t('s.cast.go')) };
+  if (home && W.refMode(tool)) { const sx = tool === 'foto' ? '.i' : '', go = t('s.cast.go' + sx); return { g: { info: true, need: t('s.cast.home' + sx, { n: W.form(tool).cast.chars.length + W.form(tool).cast.scene.length }) }, btn: goBtn('go:' + tool, go, '', false, go) }; }
   const g = W.goState(tool);
   const cost = g.cost != null ? nfmt(g.cost) : '';
   const label = g.label || t('tr.g.go');
@@ -229,11 +229,11 @@ function promptBox(tool) {
     <div class="pr-b" id="tpup">${prbHtml(tool)}</div></div></div>`;
 }
 function textLeft(tool) {
-  if (tool !== 'crea') return `<div id="tpm">${modelBlock(tool)}</div>${promptBox(tool)}<div id="winset">${winSet(tool)}</div>`;
+  if (!W.REFS[tool]) return `<div id="tpm">${modelBlock(tool)}</div>${promptBox(tool)}<div id="winset">${winSet(tool)}</div>`;
   return `<div id="tpm">${modelBlock(tool)}</div>${promptBox(tool)}<div id="cast">${castHtml(tool)}</div><div id="winset">${winSet(tool)}</div>${W.hasCast(tool) ? `<div class="ps" id="tprights">${rightsHtml(tool)}</div>` : ''}`;
 }
 
-// ------------------------------------------------------------ personaggi e ambientazione (Video)
+// ------------------------------------------------------------ personaggi e ambientazione (Video e Foto)
 // Ogni personaggio: un nome da scrivere nel testo, la foto del viso e fino a 2 angolazioni, «Principale» (c'è sempre).
 // Fino a 4 foto dell'ambientazione. Il server mette accanto a ogni nome le foto di quel personaggio.
 const tidyN = (v) => String(v || '').trim().replace(/\s+/g, ' ');
@@ -265,7 +265,8 @@ function notesHtml(tool) {
   if (iss) out.push(['err', t('s.cast.img', { model: m ? m.name : '', why: t('tr.e.' + iss.code, { min: iss.min, max: iss.max }) })]);
   if (m && c.scene.length && cs.scene != null && Number(cs.scene) === 0) out.push(['warn', t('s.cast.noscene', { model: m.name })]);
   else if (m && q && q.cast && Number(q.cast.trimmed) > 0) out.push(['warn', t('s.cast.trim', { n: q.cast.trimmed, model: m.name })]);
-  if (m && m.refRate && m.refRate.per_img) out.push(['', t(m.refRate.free ? 's.cast.rate.free' : 's.cast.rate', { n: nfmt(m.refRate.per_img), free: m.refRate.free, model: m.name })]);
+  const pi = W.refPerImg(tool);
+  if (m && pi) out.push(['', t(m.refRate.free ? 's.cast.rate.free' : 's.cast.rate', { n: nfmt(pi), free: m.refRate.free, model: m.name })]);
   return out.map(([k, x]) => `<p class="cst-n ${k}">${ic('info', 13)}<span>${esc(x)}</span></p>`).join('');
 }
 function castHtml(tool) {
@@ -297,20 +298,20 @@ function castNames(tool) {
   return W.form(tool).cast.chars.map((x, i) => ({ x, i, n: tidyN(x.name) })).filter((o) => o.n && !W.nameErr(tool, o.x));
 }
 function chipsHtml(tool) {
-  if (tool !== 'crea' || !W.refMode(tool)) return '';
+  if (!W.refMode(tool)) return '';
   const list = castNames(tool);
   if (!list.length) return '';
-  const named = W.named(tool), tok = atTok();
+  const named = W.named(tool), tok = atTok(), sx = tool === 'foto' ? '.i' : '';
   return `<div class="ccs" role="group" aria-label="${esc(t('s.cast.chips'))}">${list.map((o) => {
     const on = named.has(o.i), hit = tok != null && o.n.toLocaleLowerCase('it').startsWith(tok);
-    return `<button type="button" class="cc${on ? ' on' : o.x.main ? ' mn' : ''}${hit ? ' hit' : ''}" data-cins="${o.x.id}" title="${esc(t(on ? 's.cast.chip.on' : o.x.main ? 's.cast.chip.main' : 's.cast.chip.add'))}">${on ? ic('check', 11, 2.6) : o.x.main ? ic('star', 11, 2) : '<span aria-hidden="true">@</span>'}${esc(o.n)}</button>`;
+    return `<button type="button" class="cc${on ? ' on' : o.x.main ? ' mn' : ''}${hit ? ' hit' : ''}" data-cins="${o.x.id}" title="${esc(t(on ? 's.cast.chip.on' + sx : o.x.main ? 's.cast.chip.main' + sx : 's.cast.chip.add'))}">${on ? ic('check', 11, 2.6) : o.x.main ? ic('star', 11, 2) : '<span aria-hidden="true">@</span>'}${esc(o.n)}</button>`;
   }).join('')}</div>`;
 }
-function paintChips(tool) { const b = $('#tpup'); if (b && tool === 'crea' && S.r === tool) b.innerHTML = prbHtml(tool); }
-function paintNotes(tool) { const b = $('#castnote'); if (b && tool === 'crea' && S.r === tool) b.innerHTML = notesHtml(tool); }
+function paintChips(tool) { const b = $('#tpup'); if (b && W.REFS[tool] && S.r === tool) b.innerHTML = prbHtml(tool); }
+function paintNotes(tool) { const b = $('#castnote'); if (b && W.REFS[tool] && S.r === tool) b.innerHTML = notesHtml(tool); }
 // nome scritto o principale cambiato: solo errori, stato «nel video», targhette e note (il campo resta dov'è)
 function paintCards(tool) {
-  if (tool !== 'crea' || S.r !== tool) return;
+  if (!W.REFS[tool] || S.r !== tool) return;
   const c = W.form(tool).cast, use = W.castUse(tool);
   c.chars.forEach((x, i) => {
     const card = $(`.chr[data-cid="${x.id}"]`);
@@ -325,7 +326,7 @@ function paintCards(tool) {
 // foto caricate, tolte, personaggi aggiunti: il riquadro di nuovo (il campo del nome resta col cursore dov'era);
 // quando i personaggi compaiono o spariscono cambia anche il modello (solo quelli che li sanno usare): tutta la colonna
 function paintCast(tool) {
-  if (tool !== 'crea' || S.r !== tool) return;
+  if (!W.REFS[tool] || S.r !== tool) return;
   if (!!$('#tprights') !== W.hasCast(tool)) { paintLeft(tool); return; }
   const box = $('#cast');
   if (!box) return;
@@ -360,7 +361,7 @@ function insertName(tool, x, replaceTok) {
 export function key(e) {
   if (!e.target || e.target.id !== 'wpr' || (e.key !== 'Tab' && e.key !== 'Enter') || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
   const tool = cur();
-  if (tool !== 'crea' || !W.refMode(tool)) return false;
+  if (!W.refMode(tool)) return false;
   const tok = atTok();
   if (tok == null) return false;
   const hit = castNames(tool).find((o) => o.n.toLocaleLowerCase('it').startsWith(tok));
@@ -546,7 +547,7 @@ function paintCount(tool) {
 function promptChanged(tool) {
   paintCount(tool);
   grow(S.r === 'home' ? $('#pr') : $('#wpr') || $('#tp'));
-  if (tool === 'crea' && W.refMode(tool)) paintCards(tool);
+  if (W.refMode(tool)) paintCards(tool);
   paintFoot(tool);
 }
 
@@ -620,7 +621,7 @@ export function input(x) {
   }
   if (x.dataset && x.dataset.cname) {
     const tool = cur();
-    if (tool !== 'crea') return true;
+    if (!W.REFS[tool]) return true;
     W.setCharName(tool, x.dataset.cname, x.value);
     paintCards(tool);
     return true;
