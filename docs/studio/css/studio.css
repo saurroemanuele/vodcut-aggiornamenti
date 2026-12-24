@@ -543,7 +543,6 @@ button.slot:hover { background: rgba(61, 127, 255, .05); box-shadow: inset 0 0 0
 .mxc.dim::before { background: linear-gradient(180deg, rgba(5, 7, 12, .58), rgba(5, 7, 12, .42) 45%, rgba(5, 7, 12, .92)); }
 .mxc .d { font-size: min(31px, 9.4cqw); }
 .mxi.mbig .d { font-size: min(48px, 9.6cqw); letter-spacing: -.035em; }
-.mxc .nc-s { max-width: 92%; }
 .mxi.mbig .mxc { height: 330px; }
 .mxi:hover .mxc, .mxi:focus-visible .mxc { box-shadow: 0 0 0 1px rgba(255, 255, 255, .24); }
 .mxc > video, .mxc > .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }

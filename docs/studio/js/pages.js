@@ -356,9 +356,11 @@ function ptHtml(o) {
 let C_PER = () => 0;
 export function setClipRate(fn) { C_PER = fn; }
 function toolCard(o) {
-  const cap = o.mcp ? 'MCP' : title(o.k);   // solo per chi usa un lettore di schermo: sulla scheda niente targhetta
-  const tx = `<span class="mx-tx"><span class="d">${titleHtml(o.mcp ? t('s.mcp.t') : o.name, BLUE[o.bk || o.hk])}</span><span class="nc-s">${esc(o.sub)}</span></span>`;
-  return `<a class="mxi ${o.cls}" href="#${o.go}" ${o.model ? `data-model="${esc(o.model)}"` : ''} data-mk="${esc(o.k)}" aria-label="${esc(cap + ', ' + o.name + ': ' + o.sub)}"><span class="mxc ${o.cc || ''}"><span class="mx-ov"></span>${o.card(o)}${ptHtml(o)}${tx}</span></a>`;
+  // solo il titolo grande (Emanuele, 24 dic: «deve rimanere solo il titolo grosso, togli tutti i sottotitoli»; la scheda MCP si chiama MCP).
+  // La frase resta solo per chi usa un lettore di schermo, insieme allo strumento: sulla scheda niente targhetta né sottotitolo
+  const lbl = (o.mcp ? 'MCP' : title(o.k) + ', ' + o.name) + (o.sub ? ': ' + o.sub : '');
+  const tx = `<span class="mx-tx"><span class="d">${titleHtml(o.name, BLUE[o.bk || o.hk])}</span></span>`;
+  return `<a class="mxi ${o.cls}" href="#${o.go}" ${o.model ? `data-model="${esc(o.model)}"` : ''} data-mk="${esc(o.k)}" aria-label="${esc(lbl)}"><span class="mxc ${o.cc || ''}"><span class="mx-ov"></span>${o.card(o)}${ptHtml(o)}${tx}</span></a>`;
 }
 
 // ------------------------------------------------------------ Recenti
