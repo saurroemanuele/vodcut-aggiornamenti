@@ -336,7 +336,9 @@ function tools() {
     tail.push({ hk, hv, k: tool, go: tool, m, name: m ? m.name : id, sub: id === 'grok-edit' ? t('tr.m.grok_edit') : t(tool === 'muovi' ? 'tr.motion.h' : tool === 'sostituisci' ? 'tr.recast.h' : 'tr.v2v.h'), tool, card, model: id, ...(cc ? { cc } : {}) });
   }
   tail.push({ hk: 'mcp', k: 'mcp', go: 'mcp', name: 'MCP', sub: t('s.mcp.card'), mcp: true,
-    card: () => `<span class="ag-lg" aria-hidden="true">${['claude', 'openai', 'cursor', 'vscode'].map((k) => `<i>${LG(k, 19)}</i>`).join('')}</span><span class="fon" aria-hidden="true"><span class="fq">${esc(t('s.mcp.q'))}</span><span class="fa">${ic('check', 12, 2.4)}${esc(t('s.mcp.a'))}</span><span class="fv">${tv('mcp-ronin', true)}</span></span>`, cc: 'ag' });
+    // la clip di Emanuele (24 dic: «la nuova clip da mettere in home dove c'è mcp»): Claude, ChatGPT, Cursor e VS Code collegati a
+    // NoonFrame, la chat che crea il video della balena e poi le clip. Come Clipping, la cura lui: niente grafica dal pannello
+    card: () => vid('mcp', true), cc: 'mmcp' });
   // schede nascoste dal pannello fuori, poi l'ordine del pannello (e dell'onboarding): le prime due sono le grandi in alto, le altre a righe da
   // tre che si ricompongono senza buchi
   const L = arrange([...top, ...mid, ...tail].filter((o) => !HIDE.has(o.hk)));
