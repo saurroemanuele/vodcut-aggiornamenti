@@ -1,6 +1,6 @@
 // NoonFrame Studio · pezzi in comune tra guscio, pagine e strumenti (proposta 36): stato della pagina, selettori che scivolano,
 // tendine, pulsante Genera, anello dei crediti, i tuoi lavori in un solo elenco (risultati, lavori in corso, clip).
-import { t, $, $$, el, nfmt, dfmt, LOCALE } from './core.js';
+import { t, $, $$, el, nfmt, dfmt, LOCALE, saveData } from './core.js';
 import { esc, ic, RM, MQ } from './ui.js';
 import { D, planOf, isPaid } from './data.js';
 import { V, kindOf, toolOfItem, mById, hidden, jobsRec, TRANS } from './work.js';
@@ -275,8 +275,34 @@ export function rowFit(g) {
   g.classList.toggle('full', full);
   g.style.setProperty('--rh', Math.round(full ? rowH(H, (w - (n - 1) * ROW_GAP) / sum) : H) + 'px');
 }
+// Video che girano sempre (24 dic, Emanuele: «tutti i video devono sempre andare»): ogni <video data-ap> parte da solo quando
+// si vede e si ferma quando esce dallo schermo, così la Home resta leggera anche con tante anteprime. Con «meno movimento»
+// o «risparmio dati» resta fermo (parte passandoci sopra col mouse, come prima).
+const apList = (nd) => (nd.matches && nd.matches('video[data-ap]') ? [nd] : nd.querySelectorAll ? [...nd.querySelectorAll('video[data-ap]')] : []);
+function apPlay(v) {
+  if (RM() || saveData() || !v.paused) return;
+  v.muted = true;
+  v.preload = 'auto';
+  const p = v.play();
+  if (p && p.catch) p.catch(() => {});
+}
+const apIO = typeof IntersectionObserver === 'function'
+  ? new IntersectionObserver((es) => {
+    for (const e of es) {
+      const v = e.target;
+      if (!v.isConnected) { apIO.unobserve(v); continue; }
+      if (e.isIntersecting) apPlay(v); else if (!v.paused) v.pause();
+    }
+  }, { rootMargin: '160px 160px' })
+  : null;
+function apScan(nd) { for (const v of apList(nd)) { if (apIO) apIO.observe(v); else apPlay(v); } }
 if (typeof MutationObserver === 'function') {
-  new MutationObserver((ms) => { for (const m of ms) for (const nd of m.addedNodes) if (nd.nodeType === 1) masScan(nd); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver((ms) => {
+    for (const m of ms) {
+      if (apIO) for (const nd of m.removedNodes) if (nd.nodeType === 1) for (const v of apList(nd)) if (!v.isConnected) apIO.unobserve(v);
+      for (const nd of m.addedNodes) if (nd.nodeType === 1) { masScan(nd); apScan(nd); }
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true });
 }
 let masT = 0;
 addEventListener('resize', () => {

@@ -123,7 +123,8 @@ async function loadTrends() {
 }
 export const hasTrends = () => !!(TRENDS && TRENDS.length);
 export const trendsKnown = () => trLoaded;
-const trMedia = (x, auto) => (x.video ? `<video src="${esc(x.cover)}"${x.poster ? ` poster="${esc(x.poster)}"` : ''} muted loop playsinline ${auto && !RM() ? 'autoplay preload="auto"' : 'preload="none"'} aria-hidden="true"></video>` : `<img src="${esc(x.cover || x.poster)}" alt="" loading="lazy">`);
+// le anteprime piccole girano sempre anche loro, solo quando si vedono (data-ap, vedi kit.js)
+const trMedia = (x, auto) => (x.video ? `<video src="${esc(x.cover)}"${x.poster ? ` poster="${esc(x.poster)}"` : ''} muted loop playsinline ${auto && !RM() ? 'autoplay preload="auto"' : `data-ap preload="${x.poster ? 'none' : 'metadata'}"`} aria-hidden="true"></video>` : `<img src="${esc(x.cover || x.poster)}" alt="" loading="lazy">`);
 const TRF = ['tutti', 'video', 'foto', 'trasforma'];
 const trIn = (x, f) => f === 'tutti' || (f === 'video' ? x.tool === 'crea' : f === 'foto' ? x.tool === 'foto' : W.TRANS.includes(x.tool));
 function trendNum(x, n) {
@@ -184,9 +185,10 @@ async function loadShowcase() {
   try { localStorage.setItem(VTK, JSON.stringify(VT)); } catch (e) { /* spazio pieno */ }
   if (S.r === 'home' && !S.win) paintTools();
 }
-// senza copertina, le schede piccole (sul telefono non partono mai: niente passaggio del mouse) mostrano il fotogramma a 1,5 secondi invece del
-// primo, che spesso è scuro o ancora fermo (#t: anche Safari sull'iPhone lo carica con preload="metadata")
-const vtMedia = (x, auto) => (x.video ? `<video src="${esc(x.cover)}${x.poster || (auto && !RM()) ? '' : '#t=1.5'}"${x.poster ? ` poster="${esc(x.poster)}"` : ''} muted loop playsinline ${auto && !RM() ? 'autoplay preload="auto"' : `preload="${x.poster ? 'none' : 'metadata'}"`} aria-hidden="true"></video>` : `<img class="bg" src="${esc(x.cover)}" alt="" loading="lazy">`);
+// le schede piccole girano sempre, solo quando si vedono (data-ap, vedi kit.js); senza copertina, finché non partono (o con «meno
+// movimento») mostrano il fotogramma a 1,5 secondi invece del primo, che spesso è scuro o ancora fermo (#t: anche Safari sull'iPhone
+// lo carica con preload="metadata")
+const vtMedia = (x, auto) => (x.video ? `<video src="${esc(x.cover)}${x.poster || (auto && !RM()) ? '' : '#t=1.5'}"${x.poster ? ` poster="${esc(x.poster)}"` : ''} muted loop playsinline ${auto && !RM() ? 'autoplay preload="auto"' : `data-ap preload="${x.poster ? 'none' : 'metadata'}"`} aria-hidden="true"></video>` : `<img class="bg" src="${esc(x.cover)}" alt="" loading="lazy">`);
 // larghezze: righe piene da 3 schede; con 2 in più le ultime due a metà riga, con 1 in più le ultime quattro a metà (una sola: tutta la riga).
 // Sul tablet (2 colonne) con un numero dispari l'ultima prende tutta la riga (vodd), così non resta un buco.
 // La stessa regola riempie le righe delle schede fisse sotto la vetrina (rowCls): una scheda da sola prende tutta la riga.
@@ -362,24 +364,31 @@ function toolCard(o) {
 // nella Libreria (rotellina e tempo, senza scritte sotto), quelli non riusciti solo nella Libreria e nella pagina dello strumento.
 function recentCard(w) {
   const run = w.state === 'run', bad = w.state === 'bad', a = arOf(w).toFixed(4);
-  const media = run ? runMedia(w) : w.kind === 'audio' ? thumb(w, 16) : w.poster || w.kind === 'image' || !w.url ? thumb(w, 16).replace('<img ', '<img class="rb-im" ') : `<video src="${esc(w.url)}#t=0.1" muted loop playsinline preload="metadata" aria-hidden="true"></video>`;
+  const media = run ? runMedia(w) : w.kind === 'audio' ? thumb(w, 16) : w.poster || w.kind === 'image' || !w.url ? thumb(w, 16).replace('<img ', '<img class="rb-im" ') : `<video src="${esc(w.url)}#t=0.1" muted loop playsinline data-ap preload="metadata" aria-hidden="true"></video>`;
   return `<button type="button" class="rb-c ${run ? 'run' : ''} ${bad ? 'bad' : ''}" style="--ar:${a}" data-ar="${a}" data-sel="${esc(w.id)}" aria-label="${esc(w.title + ', ' + (run || bad ? stateTxt(w) : title(w.tool)))}">${media}<span class="rb-k" aria-hidden="true">${ic(TOOL_IC[w.tool] || 'crea', 15)}</span>${w.dur && w.kind !== 'image' ? `<span class="rb-d num">${esc(w.dur)}</span>` : ''}${run ? '<i class="rb-bar"></i>' : `<span class="rb-t"><b>${esc(w.title)}</b><small>${bad ? esc(stateTxt(w)) : `${esc(title(w.tool))} · ${esc(when(w.created))}`}</small></span>`}</button>`;
 }
 function recentHtml() {
   const list = signedIn() ? items().filter((w) => w.state !== 'bad').slice(0, 10) : [];
   return list.length ? `<div class="sh"><h2>${esc(t('s.recent'))}</h2><a href="#libreria">${esc(t('nav.library'))}</a></div><div class="rb" data-row>${list.map(recentCard).join('')}</div>` : '';
 }
-export function paintRecent() { const b = $('#rcbox'); if (b) b.innerHTML = recentHtml(); }
+// Strumenti e Recenti si ridisegnano solo se è cambiato qualcosa: altrimenti i video che girano ripartirebbero da capo a ogni
+// aggiornamento dei dati (crediti, lavori, modelli)
+const PAINTED = new WeakMap();
+function setBox(b, h) { if (!b || PAINTED.get(b) === h) return; PAINTED.set(b, h); b.innerHTML = h; }
+export function paintRecent() { setBox($('#rcbox'), recentHtml()); }
 
 // ------------------------------------------------------------ Home
 export function homeC() {
+  const mx = tools().map(toolCard).join(''), rc = recentHtml();
+  // appena la pagina è al suo posto, le due scatole sanno già cosa contengono (il primo aggiornamento non le ridisegna)
+  queueMicrotask(() => { const a = $('#mxbox'), b = $('#rcbox'); if (a) PAINTED.set(a, mx); if (b) PAINTED.set(b, rc); });
   return `<div id="nwbox">${newsHtml()}</div>
     <section class="home-q"><h2 class="h2">${esc(t('home.hello'))}</h2>${TL.composer()}</section>
-    <div class="sh"><h2>${esc(t('s.g.tools'))}</h2></div><div class="mx" id="mxbox">${tools().map(toolCard).join('')}</div>
+    <div class="sh"><h2>${esc(t('s.g.tools'))}</h2></div><div class="mx" id="mxbox">${mx}</div>
     <div id="trbox">${trendRow()}</div>
-    <div id="rcbox">${recentHtml()}</div>`;
+    <div id="rcbox">${rc}</div>`;
 }
-function paintTools() { const b = $('#mxbox'); if (b) b.innerHTML = tools().map(toolCard).join(''); }
+function paintTools() { setBox($('#mxbox'), tools().map(toolCard).join('')); }
 
 // ------------------------------------------------------------ MCP: la guida che va avanti da sola (schermate disegnate)
 const MCP_URL = 'https://jhoidpugjjvvkjccyrxg.supabase.co/functions/v1/mcp';

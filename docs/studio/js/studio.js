@@ -29,23 +29,19 @@ const ddSpec = (key) => { for (const f of DDS) { const s = f(key); if (s) return
 
 // ------------------------------------------------------------ barra laterale
 let sideKey = '';
-const sideSig = () => [signedIn() ? 1 : 0, items().slice(0, 3).map((w) => w.id + w.state).join('|'), items().length, P.hasTrends() ? 1 : 0].join(':');
+// niente «Recenti» in fondo alla barra (24 dic, Emanuele: «qui in basso toglierei la voce recenti»): i lavori stanno nella Libreria
+const okCount = () => (signedIn() ? items().filter((w) => w.state === 'ok').length : 0);
+const sideSig = () => [signedIn() ? 1 : 0, okCount(), P.hasTrends() ? 1 : 0].join(':');
 export function syncSide() {
   if (!$('#sb .sb-in') || sideKey !== sideSig()) { paintSide(); return; }
   navOn();
   $$('#sb .nv').forEach((a) => { if (a.getAttribute('href') === '#' + S.r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  $$('#sb .rc').forEach((b) => b.classList.toggle('on', S.r === 'libreria' && b.dataset.sel === S.lib.sel));
 }
 export function paintSide() {
-  const r = S.r, old = $('#sb .sb-in'), keep = old ? old.scrollTop : 0, all = items();
+  const r = S.r, old = $('#sb .sb-in'), keep = old ? old.scrollTop : 0;
   const nv = (key, icon, label, extra = '') => `<a class="nv main ${r === key ? 'on' : ''}" href="#${key}" title="${esc(label)}" ${r === key ? 'aria-current="page"' : ''}>${ic(icon, 17)}<span class="t">${esc(label)}</span>${extra}</a>`;
   const tl = (m) => `<a class="nv tl ${r === m ? 'on' : ''}" href="#${m}" title="${esc(title(m))}" ${r === m ? 'aria-current="page"' : ''}>${ic(TOOL_IC[m], 17)}<span class="t">${esc(title(m))}</span></a>`;
-  const rec = all.slice(0, 3).map((w) => {
-    const run = w.state === 'run', bad = w.state === 'bad';
-    const sub = run ? `<i class="dot run"></i>${esc(t('cl.st.run'))}` : bad ? `<i class="dot bad"></i>${esc(stateTxt(w))} · ${esc(when(w.created))}` : `${esc(title(w.tool))} · ${esc(when(w.created))}`;
-    return `<button type="button" class="rc ${run ? 'run' : ''} ${r === 'libreria' && S.lib.sel === w.id ? 'on' : ''}" data-sel="${esc(w.id)}" title="${esc(w.title)}"><span class="rc-t"><b>${esc(w.title)}</b><small>${sub}</small></span></button>`;
-  }).join('');
-  const n = signedIn() ? all.filter((w) => w.state === 'ok').length : 0;
+  const n = okCount();
   $('#sb').innerHTML = `<div class="sb-in">
       <div class="sb-nav">
         <nav aria-label="Studio">${nv('home', 'home', t('nav.home'))}${nv('libreria', 'lib', t('nav.library'), n ? `<span class="n num">${nfmt(n)}</span>` : '')}${P.hasTrends() ? nv('trend', 'trend', t('tr.trend.t')) : ''}</nav>
@@ -55,7 +51,6 @@ export function paintSide() {
           <a class="nv tl ${r === 'mcp' ? 'on' : ''}" href="#mcp" title="MCP" ${r === 'mcp' ? 'aria-current="page"' : ''}>${ic('mcp', 17)}<span class="t">MCP</span></a>
           <a class="nv tl" href="${esc(DISCORD())}" target="_blank" rel="noopener" title="${esc(t('news.discord.title'))}">${ic('people', 17)}<span class="t">${esc(t('news.discord.chip'))}</span>${ic('ext', 14, 1.9).replace('class="i"', 'class="i x"')}</a></nav>
       </div>
-      ${rec ? `<div class="sb-rec"><div class="sb-rh"><span class="sb-t">${esc(t('s.recent'))}</span><a href="#libreria">${esc(t('s.all'))}${ic('chevr', 13, 2)}</a></div>${rec}</div>` : ''}
     </div>`;
   sideKey = sideSig();
   $('#sb .sb-in').scrollTop = keep;
@@ -632,9 +627,9 @@ export function initStudio() {
     if (ddOpen && !$('#pop').contains(e.target)) closeDD(false);
     if (e.target.classList && e.target.classList.contains('tnr')) P.syncArrows(e.target);
   }, true);
-  // anteprime che partono passandoci sopra col mouse
+  // anteprime che partono passandoci sopra col mouse; quelle che girano sempre (data-ap, vedi kit.js) uscendo non si fermano
   document.addEventListener('mouseover', (e) => { const h = e.target.closest('.hv'); if (h && !RM()) { const v = $('video', h); if (v && v.paused) { v.preload = 'auto'; v.play().catch(() => {}); } } });
-  document.addEventListener('mouseout', (e) => { const h = e.target.closest('.hv'); if (h && !h.contains(e.relatedTarget)) { const v = $('video', h); if (v) v.pause(); } });
+  document.addEventListener('mouseout', (e) => { const h = e.target.closest('.hv'); if (h && !h.contains(e.relatedTarget)) { const v = $('video', h); if (v && !('ap' in v.dataset)) v.pause(); } });
   document.addEventListener('pointerover', (e) => {
     if (e.pointerType !== 'mouse') return;
     if (e.target.closest('#meb')) hoverOpen();
