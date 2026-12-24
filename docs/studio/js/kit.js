@@ -276,7 +276,8 @@ export function rowFit(g) {
   g.style.setProperty('--rh', Math.round(full ? rowH(H, (w - (n - 1) * ROW_GAP) / sum) : H) + 'px');
 }
 // Video che girano sempre (24 dic, Emanuele: «tutti i video devono sempre andare»): ogni <video data-ap> parte da solo quando
-// si vede e si ferma quando esce dallo schermo, così la Home resta leggera anche con tante anteprime. Con «meno movimento»
+// si vede e si ferma quando esce dallo schermo, così la Home resta leggera anche con tante anteprime. Anche quelli con autoplay
+// (vid, trMedia, vtMedia) portano data-ap: prima giravano tutti insieme anche fuori dallo schermo e lo scorrimento andava a scatti. Con «meno movimento»
 // o «risparmio dati» resta fermo (parte passandoci sopra col mouse, come prima).
 const apList = (nd) => (nd.matches && nd.matches('video[data-ap]') ? [nd] : nd.querySelectorAll ? [...nd.querySelectorAll('video[data-ap]')] : []);
 function apPlay(v) {
@@ -296,11 +297,20 @@ const apIO = typeof IntersectionObserver === 'function'
   }, { rootMargin: '160px 160px' })
   : null;
 function apScan(nd) { for (const v of apList(nd)) { if (apIO) apIO.observe(v); else apPlay(v); } }
+// [data-rv] (pennellata delle schede grandi della Home): si dipinge quando entra nello schermo, una volta sola; con «meno movimento» subito
+const rvList = (nd) => (nd.matches && nd.matches('[data-rv]') ? [nd] : nd.querySelectorAll ? [...nd.querySelectorAll('[data-rv]')] : []);
+const rvIO = typeof IntersectionObserver === 'function'
+  ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('rv-in'); rvIO.unobserve(e.target); } }, { threshold: 0.6 })
+  : null;
+function rvScan(nd) { for (const x of rvList(nd)) { if (rvIO && !RM()) rvIO.observe(x); else x.classList.add('rv-in'); } }
 if (typeof MutationObserver === 'function') {
   new MutationObserver((ms) => {
     for (const m of ms) {
-      if (apIO) for (const nd of m.removedNodes) if (nd.nodeType === 1) for (const v of apList(nd)) if (!v.isConnected) apIO.unobserve(v);
-      for (const nd of m.addedNodes) if (nd.nodeType === 1) { masScan(nd); apScan(nd); }
+      for (const nd of m.removedNodes) if (nd.nodeType === 1) {
+        if (apIO) for (const v of apList(nd)) if (!v.isConnected) apIO.unobserve(v);
+        if (rvIO) for (const x of rvList(nd)) if (!x.isConnected) rvIO.unobserve(x);
+      }
+      for (const nd of m.addedNodes) if (nd.nodeType === 1) { masScan(nd); apScan(nd); rvScan(nd); }
     }
   }).observe(document.documentElement, { childList: true, subtree: true });
 }

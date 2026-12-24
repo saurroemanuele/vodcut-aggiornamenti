@@ -125,7 +125,7 @@ async function loadTrends() {
 export const hasTrends = () => !!(TRENDS && TRENDS.length);
 export const trendsKnown = () => trLoaded;
 // le anteprime piccole girano sempre anche loro, solo quando si vedono (data-ap, vedi kit.js)
-const trMedia = (x, auto) => (x.video ? `<video src="${esc(x.cover)}"${x.poster ? ` poster="${esc(x.poster)}"` : ''} muted loop playsinline ${auto && !RM() ? 'autoplay preload="auto"' : `data-ap preload="${x.poster ? 'none' : 'metadata'}"`} aria-hidden="true"></video>` : `<img src="${esc(x.cover || x.poster)}" alt="" loading="lazy">`);
+const trMedia = (x, auto) => (x.video ? `<video src="${esc(x.cover)}"${x.poster ? ` poster="${esc(x.poster)}"` : ''} muted loop playsinline ${auto && !RM() ? 'autoplay preload="auto" data-ap' : `data-ap preload="${x.poster ? 'none' : 'metadata'}"`} aria-hidden="true"></video>` : `<img src="${esc(x.cover || x.poster)}" alt="" loading="lazy">`);
 const TRF = ['tutti', 'video', 'foto', 'trasforma'];
 const trIn = (x, f) => f === 'tutti' || (f === 'video' ? x.tool === 'crea' : f === 'foto' ? x.tool === 'foto' : W.TRANS.includes(x.tool));
 function trendNum(x, n) {
@@ -189,7 +189,7 @@ async function loadShowcase() {
 // le schede piccole girano sempre, solo quando si vedono (data-ap, vedi kit.js); senza copertina, finché non partono (o con «meno
 // movimento») mostrano il fotogramma a 1,5 secondi invece del primo, che spesso è scuro o ancora fermo (#t: anche Safari sull'iPhone
 // lo carica con preload="metadata")
-const vtMedia = (x, auto) => (x.video ? `<video src="${esc(x.cover)}${x.poster || (auto && !RM()) ? '' : '#t=1.5'}"${x.poster ? ` poster="${esc(x.poster)}"` : ''} muted loop playsinline ${auto && !RM() ? 'autoplay preload="auto"' : `data-ap preload="${x.poster ? 'none' : 'metadata'}"`} aria-hidden="true"></video>` : `<img class="bg" src="${esc(x.cover)}" alt="" loading="lazy">`);
+const vtMedia = (x, auto) => (x.video ? `<video src="${esc(x.cover)}${x.poster || (auto && !RM()) ? '' : '#t=1.5'}"${x.poster ? ` poster="${esc(x.poster)}"` : ''} muted loop playsinline ${auto && !RM() ? 'autoplay preload="auto" data-ap' : `data-ap preload="${x.poster ? 'none' : 'metadata'}"`} aria-hidden="true"></video>` : `<img class="bg" src="${esc(x.cover)}" alt="" loading="lazy">`);
 // larghezze: righe piene da 3 schede; con 2 in più le ultime due a metà riga, con 1 in più le ultime quattro a metà (una sola: tutta la riga).
 // Sul tablet (2 colonne) con un numero dispari l'ultima prende tutta la riga (vodd), così non resta un buco.
 // La stessa regola riempie le righe delle schede fisse sotto la vetrina (rowCls): una scheda da sola prende tutta la riga.
@@ -301,7 +301,7 @@ function titleHtml(s, pick) {
 function showcase(add) {
   const list = VT.filter((x) => x.model !== 'happywan').map((x) => ({ x, m: W.mById(x.model) })).filter((v) => v.m || !W.V.models);
   list.forEach(({ x, m }) => add({ k: 'crea', bk: 'm:' + x.model, vt: true, hv: true, go: 'crea', m, name: m ? m.name : x.name, sub: m ? TL.mDesc(m, 'crea') : '', tool: 'crea', model: x.model,
-    card: (o) => vtMedia(x, o.big) }));
+    fresh: !!x.fresh, card: (o) => vtMedia(x, o.big) }));
 }
 
 // ------------------------------------------------------------ Strumenti della Home: i modelli veri, col prezzo «da» del listino
@@ -358,8 +358,12 @@ export function setClipRate(fn) { C_PER = fn; }
 function toolCard(o) {
   // solo il titolo grande (Emanuele, 24 dic: «deve rimanere solo il titolo grosso, togli tutti i sottotitoli»; la scheda MCP si chiama MCP).
   // La frase resta solo per chi usa un lettore di schermo, insieme allo strumento: sulla scheda niente targhetta né sottotitolo
-  const lbl = (o.mcp ? 'MCP' : title(o.k) + ', ' + o.name) + (o.sub ? ': ' + o.sub : '');
-  const tx = `<span class="mx-tx"><span class="d">${titleHtml(o.name, BLUE[o.bk || o.hk])}</span></span>`;
+  // Le due schede grandi in alto hanno sopra il titolo una pennellata blu (Emanuele, 24 dic: «una cosa dinamica… tipo un nuovo modello»,
+  // «non quelle targhette, qualcosa di più bello… effetto pennello»): «Nuovo modello» per i modelli entrati da poco, altrimenti «In evidenza»
+  const brt = o.big ? t(o.fresh ? 'home.brnew' : 'home.brfeat') : '';
+  const lbl = (brt ? brt + ': ' : '') + (o.mcp ? 'MCP' : title(o.k) + ', ' + o.name) + (o.sub ? ': ' + o.sub : '');
+  const brl = brt ? `<span class="brl" data-rv aria-hidden="true"><span class="brl-p"></span><span class="brl-t">${esc(brt)}</span></span>` : '';
+  const tx = `<span class="mx-tx">${brl}<span class="d">${titleHtml(o.name, BLUE[o.bk || o.hk])}</span></span>`;
   return `<a class="mxi ${o.cls}" href="#${o.go}" ${o.model ? `data-model="${esc(o.model)}"` : ''} data-mk="${esc(o.k)}" aria-label="${esc(lbl)}"><span class="mxc ${o.cc || ''}"><span class="mx-ov"></span>${o.card(o)}${ptHtml(o)}${tx}</span></a>`;
 }
 
