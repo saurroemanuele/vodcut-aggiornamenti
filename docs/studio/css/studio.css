@@ -2658,12 +2658,17 @@ html.ob-wait body::after { content: ""; position: fixed; left: 50%; top: 50%; z-
    ricerca… togli la parola Home e i titoli in generale… il logo di NoonFrame deve essere interno alla barra a sinistra… guarda che belle le icone di
    pollo»): pannello staccato dai bordi, voce scelta accesa di blu da sinistra, account e campanella in fondo. I titoli delle pagine restano solo per
    il lettore di schermo ---------- */
-.hb { display: none; }
-.app { grid-template-columns: 262px minmax(0, 1fr) 316px; grid-template-rows: minmax(0, 1fr); }
+.app { grid-template-columns: 262px minmax(0, 1fr) 316px; grid-template-rows: 74px minmax(0, 1fr); }
+/* barra in alto di nuovo, solo a destra della barra a sinistra e senza sfondo: campanella e foto, oppure Accedi e Inizia gratis */
+.sb { grid-column: 1; grid-row: 1 / 3; }
+.hb { grid-column: 2 / -1; grid-row: 1; display: flex; align-items: center; justify-content: flex-end; height: 74px; padding: 10px 28px 0 24px; background: none; border: 0; }
+.mn { grid-column: 2; grid-row: 2; }
+.pnl { grid-column: 3; grid-row: 2; }
+.hb .hb-in { height: 38px; padding: 0 16px; }
 body.np .app { grid-template-columns: 262px minmax(0, 1fr); }
 .ph { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-@media (min-width: 761px) { .cv { padding-top: 28px; } }
-.tp-l { height: 100vh; height: 100dvh; }
+@media (min-width: 761px) { .cv { padding-top: 8px; } }
+.tp-l { height: calc(100vh - 74px); height: calc(100dvh - 74px); }
 .acw.side, .ntf.side { transform: translateX(-6px); transform-origin: 0 100%; }
 .acw.side.open, .ntf.side.open { transform: none; }
 
@@ -2676,7 +2681,7 @@ body.np .app { grid-template-columns: 262px minmax(0, 1fr); }
 .sb-wm span { margin-left: 9px; padding-left: 9px; border-left: 1px solid rgba(255, 255, 255, .18); font-size: 15px; font-weight: 500; letter-spacing: -.015em; line-height: 15px; color: #A9B2C3; }
 .sb-x { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: #737D91; transition: color .15s, background-color .15s; }
 .sb-x:hover { color: var(--ink); background: rgba(255, 255, 255, .05); }
-.sb-in { display: flex; flex-direction: column; padding: 4px 10px 10px; }
+.sb-in { display: flex; flex-direction: column; padding: 4px 10px 14px; }
 .sb nav { display: flex; flex-direction: column; gap: 2px; }
 .sb .nv { height: 38px; gap: 12px; padding: 0 11px; border-radius: 10px; font-size: 14px; font-weight: 500; letter-spacing: -.005em; color: #B3BBCB; }
 .sb .nv .i { color: #8790A3; transition: color .2s; }
@@ -2786,3 +2791,34 @@ body.np .app { grid-template-columns: 262px minmax(0, 1fr); }
   .nk-big b { font-size: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { .nk .pm-c { animation: none; } }
+
+/* Novità con la luce intorno (24 dic notte, Emanuele: «adattale più per le luci intorno… ora mi sembra tutto quanto troppo blu»): una riga di
+   luce chiara sul bordo alto e un alone tenue, quasi bianco e non blu. La scheda Pro non si porta più dietro la velatura blu delle vecchie
+   schede (.nc-pro::after senza un contenitore posizionato colorava di blu mezza pagina, in alto a destra) */
+.nk { position: relative; background: linear-gradient(180deg, #0E121B 0, #0A0D14 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .075), inset 0 1px 0 rgba(255, 255, 255, .05), 0 -14px 40px -28px rgba(190, 210, 255, .2), 0 26px 50px -34px rgba(0, 0, 0, .9); }
+.nk:hover, .nk:focus-visible { background: linear-gradient(180deg, #10151F 0, #0B0F17 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 1px 0 rgba(255, 255, 255, .07), 0 -14px 44px -26px rgba(190, 210, 255, .26), 0 26px 50px -34px rgba(0, 0, 0, .9); }
+.nk.nc-pro { background: linear-gradient(180deg, #0E121B 0, #0A0D14 100%); }
+.nk.nc-pro:hover { background: linear-gradient(180deg, #10151F 0, #0B0F17 100%); }
+.nk.nc-pro::before { display: none; }
+.nk::after { content: ''; position: absolute; inset: auto; top: -1px; left: 16%; right: 16%; height: 1px; z-index: 5; border-radius: 1px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(225, 234, 255, 0), rgba(225, 234, 255, .6) 50%, rgba(225, 234, 255, 0)); box-shadow: 0 0 14px 1px rgba(170, 195, 255, .2); opacity: .75; transition: opacity .25s; }
+.nk:hover::after, .nk:focus-visible::after { opacity: 1; }
+/* pagina dello strumento: il pannello dei comandi staccato dalla barra a sinistra e con l'angolo arrotondato, come la barra */
+@media (min-width: 761px) {
+  .tp-l { margin-left: 10px; border-radius: 18px 18px 0 0; background: #0A0D13; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), inset 1px 0 0 rgba(255, 255, 255, .07), inset -1px 0 0 rgba(255, 255, 255, .07); }
+}
+
+/* finestra di accesso con la luce delle schede della Home (24 dic): carta scura con un velo dall'alto, bordo sottile, una linea di luce
+   in alto e i puntini dietro il testo. Niente blu sullo sfondo: la luce è bianca e tenue */
+.auth { background: linear-gradient(180deg, #0F131C, #0A0D14);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 1px 0 rgba(255, 255, 255, .06), 0 -22px 64px -38px rgba(190, 210, 255, .24), 0 44px 96px -32px rgba(0, 0, 0, .9); }
+.auth::after { content: ""; position: absolute; z-index: 3; top: 0; left: 18%; right: 18%; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(225, 234, 255, .6), transparent); box-shadow: 0 0 14px 1px rgba(170, 195, 255, .18); opacity: .8; }
+.auth-b { isolation: isolate; }
+.auth-b::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(205, 218, 245, .16) 0, rgba(205, 218, 245, .16) 1px, transparent 1.5px); background-size: 15px 15px; background-position: 50% 0;
+  -webkit-mask-image: radial-gradient(ellipse 78% 62% at 50% 42%, #000 0, rgba(0, 0, 0, .55) 50%, transparent 86%);
+  mask-image: radial-gradient(ellipse 78% 62% at 50% 42%, #000 0, rgba(0, 0, 0, .55) 50%, transparent 86%); }
+.auth-media::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 1px 0 rgba(255, 255, 255, .08); }

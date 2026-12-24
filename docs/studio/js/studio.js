@@ -40,7 +40,7 @@ export function syncSide() {
 // Barra a sinistra come quella di Pollo AI (24 dic notte, Emanuele: «il logo di NoonFrame deve essere interno alla barra a sinistra… adattare
 // la barra a sinistra come quella di pollo ai… mettere dei copy migliori alle diciture»): pannello staccato dai bordi, logo in alto col pulsante
 // che la stringe, voci con le icone nostre, MCP e Community in fondo, sotto l'account con i crediti e la campanella (la barra in alto non c'è più).
-// Lo scheletro si disegna una volta: le voci (.sb-in) e l'account (#sbf) si ridisegnano ognuno per conto suo.
+// Lo scheletro si disegna una volta, poi si ridisegnano solo le voci (.sb-in). L'account è tornato nella barra in alto (paintTop).
 const SBC = 'nf.sbc';
 const SI = { crea: 's-video', foto: 's-img', voce: 's-voce', musica: 's-music', sfx: 's-sfx', clip: 's-clip', muovi: 's-muovi', sostituisci: 's-sost', modifica: 's-mod' };
 const sbLabel = navTitle;
@@ -50,7 +50,7 @@ function sbSkel() {
   if ($('#sb .sb-in')) return;
   $('#sb').innerHTML = `<div class="sb-top"><a class="sb-br" href="#home" aria-label="NoonFrame Studio, ${esc(t('nav.home'))}"><nf-logo class="nf-logo" size="24" effect="clip"></nf-logo><span class="sb-wm"><b>NoonFrame</b><span>Studio</span></span></a>
       <button type="button" class="sb-x" data-act="sbc" ${sbxAttrs()}>${ic('s-panel', 18, 1.6)}</button></div>
-    <div class="sb-in"></div><div class="sb-f" id="sbf"></div>`;
+    <div class="sb-in"></div>`;
 }
 export function paintSide() {
   sbSkel();
@@ -138,17 +138,17 @@ function hoverOpen() {
 function hoverClose() { clearTimeout(accT); if (accHover) accT = setTimeout(() => closeAcc(false), 220); }
 
 // ------------------------------------------------------------ barra in alto
-// Account (foto con l'anello dei crediti, nome, crediti) e campanella in fondo alla barra a sinistra; chi non è entrato vede Inizia gratis e
-// Accedi. La barra in alto e la ricerca non ci sono più (24 dic notte, Emanuele: «togli la barra di ricerca»)
+// Barra in alto di nuovo (24 dic notte, Emanuele: «vorrei la navbar anche in alto, con Inizia gratis… metti un po' di spazio sopra»): solo a
+// destra della barra a sinistra, senza sfondo, senza ricerca e senza logo (il logo resta nella barra a sinistra). Campanella e foto con
+// l'anello dei crediti; chi non è entrato vede Accedi e Inizia gratis.
 export function paintTop() {
   sbSkel();
-  const u = D.user || {};
-  $('#sbf').innerHTML = signedIn()
-    ? `<button type="button" class="me" id="meb" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(accLabel())}"><span class="avw">${ringSvg()}${avHtml(D.user)}</span><span class="me-t"><b>${esc(u.name || u.email || '')}</b><small class="num">${D.acct ? `${nfmt(credLeft())} ${esc(t('s.cr'))}` : '…'}</small></span></button>
-      <button type="button" class="hb-b ntb" id="ntb" data-act="ntf" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntf">${ic('bell', 19, 1.6)}<i class="hb-dot" aria-hidden="true"></i></button>`
-    : `<div class="sb-g"><button type="button" class="btn pri" data-act="signup">${esc(t('nav.signup'))}</button><button type="button" class="btn" data-act="login">${esc(t('nav.login'))}</button></div>
-      <button type="button" class="sb-gi" data-act="login" aria-label="${esc(t('nav.login'))}" title="${esc(t('nav.login'))}">${ic('user', 19, 1.6)}</button>`;
-  paintAvatars(D.user, $('#sbf'));
+  const me = signedIn()
+    ? `<button type="button" class="hb-b ntb" id="ntb" data-act="ntf" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntf">${ic('bell', 20, 1.6)}<i class="hb-dot" aria-hidden="true"></i></button>
+      <button type="button" class="hb-me" id="meb" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(accLabel())}">${ringSvg()}${avHtml(D.user)}</button>`
+    : `<button type="button" class="btn hb-in" data-act="login">${esc(t('nav.login'))}</button><button type="button" class="btn pri hb-in" data-act="signup">${esc(t('nav.signup'))}</button>`;
+  $('#hb').innerHTML = `<div class="hb-r">${me}</div>`;
+  paintAvatars(D.user, $('#hb'));
   paintBell();
 }
 // crediti cambiati: anello e numeri senza ridisegnare la barra
