@@ -464,6 +464,8 @@ export function onData() {
   syncSide();
   if ($('#acw').classList.contains('open')) { $('#acw').innerHTML = accHtml(); paintAvatars(D.user, $('#acw')); }
   if (!S.win && (S.r === 'account' || S.r === 'piani' || S.r === 'home' || S.r === 'mcp')) { P.refreshPage(S.r); }
+  // l'account è arrivato dopo il disegno della pagina: Libreria e lavori si chiedono adesso, senza aspettare un altro clic
+  if (D.user && (S.r === 'home' || S.r === 'libreria') && W.V.libFor !== D.user.id && W.V.lib !== 'busy') W.load(null);
   TL.onData(S.r);
   glideAll();
 }

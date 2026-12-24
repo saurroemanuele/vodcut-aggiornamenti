@@ -16,6 +16,9 @@ const root = document.documentElement;
 // ------------------------------------------------------------ ritorno da Google (prima di tutto il resto)
 const back = intake();
 if (back && back.err) setTimeout(() => toast(t('auth.fail')), 400);
+// data.js legge l'account quando si carica, cioè prima di intake(): appena tornati da Google la sessione è nuova e la prima pagina
+// partiva da ospite (Libreria e Recenti vuoti finché non si ricaricava). Si rilegge qui, prima di disegnare qualsiasi cosa.
+syncUser();
 
 function setIn() { root.classList.toggle('in', signedIn()); }
 setIn();
