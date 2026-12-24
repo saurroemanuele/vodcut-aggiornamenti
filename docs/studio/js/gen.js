@@ -126,7 +126,7 @@ const SAME = {
 };
 const CODES = ['auth', 'blocked', 'rate', 'soon', 'paused', 'busy', 'input_busy', 'provider', 'prompt_short', 'prompt_long',
   'video_short', 'video_long', 'video_small', 'video_big', 'video_shot', 'video_cuts', 'image_small', 'image_big', 'image_ratio',
-  'need_video', 'need_image', 'input_gone', 'in_type', 'in_size', 'model', 'cancel_late', 'bad_reason', 'moderation_down', 'gone',
+  'need_video', 'need_image', 'input_gone', 'in_type', 'in_size', 'model', 'cancel_late', 'bad_reason', 'moderation_down', 'studio_down', 'gone',
   'reload', 'upload_failed', 'up_big', 'declare_rights', 'declare_faces',
   // personaggi e ambientazione
   'cast_many', 'scene_many', 'cast_name', 'cast_twice', 'cast_same', 'cast_photo', 'cast_photos', 'cast_unused', 'need_refs'];
