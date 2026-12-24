@@ -184,7 +184,9 @@ async function loadShowcase() {
   try { localStorage.setItem(VTK, JSON.stringify(VT)); } catch (e) { /* spazio pieno */ }
   if (S.r === 'home' && !S.win) paintTools();
 }
-const vtMedia = (x, auto) => (x.video ? `<video src="${esc(x.cover)}"${x.poster ? ` poster="${esc(x.poster)}"` : ''} muted loop playsinline ${auto && !RM() ? 'autoplay preload="auto"' : `preload="${x.poster ? 'none' : 'metadata'}"`} aria-hidden="true"></video>` : `<img class="bg" src="${esc(x.cover)}" alt="" loading="lazy">`);
+// senza copertina, le schede piccole (sul telefono non partono mai: niente passaggio del mouse) mostrano il fotogramma a 1,5 secondi invece del
+// primo, che spesso è scuro o ancora fermo (#t: anche Safari sull'iPhone lo carica con preload="metadata")
+const vtMedia = (x, auto) => (x.video ? `<video src="${esc(x.cover)}${x.poster || (auto && !RM()) ? '' : '#t=1.5'}"${x.poster ? ` poster="${esc(x.poster)}"` : ''} muted loop playsinline ${auto && !RM() ? 'autoplay preload="auto"' : `preload="${x.poster ? 'none' : 'metadata'}"`} aria-hidden="true"></video>` : `<img class="bg" src="${esc(x.cover)}" alt="" loading="lazy">`);
 // larghezze: righe piene da 3 schede; con 2 in più le ultime due a metà riga, con 1 in più le ultime quattro a metà (una sola: tutta la riga).
 // Sul tablet (2 colonne) con un numero dispari l'ultima prende tutta la riga (vodd), così non resta un buco.
 // La stessa regola riempie le righe delle schede fisse sotto la vetrina (rowCls): una scheda da sola prende tutta la riga.
@@ -204,6 +206,28 @@ const BKEY = /^(happywan|clipping|muovi|sostituisci|modifica-kling|modifica-grok
 // ordine (Emanuele, 24 dic: «vorrei poter decidere la posizione precisa di tutti i pannelli»): chiavi fisse, 'm:<modello>' per una scheda della
 // vetrina e 'vetrina' = il posto delle schede della vetrina non elencate; vuoto = ORDER_DEF. Le prime due schede visibili sono le grandi in alto.
 const ORDER_DEF = ['happywan', 'clipping', 'vetrina', 'muovi', 'sostituisci', 'modifica-kling', 'modifica-grok', 'mcp'];
+// grafiche delle schede rifatte dal pannello (Trend di Studio › Vetrina › Grafica, `media`): per nome del file di Studio l'indirizzo pubblico
+// nel bucket trend, cartella strumenti/, e la copertina. Stessi nomi e stessa regola degli indirizzi di public.studio_tools_get
+// (migrazione 20261224040000_studio_strumenti_grafiche); mv-robot e sw-ritratto sono foto, gli altri video. Senza: i file di docs/studio/media.
+const MKEYS = ['hw-ronin', 'mcp-ronin', 'mv-break', 'mv-robot-balla', 'mv-robot', 'sw-androide', 'sw-ritratto', 'ed-moto', 'ed-hover', 'gk-giorno', 'gk-notte'];
+const MPIC = new Set(['mv-robot', 'sw-ritratto']);
+const MURL = /^trend\/strumenti\/(?:[A-Za-z0-9_-]{1,64}\/){1,4}[A-Za-z0-9_-]{1,64}\.(mp4|jpg|jpeg|png|webp)$/;
+const mExt = (u) => (typeof u === 'string' && okMedia(u) ? (MURL.exec(u.slice(SB_PUB.length)) || [])[1] || '' : '');
+function cleanMedia(m) {
+  const out = {};
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return out;
+  for (const k of MKEYS) {
+    const v = m[k];
+    if (!v || typeof v !== 'object') continue;
+    const e = mExt(v.src);
+    if (!e || (MPIC.has(k) ? e === 'mp4' : e !== 'mp4')) continue;
+    out[k] = MPIC.has(k) || !mExt(v.poster) || mExt(v.poster) === 'mp4' ? { src: v.src } : { src: v.src, poster: v.poster };
+  }
+  return out;
+}
+let MEDIA = {};
+const tv = (name, auto) => vid(name, auto, MEDIA[name]);
+const tp = (name) => esc(MEDIA[name] ? MEDIA[name].src : `${M}${name}.jpg`);
 let HIDE = new Set(), BLUE = {}, ORDER = [], ADAPT = false;
 function setTools(r) {
   const h = new Set((Array.isArray(r.hide) ? r.hide : []).filter((k) => HKEYS.includes(k)));
@@ -213,8 +237,9 @@ function setTools(r) {
   }
   const o = [...new Set((Array.isArray(r.order) ? r.order : []).filter((k) => typeof k === 'string' && (k === 'vetrina' || BKEY.test(k))))].slice(0, 40);
   const a = r.adapt === true;
-  const same = h.size === HIDE.size && [...h].every((k) => HIDE.has(k)) && JSON.stringify(b) === JSON.stringify(BLUE) && o.join() === ORDER.join() && a === ADAPT;
-  HIDE = h; BLUE = b; ORDER = o; ADAPT = a;
+  const md = cleanMedia(r.media);
+  const same = h.size === HIDE.size && [...h].every((k) => HIDE.has(k)) && JSON.stringify(b) === JSON.stringify(BLUE) && o.join() === ORDER.join() && a === ADAPT && JSON.stringify(md) === JSON.stringify(MEDIA);
+  HIDE = h; BLUE = b; ORDER = o; ADAPT = a; MEDIA = md;
   return same;
 }
 try { const c = JSON.parse(localStorage.getItem(TK) || 'null'); if (c && typeof c === 'object') setTools(c); } catch (e) { /* niente */ }
@@ -222,7 +247,7 @@ async function loadTools() {
   const r = await pub('studio_tools_get', {});
   if (!r || !Array.isArray(r.hide)) return;   // non ancora online o rete giù: resta quello di prima
   const same = setTools(r);
-  try { localStorage.setItem(TK, JSON.stringify({ hide: [...HIDE], blue: BLUE, order: ORDER, adapt: ADAPT })); } catch (e) { /* spazio pieno */ }
+  try { localStorage.setItem(TK, JSON.stringify({ hide: [...HIDE], blue: BLUE, order: ORDER, adapt: ADAPT, media: MEDIA })); } catch (e) { /* spazio pieno */ }
   if (!same && S.r === 'home' && !S.win) paintTools();
   loadMe();
 }
@@ -285,7 +310,7 @@ function tools() {
   const crea = W.mById('happywan') || W.toolModels('crea')[0];
   if (crea || !W.V.models) top.push({ hk: 'happywan', k: 'crea', go: 'crea', m: crea, name: crea ? crea.name : 'HappyWan', sub: crea ? TL.mDesc(crea, 'crea') : '', tool: 'crea',
     // video nuovo del 24 dic (Emanuele: «per il resto fai tutti video personalizzati»): un cyber-ronin sul tetto di una città al neon, fatto con HappyWan
-    card: () => vid('hw-ronin', true), cc: 'dim' });
+    card: () => tv('hw-ronin', true), cc: 'dim' });
   top.push({ hk: 'clipping', k: 'clip', go: 'clip', name: t('s.clip'), sub: t('cl.hero'), clip: true,
     // il video di Emanuele (24 dic: «video da usare in home su clipping»): la live diventa le clip verticali coi sottotitoli
     card: () => vid('clipping', true), cc: 'mclip' });
@@ -295,18 +320,20 @@ function tools() {
     // Muovi = il ballerino e il robot samurai che fa gli stessi passi; Sostituisci = l'uomo nel vicolo diventa l'androide della foto (targhetta
     // corta, senza scritta, così non copre la faccia; il video porta la scritta «Generato con AI» che il server mette sempre su Sostituisci); Kling = la moto che diventa una moto volante, con la
     // tendina che scorre; Grok = il villaggio di giorno e di notte con la pioggia
-    ['muovi', 'muovi', 'kling-mc-3', false, () => `<span class="mvs" data-sync aria-hidden="true">${vid('mv-break', true)}${vid('mv-robot-balla', true)}</span><span class="rf rs" aria-hidden="true"><img src="${M}mv-robot.jpg" alt="">${ic('arrow', 13, 2)}</span>`],
-    ['sostituisci', 'sostituisci', 'recast', false, () => `${vid('sw-androide', true)}<span class="rf cp" aria-hidden="true"><img src="${M}sw-ritratto.jpg" alt="">${SWAP}</span>`],
-    ['modifica-kling', 'modifica', 'kling-o1-edit', false, () => `<span class="wp" data-sync aria-hidden="true">${vid('ed-moto', true)}${vid('ed-hover', true)}</span><span class="wl" aria-hidden="true"></span>`],
-    ['modifica-grok', 'modifica', 'grok-edit', false, () => `<span class="wp st" data-sync aria-hidden="true">${vid('gk-giorno', true)}${vid('gk-notte', true)}</span><span class="spl" aria-hidden="true"><em>${LR}</em></span>`],
+    ['muovi', 'muovi', 'kling-mc-3', false, () => `<span class="mvs" data-sync aria-hidden="true">${tv('mv-break', true)}${tv('mv-robot-balla', true)}</span><span class="rf rs" aria-hidden="true"><img src="${tp('mv-robot')}" alt="">${ic('arrow', 13, 2)}</span>`],
+    // Sostituisci: il risultato porta sempre la scritta «Generato con AI» in basso a sinistra; con `lbl` il video sta attaccato in basso a
+    // sinistra, il titolo sale sopra la scritta e lì niente sfocatura né ombra, così la scritta si legge (prima finiva sotto il titolo)
+    ['sostituisci', 'sostituisci', 'recast', false, () => `${tv('sw-androide', true)}<span class="rf cp" aria-hidden="true"><img src="${tp('sw-ritratto')}" alt="">${SWAP}</span>`, 'lbl'],
+    ['modifica-kling', 'modifica', 'kling-o1-edit', false, () => `<span class="wp" data-sync aria-hidden="true">${tv('ed-moto', true)}${tv('ed-hover', true)}</span><span class="wl" aria-hidden="true"></span>`],
+    ['modifica-grok', 'modifica', 'grok-edit', false, () => `<span class="wp st" data-sync aria-hidden="true">${tv('gk-giorno', true)}${tv('gk-notte', true)}</span><span class="spl" aria-hidden="true"><em>${LR}</em></span>`],
   ];
-  for (const [hk, tool, id, hv, card] of tr) {
+  for (const [hk, tool, id, hv, card, cc] of tr) {
     const m = W.mById(id);
     if (!m && W.V.models) continue;
-    tail.push({ hk, hv, k: tool, go: tool, m, name: m ? m.name : id, sub: id === 'grok-edit' ? t('tr.m.grok_edit') : t(tool === 'muovi' ? 'tr.motion.h' : tool === 'sostituisci' ? 'tr.recast.h' : 'tr.v2v.h'), tool, card, model: id });
+    tail.push({ hk, hv, k: tool, go: tool, m, name: m ? m.name : id, sub: id === 'grok-edit' ? t('tr.m.grok_edit') : t(tool === 'muovi' ? 'tr.motion.h' : tool === 'sostituisci' ? 'tr.recast.h' : 'tr.v2v.h'), tool, card, model: id, ...(cc ? { cc } : {}) });
   }
   tail.push({ hk: 'mcp', k: 'mcp', go: 'mcp', name: 'MCP', sub: t('s.mcp.card'), mcp: true,
-    card: () => `<span class="ag-lg" aria-hidden="true">${['claude', 'openai', 'cursor', 'vscode'].map((k) => `<i>${LG(k, 19)}</i>`).join('')}</span><span class="fon" aria-hidden="true"><span class="fq">${esc(t('s.mcp.q'))}</span><span class="fa">${ic('check', 12, 2.4)}${esc(t('s.mcp.a'))}</span><span class="fv">${vid('mcp-ronin', true)}</span></span>`, cc: 'ag' });
+    card: () => `<span class="ag-lg" aria-hidden="true">${['claude', 'openai', 'cursor', 'vscode'].map((k) => `<i>${LG(k, 19)}</i>`).join('')}</span><span class="fon" aria-hidden="true"><span class="fq">${esc(t('s.mcp.q'))}</span><span class="fa">${ic('check', 12, 2.4)}${esc(t('s.mcp.a'))}</span><span class="fv">${tv('mcp-ronin', true)}</span></span>`, cc: 'ag' });
   // schede nascoste dal pannello fuori, poi l'ordine del pannello (e dell'onboarding): le prime due sono le grandi in alto, le altre a righe da
   // tre che si ricompongono senza buchi
   const L = arrange([...top, ...mid, ...tail].filter((o) => !HIDE.has(o.hk)));
