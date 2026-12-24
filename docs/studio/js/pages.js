@@ -284,16 +284,21 @@ function tools() {
   const top = [], mid = [], tail = [];
   const crea = W.mById('happywan') || W.toolModels('crea')[0];
   if (crea || !W.V.models) top.push({ hk: 'happywan', k: 'crea', go: 'crea', m: crea, name: crea ? crea.name : 'HappyWan', sub: crea ? TL.mDesc(crea, 'crea') : '', tool: 'crea',
-    card: () => vid('hw-tram2', true), cc: 'dim', p: t('tr.ex.tram') });
+    // video nuovo del 24 dic (Emanuele: «per il resto fai tutti video personalizzati»): un cyber-ronin sul tetto di una città al neon, fatto con HappyWan
+    card: () => vid('hw-ronin', true), cc: 'dim' });
   top.push({ hk: 'clipping', k: 'clip', go: 'clip', name: t('s.clip'), sub: t('cl.hero'), clip: true,
     // il video di Emanuele (24 dic: «video da usare in home su clipping»): la live diventa le clip verticali coi sottotitoli
     card: () => vid('clipping', true), cc: 'mclip' });
   showcase((o) => mid.push(o));
   const tr = [
-    ['muovi', 'muovi', 'kling-mc-3', false, () => `<span class="mvs" data-sync aria-hidden="true">${vid('mv-ballo', true)}${vid('mv-cavaliere-balla', true)}</span><span class="rf rs" aria-hidden="true"><img src="${M}mv-cavaliere.jpg" alt="">${ic('arrow', 13, 2)}</span>`],
-    ['sostituisci', 'sostituisci', 'recast', false, () => `<img class="bg" src="${M}hw-samurai.jpg" alt="" style="object-position:20% 50%"><span class="rf" aria-hidden="true"><img src="${M}m-ritratto.jpg" alt="">${esc(t('tr.slot.recast.refs'))}${SWAP}</span>`],
-    ['modifica-kling', 'modifica', 'kling-o1-edit', true, () => `<video src="${M}hw-auto.mp4" poster="${M}hw-auto.jpg" muted loop playsinline preload="none" aria-hidden="true" style="object-position:0% 50%"></video><span class="msel" style="left:50%;top:39%;width:34%;height:20%"><i></i><i></i><i></i><i></i>${CURSOR}</span>`],
-    ['modifica-grok', 'modifica', 'grok-edit', false, () => `<img class="bg" src="${M}hw-eroe.jpg" alt=""><img class="bg af" src="${M}hw-eroe.jpg" alt=""><span class="spl" aria-hidden="true"><em>${LR}</em></span>`],
+    // video nuovi del 24 dic (Emanuele: «per il resto fai tutti video personalizzati»), tutti fatti con i modelli di Studio:
+    // Muovi = il ballerino e il robot samurai che fa gli stessi passi; Sostituisci = l'uomo nel vicolo diventa l'androide della foto (targhetta
+    // corta, senza scritta, così non copre la faccia; il video porta la scritta «Generato con AI» che il server mette sempre su Sostituisci); Kling = la moto che diventa una moto volante, con la
+    // tendina che scorre; Grok = il villaggio di giorno e di notte con la pioggia
+    ['muovi', 'muovi', 'kling-mc-3', false, () => `<span class="mvs" data-sync aria-hidden="true">${vid('mv-break', true)}${vid('mv-robot-balla', true)}</span><span class="rf rs" aria-hidden="true"><img src="${M}mv-robot.jpg" alt="">${ic('arrow', 13, 2)}</span>`],
+    ['sostituisci', 'sostituisci', 'recast', false, () => `${vid('sw-androide', true)}<span class="rf cp" aria-hidden="true"><img src="${M}sw-ritratto.jpg" alt="">${SWAP}</span>`],
+    ['modifica-kling', 'modifica', 'kling-o1-edit', false, () => `<span class="wp" data-sync aria-hidden="true">${vid('ed-moto', true)}${vid('ed-hover', true)}</span><span class="wl" aria-hidden="true"></span>`],
+    ['modifica-grok', 'modifica', 'grok-edit', false, () => `<span class="wp st" data-sync aria-hidden="true">${vid('gk-giorno', true)}${vid('gk-notte', true)}</span><span class="spl" aria-hidden="true"><em>${LR}</em></span>`],
   ];
   for (const [hk, tool, id, hv, card] of tr) {
     const m = W.mById(id);
@@ -301,7 +306,7 @@ function tools() {
     tail.push({ hk, hv, k: tool, go: tool, m, name: m ? m.name : id, sub: id === 'grok-edit' ? t('tr.m.grok_edit') : t(tool === 'muovi' ? 'tr.motion.h' : tool === 'sostituisci' ? 'tr.recast.h' : 'tr.v2v.h'), tool, card, model: id });
   }
   tail.push({ hk: 'mcp', k: 'mcp', go: 'mcp', name: 'MCP', sub: t('s.mcp.card'), mcp: true,
-    card: () => `<span class="ag-lg" aria-hidden="true">${['claude', 'openai', 'cursor', 'vscode'].map((k) => `<i>${LG(k, 19)}</i>`).join('')}</span><span class="fon" aria-hidden="true"><span class="fq">${esc(t('s.mcp.q'))}</span><span class="fa">${ic('check', 12, 2.4)}${esc(t('s.mcp.a'))}</span><span class="fv"><img src="${M}creator.jpg" alt="" style="object-position:47% 50%"></span></span>`, cc: 'ag' });
+    card: () => `<span class="ag-lg" aria-hidden="true">${['claude', 'openai', 'cursor', 'vscode'].map((k) => `<i>${LG(k, 19)}</i>`).join('')}</span><span class="fon" aria-hidden="true"><span class="fq">${esc(t('s.mcp.q'))}</span><span class="fa">${ic('check', 12, 2.4)}${esc(t('s.mcp.a'))}</span><span class="fv">${vid('mcp-ronin', true)}</span></span>`, cc: 'ag' });
   // schede nascoste dal pannello fuori, poi l'ordine del pannello (e dell'onboarding): le prime due sono le grandi in alto, le altre a righe da
   // tre che si ricompongono senza buchi
   const L = arrange([...top, ...mid, ...tail].filter((o) => !HIDE.has(o.hk)));
