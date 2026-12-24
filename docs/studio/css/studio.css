@@ -311,6 +311,18 @@ body.boot .cr-a { animation: crin 1.1s var(--ease) .15s both; }
 .ck input:checked + .ckb path { stroke-dashoffset: 0; }
 .ck input:focus-visible + .ckb { outline: 2px solid var(--accl); outline-offset: 2px; }
 .home-q { margin-top: 44px; }
+/* bagliore blu con i puntini dietro la barra della Home (Emanuele, 24 dic: «questo effetto di luce dietro, però blu, con anche quell'overlay
+   dei puntini»). Tutto dietro la barra e senza clic: i puntini (::before della sezione) sfumano a ellisse intorno alla barra e restano dentro i
+   margini della pagina (niente scorrimento di lato); la luce (::before della barra) nasce dal bordo alto e si allarga verso il titolo */
+.home-q { position: relative; isolation: isolate; }
+.home-q::before { content: ''; position: absolute; z-index: -2; inset: -30px -30px -64px; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(140, 196, 255, .3) 0, rgba(140, 196, 255, .3) 1px, transparent 1.5px); background-size: 15px 15px; background-position: 50% 0;
+  -webkit-mask-image: radial-gradient(ellipse 66% 74% at 50% 48%, #000 0, rgba(0, 0, 0, .6) 52%, transparent 84%); mask-image: radial-gradient(ellipse 66% 74% at 50% 48%, #000 0, rgba(0, 0, 0, .6) 52%, transparent 84%); }
+.home-q .cmp::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: -100px; height: 290px; pointer-events: none;
+  background: radial-gradient(ellipse 48% 40% at 50% 46%, rgba(61, 127, 255, .72), rgba(47, 107, 255, .3) 50%, rgba(47, 107, 255, 0) 78%); filter: blur(30px); }
+.home-q .cmp { background: radial-gradient(90% 70% at 50% 0%, rgba(61, 127, 255, .13), rgba(61, 127, 255, 0) 70%), #0B0E14;
+  box-shadow: inset 0 0 0 1px rgba(91, 151, 255, .24), inset 0 1px 0 rgba(140, 196, 255, .26), 0 -16px 48px -24px rgba(61, 127, 255, .85), 0 0 70px -14px rgba(61, 127, 255, .32), 0 30px 60px -34px rgba(0, 0, 0, .8); }
+.home-q .cmp:focus-within { box-shadow: inset 0 0 0 1px rgba(91, 151, 255, .4), inset 0 1px 0 rgba(140, 196, 255, .34), 0 -16px 52px -22px rgba(61, 127, 255, .95), 0 0 80px -12px rgba(61, 127, 255, .4), 0 30px 60px -34px rgba(0, 0, 0, .8); }
 .home-q .h2 { font-size: 26px; margin-bottom: 14px; }
 .home-q .cmp textarea { height: 96px; min-height: 0; padding-bottom: 2px; }
 .home-q .kt + textarea { height: 66px; padding-top: 12px; }
@@ -1316,6 +1328,7 @@ button.kup:hover { color: var(--ink); background: rgba(61, 127, 255, .1); box-sh
   .trg.row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .trg.row .trc:nth-child(n+5) { display: none; }
   .cv { padding-left: 22px; padding-right: 22px; }
+  .home-q::before { left: -22px; right: -22px; }
   .ph, .ph.wide { padding: 0 22px; }
   .tpg { grid-template-columns: 340px minmax(0, 1fr); }
   .tp-r { padding: 20px 22px 80px; }
@@ -1374,6 +1387,8 @@ button.kup:hover { color: var(--ink); background: rgba(61, 127, 255, .1); box-sh
   .kt button { padding: 0 10px; flex: none; }
   .kt + textarea { padding-top: 12px; }
   .home-q { margin-top: 28px; }
+  .home-q::before { inset: -22px -16px -48px; background-size: 13px 13px; }
+  .home-q .cmp::before { left: 0; right: 0; top: -70px; height: 220px; filter: blur(22px); }
   .home-q .cmp-f .sp { flex-basis: 100%; height: 0; }
   .home-q .cmp-f .gw { width: 100%; }
   .home-q .cmp-f .go { flex: 1; height: 46px; }
