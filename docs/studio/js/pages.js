@@ -64,9 +64,13 @@ function panelCard(p, big) {
   return link ? `<a class="nwi" ${linkAttrs(link)} ${aria}>${inner}</a>` : `<button type="button" class="nwi" data-act="soon" ${aria}>${inner}</button>`;
 }
 // la scheda che vende: il piano sopra il tuo (con lo sconto del primo mese se c'è), oppure la ricarica a chi ha già il più grande
-const PROWALL = ['hw-drago', 'm-medusa', 'hw-samurai', 'm-tokyo', 'hw-auto', 'm-onde', 'hw-eroe', 'm-montagne', 'm-astronauta', 'm-gocce', 'creator', 'm-scarpa'];
+// Il muro dietro: solo video fatti da noi con Studio, che girano (24 dic, Emanuele: «dovresti mettere i video che abbiamo generato noi,
+// non questi attuali che sembrano davvero degli stock»). Tre colonne da quattro, ognuna ripetuta per lo scorrimento senza fine;
+// girano solo i riquadri che si vedono (data-ap, vedi kit.js), gli altri restano sulla copertina.
+const PROWALL = ['vt-anime', 'hw-ronin', 'gk-notte', 'mv-cavaliere-balla', 'mv-robot-balla', 'vt-eroe', 'hw-tram2', 'ed-hover', 'vt-isola', 'sw-androide', 'vt-neon', 'gk-giorno'];
 function proCard() {
-  const wall = `<span class="pm" aria-hidden="true">${[0, 1, 2].map((c) => { const im = PROWALL.slice(c * 4, c * 4 + 4).map((m) => `<img src="${M}${m}.jpg" alt="" loading="lazy">`).join(''); return `<span class="pm-c">${im}${im}</span>`; }).join('')}</span>`;
+  const tile = (m) => `<video src="${M}${m}.mp4" poster="${M}${m}.jpg" muted loop playsinline data-ap preload="none" tabindex="-1"></video>`;
+  const wall = `<span class="pm" aria-hidden="true">${[0, 1, 2].map((c) => { const im = PROWALL.slice(c * 4, c * 4 + 4).map(tile).join(''); return `<span class="pm-c">${im}${im}</span>`; }).join('')}</span>`;
   const up = upPlan();
   if (up) {
     const off = offerForPlan(up.id), price = off ? off.price : up.price;
@@ -93,10 +97,7 @@ function newsHtml() {
   rest.slice(0, 4 - cards.length).forEach((p) => cards.push(panelCard(p, false)));
   return cards.length ? `<section aria-labelledby="h-nw"><h2 class="sr" id="h-nw">${esc(t('news.label'))}</h2><div class="nw" id="nw" data-n="${cards.length}">${cards.join('')}</div></section>` : '';
 }
-function paintNews() {
-  const box = $('#nwbox');
-  if (box) box.innerHTML = newsHtml();
-}
+function paintNews() { setBox($('#nwbox'), newsHtml()); }
 
 // ------------------------------------------------------------ Trend (si riempie da solo dal pannello: finché è vuoto non si mostra)
 const TRK = 'nf.studio.trends.' + LANG;
@@ -379,10 +380,10 @@ export function paintRecent() { setBox($('#rcbox'), recentHtml()); }
 
 // ------------------------------------------------------------ Home
 export function homeC() {
-  const mx = tools().map(toolCard).join(''), rc = recentHtml();
-  // appena la pagina è al suo posto, le due scatole sanno già cosa contengono (il primo aggiornamento non le ridisegna)
-  queueMicrotask(() => { const a = $('#mxbox'), b = $('#rcbox'); if (a) PAINTED.set(a, mx); if (b) PAINTED.set(b, rc); });
-  return `<div id="nwbox">${newsHtml()}</div>
+  const nw = newsHtml(), mx = tools().map(toolCard).join(''), rc = recentHtml();
+  // appena la pagina è al suo posto, le scatole sanno già cosa contengono (il primo aggiornamento non le ridisegna)
+  queueMicrotask(() => { [['#nwbox', nw], ['#mxbox', mx], ['#rcbox', rc]].forEach(([q, h]) => { const x = $(q); if (x) PAINTED.set(x, h); }); });
+  return `<div id="nwbox">${nw}</div>
     <section class="home-q"><h2 class="h2">${esc(t('home.hello'))}</h2>${TL.composer()}</section>
     <div class="sh"><h2>${esc(t('s.g.tools'))}</h2></div><div class="mx" id="mxbox">${mx}</div>
     <div id="trbox">${trendRow()}</div>
