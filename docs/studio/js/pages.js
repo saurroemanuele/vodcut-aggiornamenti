@@ -4,7 +4,7 @@
 import { t, $, $$, nfmt, eur, dfmt, CFG, LANG, on, toast } from './core.js';
 import { esc, ic, vid, LG, GOOGLE, mlogo, M, RM, phone, avHtml, DSC } from './ui.js';
 import { D, isPaid, planOf, planLabel, upPlan, isTopPlan, salePlans, offerForPlan, bestPack } from './data.js';
-import { signedIn, pub } from './session.js';
+import { signedIn, pub, rpc } from './session.js';
 import { openAuth } from './modals.js';
 import * as W from './work.js';
 import { failMsg } from './gen.js';
@@ -21,7 +21,8 @@ export function init(api) {
   loadTrends();
   loadShowcase();
   loadTools();
-  on('session', () => { loadPanels(); });
+  on('session', () => { loadPanels(); CATS = null; loadMe(); });
+  on('ob-done', () => loadMe());
   document.addEventListener('animationend', (e) => {
     if (e.animationName !== 'mgfill' || S.r !== 'mcp' || !S.mg || S.mg.p) return;
     mgStep((S.mg.s + 1) % MG()[S.mg.a].steps.length);
@@ -192,23 +193,28 @@ function rowCls(i, n, big) {
   const half = n % 3 === 2 ? i >= n - 2 : n % 3 === 1 ? i >= n - 4 : false;
   return (half ? 'mw ' : '') + (n % 2 && i === n - 1 ? 'vodd ' : '');
 }
-function vtCls(i, n) { return n === 1 ? 'mx6 mbig' : rowCls(i, n) + 'hv'; }
 
-// Dal pannello (Trend di Studio › Vetrina, public.studio_tools_get): le schede fisse nascoste (`hide`, chiavi `hk` di tools() qui sotto) e le
-// parti blu dei titoli (`blue`: chiave della scheda, o 'm:<modello>' per la vetrina → posizioni delle parti di titleParts). Le stesse chiavi
-// stanno in FIXED di supabase/functions/trend/vetrina.ts. Una scheda nascosta sparisce solo dalla Home: il modello resta acceso nel resto di Studio.
+// Dal pannello (Trend di Studio › Vetrina, public.studio_tools_get): le schede fisse nascoste (`hide`, chiavi `hk` di tools() qui sotto), le
+// parti blu dei titoli (`blue`: chiave della scheda, o 'm:<modello>' per la vetrina → posizioni delle parti di titleParts), l'ordine delle schede
+// (`order`) e se seguire l'onboarding (`adapt`). Le stesse chiavi stanno in FIXED e ORDER_DEF di supabase/functions/trend/vetrina.ts.
+// Una scheda nascosta sparisce solo dalla Home: il modello resta acceso nel resto di Studio.
 const TK = 'nf.studio.tools';
 const HKEYS = ['happywan', 'clipping', 'muovi', 'sostituisci', 'modifica-kling', 'modifica-grok', 'mcp'];
 const BKEY = /^(happywan|clipping|muovi|sostituisci|modifica-kling|modifica-grok|mcp|m:[a-z0-9][a-z0-9._-]{0,63})$/;
-let HIDE = new Set(), BLUE = {};
+// ordine (Emanuele, 24 dic: «vorrei poter decidere la posizione precisa di tutti i pannelli»): chiavi fisse, 'm:<modello>' per una scheda della
+// vetrina e 'vetrina' = il posto delle schede della vetrina non elencate; vuoto = ORDER_DEF. Le prime due schede visibili sono le grandi in alto.
+const ORDER_DEF = ['happywan', 'clipping', 'vetrina', 'muovi', 'sostituisci', 'modifica-kling', 'modifica-grok', 'mcp'];
+let HIDE = new Set(), BLUE = {}, ORDER = [], ADAPT = false;
 function setTools(r) {
   const h = new Set((Array.isArray(r.hide) ? r.hide : []).filter((k) => HKEYS.includes(k)));
   const b = {};
   if (r.blue && typeof r.blue === 'object' && !Array.isArray(r.blue)) {
     for (const [k, a] of Object.entries(r.blue)) if (BKEY.test(k) && Array.isArray(a)) b[k] = a.filter((i) => Number.isInteger(i) && i >= 0 && i < 20);
   }
-  const same = h.size === HIDE.size && [...h].every((k) => HIDE.has(k)) && JSON.stringify(b) === JSON.stringify(BLUE);
-  HIDE = h; BLUE = b;
+  const o = [...new Set((Array.isArray(r.order) ? r.order : []).filter((k) => typeof k === 'string' && (k === 'vetrina' || BKEY.test(k))))].slice(0, 40);
+  const a = r.adapt === true;
+  const same = h.size === HIDE.size && [...h].every((k) => HIDE.has(k)) && JSON.stringify(b) === JSON.stringify(BLUE) && o.join() === ORDER.join() && a === ADAPT;
+  HIDE = h; BLUE = b; ORDER = o; ADAPT = a;
   return same;
 }
 try { const c = JSON.parse(localStorage.getItem(TK) || 'null'); if (c && typeof c === 'object') setTools(c); } catch (e) { /* niente */ }
@@ -216,8 +222,42 @@ async function loadTools() {
   const r = await pub('studio_tools_get', {});
   if (!r || !Array.isArray(r.hide)) return;   // non ancora online o rete giù: resta quello di prima
   const same = setTools(r);
-  try { localStorage.setItem(TK, JSON.stringify({ hide: [...HIDE], blue: BLUE })); } catch (e) { /* spazio pieno */ }
+  try { localStorage.setItem(TK, JSON.stringify({ hide: [...HIDE], blue: BLUE, order: ORDER, adapt: ADAPT })); } catch (e) { /* spazio pieno */ }
   if (!same && S.r === 'home' && !S.win) paintTools();
+  loadMe();
+}
+// Ordine secondo l'onboarding (`adapt`, Emanuele: «se un utente ha messo in onboarding che non vuole fare clipping glielo mettiamo in basso…
+// viceversa se ha selezionato clipping»): public.studio_me_create dà solo cosa ha scelto chi è collegato nell'ultima risposta a «Cosa vuoi
+// creare?» o «Cosa crei di più?» (video, foto, clip, audio). Si tiene solo in memoria, mai sul dispositivo. Prima le schede di quelle scelte,
+// poi le altre, sempre nell'ordine del pannello. Le schede di Clipping sono «clip», MCP non ha una categoria, tutte le altre sono «video».
+const CATK = ['video', 'foto', 'clip', 'audio'];
+let CATS = null, catsBusy = false;
+async function loadMe() {
+  if (!ADAPT || !signedIn()) { if (CATS) { CATS = null; if (S.r === 'home' && !S.win) paintTools(); } return; }
+  if (catsBusy) return;
+  catsBusy = true;
+  let c = null;
+  try { const r = await rpc('studio_me_create', {}); c = new Set((r && Array.isArray(r.cats) ? r.cats : []).filter((x) => CATK.includes(x))); } catch (e) { /* non ancora online o rete giù: ordine del pannello */ }
+  catsBusy = false;
+  if (!c || !signedIn()) return;
+  const same = CATS && CATS.size === c.size && [...c].every((x) => CATS.has(x));
+  CATS = c;
+  if (!same && S.r === 'home' && !S.win) paintTools();
+}
+const catOf = (o) => (o.hk === 'clipping' ? 'clip' : o.hk === 'mcp' ? '' : 'video');
+// l'ordine finale delle schede visibili: posto nell'ordine del pannello (una scheda fissa che manca va in fondo, nell'ordine di sempre;
+// una scheda della vetrina non elencata va al posto 'vetrina'), poi con l'onboarding prima le categorie scelte
+function arrange(list) {
+  const ord = ORDER.length ? ORDER : ORDER_DEF;
+  const at = new Map(ord.map((k, i) => [k, i]));
+  const slot = at.has('vetrina') ? at.get('vetrina') : ord.length;
+  const out = list.map((o, j) => {
+    const k = o.bk || o.hk;
+    return { o, j, i: at.has(k) ? at.get(k) : o.vt ? slot : ord.length + 1 };
+  }).sort((a, b) => a.i - b.i || a.j - b.j).map((x) => x.o);
+  if (!ADAPT || !CATS || !CATS.size) return out;
+  const yes = out.filter((o) => CATS.has(catOf(o)));
+  return yes.length && yes.length < out.length ? [...yes, ...out.filter((o) => !CATS.has(catOf(o)))] : out;
 }
 // titoli bianco e blu (Emanuele, 23 dic: «un gioco di colori come fa pollo.ai… nel nostro caso blu e bianco»). Parti: parole separate da spazi,
 // e una parola attaccata si divide dove ricomincia una maiuscola (HappyWan → Happy|Wan). Senza scelta dal pannello è blu l'ultima parte, se ce
@@ -232,8 +272,8 @@ function titleHtml(s, pick) {
 }
 function showcase(add) {
   const list = VT.filter((x) => x.model !== 'happywan').map((x) => ({ x, m: W.mById(x.model) })).filter((v) => v.m || !W.V.models);
-  list.forEach(({ x, m }, i) => add({ k: 'crea', bk: 'm:' + x.model, cls: vtCls(i, list.length), go: 'crea', m, name: m ? m.name : x.name, sub: m ? TL.mDesc(m, 'crea') : '', tool: 'crea', model: x.model,
-    card: () => vtMedia(x, list.length === 1) }));
+  list.forEach(({ x, m }) => add({ k: 'crea', bk: 'm:' + x.model, vt: true, hv: true, go: 'crea', m, name: m ? m.name : x.name, sub: m ? TL.mDesc(m, 'crea') : '', tool: 'crea', model: x.model,
+    card: (o) => vtMedia(x, o.big) }));
 }
 
 // ------------------------------------------------------------ Strumenti della Home: i modelli veri, col prezzo «da» del listino
@@ -246,7 +286,8 @@ function tools() {
   if (crea || !W.V.models) top.push({ hk: 'happywan', k: 'crea', go: 'crea', m: crea, name: crea ? crea.name : 'HappyWan', sub: crea ? TL.mDesc(crea, 'crea') : '', tool: 'crea',
     card: () => vid('hw-tram2', true), cc: 'dim', p: t('tr.ex.tram') });
   top.push({ hk: 'clipping', k: 'clip', go: 'clip', name: t('s.clip'), sub: t('cl.hero'), clip: true,
-    card: () => `<img class="bg" src="${M}creator.jpg" alt=""><span class="pf pa"><img src="${M}creator.jpg" alt="" style="object-position:22% 50%"></span><span class="pf pz"><img src="${M}creator.jpg" alt="" style="object-position:78% 50%"></span><span class="pf pc"><img src="${M}creator.jpg" alt="" style="object-position:47% 50%"><b>${esc(t('cl.g.cap'))}</b></span>`, cc: 'cl' });
+    // il video di Emanuele (24 dic: «video da usare in home su clipping»): la live diventa le clip verticali coi sottotitoli
+    card: () => vid('clipping', true), cc: 'mclip' });
   showcase((o) => mid.push(o));
   const tr = [
     ['muovi', 'muovi', 'kling-mc-3', false, () => `<span class="mvs" data-sync aria-hidden="true">${vid('mv-ballo', true)}${vid('mv-cavaliere-balla', true)}</span><span class="rf rs" aria-hidden="true"><img src="${M}mv-cavaliere.jpg" alt="">${ic('arrow', 13, 2)}</span>`],
@@ -261,11 +302,13 @@ function tools() {
   }
   tail.push({ hk: 'mcp', k: 'mcp', go: 'mcp', name: 'MCP', sub: t('s.mcp.card'), mcp: true,
     card: () => `<span class="ag-lg" aria-hidden="true">${['claude', 'openai', 'cursor', 'vscode'].map((k) => `<i>${LG(k, 19)}</i>`).join('')}</span><span class="fon" aria-hidden="true"><span class="fq">${esc(t('s.mcp.q'))}</span><span class="fa">${ic('check', 12, 2.4)}${esc(t('s.mcp.a'))}</span><span class="fv"><img src="${M}creator.jpg" alt="" style="object-position:47% 50%"></span></span>`, cc: 'ag' });
-  // schede nascoste dal pannello fuori; le righe si ricompongono senza buchi (con tutte visibili: stesse misure di prima)
-  const T = top.filter((o) => !HIDE.has(o.hk)), L = tail.filter((o) => !HIDE.has(o.hk));
-  T.forEach((o) => { o.cls = T.length === 1 ? 'mx6 mbig' : 'mw mbig'; });
-  L.forEach((o, i) => { o.cls = (rowCls(i, L.length, false) + (o.hv ? 'hv' : '')).trim(); });
-  return [...T, ...mid, ...L];
+  // schede nascoste dal pannello fuori, poi l'ordine del pannello (e dell'onboarding): le prime due sono le grandi in alto, le altre a righe da
+  // tre che si ricompongono senza buchi
+  const L = arrange([...top, ...mid, ...tail].filter((o) => !HIDE.has(o.hk)));
+  const big = L.slice(0, 2), rest = L.slice(2);
+  big.forEach((o) => { o.big = true; o.cls = big.length === 1 ? 'mx6 mbig' : 'mw mbig'; });
+  rest.forEach((o, i) => { o.big = false; o.cls = (rowCls(i, rest.length, false) + (o.hv ? 'hv' : '')).trim(); });
+  return L;
 }
 function ptHtml(o) {
   if (o.clip) return C_PER() ? `<span class="pt"><b>${nfmt(C_PER())}<small>${esc(t('s.cr.hour'))}</small></b></span>` : '';
@@ -278,7 +321,7 @@ export function setClipRate(fn) { C_PER = fn; }
 function toolCard(o) {
   const cap = o.mcp ? 'MCP' : title(o.k);   // solo per chi usa un lettore di schermo: sulla scheda niente targhetta
   const tx = `<span class="mx-tx"><span class="d">${titleHtml(o.mcp ? t('s.mcp.t') : o.name, BLUE[o.bk || o.hk])}</span><span class="nc-s">${esc(o.sub)}</span></span>`;
-  return `<a class="mxi ${o.cls}" href="#${o.go}" ${o.model ? `data-model="${esc(o.model)}"` : ''} data-mk="${esc(o.k)}" aria-label="${esc(cap + ', ' + o.name + ': ' + o.sub)}"><span class="mxc ${o.cc || ''}"><span class="mx-ov"></span>${o.card()}${ptHtml(o)}${tx}</span></a>`;
+  return `<a class="mxi ${o.cls}" href="#${o.go}" ${o.model ? `data-model="${esc(o.model)}"` : ''} data-mk="${esc(o.k)}" aria-label="${esc(cap + ', ' + o.name + ': ' + o.sub)}"><span class="mxc ${o.cc || ''}"><span class="mx-ov"></span>${o.card(o)}${ptHtml(o)}${tx}</span></a>`;
 }
 
 // ------------------------------------------------------------ Recenti

@@ -11,7 +11,7 @@
 //                            dentro l'indirizzo di ritorno (session.js, login()): niente salvato sul dispositivo
 // Nelle cornici del pannello admin (anteprima di Studio) non si apre, salvo ?onboarding=<fase> (allora surface: 'panel').
 // Errori: in silenzio. Senza la migrazione, senza rete o con la funzione che non risponde l'onboarding semplicemente non esce.
-import { LANG } from './core.js';
+import { LANG, emit } from './core.js';
 import { rpc, signedIn, user, preview, framed } from './session.js';
 
 const Q = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
@@ -111,6 +111,8 @@ function mount(mountOnboarding, data, runId) {
       const x = ui;
       ui = null; run = null;
       if (x) x.destroy();
+      // le risposte salvate (in fila) possono cambiare l'ordine degli Strumenti della Home (pages.js, loadMe)
+      queue.then(() => emit('ob-done'));
       const m = document.getElementById('main');
       if (m) m.focus({ preventScroll: true });
     },

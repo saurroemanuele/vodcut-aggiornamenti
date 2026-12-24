@@ -563,6 +563,8 @@ button.slot:hover { background: rgba(61, 127, 255, .05); box-shadow: inset 0 0 0
 .spl { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: linear-gradient(180deg, rgba(255, 255, 255, .92) 0, rgba(255, 255, 255, .92) 52%, rgba(255, 255, 255, 0) 70%); z-index: 1; }
 .spl em { position: absolute; top: 38%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fff; color: #0A0D14; display: grid; place-items: center; box-shadow: 0 6px 16px -4px rgba(0, 0, 0, .6); }
 .mxc.cl > .bg { filter: blur(16px) brightness(.42) saturate(1.1); transform: scale(1.12); }
+/* video di Clipping: la live e le clip stanno a destra del centro, così sul telefono e nella scheda piccola resta in vista anche la webcam */
+.mxc.mclip > video { object-position: 68% 50%; }
 .pf { position: absolute; top: 6%; left: 42%; width: 15cqw; height: 27cqw; margin-left: -7.5cqw; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .22), 0 24px 40px -18px rgba(0, 0, 0, .9); background: #111; }
 .pf img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pf.pa { transform: translateX(-19cqw); top: 9%; opacity: .55; }
