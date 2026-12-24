@@ -2590,39 +2590,22 @@ html.ob-wait body::after { content: ""; position: fixed; left: 50%; top: 50%; z-
 @media (max-width: 560px) { .trm.dlgc { max-width: none; } .dlgc-a .btn { flex: 1; height: 40px; } }
 
 /* ---------------------------------------------------------------- Home, 24 dic (Emanuele)
-   Barra «Cosa creiamo oggi?»: tre cerchi a sinistra (Video, Immagini, Audio), il cerchio blu scivola come una goccia (kit.js, goo):
-   si allunga verso il cerchio scelto e poi lo raggiunge l'altro bordo. Con Audio la scelta Voce / Musica / SFX sta nella barra in basso */
-.cmp.rl { display: flex; align-items: flex-start; }
-.cmp.rl .cmp-m { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; }
-.kr { position: relative; flex: none; display: flex; flex-direction: column; gap: 9px; padding: 16px 0 14px 12px; }
-.kb { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 58px; padding: 0 0 2px; border-radius: 12px; }
-.kc { position: relative; z-index: 1; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--mut); background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); transition: background-color .25s, box-shadow .25s, color .25s; }
-.kc .i { color: inherit; }
-.kl { position: relative; z-index: 1; font-size: 11px; font-weight: 550; line-height: 14px; color: var(--mut2); white-space: nowrap; transition: color .2s; }
-.kb:hover .kc { color: var(--ink2); background: rgba(255, 255, 255, .07); }
-.kb:hover .kl { color: var(--ink2); }
-.kb[aria-pressed="true"] .kc { color: #fff; background: transparent; box-shadow: none; }
-.kb[aria-pressed="true"] .kl { color: var(--ink); }
-.kb:focus-visible { outline: none; }
-.kb:focus-visible .kc { outline: 2px solid var(--accl); outline-offset: 2px; }
-.kr-i { position: absolute; z-index: 0; top: 16px; left: 21px; width: 40px; height: auto; border-radius: 20px; opacity: 0; pointer-events: none;
-  background: radial-gradient(120% 90% at 50% 15%, #6FA8FF 0, #3D7FFF 48%, #2A5FEC 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), inset 0 0 0 1px rgba(140, 196, 255, .3), 0 6px 18px -6px rgba(61, 127, 255, .85), 0 0 24px -8px rgba(61, 127, 255, .7);
-  transition: top .46s cubic-bezier(.32, .72, 0, 1), bottom .46s cubic-bezier(.32, .72, 0, 1), opacity .2s; }
-.kr-i.dn { transition-delay: .09s, 0s, 0s; }
-.kr-i.up { transition-delay: 0s, .09s, 0s; }
-@media (prefers-reduced-motion: reduce) { .kr-i { transition: opacity .2s; } }
-.home-q .cmp.rl textarea { padding: 24px 22px 4px 12px; height: 104px; }
-.home-q .cmp.rl .cmp-f { padding-left: 2px; }
+   Barra «Cosa creiamo oggi?»: tre pulsanti piccoli fuori dalla barra, a sinistra (Video, Immagini, Audio), solo icone, pillole scure col
+   bordo sottile come quelle di Pollo AI («fuori la barra, più piccoli… con solo le icone»). Con Audio, Voce / Musica / SFX nella barra in basso */
+.cmpw { display: flex; align-items: flex-start; gap: 10px; }
+.cmpw > .cmp { flex: 1; min-width: 0; }
+.kr { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.kb { position: relative; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--mut); background: rgba(255, 255, 255, .045);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), inset 0 1px 0 rgba(255, 255, 255, .05); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: color .2s, background-color .2s, box-shadow .2s; }
+.kb::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; }
+.kb .i { color: inherit; }
+.kb:hover { color: var(--ink2); background: rgba(255, 255, 255, .08); }
+.kb[aria-pressed="true"] { color: #fff; background: rgba(255, 255, 255, .13); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24), inset 0 1px 0 rgba(255, 255, 255, .1); }
+.kb:focus-visible { outline: 2px solid var(--accl); outline-offset: 2px; }
 .cmp-q .seg.ka { flex: none; margin-right: 12px; }
 .cmp-q .seg.ka button { padding: 0 12px; }
 @media (max-width: 760px) {
-  .kr { gap: 4px; padding: 14px 0 12px 8px; }
-  .kb { width: 50px; }
-  .kc { width: 36px; height: 36px; }
-  .kl { font-size: 10.5px; }
-  .home-q .cmp.rl textarea { padding: 18px 14px 4px 8px; height: 112px; }
-  .home-q .cmp.rl .cmp-f { padding: 8px 10px 10px 0; }
+  .cmpw { gap: 8px; }
   .cmp-q { flex-wrap: wrap; row-gap: 6px; }
   .cmp-q .seg.ka { flex-basis: 100%; margin-right: 0; }
 }

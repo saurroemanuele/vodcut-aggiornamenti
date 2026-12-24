@@ -196,8 +196,9 @@ const ph = (tool) => {
   if (k === 'tts' && W.paramList(tool).some((p) => p.k === 'voice_b')) return t('tr.ph.dlg', { nl: '\n' });
   return t('tr.ph.' + k);
 };
-// Emanuele, 24 dic («come dei cerchi fluidi… solo Video, Immagini, Audio… selezionandolo nella barra si trovano altre impostazioni»):
-// tre cerchi a sinistra della barra; con Audio, Voce, Musica e SFX diventano una scelta dentro la barra, accanto a modello e impostazioni
+// Emanuele, 24 dic («solo Video, Immagini, Audio… selezionandolo nella barra si trovano altre impostazioni»; poi «fuori la barra, più
+// piccoli… tipo quelli di pollo ai, ma con solo le icone»): tre pulsanti piccoli a sinistra, fuori dalla barra, solo icone (il nome nel
+// suggerimento e per i lettori di schermo); con Audio, Voce, Musica e SFX diventano una scelta dentro la barra, accanto a modello e impostazioni
 const AUD = ['voce', 'musica', 'sfx'];
 const HG = [{ g: 'video', hk: 'crea', ic: 'crea', l: 'nav.video' }, { g: 'img', hk: 'foto', ic: 'foto', l: 'nav.images' }, { g: 'audio', ic: 'sfx', l: 'nav.audio' }];
 const grpOf = (k) => (k === 'crea' ? 'video' : k === 'foto' ? 'img' : 'audio');
@@ -208,13 +209,13 @@ function audSeg(k) {
 export function composer() {
   const k = S.hk, f = W.form(k), g = grpOf(k);
   if (AUD.includes(k)) lastAud = k;
-  const rail = HG.map((x) => `<button type="button" class="kb" data-hk="${x.g === 'audio' ? lastAud : x.hk}" aria-pressed="${x.g === g}"><span class="kc">${ic(x.ic, 18)}</span><span class="kl">${esc(t(x.l))}</span></button>`).join('');
-  return `<div class="cmp rl"><div class="kr" role="group" aria-label="${esc(t('home.modes'))}"><i class="kr-i" aria-hidden="true"></i>${rail}</div>
-    <div class="cmp-m"><textarea id="pr" rows="4" aria-label="${esc(t('tr.prompt.' + W.TOOLS[k].k))}" placeholder="${esc(ph(k))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>
+  const rail = HG.map((x) => { const lab = esc(t(x.l)); return `<button type="button" class="kb" data-hk="${x.g === 'audio' ? lastAud : x.hk}" aria-pressed="${x.g === g}" aria-label="${lab}" title="${lab}">${ic(x.ic, 16)}</button>`; }).join('');
+  return `<div class="cmpw"><div class="kr" role="group" aria-label="${esc(t('home.modes'))}">${rail}</div><div class="cmp">
+    <textarea id="pr" rows="4" aria-label="${esc(t('tr.prompt.' + W.TOOLS[k].k))}" placeholder="${esc(ph(k))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>
     <div class="cmp-f" id="cf" data-ctx="cf">${footInner(k, true)}</div></div></div>`;
 }
 function paintComposer() {
-  const c = $('.cmp');
+  const c = $('.cmpw');
   if (!c) return;
   const had = document.activeElement && document.activeElement.id === 'pr';
   c.outerHTML = composer();

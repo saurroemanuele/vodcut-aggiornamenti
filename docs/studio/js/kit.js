@@ -48,22 +48,6 @@ export function glide(ind, act, key, mode) {
 export function glideAll() {
   $$('.seg').forEach((s) => glide($('.sth', s), $('[aria-pressed="true"]', s), 'seg-' + s.dataset.seg, 'x'));
   $$('.tabs').forEach((tb, i) => glide($('.ul', tb), $('button.on', tb), 'tabs' + i, 'x'));
-  $$('.kr').forEach((r) => goo($('.kr-i', r), $('[aria-pressed="true"] .kc', r), r));
-}
-// i cerchi a sinistra della barra della Home (Video, Immagini, Audio): il cerchio blu scivola come una goccia, prima si allunga dal lato
-// dove va e poi lo raggiunge l'altro bordo (.dn / .up nel CSS). Stessa memoria di glide: la barra si ridisegna a ogni scelta
-let GOO = null;
-function goo(ind, act, box) {
-  if (!ind) return;
-  if (!act || !act.offsetParent) { ind.style.opacity = '0'; return; }
-  const rb = box.getBoundingClientRect(), ab = act.getBoundingClientRect();
-  const g = { t: ab.top - rb.top, b: rb.bottom - ab.bottom, l: ab.left - rb.left, w: ab.width };
-  const put = (v) => { ind.style.top = v.t + 'px'; ind.style.bottom = v.b + 'px'; ind.style.left = v.l + 'px'; ind.style.width = v.w + 'px'; };
-  const p = GOO && !RM() ? GOO : null, fresh = ind.style.opacity !== '1';
-  if (fresh) { ind.style.transition = 'none'; put(p || g); void ind.offsetWidth; ind.style.transition = ''; }
-  ind.classList.toggle('dn', !!p && g.t > p.t + 1);
-  ind.classList.toggle('up', !!p && g.t < p.t - 1);
-  ind.style.opacity = '1'; put(g); GOO = g;
 }
 // labels: testi già pronti (si mettono così come sono, già con esc); cls 'ic' = solo icone con aria-label
 export function seg(name, opts, cur, labels, cls = '') {
