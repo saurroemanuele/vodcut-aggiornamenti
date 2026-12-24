@@ -321,12 +321,12 @@ function tools() {
   const tr = [
     // video nuovi del 24 dic (Emanuele: «per il resto fai tutti video personalizzati»), tutti fatti con i modelli di Studio:
     // Muovi = il ballerino e il robot samurai che fa gli stessi passi; Sostituisci = l'uomo nel vicolo diventa l'androide della foto (targhetta
-    // corta, senza scritta, così non copre la faccia; il video porta la scritta «Generato con AI» che il server mette sempre su Sostituisci); Kling = la moto che diventa una moto volante, con la
+    // corta, senza scritta, così non copre la faccia); Kling = la moto che diventa una moto volante, con la
     // tendina che scorre; Grok = il villaggio di giorno e di notte con la pioggia
     ['muovi', 'muovi', 'kling-mc-3', false, () => `<span class="mvs" data-sync aria-hidden="true">${tv('mv-break', true)}${tv('mv-robot-balla', true)}</span><span class="rf rs" aria-hidden="true"><img src="${tp('mv-robot')}" alt="">${ic('arrow', 13, 2)}</span>`],
-    // Sostituisci: il risultato porta sempre la scritta «Generato con AI» in basso a sinistra; con `lbl` il video sta attaccato in basso a
-    // sinistra, il titolo sale sopra la scritta e lì niente sfocatura né ombra, così la scritta si legge (prima finiva sotto il titolo)
-    ['sostituisci', 'sostituisci', 'recast', false, () => `${tv('sw-androide', true)}<span class="rf cp" aria-hidden="true"><img src="${tp('sw-ritratto')}" alt="">${SWAP}</span>`, 'lbl'],
+    // Sostituisci: il risultato porta sempre la scritta «Generato con AI» in basso a sinistra (la mette il server); nella scheda non si vede
+    // (Emanuele, 24 dic: «toglilo che è molto brutto»): con `mrecast` il video è più alto della scheda e la parte in basso con la scritta resta fuori
+    ['sostituisci', 'sostituisci', 'recast', false, () => `${tv('sw-androide', true)}<span class="rf cp" aria-hidden="true"><img src="${tp('sw-ritratto')}" alt="">${SWAP}</span>`, 'mrecast'],
     ['modifica-kling', 'modifica', 'kling-o1-edit', false, () => `<span class="wp" data-sync aria-hidden="true">${tv('ed-moto', true)}${tv('ed-hover', true)}</span><span class="wl" aria-hidden="true"></span>`],
     ['modifica-grok', 'modifica', 'grok-edit', false, () => `<span class="wp st" data-sync aria-hidden="true">${tv('gk-giorno', true)}${tv('gk-notte', true)}</span><span class="spl" aria-hidden="true"><em>${LR}</em></span>`],
   ];
@@ -370,11 +370,12 @@ function toolCard(o) {
 function recentCard(w) {
   const run = w.state === 'run', bad = w.state === 'bad', a = arOf(w).toFixed(4);
   const media = run ? runMedia(w) : w.kind === 'audio' ? thumb(w, 16) : w.poster || w.kind === 'image' || !w.url ? thumb(w, 16).replace('<img ', '<img class="rb-im" ') : `<video src="${esc(w.url)}#t=0.1" muted loop playsinline data-ap preload="metadata" aria-hidden="true"></video>`;
-  return `<button type="button" class="rb-c ${run ? 'run' : ''} ${bad ? 'bad' : ''}" style="--ar:${a}" data-ar="${a}" data-sel="${esc(w.id)}" aria-label="${esc(w.title + ', ' + (run || bad ? stateTxt(w) : title(w.tool)))}">${media}<span class="rb-k" aria-hidden="true">${ic(TOOL_IC[w.tool] || 'crea', 15)}</span>${w.dur && w.kind !== 'image' ? `<span class="rb-d num">${esc(w.dur)}</span>` : ''}${run ? '<i class="rb-bar"></i>' : `<span class="rb-t"><b>${esc(w.title)}</b><small>${bad ? esc(stateTxt(w)) : `${esc(title(w.tool))} · ${esc(when(w.created))}`}</small></span>`}</button>`;
+  return `<button type="button" class="rb-c ${run ? 'run' : ''} ${bad ? 'bad' : ''}" style="--ar:${a}" data-ar="${a}" data-sel="${esc(w.id)}" aria-label="${esc(w.title + ', ' + (run || bad ? stateTxt(w) : title(w.tool)))}">${media}${w.dur && w.kind !== 'image' ? `<span class="rb-d num">${esc(w.dur)}</span>` : ''}${run ? '<i class="rb-bar"></i>' : `<span class="rb-t"><b>${esc(w.title)}</b><small>${bad ? esc(stateTxt(w)) : `${esc(title(w.tool))} · ${esc(when(w.created))}`}</small></span>`}</button>`;
 }
 function recentHtml() {
   const list = signedIn() ? items().filter((w) => w.state !== 'bad').slice(0, 10) : [];
-  return list.length ? `<div class="sh"><h2>${esc(t('s.recent'))}</h2><a href="#libreria">${esc(t('nav.library'))}</a></div><div class="rb" data-row>${list.map(recentCard).join('')}</div>` : '';
+  // nel riquadro con la luce blu in alto, come Strumenti (Emanuele, 24 dic); senza lavori niente riquadro
+  return list.length ? `<section class="hbox" aria-labelledby="rch"><div class="sh"><h2 id="rch">${esc(t('s.recent'))}</h2><a href="#libreria">${esc(t('nav.library'))}</a></div><div class="rb" data-row>${list.map(recentCard).join('')}</div></section>` : '';
 }
 // Strumenti e Recenti si ridisegnano solo se è cambiato qualcosa: altrimenti i video che girano ripartirebbero da capo a ogni
 // aggiornamento dei dati (crediti, lavori, modelli)
@@ -389,7 +390,7 @@ export function homeC() {
   queueMicrotask(() => { [['#nwbox', nw], ['#mxbox', mx], ['#rcbox', rc]].forEach(([q, h]) => { const x = $(q); if (x) PAINTED.set(x, h); }); });
   return `<div id="nwbox">${nw}</div>
     <section class="home-q"><h2 class="h2">${esc(t('home.hello'))}</h2>${TL.composer()}</section>
-    <div class="sh"><h2>${esc(t('s.g.tools'))}</h2></div><div class="mx" id="mxbox">${mx}</div>
+    <section class="hbox" aria-labelledby="mxh"><div class="sh"><h2 id="mxh">${esc(t('s.g.tools'))}</h2></div><div class="mx" id="mxbox">${mx}</div></section>
     <div id="trbox">${trendRow()}</div>
     <div id="rcbox">${rc}</div>`;
 }

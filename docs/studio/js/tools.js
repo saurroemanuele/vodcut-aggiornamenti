@@ -172,7 +172,7 @@ function footInner(tool, home) {
   const { g, btn } = goBits(tool, home);
   // testo vuoto: niente frase (il pulsante è spento e il riquadro dice già cosa scrivere); il rosso solo per gli errori veri
   const say = g.need && g.hint !== 'p';
-  const left = home ? `<span class="cmp-q">${quick(tool)}</span>` : say ? `<span class="meta need ${g.err && !g.cost ? 'err' : ''}">${esc(g.need)}</span>` : `<span class="meta"><span class="num">${esc(summary(tool))}</span></span>`;
+  const left = home ? `<span class="cmp-q">${AUD.includes(tool) ? audSeg(tool) : ''}${quick(tool)}</span>` : say ? `<span class="meta need ${g.err && !g.cost ? 'err' : ''}">${esc(g.need)}</span>` : `<span class="meta"><span class="num">${esc(summary(tool))}</span></span>`;
   const noteTxt = g.err && typeof g.err === 'string' ? g.err : home && g.need && !g.wait && !g.hint ? g.need : '';
   const ai = !home && (tool === 'crea' || TRANS.includes(tool)) ? t('tr.label.note') : '';
   const red = !!g.err && !g.info;
@@ -183,6 +183,7 @@ export function paintFoot(tool) {
   if (!tool || tool !== cur() || !isTool(tool)) return;
   const cf = $('#cf');
   if (cf) cf.innerHTML = footInner(tool, S.r === 'home');
+  if (cf && S.r === 'home' && AUD.includes(tool)) glideAll();   // la scelta Voce / Musica / SFX è nuova: il segno sotto torna al suo posto
   const k = $('#kper'), m = W.model(tool);
   if (k && m) k.textContent = priceTxt(m, tool);
   const mact = $('#mact');
@@ -195,11 +196,22 @@ const ph = (tool) => {
   if (k === 'tts' && W.paramList(tool).some((p) => p.k === 'voice_b')) return t('tr.ph.dlg', { nl: '\n' });
   return t('tr.ph.' + k);
 };
+// Emanuele, 24 dic («come dei cerchi fluidi… solo Video, Immagini, Audio… selezionandolo nella barra si trovano altre impostazioni»):
+// tre cerchi a sinistra della barra; con Audio, Voce, Musica e SFX diventano una scelta dentro la barra, accanto a modello e impostazioni
+const AUD = ['voce', 'musica', 'sfx'];
+const HG = [{ g: 'video', hk: 'crea', ic: 'crea', l: 'nav.video' }, { g: 'img', hk: 'foto', ic: 'foto', l: 'nav.images' }, { g: 'audio', ic: 'sfx', l: 'nav.audio' }];
+const grpOf = (k) => (k === 'crea' ? 'video' : k === 'foto' ? 'img' : 'audio');
+let lastAud = 'voce';
+function audSeg(k) {
+  return `<div class="seg ka" role="group" data-seg="hka" aria-label="${esc(t('home.audio'))}"><span class="sth" aria-hidden="true"></span>${AUD.map((x) => `<button type="button" data-v="${x}" data-hk="${x}" aria-pressed="${x === k}">${esc(title(x))}</button>`).join('')}</div>`;
+}
 export function composer() {
-  const k = S.hk, f = W.form(k);
-  return `<div class="cmp"><div class="kt" role="group" aria-label="${esc(t('home.modes'))}">${WK.map((x) => `<button type="button" data-hk="${x}" aria-pressed="${x === k}">${ic(TOOL_IC[x], 16)}${esc(title(x))}</button>`).join('')}</div>
-    <textarea id="pr" rows="4" aria-label="${esc(t('tr.prompt.' + W.TOOLS[k].k))}" placeholder="${esc(ph(k))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>
-    <div class="cmp-f" id="cf" data-ctx="cf">${footInner(k, true)}</div></div>`;
+  const k = S.hk, f = W.form(k), g = grpOf(k);
+  if (AUD.includes(k)) lastAud = k;
+  const rail = HG.map((x) => `<button type="button" class="kb" data-hk="${x.g === 'audio' ? lastAud : x.hk}" aria-pressed="${x.g === g}"><span class="kc">${ic(x.ic, 18)}</span><span class="kl">${esc(t(x.l))}</span></button>`).join('');
+  return `<div class="cmp rl"><div class="kr" role="group" aria-label="${esc(t('home.modes'))}"><i class="kr-i" aria-hidden="true"></i>${rail}</div>
+    <div class="cmp-m"><textarea id="pr" rows="4" aria-label="${esc(t('tr.prompt.' + W.TOOLS[k].k))}" placeholder="${esc(ph(k))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>
+    <div class="cmp-f" id="cf" data-ctx="cf">${footInner(k, true)}</div></div></div>`;
 }
 function paintComposer() {
   const c = $('.cmp');

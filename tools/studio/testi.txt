@@ -919,6 +919,7 @@ cl.e.blocked = Il tuo account è bloccato. Scrivici se pensi che sia un errore. 
 # Home e barra laterale (proposta B, 14 dic)
 home.hello = Cosa creiamo oggi? ||| What are we making today? ||| On crée quoi aujourd’hui ? ||| Was erstellen wir heute? ||| O que vamos criar hoje? ||| ¿Qué creamos hoy?
 home.modes = Cosa vuoi fare ||| What do you want to do ||| Que veux-tu faire ||| Was möchtest du tun ||| O que você quer fazer ||| Qué quieres hacer
+home.audio = Tipo di audio ||| Audio type ||| Type d’audio ||| Audio-Art ||| Tipo de áudio ||| Tipo de audio
 home.ph = Descrivi il video che vuoi creare… ||| Describe the video you want to create… ||| Décris la vidéo que tu veux créer… ||| Beschreib das Video, das du erstellen willst… ||| Descreva o vídeo que você quer criar… ||| Describe el vídeo que quieres crear…
 home.go = Continua ||| Continue ||| Continuer ||| Weiter ||| Continuar ||| Continuar
 home.idea = Prova un’idea ||| Try an idea ||| Essayer une idée ||| Idee ausprobieren ||| Testar uma ideia ||| Probar una idea
