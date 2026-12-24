@@ -6,7 +6,7 @@ import { D } from './data.js';
 import { signedIn } from './session.js';
 import * as W from './work.js';
 import * as G from './gen.js';
-import { S, WK, MODES, title, LINE_K, TOOL_IC, seg as segHtml, dd, goBtn, glideAll, items, workCard, wave } from './kit.js';
+import { S, WK, MODES, title, navTitle, LINE_K, TOOL_IC, seg as segHtml, dd, goBtn, glideAll, items, workCard, wave } from './kit.js';
 import { on } from './core.js';
 
 let API = {};
@@ -41,7 +41,7 @@ export function init(api) {
 
 // ------------------------------------------------------------ guscio della pagina di uno strumento (anche il clipping lo usa)
 export function shell(r, body, foot, right) {
-  return `<div class="tpg"><section class="tp-l" data-ctx="tpl" aria-labelledby="tph"><div class="tp-h"><div class="tp-tt"><h1 id="tph">${esc(title(r))}</h1><small>${esc(lineOf(r))}</small></div></div>
+  return `<div class="tpg"><section class="tp-l" data-ctx="tpl" aria-labelledby="tph"><div class="tp-h"><div class="tp-tt"><h1 id="tph">${esc(navTitle(r))}</h1><small>${esc(lineOf(r))}</small></div></div>
       <div class="tp-s">${body}</div><div class="tp-f" id="cf" data-ctx="cf">${foot}</div></section>
     <section class="tp-r" id="tpr" aria-label="${esc(t('s.tp.r'))}">${right}</section></div>`;
 }

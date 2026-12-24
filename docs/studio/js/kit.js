@@ -16,6 +16,9 @@ export const TITLE_K = {
   account: 's.account', piani: 'foot.plans', assistenza: 'pop.help',
 };
 export const title = (r) => t(TITLE_K[r] || 'nav.home');
+// nomi più chiari nella barra a sinistra e in cima alla pagina dello strumento (24 dic notte, Emanuele: «mettere dei copy migliori alle diciture»)
+const NAV_K = { foto: 'nav.images', muovi: 'sb.muovi', sostituisci: 'sb.sost', modifica: 'sb.mod' };
+export const navTitle = (r) => (NAV_K[r] ? t(NAV_K[r]) : title(r));
 // la riga sotto il titolo di ogni strumento
 export const LINE_K = { crea: 'tr.t2v.h', foto: 's.line.foto', voce: 's.line.voce', musica: 's.line.musica', sfx: 's.line.sfx', clip: 'cl.hero', muovi: 'tr.motion.h', sostituisci: 'tr.recast.h', modifica: 'tr.v2v.h' };
 // icona di ogni strumento nel set del prototipo

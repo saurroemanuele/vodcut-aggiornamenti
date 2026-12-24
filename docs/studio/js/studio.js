@@ -8,7 +8,7 @@ import { signedIn, logout } from './session.js';
 import { openAuth, openPlans, closeModal } from './modals.js';
 import { openPortal } from './account.js';
 import { openEdit } from './profile.js';
-import { S, WK, MODES, ROUTES, title, TOOL_IC, glideAll, ringSvg, ringPct, accLabel, planLeft, planPer, credLeft, items, thumb, when, markSeen, FILTERS, stateTxt } from './kit.js';
+import { S, WK, MODES, ROUTES, title, navTitle, TOOL_IC, glideAll, ringSvg, ringPct, accLabel, planLeft, planPer, credLeft, items, thumb, when, markSeen, FILTERS, stateTxt } from './kit.js';
 import * as W from './work.js';
 import { TRANS } from './work.js';
 import { failMsg } from './gen.js';
@@ -37,23 +37,42 @@ export function syncSide() {
   navOn();
   $$('#sb .nv').forEach((a) => { if (a.getAttribute('href') === '#' + S.r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
+// Barra a sinistra come quella di Pollo AI (24 dic notte, Emanuele: «il logo di NoonFrame deve essere interno alla barra a sinistra… adattare
+// la barra a sinistra come quella di pollo ai… mettere dei copy migliori alle diciture»): pannello staccato dai bordi, logo in alto col pulsante
+// che la stringe, voci con le icone nostre, MCP e Community in fondo, sotto l'account con i crediti e la campanella (la barra in alto non c'è più).
+// Lo scheletro si disegna una volta: le voci (.sb-in) e l'account (#sbf) si ridisegnano ognuno per conto suo.
+const SBC = 'nf.sbc';
+const SI = { crea: 's-video', foto: 's-img', voce: 's-voce', musica: 's-music', sfx: 's-sfx', clip: 's-clip', muovi: 's-muovi', sostituisci: 's-sost', modifica: 's-mod' };
+const sbLabel = navTitle;
+const sbcOn = () => document.body.classList.contains('sbc');
+function sbxAttrs() { const l = t(sbcOn() ? 'nav.sb.expand' : 'nav.sb.collapse'); return `aria-label="${esc(l)}" title="${esc(l)}" aria-pressed="${sbcOn()}"`; }
+function sbSkel() {
+  if ($('#sb .sb-in')) return;
+  $('#sb').innerHTML = `<div class="sb-top"><a class="sb-br" href="#home" aria-label="NoonFrame Studio, ${esc(t('nav.home'))}"><nf-logo class="nf-logo" size="24" effect="clip"></nf-logo><span class="sb-wm"><b>NoonFrame</b><span>Studio</span></span></a>
+      <button type="button" class="sb-x" data-act="sbc" ${sbxAttrs()}>${ic('s-panel', 18, 1.6)}</button></div>
+    <div class="sb-in"></div><div class="sb-f" id="sbf"></div>`;
+}
 export function paintSide() {
-  const r = S.r, old = $('#sb .sb-in'), keep = old ? old.scrollTop : 0;
-  const nv = (key, icon, label, extra = '') => `<a class="nv main ${r === key ? 'on' : ''}" href="#${key}" title="${esc(label)}" ${r === key ? 'aria-current="page"' : ''}>${ic(icon, 17)}<span class="t">${esc(label)}</span>${extra}</a>`;
-  const tl = (m) => `<a class="nv tl ${r === m ? 'on' : ''}" href="#${m}" title="${esc(title(m))}" ${r === m ? 'aria-current="page"' : ''}>${ic(TOOL_IC[m], 17)}<span class="t">${esc(title(m))}</span></a>`;
+  sbSkel();
+  const r = S.r, box = $('#sb .sb-in'), keep = box.scrollTop;
+  const nv = (key, icon, label, cls, extra = '') => `<a class="nv ${cls} ${r === key ? 'on' : ''}" href="#${key}" title="${esc(label)}" ${r === key ? 'aria-current="page"' : ''}>${ic(icon, 19, 1.6)}<span class="t">${esc(label)}</span>${extra}</a>`;
+  const tl = (m) => nv(m, SI[m], sbLabel(m), 'tl');
   const n = okCount();
-  $('#sb').innerHTML = `<div class="sb-in">
-      <div class="sb-nav">
-        <nav aria-label="Studio">${nv('home', 'home', t('nav.home'))}${nv('libreria', 'lib', t('nav.library'), n ? `<span class="n num">${nfmt(n)}</span>` : '')}${P.hasTrends() ? nv('trend', 'trend', t('tr.trend.t')) : ''}</nav>
-        <nav aria-label="${esc(t('s.g.tools'))}" class="sb-grp"><div class="sb-t">${esc(t('s.g.tools'))}</div>${WK.map(tl).join('')}${tl('clip')}</nav>
-        <nav aria-label="${esc(t('tr.title'))}" class="sb-grp"><div class="sb-t">${esc(t('tr.title'))}</div>${TRANS.map(tl).join('')}</nav>
-        <nav aria-label="${esc(t('s.g.more'))}" class="sb-grp"><div class="sb-t">${esc(t('s.g.more'))}</div>
-          <a class="nv tl ${r === 'mcp' ? 'on' : ''}" href="#mcp" title="MCP" ${r === 'mcp' ? 'aria-current="page"' : ''}>${ic('mcp', 17)}<span class="t">MCP</span></a>
-          <a class="nv tl" href="${esc(DISCORD())}" target="_blank" rel="noopener" title="${esc(t('news.discord.title'))}">${ic('people', 17)}<span class="t">${esc(t('news.discord.chip'))}</span>${ic('ext', 14, 1.9).replace('class="i"', 'class="i x"')}</a></nav>
-      </div>
-    </div>`;
+  box.innerHTML = `<nav aria-label="Studio">${nv('home', 's-home', t('nav.home'), 'main')}${nv('libreria', 's-lib', t('nav.library'), 'main', n ? `<span class="n num">${nfmt(n)}</span>` : '')}${P.hasTrends() ? nv('trend', 's-trend', t('tr.trend.t'), 'main') : ''}</nav>
+      <nav aria-label="${esc(t('sb.g.new'))}" class="sb-grp"><div class="sb-t">${esc(t('sb.g.new'))}</div>${WK.map(tl).join('')}</nav>
+      <nav aria-label="${esc(t('sb.g.video'))}" class="sb-grp"><div class="sb-t">${esc(t('sb.g.video'))}</div>${tl('clip')}${TRANS.map(tl).join('')}</nav>
+      <nav aria-label="${esc(t('s.g.more'))}" class="sb-end">${nv('mcp', 's-mcp', 'MCP', 'tl')}
+        <a class="nv tl" href="${esc(DISCORD())}" target="_blank" rel="noopener" title="${esc(t('news.discord.title'))}">${DSC(18)}<span class="t">${esc(t('news.discord.chip'))}</span>${ic('ext', 14, 1.9).replace('class="i"', 'class="i x"')}</a></nav>`;
   sideKey = sideSig();
-  $('#sb .sb-in').scrollTop = keep;
+  box.scrollTop = keep;
+}
+function setSbc(on) {
+  document.body.classList.toggle('sbc', on);
+  try { if (on) localStorage.setItem(SBC, '1'); else localStorage.removeItem(SBC); } catch (e) { /* niente spazio */ }
+  const b = $('#sb .sb-x');
+  if (b) { const l = t(on ? 'nav.sb.expand' : 'nav.sb.collapse'); b.setAttribute('aria-label', l); b.title = l; b.setAttribute('aria-pressed', String(on)); }
+  closeAcc(false); closeNtf(false);
+  glideAll();
 }
 function navOn() { $$('#sb .nv').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + S.r)); glideAll(); }
 
@@ -85,9 +104,7 @@ function openAcc(btn, focus = true) {
   closeDD(false); closeNtf(false); closeSearch(false);
   w.innerHTML = accHtml();
   paintAvatars(D.user, w);
-  const r = btn.getBoundingClientRect();
-  w.style.top = (r.bottom + 8) + 'px';
-  w.style.right = Math.max(10, document.documentElement.clientWidth - r.right) + 'px';
+  besideSide(w, btn, 8);
   w.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
   if (focus) setTimeout(() => { const f = $('a, button', w); f && f.focus({ preventScroll: true }); }, 30);
 }
@@ -99,6 +116,20 @@ function closeAcc(refocus) {
   const b = $('#meb');
   if (b) { b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus(); }
 }
+// finestrella aperta da un pulsante: a destra della barra a sinistra (in basso, allineata al pulsante) oppure sotto il pulsante
+function besideSide(w, btn, gap) {
+  const r = btn.getBoundingClientRect(), sb = btn.closest('#sb');
+  w.classList.toggle('side', !!sb);
+  if (sb) {
+    w.style.top = 'auto'; w.style.right = 'auto';
+    w.style.left = (sb.getBoundingClientRect().right + 10) + 'px';
+    w.style.bottom = Math.max(10, innerHeight - r.bottom) + 'px';
+  } else {
+    w.style.bottom = 'auto'; w.style.left = 'auto';
+    w.style.top = (r.bottom + gap) + 'px';
+    w.style.right = Math.max(10, document.documentElement.clientWidth - r.right) + 'px';
+  }
+}
 function hoverOpen() {
   clearTimeout(accT);
   if ($('#acw').classList.contains('open')) return;
@@ -107,22 +138,24 @@ function hoverOpen() {
 function hoverClose() { clearTimeout(accT); if (accHover) accT = setTimeout(() => closeAcc(false), 220); }
 
 // ------------------------------------------------------------ barra in alto
+// Account (foto con l'anello dei crediti, nome, crediti) e campanella in fondo alla barra a sinistra; chi non è entrato vede Inizia gratis e
+// Accedi. La barra in alto e la ricerca non ci sono più (24 dic notte, Emanuele: «togli la barra di ricerca»)
 export function paintTop() {
-  const me = signedIn()
-    ? `<button type="button" class="hb-b ntb" id="ntb" data-act="ntf" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntf">${ic('bell', 20, 1.6)}<i class="hb-dot" aria-hidden="true"></i></button>
-      <button type="button" class="hb-me" id="meb" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(accLabel())}">${ringSvg()}${avHtml(D.user)}</button>`
-    : `<button type="button" class="btn hb-in" data-act="login">${esc(t('nav.login'))}</button><button type="button" class="btn pri hb-in" data-act="signup">${esc(t('nav.signup'))}</button>`;
-  $('#hb').innerHTML = `<a class="hb-br" href="#home" aria-label="NoonFrame Studio, ${esc(t('nav.home'))}"><nf-logo class="nf-logo" size="24" effect="clip"></nf-logo><b>NoonFrame</b><i class="hb-sep" aria-hidden="true"></i><span>Studio</span></a>
-    <div class="hb-s" id="hbs">${ic('search', 17)}<input id="q" type="text" placeholder="${esc(t('nav.search_btn'))}" autocomplete="off" spellcheck="false" role="combobox" aria-label="${esc(t('s.q.aria'))}" aria-expanded="false" aria-controls="sres" aria-autocomplete="list"><kbd>${MAC ? '⌘ K' : 'Ctrl K'}</kbd></div>
-    <div class="hb-r">${me}</div>`;
-  paintAvatars(D.user, $('#hb'));
+  sbSkel();
+  const u = D.user || {};
+  $('#sbf').innerHTML = signedIn()
+    ? `<button type="button" class="me" id="meb" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(accLabel())}"><span class="avw">${ringSvg()}${avHtml(D.user)}</span><span class="me-t"><b>${esc(u.name || u.email || '')}</b><small class="num">${D.acct ? `${nfmt(credLeft())} ${esc(t('s.cr'))}` : '…'}</small></span></button>
+      <button type="button" class="hb-b ntb" id="ntb" data-act="ntf" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntf">${ic('bell', 19, 1.6)}<i class="hb-dot" aria-hidden="true"></i></button>`
+    : `<div class="sb-g"><button type="button" class="btn pri" data-act="signup">${esc(t('nav.signup'))}</button><button type="button" class="btn" data-act="login">${esc(t('nav.login'))}</button></div>
+      <button type="button" class="sb-gi" data-act="login" aria-label="${esc(t('nav.login'))}" title="${esc(t('nav.login'))}">${ic('user', 19, 1.6)}</button>`;
+  paintAvatars(D.user, $('#sbf'));
   paintBell();
 }
 // crediti cambiati: anello e numeri senza ridisegnare la barra
 export function paintRing() {
   const p = ringPct();
   $$('.cr-a').forEach((c) => { c.style.strokeDashoffset = (100 - p).toFixed(2); c.classList.toggle('z', p <= 0); });
-  $$('.hb-me, .mt-a').forEach((b) => b.setAttribute('aria-label', accLabel()));
+  $$('#meb, .mt-a').forEach((b) => b.setAttribute('aria-label', accLabel()));
 }
 
 // ------------------------------------------------------------ notifiche: i tuoi lavori finiti, dalla campanella (restano 7 giorni su questo dispositivo)
@@ -164,12 +197,8 @@ function openNtf(btn, focus) {
   closeAcc(false); closeDD(false); closeSearch(false);
   ntfFrom = btn;
   p.innerHTML = ntfHtml();
-  if (phone()) { p.style.top = ''; p.style.right = ''; }
-  else {
-    const r = btn.getBoundingClientRect();
-    p.style.top = (r.bottom + 9) + 'px';
-    p.style.right = Math.max(10, document.documentElement.clientWidth - r.right) + 'px';
-  }
+  if (phone()) { p.style.top = ''; p.style.right = ''; p.style.bottom = ''; p.style.left = ''; }
+  else besideSide(p, btn, 9);
   p.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
   if (focus) setTimeout(() => { const f = $('.ntf-i, .ntf-all', p); if (f) f.focus({ preventScroll: true }); }, 30);
 }
@@ -271,7 +300,7 @@ function paintHead() {
     ? `<button type="button" class="mt-b ntb" data-act="ntf" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntf">${ic('bell', 21)}<i class="hb-dot" aria-hidden="true"></i></button><button type="button" class="mt-a" data-act="accsheet" aria-haspopup="dialog" aria-label="${esc(accLabel())}">${ringSvg()}${avHtml(D.user)}</button>`
     : `<button type="button" class="btn pri mt-in" data-act="login">${esc(t('nav.login'))}</button>`;
   $('#mt').innerHTML = `<a class="mk" href="#home" aria-label="${esc(t('nav.home'))}"><nf-logo class="nf-logo" size="28" effect="clip"></nf-logo></a>
-    ${tool ? `<button type="button" class="mt-t" data-act="tools" aria-haspopup="dialog">${esc(title(r))}${ic('chev', 16, 2)}</button>` : `<span class="mt-t">${esc(title(r))}</span>`}
+    ${tool ? `<button type="button" class="mt-t" data-act="tools" aria-haspopup="dialog">${esc(navTitle(r))}${ic('chev', 16, 2)}</button>` : `<span class="sr">${esc(title(r))}</span>`}
     <span class="sp"></span>${me}`;
   paintAvatars(D.user, $('#mt'));
   const it = (href, icon, label, cur) => `<a href="${href}" ${cur ? 'aria-current="page"' : ''}>${ic(icon, 22)}${esc(label)}</a>`;
@@ -396,7 +425,7 @@ export function closeSheet(refocusIt) {
   if (refocusIt && sheetFrom && document.contains(sheetFrom)) sheetFrom.focus();
 }
 function toolsSheet(from) {
-  const row = (m) => `<a class="tr-r" href="#${m}" ${S.r === m ? 'aria-current="page"' : ''}><span class="tr-i">${ic(TOOL_IC[m], 21)}</span><span><b>${esc(title(m))}</b><small>${esc(TL.lineOf(m))}</small></span></a>`;
+  const row = (m) => `<a class="tr-r" href="#${m}" ${S.r === m ? 'aria-current="page"' : ''}><span class="tr-i">${ic(TOOL_IC[m], 21)}</span><span><b>${esc(navTitle(m))}</b><small>${esc(TL.lineOf(m))}</small></span></a>`;
   openSheet(t('tr.go.crea'), `<div class="tr-g">${esc(t('s.g.tools'))}</div>${[...WK, 'clip'].map(row).join('')}<div class="tr-g">${esc(t('tr.title'))}</div>${TRANS.map(row).join('')}`, from);
 }
 
@@ -441,7 +470,7 @@ export function render(scroll = true) {
   S.r = parse();
   if (S.r === 'trend' && !P.hasTrends() && P.trendsKnown()) S.r = 'home';
   document.body.dataset.r = S.r;
-  document.title = S.r === 'home' ? 'NoonFrame Studio' : `${title(S.r)} · NoonFrame Studio`;
+  document.title = S.r === 'home' ? 'NoonFrame Studio' : `${navTitle(S.r)} · NoonFrame Studio`;
   closeAcc(false); closeDD(false); closeSheet(false); closeWin(false); closeNtf(false); closeSearch(false);
   syncSide(); paintHead(); paintBell(); paintCenter(true); paintProps(true);
   glideAll();
@@ -495,6 +524,7 @@ function act(a, x, d, e) {
     }
     case 'plans': e.preventDefault(); closeAcc(false); closeSheet(false); openPlans(d.pick ? { tab: d.tab || 'plans', pick: d.pick } : d.tab ? { tab: d.tab, pack: d.pack } : null); return true;
     case 'ntf': openNtf(x, e.detail === 0); return true;
+    case 'sbc': setSbc(!sbcOn()); return true;
     case 'ntf-read': NTF.forEach((n) => { n.u = 0; }); ntfSave(); paintBell(); $('#ntf').innerHTML = ntfHtml(); return true;
     case 'win-x': closeWin(true); return true;
     case 'tools': toolsSheet(x); return true;
@@ -557,9 +587,10 @@ function onClick(e) {
 }
 function onKey(e) {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key || '').toLowerCase() === 'k' && !phone()) {
-    if ($('.modal:not([hidden])')) return;
+    const q = $('#q');
+    if (!q || $('.modal:not([hidden])')) return;
     e.preventDefault(); if (S.win) closeWin(false);
-    const q = $('#q'); if (!q) return; q.focus(); q.select(); openSearch(); return;
+    q.focus(); q.select(); openSearch(); return;
   }
   if (e.target.id === 'q') {
     const open = $('#sres').classList.contains('open');
@@ -619,6 +650,7 @@ function onInput(e) {
 
 // ------------------------------------------------------------ avvio
 export function initStudio() {
+  try { document.body.classList.toggle('sbc', localStorage.getItem(SBC) === '1'); } catch (e) { /* niente */ }
   document.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
   document.addEventListener('input', onInput);
