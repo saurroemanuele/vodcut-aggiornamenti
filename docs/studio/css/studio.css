@@ -2879,6 +2879,7 @@ html.nf-prh .cmp textarea#pr { min-height: calc(var(--nf-prh) - 2px); }   /* gro
 }
 @media (prefers-reduced-motion: reduce) {
   .bsl-th, .bsl-fi, .bp-ar button, .bgrip span, .gcost b, .bmore { transition: none; }
+}
 /* ---------------------------------------------------------------- 25 dic 2026 · foto nella barra della Home e menzioni @ (mention.js)
    Emanuele (con gli screenshot di Pollo AI): «anche in home devi poter allegare immagini… facendo doppio clic puoi selezionare se è un
    personaggio o ambientazione, poi puoi nominarlo e taggarlo… la cosa del tag la voglio anche nelle altre chat… stile Discord».
