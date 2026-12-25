@@ -20,6 +20,7 @@ export function init(api) {
   loadPanels();
   loadTrends();
   loadShowcase();
+  loadCommunity();
   loadTools();
   on('session', () => { loadPanels(); CATS = null; loadMe(); });
   on('ob-done', () => loadMe());
@@ -144,7 +145,8 @@ export function trendC() {
   const f = S.trf, list = TRENDS.filter((x) => trIn(x, f)), lab = { tutti: t('s.f.all'), video: t('nav.video'), foto: t('tr.t2i.short'), trasforma: t('tr.title') };
   return `<div class="ltop ttop"><div class="tabs" role="group" aria-label="${esc(t('s.filter'))}"><span class="ul" aria-hidden="true"></span>${TRF.map((k) => `<button type="button" data-trf="${k}" class="${f === k ? 'on' : ''}" aria-pressed="${f === k}">${esc(lab[k])}<span class="num">${TRENDS.filter((x) => trIn(x, k)).length}</span></button>`).join('')}</div></div>
     ${list.length ? spotlight(list[0]) : `<div class="empty">${esc(t('s.empty'))}</div>`}
-    ${list.length > 1 ? `<div class="sh"><h2>${esc(t('s.tr.top'))}</h2><span class="sha">${list.length > 5 ? arrows() : ''}</span></div><div class="tnr">${list.slice(1).map((x, i) => trendNum(x, i + 2)).join('')}</div>` : ''}`;
+    ${list.length > 1 ? `<div class="sh"><h2>${esc(t('s.tr.top'))}</h2><span class="sha">${list.length > 5 ? arrows() : ''}</span></div><div class="tnr">${list.slice(1).map((x, i) => trendNum(x, i + 2)).join('')}</div>` : ''}
+    ${cmRow()}`;
 }
 function pvHtml(x) {
   const m = x.model ? W.mById(x.model) : null;
@@ -153,7 +155,7 @@ function pvHtml(x) {
     <div class="pv-b"><div class="pv-v">${trMedia(x, true)}</div><div class="pv-r">
       ${x.prompt ? `<span class="pv-k">${esc(t('s.prompt'))}<button type="button" class="btn pv-cp" data-act="pv-copy">${ic('copy', 14)}${esc(t('s.copy'))}</button></span><p class="pv-p">${esc(x.prompt)}</p>` : ''}
       <dl class="pv-s">${spec.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-      <div class="pv-f"><button type="button" class="go" data-act="pv-use"><span class="gl">${esc(t('s.tr.redo'))}</span>${ic('arrow', 15, 2.1)}</button></div>
+      <div class="pv-f"><button type="button" class="go" data-act="pv-use"><span class="gl">${esc(t(x.cm && !x.prompt ? 'cm.try' : 's.tr.redo'))}</span>${ic('arrow', 15, 2.1)}</button></div>
     </div></div>`;
 }
 function useTrend(x) {
@@ -165,6 +167,40 @@ function useTrend(x) {
   API.closeWin(false);
   S.focusTa = true;
   API.go(x.tool);
+}
+
+// ------------------------------------------------------------ dalla community: video degli utenti che hanno lasciato acceso «Pubblico»
+// (25 dic, Emanuele: «così possiamo ripubblicare i video… effetto catena»). Li mette online solo il pannello (Studio › Video della
+// community), dopo averli guardati; public.studio_community_get restituisce niente finché «Mostra in Studio» è spento. Senza autore.
+// Con «Proteggi la copia» il testo non arriva: si può solo provare lo stesso modello con le stesse impostazioni.
+const CMK = 'nf.studio.cm.' + LANG;
+let CM = [];
+try { const c = JSON.parse(localStorage.getItem(CMK) || 'null'); if (Array.isArray(c)) CM = c.filter((x) => x && x.cm && x.name && okMedia(x.cover)); } catch (e) { /* niente */ }
+const CM_TOOL = { video: 'crea', image: 'foto' };
+const CM_VID = /[.](mp4|webm)([?]|$)/i;
+function cleanCm(x) {
+  if (!x || typeof x !== 'object' || !CM_TOOL[x.kind]) return null;
+  const video = okMedia(x.video) ? x.video : '', poster = okMedia(x.poster) ? x.poster : '';
+  const cover = x.kind === 'video' ? video : video || poster;
+  if (!cover) return null;
+  const name = typeof x.model_name === 'string' && x.model_name ? x.model_name.slice(0, 60) : typeof x.model === 'string' ? x.model.slice(0, 60) : '';
+  return { cm: true, id: String(x.id || ''), title: t('cm.t'), name: name || t('cm.t'), tool: CM_TOOL[x.kind], model: typeof x.model === 'string' ? x.model : '', params: x.params && typeof x.params === 'object' ? x.params : {},
+    prompt: typeof x.prompt === 'string' ? x.prompt.slice(0, 2000) : '', cover, poster, video: x.kind === 'video' && CM_VID.test(cover) };
+}
+async function loadCommunity() {
+  const list = await pub('studio_community_get', { p_lang: LANG });
+  if (!Array.isArray(list)) return;   // non ancora online o rete giù: resta quello di prima
+  CM = list.map(cleanCm).filter(Boolean).slice(0, 24);
+  try { localStorage.setItem(CMK, JSON.stringify(CM)); } catch (e) { /* spazio pieno */ }
+  if (S.r === 'home' && !S.win) { const b = $('#cmbox'); if (b) { b.innerHTML = cmRow(); $$('.tnr', b).forEach(syncArrows); } }
+  if (S.r === 'trend' && !S.win) API.render(false);
+}
+function cmCard(x, i) {
+  return `<button type="button" class="cmc hv" data-cm="${i}" aria-label="${esc(x.name + ', ' + t('s.tr.see'))}">${trMedia(x, true)}<span class="cmc-t"><b>${esc(x.name)}</b><em>${ic(TOOL_IC[x.tool], 13)}${esc(title(x.tool))}${x.prompt ? `<i class="sep"></i>${esc(t('s.prompt'))}` : ''}</em></span></button>`;
+}
+function cmRow() {
+  if (!CM.length) return '';
+  return `<section class="cms"><div class="sh"><h2>${esc(t('cm.t'))}</h2><span class="sha">${CM.length > 4 ? arrows() : ''}</span></div><div class="tnr cmr">${CM.map(cmCard).join('')}</div></section>`;
 }
 
 // ------------------------------------------------------------ vetrina degli Strumenti: i modelli video più nuovi, ognuno con un video fatto da lui
@@ -396,6 +432,7 @@ export function homeC() {
     <section class="home-q"><h2 class="h2">${esc(t('home.hello'))}</h2>${TL.composer()}</section>
     <section class="hbox" aria-labelledby="mxh"><div class="sh"><h2 id="mxh">${esc(t('s.g.tools'))}</h2></div><div class="mx" id="mxbox">${mx}</div></section>
     <div id="trbox">${trendRow()}</div>
+    <div id="cmbox">${cmRow()}</div>
     <div id="rcbox">${rc}</div>`;
 }
 function paintTools() { setBox($('#mxbox'), tools().map(toolCard).join('')); }
@@ -782,6 +819,7 @@ export function onModels() { if (S.r === 'home') paintTools(); }
 // ------------------------------------------------------------ clic, selettori, campi
 export function click(x, d, e) {
   if (d.trend != null) { const tr = TRENDS && TRENDS[+d.trend]; if (tr) { S.pv = tr; API.openWin(pvHtml(tr), x, '#win [data-act="pv-use"]'); } return true; }
+  if (d.cm != null) { const it = CM[+d.cm]; if (it) { S.pv = it; API.openWin(pvHtml(it), x, '#win [data-act="pv-use"]'); } return true; }
   if (d.trf) { S.trf = TRF.includes(d.trf) ? d.trf : 'tutti'; API.repaint('center'); API.refocus(`[data-trf="${S.trf}"]`); return true; }
   if (d.filter) { S.lib.filter = FILTERS.includes(d.filter) ? d.filter : 'tutti'; S.lib.sel = ''; API.repaint('center'); API.refocus(`[data-filter="${S.lib.filter}"]`); return true; }
   if (d.scr) { const row = x.closest('.sh').nextElementSibling; row.scrollBy({ left: +d.scr * row.clientWidth * 0.8, behavior: RM() ? 'auto' : 'smooth' }); return true; }
