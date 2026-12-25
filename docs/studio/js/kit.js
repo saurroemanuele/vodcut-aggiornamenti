@@ -69,15 +69,42 @@ export function wave(seed) {
 }
 function hashNum(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 100003; return h; }
 
-// pulsante Genera con il costo accanto: il numero «salta» quando cambia
-const LC = {}, LCT = {};
-export function goBtn(act, label, cost, dis, aria, unit) {
-  const key = S.r + act, has = cost != null && cost !== '';
-  if (LC[key] !== undefined && LC[key] !== cost) LCT[key] = Date.now();
+// pulsante Genera con il costo accanto. 25 dic, Emanuele («stra belle e fluide… come aumenta il numero e diminuisce», come Pollo AI):
+// quando il prezzo cambia il numero conta fino al nuovo valore (circa 320 ms, rallenta alla fine) invece di saltare.
+// Mentre il prezzo si ricalcola (stale) resta quello di prima, più chiaro, e il pulsante tiene l'aspetto che aveva (ma non si preme).
+const LC = {}, LD = {}, LL = {}, CN = {}, CNT_MS = 320;
+const isNum = (s) => /^[\d.,\s\u00a0\u202f]+$/.test(String(s)) && /\d/.test(String(s));
+const numOf = (s) => +String(s).replace(/\D/g, '');
+const cntAt = (c, now) => { const k = Math.min(1, (now - c.t) / CNT_MS); return Math.round(c.a + (c.b - c.a) * (1 - Math.pow(1 - k, 3))); };
+let cntRaf = 0;
+function cntTick() {
+  cntRaf = 0;
+  const now = performance.now();
+  let more = false;
+  for (const b of document.querySelectorAll('b[data-cnt]')) {
+    const c = CN[b.dataset.cnt];
+    if (!c || now - c.t >= CNT_MS) { if (c) b.textContent = c.f; b.removeAttribute('data-cnt'); continue; }
+    b.textContent = nfmt(cntAt(c, now));
+    more = true;
+  }
+  if (more) cntRaf = requestAnimationFrame(cntTick);
+}
+export function goBtn(act, label, cost, dis, aria, unit, stale) {
+  const key = S.r + act, has = cost != null && cost !== '', now = performance.now();
+  const prev = LC[key];
+  if (has && prev !== undefined && prev !== cost && isNum(prev) && isNum(cost) && !RM()) {
+    const c = CN[key];
+    CN[key] = { a: c && now - c.t < CNT_MS ? cntAt(c, now) : numOf(prev), b: numOf(cost), t: now, f: cost };   // a metà conteggio riparte da dove è arrivato
+    if (!cntRaf) cntRaf = requestAnimationFrame(cntTick);
+  }
   LC[key] = cost;
-  const bump = Date.now() - (LCT[key] || 0) < 150;
+  const c = has && CN[key] && CN[key].f === cost && now - CN[key].t < CNT_MS ? CN[key] : null;
+  const was = LD[key];
+  if (!stale) { LD[key] = !!dis; LL[key] = [label, aria]; }
+  const keep = stale && was === false;
+  if (keep && LL[key]) [label, aria] = LL[key];
   // 25 dic, Emanuele: al posto della parola «crediti» l'icona dei crediti (la stessa di ricariche e aiuto); resta scritto solo un «all'ora»
-  return `<span class="gw">${has ? `<span class="gcost num" aria-hidden="true">${ic('coin', 16, 1.6)}<b class="${bump && !RM() ? 'bump' : ''}">${esc(cost)}</b>${unit ? `<small>${esc(unit)}</small>` : ''}</span>` : ''}<button type="button" class="go" data-act="${esc(act)}" ${dis ? 'disabled' : ''} aria-label="${esc(aria || label)}" title="${dis ? '' : 'Ctrl + Enter'}"><span class="gl">${esc(label)}</span>${ic('arrow', 15, 2.1)}</button></span>`;
+  return `<span class="gw${stale ? ' st' : ''}">${has ? `<span class="gcost num" aria-hidden="true">${ic('coin', 16, 1.6)}<b${c ? ` data-cnt="${esc(key)}"` : ''}>${esc(c ? nfmt(cntAt(c, now)) : cost)}</b>${unit ? `<small>${esc(unit)}</small>` : ''}</span>` : ''}<button type="button" class="go${keep ? ' stale' : ''}" data-act="${esc(act)}" ${dis ? 'disabled' : ''} aria-label="${esc(aria || label)}" title="${dis ? '' : 'Ctrl + Enter'}"><span class="gl">${esc(label)}</span>${ic('arrow', 15, 2.1)}</button></span>`;
 }
 
 // ------------------------------------------------------------ crediti: quelli del piano rimasti, quelli in tutto, l'anello intorno alla foto

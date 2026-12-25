@@ -52,6 +52,30 @@ export function form(id) {
 }
 const qOf = (id) => (Q[id] || (Q[id] = { q: null, key: '', err: null, busy: false, seq: 0, t: 0, goErr: null, sending: false }));
 
+// «Pubblico» e «Proteggi la copia» come Pollo AI (25 dic, contratto «condivisi»): bar.js legge public.studio_share_get e accende SH.on.
+// Spento (o lettura non riuscita): niente interruttori e niente `share` nel start. Con file caricati (Trasforma, personaggi,
+// ambientazione) il lavoro non può mai essere pubblico: lo dice l'interfaccia e il server lo forza comunque.
+export const SH = { on: false, def: false };
+export const usesFiles = (tool) => !isText(tool) || refMode(tool);
+export function share(tool) {
+  const f = form(tool);
+  if (!f.share) f.share = { public: SH.def, protect: false };
+  return f.share;
+}
+// «Risultati» come «Output Number» di Pollo AI, ma solo 1 o 2 (25 dic, Emanuele), solo Video e Immagini. Con 2 Genera fa due partenze
+// di fila con chiavi diverse. Il server tiene al massimo 2 lavori aperti per account (MAX_OPEN, errore «busy»): con un lavoro già
+// in corso il 2 si spegne e conta 1 (la scelta resta salvata e torna quando i lavori finiscono)
+export const RUNS = ['crea', 'foto'];
+export const runsOn = (tool) => RUNS.includes(tool);
+export const runsFree = () => !V.open.length;
+export const runs = (tool) => (runsOn(tool) && form(tool).n === 2 && runsFree() ? 2 : 1);
+export function setRuns(tool, v) {
+  if (!runsOn(tool)) return;
+  form(tool).n = Number(v) === 2 ? 2 : 1;
+  saveSoon();
+  note('go', tool);
+}
+
 // ------------------------------------------------------------ memoria: modulo (sessione) e lavori partiti (24 ore, per «Riprova»)
 const SS = 'nf.tr.form', LJ = 'nf.tr.jobs', HID = 'nf.tr.hide';
 const store = {
@@ -66,7 +90,8 @@ function saveForms() {
     const rid = (s) => (s && s.status === 'ready' && s.id ? s.id : null);
     const c = f.cast;
     out[id] = { model: f.model, params: f.params, prompt: f.prompt, look: f.look, lookC: f.lookC, video: rid(f.video), image: rid(f.image), refs: f.refs.map(rid).filter(Boolean),
-      cast: { chars: c.chars.map((x) => ({ name: x.name, main: !!x.main, imgs: x.imgs.map(rid).filter(Boolean) })), scene: c.scene.map(rid).filter(Boolean) } };
+      cast: { chars: c.chars.map((x) => ({ name: x.name, main: !!x.main, imgs: x.imgs.map(rid).filter(Boolean) })), scene: c.scene.map(rid).filter(Boolean) },
+      share: f.share || null, n: f.n === 2 ? 2 : 1 };
   }
   store.set(sessionStorage, SS, { u: D.user ? D.user.id : '', f: out });
 }
@@ -375,30 +400,33 @@ export function goState(tool) {
   if (s.sending) return { need: t('tr.go.sending'), off: true, wait: true };
   const q = quoteNow(tool);
   if (s.err && s.key === qKey(tool)) return { need: G.errMsg(s.err), off: true, err: true };
-  if (s.busy || !q) return { need: t('tr.go.price'), off: true, wait: true };
+  // mentre si ricalcola il prezzo resta quello di prima, più chiaro (stale): il pulsante non lampeggia e il numero poi conta fino al nuovo
+  const n = runs(tool);
+  if (s.busy || !q) return { need: t('tr.go.price'), off: true, wait: true, ...(s.q && s.q.credits != null ? { cost: s.q.credits * n, stale: true } : {}) };
   if (q.soon) return { need: t('tr.go.soon'), off: true };
   if (q.locked) return { label: t('tr.locked.cta', { plan: G.planName(q.minPlan) }), act: () => openPlans({ tab: 'plans', pick: q.minPlan || 'starter' }) };
   if (!q.ready) return { need: t('tr.go.paused'), off: true };
   const goErr = s.goErr && s.goErr.key === goKey(tool) ? s.goErr.msg : '';
-  if (!q.enough) {
+  // con 2 risultati il saldo deve bastare per tutti e due (il server controlla comunque ogni partenza)
+  if (!q.enough || (n > 1 && Number(q.balance) < q.credits * n)) {
     const up = upPlan();
-    return { cost: q.credits, need: t('tr.go.more', { n: nfmt(q.credits - q.balance) }), label: t('s.go.more'), act: () => openPlans(up ? { tab: 'plans', pick: up.id } : { tab: 'packs' }), more: true };
+    return { cost: q.credits * n, need: t('tr.go.more', { n: nfmt(q.credits * n - q.balance) }), label: t('s.go.more'), act: () => openPlans(up ? { tab: 'plans', pick: up.id } : { tab: 'packs' }), more: true };
   }
   const f = form(tool);
   if (isText(tool)) {
-    if (f.prompt.trim().length < 3) return { cost: q.credits, need: t('tr.go.prompt.' + TOOLS[tool].k), off: true, hint: 'p' };
-    if (f.prompt.length > promptMax(tool)) return { cost: q.credits, need: overMsg(tool), off: true };
+    if (f.prompt.trim().length < 3) return { cost: q.credits * n, need: t('tr.go.prompt.' + TOOLS[tool].k), off: true, hint: 'p' };
+    if (f.prompt.length > promptMax(tool)) return { cost: q.credits * n, need: overMsg(tool), off: true };
     if (refMode(tool)) {
       // come il server: con dei personaggi almeno uno deve essere principale o nominato nel testo
-      if (f.cast.chars.length && !castUse(tool).some(Boolean)) return { cost: q.credits, need: t('s.cast.need.who'), off: true };
-      if (!f.rights) return { cost: q.credits, need: t('s.go.rights'), off: true };
+      if (f.cast.chars.length && !castUse(tool).some(Boolean)) return { cost: q.credits * n, need: t('s.cast.need.who'), off: true };
+      if (!f.rights) return { cost: q.credits * n, need: t('s.go.rights'), off: true };
     }
-    return { cost: q.credits, act: () => start(tool), err: goErr };
+    return { cost: q.credits * n, act: () => start(tool), err: goErr };
   }
-  if (promptMin(tool) > 0 && f.prompt.trim().length < Math.max(3, promptMin(tool))) return { cost: q.credits, need: t('tr.go.prompt'), off: true, hint: 'p' };
-  if (f.prompt.length > promptMax(tool)) return { cost: q.credits, need: overMsg(tool), off: true };
-  if (!f.rights) return { cost: q.credits, need: t('s.go.rights'), off: true };
-  return { cost: q.credits, act: () => start(tool), err: goErr };
+  if (promptMin(tool) > 0 && f.prompt.trim().length < Math.max(3, promptMin(tool))) return { cost: q.credits * n, need: t('tr.go.prompt'), off: true, hint: 'p' };
+  if (f.prompt.length > promptMax(tool)) return { cost: q.credits * n, need: overMsg(tool), off: true };
+  if (!f.rights) return { cost: q.credits * n, need: t('s.go.rights'), off: true };
+  return { cost: q.credits * n, act: () => start(tool), err: goErr };
 }
 
 // ------------------------------------------------------------ file
@@ -638,6 +666,8 @@ function restoreForm(tool) {
   if (x.look && typeof x.look === 'object') f.look = x.look;
   if (x.lookC && typeof x.lookC === 'object') f.lookC = x.lookC;
   if (typeof x.prompt === 'string' && !f.prompt) f.prompt = x.prompt;
+  if (x.share && typeof x.share === 'object' && !f.share) f.share = { public: x.share.public === true, protect: x.share.protect === true };
+  if (x.n === 2 && runsOn(tool) && !f.n) f.n = 2;
   note('form', tool);
   putBack(tool, { video: x.video, image: x.image, refs: x.refs, cast: x.cast });
 }
@@ -680,10 +710,12 @@ async function start(tool) {
   s.sending = true;
   s.goErr = null;
   note('go', tool);
-  const key = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2, 10);
+  const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2, 10));
+  const key = newKey(), n = runs(tool);
   const body = { model: m.id, mode: modeOf(tool), params: params(tool), inputs: inputsBody(tool), prompt: fullPrompt(tool), credits: q.credits, key };
   // una sola casella: «ho il diritto di usare questi file e chi si vede mi ha dato il permesso»
   if (!text || refMode(tool)) body.declare = { rights: true, faces: !!(needFaces(tool) && f.rights) };
+  if (SH.on) { const sh = share(tool); body.share = { public: !!sh.public && !usesFiles(tool), protect: !!sh.protect }; }
   const run = async () => {
     try {
       // il preventivo dice già quali regole mancano: si chiedono prima, senza una partenza rifiutata (il server controlla comunque)
@@ -696,6 +728,12 @@ async function start(tool) {
       }
       const r = await G.start(body);
       started(tool, r.job, body);
+      // il secondo risultato: stesso lavoro con un'altra chiave (non è un doppione). Se il server lo rifiuta il primo resta
+      // partito: si dice perché e non si riprova da soli
+      if (n === 2) {
+        const b2 = { ...body, key: newKey() };
+        try { const r2 = await G.start(b2); started(tool, r2.job, b2); } catch (e2) { toast(t('rs.fail2', { e: G.errMsg(e2) })); }
+      }
     } catch (e) {
       const d = e.data || {};
       if (e.code === 'consent' && Array.isArray(d.missing) && d.missing.length) {
