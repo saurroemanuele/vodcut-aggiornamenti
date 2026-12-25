@@ -2243,6 +2243,12 @@ button.kup:hover .kup-i { color: var(--ink2); }
   .nw[data-n="4"] { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr); }
   .nw[data-n="4"] .nwi:nth-child(2) { grid-column: 2 / 4; }
 }
+/* schermi medi: con una o due schede niente riga lasciata a metà (la seconda scheda accanto alla prima, non sola sotto) */
+@media (max-width: 1200px) and (min-width: 761px) {
+  .nw[data-n="1"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: 330px; }
+  .nw[data-n="2"] { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: 300px; }
+  .nw[data-n="1"] .nwi:first-child, .nw[data-n="2"] .nwi:first-child { grid-column: auto; }
+}
 body.tool .mact:empty { display: none; }
 @media (max-width: 760px) {
   .cl-pj { width: 224px; }
@@ -2744,67 +2750,6 @@ body.np .app { grid-template-columns: 262px minmax(0, 1fr); }
   .sb-gi { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; color: #B3BBCB; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
 }
 
-/* ---------- Novità come le schede di Pollo AI (24 dic notte): tre schede uguali, video sopra e didascalia scura sotto; con più di tre si scorrono.
-   #nwbox davanti a tutto per vincere sulle regole della vecchia griglia (una grande e due piccole) ---------- */
-#nwbox .nw { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-template-rows: none; grid-auto-columns: calc((100% - 28px) / 3); gap: 14px; height: auto; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
-#nwbox .nw::-webkit-scrollbar { display: none; }
-#nwbox .nw[data-n="2"] { grid-auto-columns: calc((100% - 14px) / 2); }
-#nwbox .nw[data-n="1"] { grid-auto-columns: 100%; }
-#nwbox .nwi { grid-row: auto; grid-column: auto; scroll-snap-align: start; }
-.nk { display: flex; flex-direction: column; min-width: 0; height: 100%; padding: 6px; border-radius: 18px; background: #0B0E15; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); color: var(--ink); text-align: left; transition: box-shadow .2s, background-color .2s; }
-.nk:hover, .nk:focus-visible { background: #0D1119; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); }
-.nk:focus-visible { outline: 2px solid rgba(127, 176, 255, .6); outline-offset: 2px; }
-.nk-m { position: relative; display: block; flex: none; aspect-ratio: 16 / 9; border-radius: 13px; overflow: hidden; isolation: isolate; background: var(--stage); }
-#nwbox .nw[data-n="2"] .nk-m { aspect-ratio: 2.1 / 1; }
-#nwbox .nw[data-n="1"] .nk-m { aspect-ratio: 3.4 / 1; }
-.nk-m > video, .nk-m > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.nk-m::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); pointer-events: none; z-index: 4; }
-.nk-c { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 14px 10px 6px 10px; }
-.nk-k { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500; color: #8B94A7; white-space: nowrap; }
-.nk-k .i { flex: none; color: #7DB0FF; }
-.nk-t { margin-top: 6px; font: 650 17px/1.25 'Host Grotesk', 'Geist', sans-serif; letter-spacing: -.02em; color: #fff; text-wrap: balance; overflow-wrap: break-word; }
-.nk-r { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; padding-top: 14px; }
-.nk-s { min-width: 0; font-size: 13px; color: #7C869A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nk-go { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #E9EEF7; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); transition: background-color .2s; }
-.nk-go .i { color: #8DB8FF; }
-.nk:hover .nk-go { background: rgba(255, 255, 255, .1); }
-.nk .nc-btn { height: 34px; padding: 0 13px; }
-.nk .pr-p b { font-size: 15px; }
-.nk .pr-p s { color: #6E788C; }
-.nk .pr-p small { color: #7C869A; }
-/* la scheda che vende: il muro dei nostri video dritto (mai storto), una velatura blu e i crediti grandi in basso */
-.nc-pro .nk-m { background: #0A1226; }
-.nk .pm { top: 0; bottom: auto; right: 0; left: 30%; width: auto; height: 200%; z-index: 0; transform: none; gap: 8px; padding: 0 8px; }
-.nk .pm-c img, .nk .pm-c video { aspect-ratio: 3 / 4; margin-bottom: 8px; border-radius: 9px; }
-.nk-sh { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(8, 14, 32, .96) 0%, rgba(8, 14, 32, .82) 34%, rgba(8, 14, 32, .2) 72%, rgba(8, 14, 32, .05) 100%), linear-gradient(215deg, rgba(47, 107, 255, .32), rgba(47, 107, 255, 0) 60%); }
-.nk-big { position: absolute; z-index: 2; left: 16px; bottom: 14px; display: flex; flex-direction: column; gap: 4px; }
-.nk-big b { font: 700 40px/.95 'Host Grotesk', 'Geist', sans-serif; letter-spacing: -.04em; color: #fff; }
-.nk-big small { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, .8); }
-.nk-m .brl { position: absolute; z-index: 3; top: 12px; left: 12px; height: 32px; margin: 0; padding: 0 26px 1px 14px; }
-.nk-m .brl-t { font-size: 13px; }
-@media (max-width: 1200px) and (min-width: 761px) { .nk-big b { font-size: 32px; } .nk-t { font-size: 15.5px; } }
-@media (max-width: 760px) {
-  #nwbox .nw, #nwbox .nw[data-n="2"] { grid-auto-columns: 84%; gap: 10px; margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; }
-  #nwbox .nw[data-n="1"] { grid-auto-columns: 100%; }
-  #nwbox .nw[data-n="2"] .nk-m, #nwbox .nw[data-n="1"] .nk-m { aspect-ratio: 16 / 9; }
-  .nk-t { font-size: 16px; }
-  .nk-big b { font-size: 34px; }
-}
-@media (prefers-reduced-motion: reduce) { .nk .pm-c { animation: none; } }
-
-/* Novità con la luce intorno (24 dic notte, Emanuele: «adattale più per le luci intorno… ora mi sembra tutto quanto troppo blu»): una riga di
-   luce chiara sul bordo alto e un alone tenue, quasi bianco e non blu. La scheda Pro non si porta più dietro la velatura blu delle vecchie
-   schede (.nc-pro::after senza un contenitore posizionato colorava di blu mezza pagina, in alto a destra) */
-.nk { position: relative; background: linear-gradient(180deg, #0E121B 0, #0A0D14 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .075), inset 0 1px 0 rgba(255, 255, 255, .05), 0 -14px 40px -28px rgba(190, 210, 255, .2), 0 26px 50px -34px rgba(0, 0, 0, .9); }
-.nk:hover, .nk:focus-visible { background: linear-gradient(180deg, #10151F 0, #0B0F17 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 1px 0 rgba(255, 255, 255, .07), 0 -14px 44px -26px rgba(190, 210, 255, .26), 0 26px 50px -34px rgba(0, 0, 0, .9); }
-.nk.nc-pro { background: linear-gradient(180deg, #0E121B 0, #0A0D14 100%); }
-.nk.nc-pro:hover { background: linear-gradient(180deg, #10151F 0, #0B0F17 100%); }
-.nk.nc-pro::before { display: none; }
-.nk::after { content: ''; position: absolute; inset: auto; top: -1px; left: 16%; right: 16%; height: 1px; z-index: 5; border-radius: 1px; pointer-events: none;
-  background: linear-gradient(90deg, rgba(225, 234, 255, 0), rgba(225, 234, 255, .6) 50%, rgba(225, 234, 255, 0)); box-shadow: 0 0 14px 1px rgba(170, 195, 255, .2); opacity: .75; transition: opacity .25s; }
-.nk:hover::after, .nk:focus-visible::after { opacity: 1; }
 /* pagina dello strumento: il pannello dei comandi staccato dalla barra a sinistra e con l'angolo arrotondato, come la barra */
 @media (min-width: 761px) {
   .tp-l { margin-left: 10px; border-radius: 18px 18px 0 0; background: #0A0D13; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), inset 1px 0 0 rgba(255, 255, 255, .07), inset -1px 0 0 rgba(255, 255, 255, .07); }

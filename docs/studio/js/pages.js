@@ -52,18 +52,16 @@ function panelLink(p) {
   if (p.kind === 'creators' && CFG.links.ugc) return CFG.links.ugc;
   return '';
 }
-// Schede delle Novità come quelle di Pollo AI (24 dic notte, Emanuele: «anche i primi blocchi sopra la barra sono da adattare a questo stile»):
-// tre schede uguali, il video sopra e sotto la didascalia scura con l'etichetta piccola, il titolo e il pulsante. Con più di tre si scorrono.
-function panelCard(p) {
+function panelCard(p, big) {
   const T = p.text, k = p.kind === 'discord' ? 'com' : 'ugc', link = panelLink(p);
   const s = (x) => (typeof T[x] === 'string' ? T[x] : '');
   const when = [s('until'), s('date')].filter(Boolean).join(' ');
-  const tt = s('title');
-  const inner = `<span class="nk-m">${vid(PMEDIA[p.kind] || 'hw-drago', true)}${p.test ? `<span class="nc-team">${esc(t('news.team'))}</span>` : ''}</span>
-    <span class="nk-c">${s('chip') ? `<span class="nk-k">${(PIC[p.kind] || PIC.annuncio)()}${esc(s('chip'))}</span>` : ''}<span class="nk-t">${esc(tt)}</span>
-      <span class="nk-r">${when ? `<span class="nk-s">${esc(when)}</span>` : '<span></span>'}${s('cta') ? `<span class="nk-go">${esc(s('cta'))}${ic(link && extLink(link) ? 'ext' : 'arrow', 14, 2)}</span>` : ''}</span></span>`;
+  const tt = s('title'), long = tt.length > 22;
+  const inner = `<span class="nc nc-${k}"><span class="nc-m">${vid(PMEDIA[p.kind] || 'hw-drago', true)}</span><span class="nc-ov"></span>${p.test ? `<span class="nc-team">${esc(t('news.team'))}</span>` : ''}
+    <span class="nc-tx">${s('chip') ? `<span class="nc-k">${(PIC[p.kind] || PIC.annuncio)()}${esc(s('chip'))}</span>` : ''}<span class="d ${long ? 'w' : ''}">${esc(tt)}</span>${when ? `<span class="nc-s">${esc(when)}</span>` : ''}
+    ${s('cta') ? `<span class="nc-cta ${big ? '' : 'sm'}">${esc(s('cta'))}${ic(link && extLink(link) ? 'ext' : 'arrow', 14, 2)}</span>` : ''}</span></span>`;
   const aria = `aria-label="${esc([s('chip'), tt].filter(Boolean).join(': '))}"`;
-  return link ? `<a class="nwi nk nk-${k}" ${linkAttrs(link)} ${aria}>${inner}</a>` : `<button type="button" class="nwi nk nk-${k}" data-act="soon" ${aria}>${inner}</button>`;
+  return link ? `<a class="nwi" ${linkAttrs(link)} ${aria}>${inner}</a>` : `<button type="button" class="nwi" data-act="soon" ${aria}>${inner}</button>`;
 }
 // la scheda che vende: il piano sopra il tuo (con lo sconto del primo mese se c'è), oppure la ricarica a chi ha già il più grande
 // Il muro dietro: solo video fatti da noi con Studio, che girano (24 dic, Emanuele: «dovresti mettere i video che abbiamo generato noi,
@@ -73,31 +71,30 @@ const PROWALL = ['vt-anime', 'hw-ronin', 'gk-notte', 'mv-cavaliere-balla', 'mv-r
 function proCard() {
   const tile = (m) => `<video src="${M}${m}.mp4" poster="${M}${m}.jpg" muted loop playsinline data-ap preload="none" tabindex="-1"></video>`;
   const wall = `<span class="pm" aria-hidden="true">${[0, 1, 2].map((c) => { const im = PROWALL.slice(c * 4, c * 4 + 4).map(tile).join(''); return `<span class="pm-c">${im}${im}</span>`; }).join('')}</span>`;
-  const brush = (x) => `<span class="brl" data-rv aria-hidden="true"><span class="brl-p"></span><span class="brl-t">${esc(x)}</span></span>`;
   const up = upPlan();
   if (up) {
     const off = offerForPlan(up.id), price = off ? off.price : up.price;
-    const tag = off && off.pct > 0 ? brush(`−${off.pct}% ${t('s.first.m')}`) : '';
+    const tag = off && off.pct > 0 ? `<span class="pg pg-col" aria-hidden="true"><b>−${off.pct}%</b><i></i><small>${esc(t('s.first.m'))}</small></span>` : '';
     const aria = `${t('nav.up', { p: up.name })}: ${t('pay.credits', { n: nfmt(up.monthly) })}, ${eur(price)} ${off ? t('pay.first') : t('pay.per_month')}`;
-    return `<button type="button" class="nwi nk nc-pro" data-act="up" data-pick="${esc(up.id)}" aria-label="${esc(aria)}"><span class="nk-m">${wall}<span class="nk-sh"></span>${tag}<span class="nk-big"><b class="num">${nfmt(up.monthly)}</b><small>${esc(t('s.cr.month'))}</small></span></span>
-      <span class="nk-c"><span class="nk-k">${ic('card', 14)}${esc(t('pop.plan', { p: up.name }))}</span><span class="nk-t">${esc(up.tagline || t('nav.up', { p: up.name }))}</span>
-      <span class="nk-r"><span class="pr-p"><b>${esc(eur(price))}${off ? `<s>${esc(eur(up.price))}</s>` : ''}</b><small>${esc(off ? t('pay.first') : t('pay.per_month'))}</small></span><span class="nc-btn">${esc(t('nav.up', { p: up.name }))}${ic('arrow', 14, 2)}</span></span></span></button>`;
+    return `<button type="button" class="nwi" data-act="up" data-pick="${esc(up.id)}" aria-label="${esc(aria)}"><span class="nc nc-pro ${tag ? 'tg-1' : ''}">${wall}<span class="nc-ov"></span>${tag}
+      <span class="nc-tx"><span class="nc-k">${ic('card', 14)}${esc(t('pop.plan', { p: up.name }))}</span><span class="d">${nfmt(up.monthly)} <i>${esc(t('s.cr.month'))}</i></span>${up.tagline ? `<span class="nc-s">${esc(up.tagline)}</span>` : ''}
+      <span class="pr-r"><span class="nc-btn">${esc(t('nav.up', { p: up.name }))}${ic('arrow', 14, 2)}</span><span class="pr-p"><b>${esc(eur(price))}${off ? `<s>${esc(eur(up.price))}</s>` : ''}</b><small>${esc(off ? t('pay.first') : t('pay.per_month'))}</small></span></span></span></span></button>`;
   }
   const k = isTopPlan() ? bestPack() : null;
   if (!k) return '';
-  return `<button type="button" class="nwi nk nc-pro" data-act="topup" data-pick="${esc(k.id)}" aria-label="${esc(t('pop.topup') + ': ' + nfmt(k.credits) + ' ' + t('s.cr') + ', ' + eur(k.price))}"><span class="nk-m">${wall}<span class="nk-sh"></span><span class="nk-big"><b class="num">+${nfmt(k.credits)}</b><small>${esc(t('s.cr'))}</small></span></span>
-    <span class="nk-c"><span class="nk-k">${ic('coin', 14)}${esc(t('s.go.more'))}</span><span class="nk-t">${esc(t('pop.topup'))}</span>
-    <span class="nk-r"><span class="pr-p"><b>${esc(eur(k.price))}</b></span><span class="nc-btn">${esc(t('pop.get'))}${ic('arrow', 14, 2)}</span></span></span></button>`;
+  return `<button type="button" class="nwi" data-act="topup" data-pick="${esc(k.id)}" aria-label="${esc(t('pop.topup') + ': ' + nfmt(k.credits) + ' ' + t('s.cr') + ', ' + eur(k.price))}"><span class="nc nc-pro">${wall}<span class="nc-ov"></span>
+    <span class="nc-tx"><span class="nc-k">${ic('coin', 14)}${esc(t('pop.topup'))}</span><span class="d">+${nfmt(k.credits)} <i>${esc(t('s.cr'))}</i></span>
+    <span class="pr-r"><span class="nc-btn">${esc(t('pop.get'))}${ic('arrow', 14, 2)}</span><span class="pr-p"><b>${esc(eur(k.price))}</b></span></span></span></span></button>`;
 }
 function newsHtml() {
   const ps = (PANELS || []).slice();
   const first = ps.find((p) => p.kind === 'discord') || ps[0];
   const rest = ps.filter((p) => p !== first);
   const cards = [];
-  if (first) cards.push(panelCard(first));
+  if (first) cards.push(panelCard(first, true));
   const pro = proCard();
   if (pro) cards.push(pro);
-  rest.slice(0, 4 - cards.length).forEach((p) => cards.push(panelCard(p)));
+  rest.slice(0, 4 - cards.length).forEach((p) => cards.push(panelCard(p, false)));
   return cards.length ? `<section aria-labelledby="h-nw"><h2 class="sr" id="h-nw">${esc(t('news.label'))}</h2><div class="nw" id="nw" data-n="${cards.length}">${cards.join('')}</div></section>` : '';
 }
 function paintNews() { setBox($('#nwbox'), newsHtml()); }
