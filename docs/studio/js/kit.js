@@ -76,8 +76,8 @@ export function goBtn(act, label, cost, dis, aria, unit) {
   if (LC[key] !== undefined && LC[key] !== cost) LCT[key] = Date.now();
   LC[key] = cost;
   const bump = Date.now() - (LCT[key] || 0) < 150;
-  const u = unit == null ? t('s.cr') : unit;
-  return `<span class="gw">${has ? `<span class="gcost num" aria-hidden="true"><b class="${bump && !RM() ? 'bump' : ''}">${esc(cost)}</b><small>${esc(u)}</small></span>` : ''}<button type="button" class="go" data-act="${esc(act)}" ${dis ? 'disabled' : ''} aria-label="${esc(aria || label)}" title="${dis ? '' : 'Ctrl + Enter'}"><span class="gl">${esc(label)}</span>${ic('arrow', 15, 2.1)}</button></span>`;
+  // 25 dic, Emanuele: al posto della parola «crediti» l'icona dei crediti (la stessa di ricariche e aiuto); resta scritto solo un «all'ora»
+  return `<span class="gw">${has ? `<span class="gcost num" aria-hidden="true">${ic('coin', 16, 1.6)}<b class="${bump && !RM() ? 'bump' : ''}">${esc(cost)}</b>${unit ? `<small>${esc(unit)}</small>` : ''}</span>` : ''}<button type="button" class="go" data-act="${esc(act)}" ${dis ? 'disabled' : ''} aria-label="${esc(aria || label)}" title="${dis ? '' : 'Ctrl + Enter'}"><span class="gl">${esc(label)}</span>${ic('arrow', 15, 2.1)}</button></span>`;
 }
 
 // ------------------------------------------------------------ crediti: quelli del piano rimasti, quelli in tutto, l'anello intorno alla foto

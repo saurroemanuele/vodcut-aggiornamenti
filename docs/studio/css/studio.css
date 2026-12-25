@@ -240,6 +240,11 @@ body.boot .cr-a { animation: crin 1.1s var(--ease) .15s both; }
 .gcost { display: flex; align-items: baseline; gap: 5px; font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; }
 .gcost small { font-size: 12.5px; font-weight: 500; color: var(--mut); }
 .gcost .tk { width: 13px; height: 13px; }
+/* 25 dic: l'icona dei crediti al posto della parola, in grigio come era la parola, centrata sul numero */
+.gcost { align-items: center; gap: 6px; }
+.gcost > .i { flex: none; color: rgba(255, 255, 255, .62); }
+.gcost > .i .f { opacity: .14; }
+.gw:has(.go[disabled]) .gcost > .i { color: var(--mut2); }
 .gcost b { font-weight: 600; display: inline-block; }
 .gcost b.bump { animation: bump .3s var(--ease); }
 @keyframes bump { from { transform: translateY(-35%); opacity: 0; } }

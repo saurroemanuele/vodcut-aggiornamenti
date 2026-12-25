@@ -1007,6 +1007,7 @@ s.cr = crediti ||| credits ||| crédits ||| Credits ||| créditos ||| créditos
 s.cr.n = {n} crediti ||| {n} credits ||| {n} crédits ||| {n} Credits ||| {n} créditos ||| {n} créditos
 s.cr.s = crediti/s ||| credits/s ||| crédits/s ||| Credits/s ||| créditos/s ||| créditos/s
 s.cr.hour = crediti all’ora ||| credits per hour ||| crédits par heure ||| Credits pro Stunde ||| créditos por hora ||| créditos por hora
+s.per.hour = all’ora ||| per hour ||| par heure ||| pro Stunde ||| por hora ||| por hora
 s.cr.month = crediti al mese ||| credits a month ||| crédits par mois ||| Credits im Monat ||| créditos por mês ||| créditos al mes
 s.from = da ||| from ||| dès ||| ab ||| a partir de ||| desde
 s.first.m = il primo mese ||| first month ||| le premier mois ||| im ersten Monat ||| no primeiro mês ||| el primer mes

@@ -544,8 +544,8 @@ function paintFrames() {
 function footHtml() {
   if (signedIn() && C.paid === false) return paywallHtml();
   const run = runJob(), bal = balance(), est = C.est, ph = C.perHour;
-  let label = t('cl.go'), act = 'cl-go', dis = false, cost = '', unit = null, need = '', meta = t('s.cl.meta');
-  const hour = () => { if (ph) { cost = nfmt(ph); unit = t('s.cr.hour'); } };
+  let label = t('cl.go'), act = 'cl-go', dis = false, cost = '', unit = null, aUnit = null, need = '', meta = t('s.cl.meta');
+  const hour = () => { if (ph) { cost = nfmt(ph); unit = t('s.per.hour'); aUnit = t('s.cr.hour'); } };
   if (!signedIn()) { label = t('cl.go.login'); act = 'cl-login'; hour(); }
   else if (C.busy) { dis = true; if (est) cost = nfmt(est.cost); }
   else if (run) { label = t('cl.go.one'); dis = true; need = t('cl.n.one'); }
@@ -554,7 +554,7 @@ function footHtml() {
   else if (!est) { dis = true; need = C.estErr ? t('cl.go.check') : t('cl.n.paste'); }
   else if (!est.enough || (bal != null && bal < est.cost)) { label = t('cl.go.top'); act = 'cl-top'; cost = nfmt(est.cost); need = t('cl.n.short', { n: nfmt(est.cost), b: nfmt(bal || 0) }); }
   else { cost = nfmt(est.cost); meta = [est.duration ? durTxt(est.duration) : '', t('s.cl.meta')].filter(Boolean).join(' · '); }
-  const aria = cost ? `${label}, ${cost} ${unit || t('s.cr')}` : label;
+  const aria = cost ? `${label}, ${cost} ${aUnit || t('s.cr')}` : label;
   const left = need ? `<span class="meta need">${esc(need)}</span>` : `<span class="meta"><span class="num">${esc(meta)}</span></span>`;
   let btn = goBtn(act, label, cost, dis, aria, unit);
   if (C.busy) btn = btn.replace('class="go"', 'class="go busy"');
