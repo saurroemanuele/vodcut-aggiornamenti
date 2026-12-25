@@ -534,7 +534,7 @@ export function nameErr(tool, x) {
 }
 // i personaggi nominati nel testo, come li trova il server: il nome intero, anche con la @ davanti, prima i nomi più lunghi
 const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const nameRe = (name) => new RegExp(`(?<![\\p{L}\\p{N}_@])@?${reEsc(name).replace(/ /g, '\\s+')}(?![\\p{L}\\p{N}_])`, 'giu');
+export const nameRe = (name) => new RegExp(`(?<![\\p{L}\\p{N}_@])@?${reEsc(name).replace(/ /g, '\\s+')}(?![\\p{L}\\p{N}_])`, 'giu');
 export function named(tool) {
   const c = form(tool).cast, out = new Set();
   let text = fullPrompt(tool);
@@ -583,6 +583,27 @@ export function setCharMain(tool, id, v) {
   saveSoon();
   requote(tool);
   note('go', tool);
+}
+// Home (mention.js): una foto passa da personaggio ad ambientazione e viceversa nello stesso modulo della pagina dello strumento.
+// I file restano quelli già caricati (anche a metà caricamento); i limiti sono gli stessi
+export function charToScene(tool, id) {
+  const c = form(tool).cast, x = charOf(tool, id);
+  if (!x || !x.imgs.length || !castOn(tool)) return false;
+  if (c.scene.length + x.imgs.length > CAST.scene) { toast(t('s.cast.max.scene', { max: CAST.scene })); return false; }
+  c.scene.push(...x.imgs);
+  c.chars = c.chars.filter((y) => y !== x);
+  changed(tool);
+  return true;
+}
+export function sceneToChar(tool, s) {
+  const c = form(tool).cast;
+  if (!castOn(tool) || !c.scene.includes(s)) return null;
+  if (c.chars.length >= CAST.chars) { toast(t('s.cast.max.chars', { max: CAST.chars })); return null; }
+  const x = { id: ++UID, name: '', main: c.chars.length === 0, imgs: [s] };
+  c.scene = c.scene.filter((y) => y !== s);
+  c.chars.push(x);
+  changed(tool);
+  return x;
 }
 // con i personaggi si usano solo i modelli che li sanno usare: se quello scelto non li usa, lo si dice una volta
 function castStarted(tool) {

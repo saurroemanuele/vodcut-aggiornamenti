@@ -6,6 +6,7 @@ import { D } from './data.js';
 import { signedIn } from './session.js';
 import * as W from './work.js';
 import * as G from './gen.js';
+import * as MN from './mention.js';
 import { S, WK, MODES, title, navTitle, LINE_K, TOOL_IC, seg as segHtml, dd, goBtn, glideAll, items, workCard, wave } from './kit.js';
 import { on } from './core.js';
 
@@ -20,14 +21,16 @@ export function init(api) {
   api.regDD(ddSpec);
   on('work', (e) => onWork(e || {}));
   // file trascinati su un riquadro di caricamento
-  document.addEventListener('dragover', (e) => { const s = e.target.closest && e.target.closest('[data-up]'); if (s) { e.preventDefault(); s.classList.add('drag'); } });
+  const files = (e) => !!(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
+  document.addEventListener('dragover', (e) => { const s = e.target.closest && e.target.closest('[data-up]'); if (s && files(e)) { e.preventDefault(); s.classList.add('drag'); } });
   document.addEventListener('dragleave', (e) => { const s = e.target.closest && e.target.closest('[data-up]'); if (s) s.classList.remove('drag'); });
   document.addEventListener('drop', (e) => {
     const s = e.target.closest && e.target.closest('[data-up]');
-    if (!s || !isTool(S.r)) return;
+    if (!s || !isTool(cur()) || !files(e)) return;
     e.preventDefault(); s.classList.remove('drag');
-    const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
-    if (files.length) W.addFiles(S.r, s.dataset.up, files);
+    const list = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+    if (!list.length) return;
+    if (s.dataset.up === 'hnew') MN.addHome(cur(), list); else W.addFiles(cur(), s.dataset.up, list);
   });
   // selettore dei file chiuso senza scegliere: il personaggio appena creato, ancora vuoto, se ne va
   document.addEventListener('cancel', (e) => {
@@ -37,6 +40,7 @@ export function init(api) {
     const x = p.fresh ? W.charOf(p.tool, p.fresh) : null;
     if (x && !x.imgs.length && !x.name.trim()) W.removeChar(p.tool, p.fresh);
   }, true);
+  MN.init({ pick: pickFile, cards: paintCards });   // foto nella barra della Home, menzioni @ e nomi in blu (mention.js)
 }
 
 // ------------------------------------------------------------ guscio della pagina di uno strumento (anche il clipping lo usa)
@@ -161,7 +165,6 @@ function quick(tool) {
   return md + want.map((k) => W.paramList(tool).find((p) => p.k === k && !p.bool)).filter(Boolean).map((p) => dd(`p:${tool}:${p.k}`, `<span class="num">${esc(vLab(tool, p.k, P[p.k]))}</span>`)).join('');
 }
 function goBits(tool, home) {
-  if (home && W.refMode(tool)) { const sx = tool === 'foto' ? '.i' : '', go = t('s.cast.go' + sx); return { g: { info: true, need: t('s.cast.home' + sx, { n: W.form(tool).cast.chars.length + W.form(tool).cast.scene.length }) }, btn: goBtn('go:' + tool, go, '', false, go) }; }
   const g = W.goState(tool);
   const cost = g.cost != null ? nfmt(g.cost) : '';
   const label = g.label || t('tr.g.go');
@@ -210,8 +213,8 @@ export function composer() {
   const k = S.hk, f = W.form(k), g = grpOf(k);
   if (AUD.includes(k)) lastAud = k;
   const rail = HG.map((x) => { const lab = esc(t(x.l)); return `<button type="button" class="kb" data-hk="${x.g === 'audio' ? lastAud : x.hk}" aria-pressed="${x.g === g}" aria-label="${lab}" title="${lab}">${ic(x.ic, 16)}</button>`; }).join('');
-  return `<div class="cmpw"><div class="kr" role="group" aria-label="${esc(t('home.modes'))}">${rail}</div><div class="cmp">
-    <textarea id="pr" rows="4" aria-label="${esc(t('tr.prompt.' + W.TOOLS[k].k))}" placeholder="${esc(ph(k))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>
+  return `<div class="cmpw"><div class="kr" role="group" aria-label="${esc(t('home.modes'))}">${rail}</div><div class="cmp"${MN.dropAttr(k)}>${MN.trayHtml(k)}
+    ${MN.box(`<textarea id="pr" rows="4" aria-label="${esc(t('tr.prompt.' + W.TOOLS[k].k))}" placeholder="${esc(MN.placeholder(k) || ph(k))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>`)}
     <div class="cmp-f" id="cf" data-ctx="cf">${footInner(k, true)}</div></div></div>`;
 }
 function paintComposer() {
@@ -220,6 +223,7 @@ function paintComposer() {
   const had = document.activeElement && document.activeElement.id === 'pr';
   c.outerHTML = composer();
   grow($('#pr'));
+  MN.sync();
   glideAll();
   if (had) { const ta = $('#pr'); ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }
 }
@@ -247,7 +251,7 @@ function grow(ta) {
 }
 function promptBox(tool) {
   const f = W.form(tool);
-  return `<div class="ps"><div class="win-pr"><textarea id="wpr" rows="6" aria-label="${esc(t('tr.prompt.' + W.TOOLS[tool].k))}" placeholder="${esc(ph(tool))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>
+  return `<div class="ps"><div class="win-pr">${MN.box(`<textarea id="wpr" rows="6" aria-label="${esc(t('tr.prompt.' + W.TOOLS[tool].k))}" placeholder="${esc(ph(tool))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>`)}
     <div class="pr-b" id="tpup">${prbHtml(tool)}</div></div></div>`;
 }
 function textLeft(tool) {
@@ -379,19 +383,8 @@ function insertName(tool, x, replaceTok) {
   W.requote(tool);
   promptChanged(tool);
 }
-// @ e Tab (o Invio) completa il nome del personaggio
-export function key(e) {
-  if (!e.target || e.target.id !== 'wpr' || (e.key !== 'Tab' && e.key !== 'Enter') || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return false;
-  const tool = cur();
-  if (!W.refMode(tool)) return false;
-  const tok = atTok();
-  if (tok == null) return false;
-  const hit = castNames(tool).find((o) => o.n.toLocaleLowerCase('it').startsWith(tok));
-  if (!hit) return false;
-  e.preventDefault();
-  insertName(tool, hit.x, true);
-  return true;
-}
+// @ e Tab (o Invio) completava il nome del personaggio: dal 25 dic lo fa la lista delle menzioni di mention.js (in cattura, prima di Esc)
+export function key() { return false; }
 // Trasforma: i file, il modello, le scelte, la frase, la casella dei diritti
 function slotHtml(tool, name, s, sp) {
   const kind = name === 'video' ? 'video' : 'image';
@@ -455,6 +448,7 @@ function paintLeft(tool) {
   const a = document.activeElement, id = a && a.id, cn = a && a.dataset ? a.dataset.cname : '', sel = a && a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null, top = box.scrollTop;
   box.innerHTML = leftHtml(tool);
   grow($('#wpr') || $('#tp'));
+  MN.sync();
   box.scrollTop = top;
   const back = id && (id === 'wpr' || id === 'tp') ? $('#' + id) : cn ? $(`[data-cname="${cn}"]`) : null;
   if (back) { back.focus({ preventScroll: true }); if (sel) back.setSelectionRange(sel[0], sel[1]); }
@@ -543,6 +537,7 @@ export function afterPaint(r) {
   const mact = $('#mact');
   if (mact && r !== 'clip') mact.innerHTML = isTool(r) ? goBits(r).btn : '';   // il clipping mette da sé il suo pulsante
   grow($('#pr')); grow($('#wpr')); grow($('#tp'));
+  MN.sync();
 }
 let lastBal = null;
 export function onData(r) {
@@ -583,6 +578,7 @@ function paintCount(tool) {
 function promptChanged(tool) {
   paintCount(tool);
   grow(S.r === 'home' ? $('#pr') : $('#wpr') || $('#tp'));
+  MN.sync();
   if (W.refMode(tool)) paintCards(tool);
   paintFoot(tool);
 }
@@ -595,7 +591,7 @@ function pickFile(tool, name, fresh) {
   if (!fin) return;
   pick = { tool, name, fresh: fresh || '' };
   fin.accept = name === 'video' ? G.ACCEPT.video : G.ACCEPT.image;
-  fin.multiple = name === 'refs' || name === 'scene' || name.startsWith('c:');
+  fin.multiple = name === 'refs' || name === 'scene' || name === 'hnew' || name.startsWith('c:');
   fin.value = '';
   fin.click();
 }
@@ -608,10 +604,10 @@ export function click(x, d, e) {
     return true;
   }
   if (x.classList.contains('mxi') && d.model && d.mk && isTool(d.mk)) { W.form(d.mk).model = d.model; W.saveSoon(); return false; }
+  if (MN.click(x, d, e)) return true;
   if (d.act && d.act.startsWith('go:')) {
     const tool = d.act.slice(3);
     if (!isTool(tool)) return true;
-    if (S.r === 'home' && W.refMode(tool)) { location.hash = '#' + tool; return true; }
     const g = W.goState(tool);
     if (g.act) g.act();
     return true;
@@ -670,7 +666,7 @@ export function change(x) {
   if (x.id === 'fin' && pick) {
     const files = Array.from(x.files || []), p = pick;
     pick = null; x.value = '';
-    if (files.length) W.addFiles(p.tool, p.name, files);
+    if (files.length) { if (p.name === 'hnew') MN.addHome(p.tool, files); else W.addFiles(p.tool, p.name, files); }
     return true;
   }
   return false;
