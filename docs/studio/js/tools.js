@@ -8,6 +8,7 @@ import * as W from './work.js';
 import * as G from './gen.js';
 import { S, WK, MODES, title, navTitle, LINE_K, TOOL_IC, seg as segHtml, dd, goBtn, glideAll, items, workCard, wave } from './kit.js';
 import { on } from './core.js';
+import * as B from './bar.js';
 
 let API = {};
 const TEXT = W.TEXT_TOOLS, TRANS = W.TRANS;
@@ -18,6 +19,7 @@ export const lineOf = (m) => t(LINE_K[m] || 'tr.t2v.h');
 export function init(api) {
   API = api;
   api.regDD(ddSpec);
+  B.init({ grow, paintFoot, cur, vLab, pLab, isTool });   // barra delle impostazioni come Pollo AI (bar.js)
   on('work', (e) => onWork(e || {}));
   // file trascinati su un riquadro di caricamento
   document.addEventListener('dragover', (e) => { const s = e.target.closest && e.target.closest('[data-up]'); if (s) { e.preventDefault(); s.classList.add('drag'); } });
@@ -99,6 +101,8 @@ function modelDD(tool) {
 // ------------------------------------------------------------ parametri del modello (scelte, interruttori, voci)
 function paramHtml(tool, p, P) {
   const lab = pLab(p.k), v = P[p.k];
+  const own = B.colCtl(tool, p, P);
+  if (own) return own;
   if (p.bool) return `<div class="ps"><button type="button" class="tgl" role="switch" data-tgl="${esc(p.k)}" aria-checked="${!!v}">${esc(lab)}<span class="sw"></span></button></div>`;
   if (p.k === 'voice' || p.k === 'voice_b' || p.values.length > 6) return `<div class="ps"><div class="pl">${esc(lab)}</div>${dd(`p:${tool}:${p.k}`, `<span class="v">${esc(vLab(tool, p.k, v))}</span>`, '', 'blk')}</div>`;
   return `<div class="ps"><div class="pl">${esc(lab)}</div>${segHtml(`p:${tool}:${p.k}`, p.values, v, p.values.map((x) => esc(vLab(tool, p.k, x))))}</div>`;
@@ -111,6 +115,7 @@ function voicesHtml(tool, P, two) {
 function winSet(tool) {
   const P = W.params(tool), list = shown(tool), two = list.some((p) => p.k === 'voice_b');
   let b = list.map((p) => (p.k === 'voice_b' ? '' : p.k === 'voice' && !p.bool ? voicesHtml(tool, P, two) : paramHtml(tool, p, P))).join('');
+  b += B.runsCol(tool);
   if (tool === 'crea' && W.model(tool)) b += `<div class="ps"><div class="pl">${esc(t('s.look'))}<span>${esc(t('cl.opt'))}</span></div><div class="looks">${lookHtml()}</div></div>`;
   return b;
 }
@@ -151,29 +156,32 @@ function summary(tool) {
     const n = W.form(tool).prompt.trim().length;
     return [t('s.chars', { n: nfmt(n) }), P.voice ? vName(P.voice) : '', P.voice_b ? vName(P.voice_b) : ''].filter(Boolean).join(' · ');
   }
-  return shown(tool).filter((p) => !p.bool).map((p) => vLab(tool, p.k, P[p.k])).join(' · ');
+  return shown(tool).filter((p) => !p.bool).map((p) => vLab(tool, p.k, P[p.k])).concat(W.runs(tool) === 2 ? ['2'] : []).join(' · ');
 }
 function quick(tool) {
   const m = W.model(tool), ms = W.toolModels(tool);
   if (!m) return '';
   const md = ms.length > 1 ? dd('m:' + tool, `<span>${esc(m.name)}</span>`, mlogo(m)) : `<span class="dd one">${mlogo(m)}<span>${esc(m.name)}</span></span>`;
   const P = W.params(tool), want = { crea: ['duration', 'resolution'], foto: ['aspect_ratio', 'resolution'], voce: ['voice'], musica: ['duration'], sfx: ['duration'] }[tool] || [];
-  return md + want.map((k) => W.paramList(tool).find((p) => p.k === k && !p.bool)).filter(Boolean).map((p) => dd(`p:${tool}:${p.k}`, `<span class="num">${esc(vLab(tool, p.k, P[p.k]))}</span>`)).join('');
+  // Formato, Durata, Qualità e Risultati in un riepilogo che apre il pannello di bar.js; la voce resta il suo menu
+  return md + (B.sumBtn(tool) || want.map((k) => W.paramList(tool).find((p) => p.k === k && !p.bool)).filter(Boolean).map((p) => dd(`p:${tool}:${p.k}`, `<span class="num">${esc(vLab(tool, p.k, P[p.k]))}</span>`)).join('')) + B.moreBtn(tool);
 }
 function goBits(tool, home) {
   if (home && W.refMode(tool)) { const sx = tool === 'foto' ? '.i' : '', go = t('s.cast.go' + sx); return { g: { info: true, need: t('s.cast.home' + sx, { n: W.form(tool).cast.chars.length + W.form(tool).cast.scene.length }) }, btn: goBtn('go:' + tool, go, '', false, go) }; }
   const g = W.goState(tool);
   const cost = g.cost != null ? nfmt(g.cost) : '';
   const label = g.label || t('tr.g.go');
-  const btn = goBtn('go:' + tool, label, cost, !!g.off, cost ? `${label}, ${cost} ${t('s.cr')}` : label);
+  const btn = goBtn('go:' + tool, label, cost, !!g.off, cost ? `${label}, ${cost} ${t('s.cr')}` : label, '', !!g.stale);
   return { g, btn };
 }
 function footInner(tool, home) {
   const { g, btn } = goBits(tool, home);
   // testo vuoto: niente frase (il pulsante è spento e il riquadro dice già cosa scrivere); il rosso solo per gli errori veri
-  const say = g.need && g.hint !== 'p';
-  const left = home ? `<span class="cmp-q">${AUD.includes(tool) ? audSeg(tool) : ''}${quick(tool)}</span>` : say ? `<span class="meta need ${g.err && !g.cost ? 'err' : ''}">${esc(g.need)}</span>` : `<span class="meta"><span class="num">${esc(summary(tool))}</span></span>`;
-  const noteTxt = g.err && typeof g.err === 'string' ? g.err : home && g.need && !g.wait && !g.hint ? g.need : '';
+  const say = g.need && g.hint !== 'p' && !g.stale;
+  let left = home ? `<span class="cmp-q">${AUD.includes(tool) ? audSeg(tool) : ''}${quick(tool)}</span>` : say ? `<span class="meta need ${g.err && !g.cost ? 'err' : ''}">${esc(g.need)}</span>` : `<span class="meta"><span class="num">${esc(summary(tool))}</span></span>`;
+  const more = home ? '' : B.moreBtn(tool);
+  if (more) left = `<span class="bar-row">${left}${more}</span>`;
+  const noteTxt = g.err && typeof g.err === 'string' ? g.err : home && g.need && !g.wait && !g.hint && !g.stale ? g.need : '';
   const ai = !home && (tool === 'crea' || TRANS.includes(tool)) ? t('tr.label.note') : '';
   const red = !!g.err && !g.info;
   const nt = noteTxt ? `<p class="tp-n${red ? ' err' : ''}"${red ? ' role="alert"' : ''}>${ic('info', 13)}${esc(noteTxt)}</p>` : '';
@@ -212,7 +220,7 @@ export function composer() {
   const rail = HG.map((x) => { const lab = esc(t(x.l)); return `<button type="button" class="kb" data-hk="${x.g === 'audio' ? lastAud : x.hk}" aria-pressed="${x.g === g}" aria-label="${lab}" title="${lab}">${ic(x.ic, 16)}</button>`; }).join('');
   return `<div class="cmpw"><div class="kr" role="group" aria-label="${esc(t('home.modes'))}">${rail}</div><div class="cmp">
     <textarea id="pr" rows="4" aria-label="${esc(t('tr.prompt.' + W.TOOLS[k].k))}" placeholder="${esc(ph(k))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>
-    <div class="cmp-f" id="cf" data-ctx="cf">${footInner(k, true)}</div></div></div>`;
+    <div class="cmp-f" id="cf" data-ctx="cf">${footInner(k, true)}</div>${B.grip()}</div></div>`;
 }
 function paintComposer() {
   const c = $('.cmpw');

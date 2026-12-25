@@ -2772,3 +2772,96 @@ body.np .app { grid-template-columns: 262px minmax(0, 1fr); }
   -webkit-mask-image: radial-gradient(ellipse 78% 62% at 50% 42%, #000 0, rgba(0, 0, 0, .55) 50%, transparent 86%);
   mask-image: radial-gradient(ellipse 78% 62% at 50% 42%, #000 0, rgba(0, 0, 0, .55) 50%, transparent 86%); }
 .auth-media::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 1px 0 rgba(255, 255, 255, .08); }
+
+/* ============================================================ barra delle impostazioni come Pollo AI (bar.js, 25 dic 2026)
+   Riepilogo «16:9 · 5 s · 720p» nella barra della Home con il pannello di vetro (Formato a tessere, Durata a cursore, Qualità,
+   Risultati), numeri che scorrono, maniglia della casella del testo, «Altre impostazioni» (Pubblico, Proteggi la copia),
+   prezzo che resta mentre si ricalcola. Animazioni brevi, niente rimbalzi né bagliori. */
+.cmp-f .bsum { gap: 0; font-variant-numeric: tabular-nums; }
+.cmp-f .bsum > span:not(.wm) { max-width: none; overflow: visible; }
+.bsum .bs-ar { margin-right: 9px; opacity: .85; }
+.bs-ar { flex: none; display: inline-block; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 2.5px; }
+.bs-sep { flex: none; width: 1px; height: 12px; margin: 0 8px; background: rgba(255, 255, 255, .14); }
+.bsum > .i:last-child { margin-left: 6px; }
+.rl { display: inline-block; white-space: nowrap; }
+.rs { display: inline-block; position: relative; clip-path: inset(0 -.25em); }
+.rs.g { clip-path: inset(0); }
+.rs .rn { display: inline-block; }
+.rs .ro { position: absolute; left: 0; top: 0; }
+.bmore { flex: none; width: 34px; height: 34px; margin-left: 4px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: var(--mut); transition: background .15s, color .15s; }
+.bmore:hover { color: var(--ink2); background: rgba(255, 255, 255, .05); }
+.bmore[aria-expanded="true"] { color: var(--ink); background: rgba(255, 255, 255, .07); }
+.bar-row { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
+.bar-row > .meta { flex: 1; }
+.tp-f .bar-row .bmore { width: 28px; height: 28px; margin: -5px -6px -5px 0; }
+
+/* pannello di vetro */
+.bpop { position: fixed; z-index: 90; left: 0; top: 0; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow: auto; overscroll-behavior: contain; padding: 16px; border-radius: 14px;
+  background: rgba(15, 18, 26, .8); -webkit-backdrop-filter: blur(20px) saturate(1.25); backdrop-filter: blur(20px) saturate(1.25);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), inset 0 1px 0 rgba(255, 255, 255, .05), 0 24px 60px -22px rgba(0, 0, 0, .85); font-family: inherit; outline: none; }
+.bpop[hidden] { display: none; }
+.bp-in { display: flex; flex-direction: column; gap: 18px; }
+.bp-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
+.bp-l { font-size: 12px; font-weight: 500; color: var(--mut); }
+.bp-v { font-size: 13.5px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.bp-d { margin: 7px 0 0; font-size: 12px; line-height: 1.45; color: var(--mut); }
+.bp-d a { color: var(--ink2); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .25); text-underline-offset: 2px; }
+.bp-d a:hover { text-decoration-color: currentColor; }
+.bp-lk { display: flex; align-items: center; gap: 6px; color: var(--mut2); }
+.bp-tg { display: flex; flex-direction: column; gap: 2px; margin-top: -6px; }
+.bpop .tgl { min-height: 36px; font-size: 13px; font-weight: 500; }
+.bpop .tgl[disabled] { cursor: not-allowed; opacity: .5; }
+.bp-sh + .bp-sh { padding-top: 14px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+.bpop.more .bp-in { gap: 14px; }
+.bpop .seg button[disabled], .bp-col .seg button[disabled] { opacity: .35; cursor: not-allowed; }
+
+/* Formato a tessere */
+.bp-ar { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 6px; }
+.bp-ar button { height: 60px; display: grid; grid-template-rows: 18px auto; align-content: center; justify-items: center; align-items: center; row-gap: 8px; border-radius: 10px; font-size: 12px; font-weight: 500; color: var(--mut);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); transition: background .16s ease-out, box-shadow .16s ease-out, color .16s ease-out; }
+.bp-ar button:hover { color: var(--ink2); background: rgba(255, 255, 255, .03); }
+.bp-ar button[aria-checked="true"] { color: var(--ink); background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); }
+.bp-ar button:focus-visible { outline: 2px solid rgba(47, 107, 255, .7); outline-offset: 1px; }
+.bp-ar .bs-ar { border-radius: 3px; transition: border-color .16s; }
+
+/* Durata a cursore: scatta sui valori del modello */
+.bsl { position: relative; height: 26px; cursor: pointer; touch-action: none; outline: none; --p: 0; }
+.bsl-tr, .bsl-fi { position: absolute; left: 9px; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; }
+.bsl-tr { right: 9px; background: rgba(255, 255, 255, .1); }
+.bsl-fi { width: calc(var(--p) * (100% - 18px)); background: #2F6BFF; transition: width .2s cubic-bezier(.22, .8, .3, 1); }
+.bsl-tk i { position: absolute; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: rgba(255, 255, 255, .3); pointer-events: none; }
+.bsl-th { position: absolute; top: 50%; left: calc(var(--p) * (100% - 18px)); width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .5); transition: left .2s cubic-bezier(.22, .8, .3, 1), box-shadow .15s; }
+.bsl.drag .bsl-th, .bsl.drag .bsl-fi { transition: none; }
+.bsl:focus-visible .bsl-th { box-shadow: 0 1px 4px rgba(0, 0, 0, .5), 0 0 0 3px rgba(47, 107, 255, .55); }
+.bsl-lb { display: flex; justify-content: space-between; margin-top: 3px; font-size: 11px; color: var(--mut2); }
+.bp-col .bp-h { margin-bottom: 6px; }
+.bp-col .bp-l { font-size: inherit; }
+
+/* maniglia: casella del testo della Home più alta o più bassa */
+.bgrip { position: absolute; z-index: 2; left: 50%; bottom: -7px; width: 64px; height: 14px; margin-left: -32px; display: flex; align-items: center; justify-content: center; cursor: ns-resize; touch-action: none; outline: none; border-radius: 7px; }
+.bgrip span { width: 30px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .13); transition: background .15s, width .18s cubic-bezier(.22, .8, .3, 1); }
+.bgrip:hover span, .bgrip.on span, .bgrip:focus-visible span { width: 42px; background: rgba(255, 255, 255, .4); }
+html.nf-prh .cmp textarea#pr { min-height: calc(var(--nf-prh) - 2px); }   /* grow() aggiunge 2 px */
+
+/* prezzo che resta mentre si ricalcola (poi conta fino al nuovo) */
+.gcost b { transition: opacity .18s; }
+.gw.st .gcost b { opacity: .45; }
+.go.stale[disabled], .go.stale[disabled]:hover { background: #2F6BFF; color: #fff; box-shadow: none; cursor: progress; }
+.go.stale[disabled] > .i { color: rgba(255, 255, 255, .9); }
+.gw:has(.go.stale) .gcost { color: var(--ink); }
+.gw:has(.go.stale) .gcost > .i { color: rgba(255, 255, 255, .62); }
+
+@media (max-width: 760px) {
+  .cmp-f .bsum > span:not(.wm) { max-width: none; }
+  .bs-sep { margin: 0 6px; }
+  .bpop { padding: 14px; }
+  button.bsum ~ .bmore { display: none; }
+  .bp-more { display: contents; }
+  .bp-more > .bp-sh:first-child { padding-top: 16px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+  /* la regola dell'altezza della colonna (sopra, fuori dai media) toglieva l'altezza libera del telefono: il contenuto finiva sopra «I tuoi video» */
+  .tp-l { height: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bsl-th, .bsl-fi, .bp-ar button, .bgrip span, .gcost b, .bmore { transition: none; }
+}
