@@ -5,7 +5,7 @@
 //   (scatta solo sui valori del modello), Qualità a segmenti, gli interruttori del modello e «Risultati» 1 o 2 (Video e Immagini);
 // - gli stessi Formato e Durata nella colonna delle pagine Video e Immagini;
 // - i numeri che scorrono cifra per cifra quando cambiano;
-// - la maniglia che allunga o accorcia la casella del testo della Home (altezza ricordata, doppio clic: altezza normale);
+// - la maniglia nell'angolo in alto a destra della barra della Home: larghezza e altezza (ricordate, doppio clic: misura normale);
 // - «Altre impostazioni» con «Pubblico» e «Proteggi la copia» (contratto «condivisi»: public.studio_share_get, spento = niente).
 // tools.js chiama solo sumBtn, moreBtn, grip, colCtl, runsCol: tutto il resto sta qui.
 import { t, $, $$, on, CFG } from './core.js';
@@ -315,9 +315,9 @@ function onClick(e) {
 const NAV = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'];
 function onKey(e) {
   const tg = e.target;
-  // la maniglia della casella del testo
+  // la maniglia della barra della Home
   if (tg.classList && tg.classList.contains('bgrip')) {
-    if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); keyGrip(e.key); return; }
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); keyGrip(e.key); return; }
     if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); resetH(true); return; }
   }
   const s = tg.closest && tg.closest('[data-bsl]');
@@ -447,68 +447,87 @@ function onMut() {
   }
 }
 
-// ------------------------------------------------------------ maniglia: casella del testo più alta o più bassa
-const HK = 'nf.bar.h', MIN = 76;
-let H = 0;
+// ------------------------------------------------------------ maniglia nell'angolo in alto a destra: barra più larga o stretta, più alta o bassa
+// (Emanuele, 26 dic: «la vorrei dall'angolo in alto a destra, così che la posso anche rimpicciolire in orizzontale»)
+// La barra resta ferma in basso a sinistra: mentre si trascina, la pagina scorre di quanto cresce la barra, così l'angolo segue il puntatore
+const HK = 'nf.bar.h', WK = 'nf.bar.w', MIN = 76, MINW = 460;
+let H = 0, W0 = 0;   // 0 = misura normale (altezza del testo, larghezza piena)
 const maxH = () => Math.max(220, Math.round(innerHeight * 0.45));
+const mid = (a, x, b) => Math.max(a, Math.min(b, x));
+const barOf = (ta) => ta.closest('.cmp');
+const fullW = (c) => { const w = c.parentElement, r = w.querySelector('.kr'); return w.getBoundingClientRect().right - (r ? r.getBoundingClientRect().right + (parseFloat(getComputedStyle(w).columnGap) || 0) : w.getBoundingClientRect().left); };
 export function grip() {
-  const now = H || 131;
-  return `<div class="bgrip" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="${esc(t('s.bar.grip'))}" title="${esc(t('s.bar.grip.t'))}" aria-valuemin="${MIN}" aria-valuemax="${maxH()}" aria-valuenow="${Math.round(now)}"><span></span></div>`;
+  return `<button type="button" class="bgrip" aria-label="${esc(t('s.bar.grip'))}" title="${esc(t('s.bar.grip.t'))}"><span></span></button>`;
 }
+function keep(k, v) { try { if (v) localStorage.setItem(k, String(v)); else localStorage.removeItem(k); } catch (e) { /* niente */ } }
 function restoreH() {
-  let v = 0;
-  try { v = Number(localStorage.getItem(HK)) || 0; } catch (e) { /* niente */ }
-  if (v >= MIN) applyH(Math.min(v, maxH()), false);
+  let h = 0, w = 0;
+  try { h = Number(localStorage.getItem(HK)) || 0; w = Number(localStorage.getItem(WK)) || 0; } catch (e) { /* niente */ }
+  if (h >= MIN) applyH(Math.min(h, maxH()));
+  if (w >= MINW) applyW(w);
 }
-function applyH(h, save) {
-  H = Math.round(h);
-  document.documentElement.style.setProperty('--nf-prh', H + 'px');
-  document.documentElement.classList.add('nf-prh');
-  if (save) { try { localStorage.setItem(HK, String(H)); } catch (e) { /* niente */ } }
+function applyVar(name, v) {
+  const r = document.documentElement;
+  r.classList.toggle(name, !!v);
+  if (v) r.style.setProperty('--' + name, v + 'px'); else r.style.removeProperty('--' + name);
 }
+function applyH(h) { H = Math.round(h); applyVar('nf-prh', H); }
+function applyW(w) { W0 = Math.round(w); applyVar('nf-prw', W0); }
 function fitPr(ta) {
   if (!ta) return;
   ta.rows = H ? 1 : 4;
   API.grow(ta);
-  const g = $('.bgrip');
-  if (g) { g.setAttribute('aria-valuenow', String(Math.round(ta.offsetHeight))); g.setAttribute('aria-valuemax', String(maxH())); }
 }
+const saveSize = () => { keep(HK, H); keep(WK, W0); };
+// larghezza chiesta: vicino al bordo la barra torna piena e segue la finestra
+const setW = (c, w) => { const f = fullW(c); applyW(w >= f - 10 ? 0 : Math.max(Math.min(MINW, f), w)); };
 function smooth(ta, fn) {
-  const h0 = ta.offsetHeight;
+  const c = barOf(ta), h0 = ta.offsetHeight, w0 = c.offsetWidth;
   fn();
-  const h1 = ta.offsetHeight;
-  if (!RM() && h0 !== h1 && ta.animate) ta.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 200, easing: EASE });
+  const h1 = ta.offsetHeight, w1 = c.offsetWidth, o = { duration: 200, easing: EASE };
+  if (RM() || !ta.animate) return;
+  if (h0 !== h1) ta.animate([{ height: h0 + 'px', minHeight: 0 }, { height: h1 + 'px', minHeight: 0 }], o);
+  if (w0 !== w1) c.animate([{ maxWidth: w0 + 'px' }, { maxWidth: w1 + 'px' }], o);
 }
 function resetH(anim) {
   const ta = $('#pr');
-  const go = () => {
-    H = 0;
-    document.documentElement.classList.remove('nf-prh');
-    document.documentElement.style.removeProperty('--nf-prh');
-    try { localStorage.removeItem(HK); } catch (e) { /* niente */ }
-    fitPr(ta);
-  };
+  const go = () => { applyH(0); applyW(0); saveSize(); fitPr(ta); };
   if (ta && anim) smooth(ta, go); else go();
 }
 function keyGrip(key) {
   const ta = $('#pr');
   if (!ta) return;
-  const cur = H || ta.offsetHeight;
-  const h = key === 'Home' ? MIN : key === 'End' ? maxH() : Math.max(MIN, Math.min(maxH(), cur + (key === 'ArrowDown' ? 16 : -16)));
-  smooth(ta, () => { applyH(h, true); fitPr(ta); });
+  const c = barOf(ta);
+  smooth(ta, () => {
+    if (key === 'ArrowUp' || key === 'ArrowDown') applyH(mid(MIN, (H || ta.offsetHeight) + (key === 'ArrowUp' ? 16 : -16), maxH()));
+    else if (!phone()) setW(c, Math.min(W0 || Infinity, fullW(c)) + (key === 'ArrowRight' ? 24 : -24));
+    fitPr(ta);
+  });
+  saveSize();
 }
 function dragGrip(e, g) {
   const ta = $('#pr');
   if (!ta) return;
   e.preventDefault();
+  g.focus({ preventScroll: true });
   g.setPointerCapture(e.pointerId);
   g.classList.add('on');
-  const y0 = e.clientY, h0 = ta.offsetHeight;
-  const mv = (ev) => { applyH(Math.max(MIN, Math.min(maxH(), h0 + ev.clientY - y0)), false); fitPr(ta); };
+  const c = barOf(ta), sc = c.closest('.bd'), x0 = e.clientX, y0 = e.clientY, h0 = ta.offsetHeight, w0 = c.offsetWidth, b0 = c.getBoundingClientRect().bottom, wide = !phone();
+  let mh = false, mw = false;   // una direzione parte solo dopo 4 px: allargando non si fissa per sbaglio anche l'altezza
+  const mv = (ev) => {
+    const dx = ev.clientX - x0, dy = y0 - ev.clientY;
+    mh = mh || Math.abs(dy) > 4;
+    mw = mw || (wide && Math.abs(dx) > 4);
+    if (!mh && !mw) return;
+    if (mw) setW(c, w0 + dx);
+    if (mh) applyH(mid(MIN, h0 + dy, maxH()));
+    fitPr(ta);
+    if (sc) sc.scrollTop += c.getBoundingClientRect().bottom - b0;
+  };
   const up = () => {
     g.classList.remove('on');
     g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
-    if (H) applyH(H, true);
+    if (mh || mw) saveSize();
   };
   g.addEventListener('pointermove', mv);
   g.addEventListener('pointerup', up);

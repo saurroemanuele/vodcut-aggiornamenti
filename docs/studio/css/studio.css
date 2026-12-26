@@ -2790,7 +2790,7 @@ body.np .app { grid-template-columns: 262px minmax(0, 1fr); }
 @media (max-width: 760px) { .cmr { grid-auto-columns: 168px; gap: 10px; } .cmc { height: 240px; } }
 /* ============================================================ barra delle impostazioni come Pollo AI (bar.js, 25 dic 2026)
    Riepilogo «16:9 · 5 s · 720p» nella barra della Home con il pannello di vetro (Formato a tessere, Durata a cursore, Qualità,
-   Risultati), numeri che scorrono, maniglia della casella del testo, «Altre impostazioni» (Pubblico, Proteggi la copia),
+   Risultati), numeri che scorrono, maniglia nell'angolo della barra, «Altre impostazioni» (Pubblico, Proteggi la copia),
    prezzo che resta mentre si ricalcola. Animazioni brevi, niente rimbalzi né bagliori. */
 .cmp-f .bsum { gap: 0; font-variant-numeric: tabular-nums; }
 .cmp-f .bsum > span:not(.wm) { max-width: none; overflow: visible; }
@@ -2853,10 +2853,17 @@ body.np .app { grid-template-columns: 262px minmax(0, 1fr); }
 .bp-col .bp-h { margin-bottom: 6px; }
 .bp-col .bp-l { font-size: inherit; }
 
-/* maniglia: casella del testo della Home più alta o più bassa */
-.bgrip { position: absolute; z-index: 2; left: 50%; bottom: -7px; width: 64px; height: 14px; margin-left: -32px; display: flex; align-items: center; justify-content: center; cursor: ns-resize; touch-action: none; outline: none; border-radius: 7px; }
-.bgrip span { width: 30px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .13); transition: background .15s, width .18s cubic-bezier(.22, .8, .3, 1); }
-.bgrip:hover span, .bgrip.on span, .bgrip:focus-visible span { width: 42px; background: rgba(255, 255, 255, .4); }
+/* maniglia nell'angolo in alto a destra della barra della Home: un archetto che segue il bordo, la zona da prendere è più grande */
+.bgrip { position: absolute; z-index: 3; top: -8px; right: -8px; width: 34px; height: 34px; padding: 0; cursor: nesw-resize; touch-action: none; outline: none; }
+.bgrip span { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; border: solid rgba(255, 255, 255, .3); border-width: 2px 2px 0 0; border-top-right-radius: 18px; transition: border-color .15s, width .18s cubic-bezier(.22, .8, .3, 1), height .18s cubic-bezier(.22, .8, .3, 1); }
+.bgrip:hover span, .bgrip.on span, .bgrip:focus-visible span { width: 24px; height: 24px; border-color: rgba(255, 255, 255, .75); }
+@media (min-width: 761px) {
+  html.nf-prw .home-q .cmp { max-width: var(--nf-prw); }
+  html.nf-prw .home-q .cmp-f { flex-wrap: wrap; row-gap: 4px; }   /* barra stretta: Genera va sotto, a destra */
+  html.nf-prw .home-q .cmp-f .gw { margin-left: auto; }
+  html.nf-prw .home-q .cmp-q { flex-wrap: wrap; row-gap: 4px; }
+}
+@media (max-width: 760px) { .bgrip span { border-top-right-radius: 16px; } }
 html.nf-prh .cmp textarea#pr { min-height: calc(var(--nf-prh) - 2px); }   /* grow() aggiunge 2 px */
 
 /* prezzo che resta mentre si ricalcola (poi conta fino al nuovo) */
