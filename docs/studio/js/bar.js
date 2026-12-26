@@ -9,7 +9,7 @@
 // - «Altre impostazioni» con «Pubblico» e «Proteggi la copia» (contratto «condivisi»: public.studio_share_get, spento = niente).
 // tools.js chiama solo sumBtn, moreBtn, grip, colCtl, runsCol: tutto il resto sta qui.
 import { t, $, $$, on, CFG } from './core.js';
-import { esc, ic, RM, phone } from './ui.js';
+import { esc, ic, RM, phone, onEmptyTap } from './ui.js';
 import { pub } from './session.js';
 import * as W from './work.js';
 import { seg as segHtml, glideAll } from './kit.js';
@@ -34,6 +34,7 @@ export function init(api) {
   loadShare();
   restoreH();
   document.addEventListener('click', onClick);
+  onEmptyTap((x) => { if (OPEN && POP && !POP.contains(x) && !x.closest('[data-bar]')) close(false); });
   document.addEventListener('keydown', onKey, true);
   document.addEventListener('pointerdown', onDown);
   document.addEventListener('dblclick', (e) => { if (e.target.closest && e.target.closest('.bgrip')) resetH(true); });

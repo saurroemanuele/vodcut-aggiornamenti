@@ -1262,7 +1262,7 @@ button.kup:hover { color: var(--ink); background: rgba(61, 127, 255, .1); box-sh
 .hw-tx .s { display: block; margin-top: 7px; font-size: clamp(12px, 5.4cqw, 13px); line-height: 1.45; color: rgba(255, 255, 255, .72); text-wrap: pretty; text-shadow: 0 1px 10px rgba(0, 0, 0, .45); }
 .hw-c.tx .hw-m::after, .hw-c.tx .hw-ov { display: none; }
 .hw-m > img, .hw-m > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hw-m.ngt > video { filter: brightness(.5) saturate(1.3) hue-rotate(195deg) contrast(1.12); }
+.hw-m.hi > video { inset: 0 0 auto; height: 114%; object-position: 50% 0; }
 .hw-c.tx .hw-m { padding: 26px; align-content: start; justify-items: start; background: radial-gradient(120% 95% at 25% 0%, #17253F, #0A101C 72%); }
 .hw-p { font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 20px; font-weight: 500; line-height: 1.35; letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
 .hw-n { width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px; font-weight: 650; color: var(--accl); background: rgba(61, 127, 255, .14); }

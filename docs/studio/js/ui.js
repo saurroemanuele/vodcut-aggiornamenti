@@ -11,6 +11,14 @@ export const phone = () => MQ.matches;
 // la parte di finestra che si vede davvero: con la tastiera del telefono o del tablet aperta finisce sopra i tasti (ingrandita con le dita, non conta)
 export const viewY = () => { const v = window.visualViewport; return v && (v.scale < 1.05 || innerHeight - v.height * v.scale > 40) ? { top: Math.max(0, v.offsetTop), bottom: Math.min(innerHeight, v.offsetTop + v.height) } : { top: 0, bottom: innerHeight }; };
 export const MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
+// Safari su iPhone non manda il clic quando si tocca un punto della pagina dove non c'è niente da premere: chi si chiude «toccando fuori» (menu,
+// notifiche, impostazioni della barra) ascolta anche questo. Solo col dito e se non si è mosso; dove il clic arriva, chiudere due volte non cambia niente
+export function onEmptyTap(fn) {
+  let at = null;
+  document.addEventListener('pointerdown', (e) => { at = e.pointerType === 'mouse' || !e.target.closest || e.target.closest('button, a, input, textarea, select, label, [role="slider"], [role="option"]') ? null : [e.clientX, e.clientY]; }, true);
+  document.addEventListener('pointercancel', () => { at = null; }, true);
+  document.addEventListener('pointerup', (e) => { const p = at; at = null; if (p && Math.hypot(e.clientX - p[0], e.clientY - p[1]) < 10) fn(e.target); }, true);
+}
 
 /* icone morbide a due toni (dal prototipo 36) */
 export const I = {

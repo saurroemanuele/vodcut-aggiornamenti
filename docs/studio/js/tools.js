@@ -491,11 +491,14 @@ function exRow(r, x, i) {
   const use = t(r === 'voce' ? 's.ex.text' : 's.ex.prompt');
   return `<button type="button" class="exl-r" data-widea="${i}" aria-label="${esc(use + ': ' + t(x[0]))}"><span class="exl-i" aria-hidden="true">${ic(TOOL_IC[r], 16)}</span><span class="exl-t">${esc(t(x[0]))}</span><span class="exl-u" aria-hidden="true"><span>${esc(use)}</span>${ic('arrow', 13, 2.1)}</span></button>`;
 }
-// esempi di «Come funziona»; Muovi coi file di Emanuele del 23 dic (ballerino, foto del cavaliere, il cavaliere che balla)
+// esempi di «Come funziona»; Muovi coi file di Emanuele del 23 dic (ballerino, foto del cavaliere, il cavaliere che balla). Sostituisci e Modifica
+// (26 dic, Emanuele: «devono ancora essere messi con dei video / foto custom, generali da NoonFrame»): coppie vere fatte con i modelli di Studio,
+// l'uomo nel vicolo che diventa l'androide della foto e il villaggio di giorno che diventa notte con la pioggia, la frase della seconda scheda.
+// Prima e dopo girano insieme (data-sync). hi = video più alto della scheda: la scritta in basso a sinistra resta fuori (come nella Home, mrecast)
 const HOW = {
   muovi: [{ v: 'mv-ballo' }, { img: 'mv-cavaliere' }, { v: 'mv-cavaliere-balla' }],
-  sostituisci: [{ img: 'hw-samurai' }, { img: 'm-ritratto' }, { v: 'hw-samurai' }],
-  modifica: [{ img: 'hw-auto' }, { p: 's.how.v2v' }, { v: 'hw-auto', nt: 1 }],
+  sostituisci: [{ v: 'sw-vicolo' }, { img: 'sw-ritratto' }, { v: 'sw-androide', hi: 1 }],
+  modifica: [{ v: 'gk-giorno' }, { p: 's.how.v2v' }, { v: 'gk-notte' }],
 };
 function howHtml(r) {
   const k = W.TOOLS[r].k;
@@ -503,7 +506,7 @@ function howHtml(r) {
   void k;
   // frase sotto il titolo di ogni passo (le stesse dei passi di prima, 6 lingue)
   const sub = r === 'muovi' ? ['tr.g.motion.2.s', 'tr.g.motion.1.s', 'tr.g.motion.3.s'] : r === 'sostituisci' ? ['tr.g.recast.1.s', 'tr.g.recast.2.s', 'tr.g.recast.3.s'] : ['tr.g.v2v.1.s', 'tr.g.v2v.2.s', 'tr.g.v2v.3.s'];
-  return `<div class="sh"><h2>${esc(t('tr.g.t'))}</h2></div><div class="hw" ${r === 'muovi' ? 'data-sync' : ''}>${HOW[r].map((x, i) => `<figure class="hw-c ${x.p ? 'tx' : ''}"><span class="hw-m ${x.nt ? 'ngt' : ''}">${x.v ? vid(x.v, true) : x.img ? `<img src="${M}${x.img}.jpg" alt="" loading="lazy">` : `<span class="hw-p">“${esc(t(x.p))}”</span>`}<span class="hw-ov" aria-hidden="true"></span></span><figcaption class="hw-tx"><span class="hw-n num" aria-hidden="true">${i + 1}</span><span class="d">${esc(t(lab[i] || 's.result'))}</span><span class="s">${esc(t(sub[i]))}</span></figcaption></figure>`).join('')}</div>`;
+  return `<div class="sh"><h2>${esc(t('tr.g.t'))}</h2></div><div class="hw" data-sync>${HOW[r].map((x, i) => `<figure class="hw-c ${x.p ? 'tx' : ''}"><span class="hw-m ${x.hi ? 'hi' : ''}">${x.v ? vid(x.v, true) : x.img ? `<img src="${M}${x.img}.jpg" alt="" loading="lazy">` : `<span class="hw-p">“${esc(t(x.p))}”</span>`}<span class="hw-ov" aria-hidden="true"></span></span><figcaption class="hw-tx"><span class="hw-n num" aria-hidden="true">${i + 1}</span><span class="d">${esc(t(lab[i] || 's.result'))}</span><span class="s">${esc(t(sub[i]))}</span></figcaption></figure>`).join('')}</div>`;
 }
 // Muovi (Come funziona e scheda della Home): il video da copiare e il risultato vanno a tempo, cosi' si vede che i movimenti sono gli stessi
 // (gli eventi dei video non salgono: si ascoltano in cattura)

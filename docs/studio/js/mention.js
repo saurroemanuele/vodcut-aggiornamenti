@@ -38,7 +38,7 @@ export function init(api) {
   document.addEventListener('focusout', (e) => { if (isTa(e.target)) setTimeout(() => { if (!isTa(document.activeElement)) closeList(); }, 0); });
   document.addEventListener('scroll', (e) => {
     if (isTa(e.target)) { const w = e.target.closest('.mnw'), m = w && $('.mnm', w); if (m) m.scrollTop = e.target.scrollTop; }
-    if (L.open) placeList();
+    if (L.open && e.target.id !== 'mnl') placeList();   // se scorre la lista stessa resta dove l'hai portata
     if (P) anchorPanel();
   }, true);
   // fuori dal pannello o dalla lista: si chiudono (un'altra miniatura apre il suo pannello col clic)
@@ -328,8 +328,20 @@ function listEl() {
   l.hidden = true;
   document.body.append(l);
   // la casella tiene il cursore: niente perdita del fuoco toccando la lista
-  l.addEventListener('pointerdown', (e) => e.preventDefault());
+  let td = null;
+  l.addEventListener('pointerdown', (e) => { e.preventDefault(); td = e.pointerType === 'mouse' ? null : [e.clientX, e.clientY]; });
+  l.addEventListener('pointercancel', () => { td = null; });   // il dito sta scorrendo la lista
   l.addEventListener('mousedown', (e) => e.preventDefault());
+  // col dito il nome si sceglie quando si alza: in Safari, fermato il pointerdown, il clic non arriva. Fermando anche il touchend non resta un clic
+  // in ritardo che, a lista ormai chiusa, premerebbe quello che c'è sotto (per esempio Genera)
+  l.addEventListener('touchend', (e) => {
+    const c = e.changedTouches[0], d = td;
+    td = null;
+    if (!d || !c || Math.hypot(c.clientX - d[0], c.clientY - d[1]) > 10) return;
+    const o = e.target.closest && e.target.closest('[data-mi]');
+    e.preventDefault();
+    if (o) pick(+o.dataset.mi);
+  });
   l.addEventListener('click', (e) => { e.stopPropagation(); const o = e.target.closest('[data-mi]'); if (o) pick(+o.dataset.mi); });
   l.addEventListener('pointermove', (e) => { const o = e.target.closest('[data-mi]'); if (o && +o.dataset.mi !== L.i) setActive(+o.dataset.mi); });
   return l;
@@ -407,9 +419,9 @@ function placeList() {
   let r = charRect(ta, L.at);
   if (!r) r = { left: tb.left + 16, top: tb.top + 16, bottom: tb.top + 40 };
   const top0 = Math.max(tb.top, Math.min(r.top, tb.bottom - 20)), bot0 = Math.max(tb.top + 20, Math.min(r.bottom, tb.bottom));
-  l.style.maxHeight = '';
-  const v = viewY(), dn = v.bottom - bot0 - 16, over = top0 - v.top - 16, up = l.offsetHeight > dn && over > dn, room = up ? over : dn;
-  if (l.offsetHeight > room) l.style.maxHeight = Math.max(96, Math.round(room)) + 'px';
+  // l'altezza che le servirebbe (252 = max-height del CSS) si legge senza toglierle quella che ha: altrimenti a ogni scorrimento tornerebbe in cima
+  const h = Math.min(252, l.scrollHeight), v = viewY(), dn = v.bottom - bot0 - 16, over = top0 - v.top - 16, up = h > dn && over > dn, room = up ? over : dn;
+  l.style.maxHeight = h > room ? Math.max(96, Math.round(room)) + 'px' : '';
   l.style.left = Math.round(Math.max(10, Math.min(r.left - 12, innerWidth - l.offsetWidth - 10))) + 'px';
   l.style.top = Math.round(Math.max(v.top + 10, up ? top0 - l.offsetHeight - 6 : bot0 + 6)) + 'px';
 }

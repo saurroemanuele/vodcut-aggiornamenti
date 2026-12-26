@@ -2,7 +2,7 @@
 // notifiche dalla campanella, ricerca, tendine su misura, foglio del telefono, finestra dei trend e rotte (#home, #crea, #libreria…).
 // Le pagine stanno in pages.js, gli strumenti in tools.js, il clipping in clip.js. Niente dati inventati: tutto viene dal server.
 import { t, $, $$, nfmt, dfmt, CFG, SEARCH, on, emit, toast } from './core.js';
-import { esc, ic, DSC, MAC, RM, MQ, phone, viewY, avHtml, paintAvatars } from './ui.js';
+import { esc, ic, DSC, MAC, RM, MQ, phone, viewY, avHtml, paintAvatars, onEmptyTap } from './ui.js';
 import { D, isPaid, upPlan, isTopPlan, planLabel } from './data.js';
 import { signedIn, logout } from './session.js';
 import { roof } from './dock.js';
@@ -593,12 +593,16 @@ function act(a, x, d, e) {
     default: return false;
   }
 }
+// toccato fuori da un pannello aperto: si chiude
+function shutOut(x) {
+  if (!x.closest('#acw, #meb')) closeAcc(false);
+  if (!x.closest('#ntf, .ntb')) closeNtf(false);
+  if (!x.closest('#hbs, #sres')) closeSearch(false);
+  if (ddOpen && !x.closest('#pop') && x.closest('[data-dd]') !== ddOpen.btn) closeDD(false);
+}
 function onClick(e) {
-  if (!e.target.closest('#acw, #meb')) closeAcc(false);
-  if (!e.target.closest('#ntf, .ntb')) closeNtf(false);
-  if (!e.target.closest('#hbs, #sres')) closeSearch(false);
+  shutOut(e.target);
   if (e.target.closest('#hbs')) { const q = $('#q'); if (document.activeElement !== q) q.focus(); if (!$('#sres').classList.contains('open')) openSearch(); return; }
-  if (ddOpen && !e.target.closest('#pop') && e.target.closest('[data-dd]') !== ddOpen.btn) closeDD(false);
   if (e.target.closest('.modal')) return;
   const x = e.target.closest('button, a');
   if (!x || x.disabled) return;
@@ -705,6 +709,7 @@ function onInput(e) {
 export function initStudio() {
   try { document.body.classList.toggle('sbc', localStorage.getItem(SBC) === '1'); } catch (e) { /* niente */ }
   document.addEventListener('click', onClick);
+  onEmptyTap(shutOut);
   document.addEventListener('keydown', onKey);
   document.addEventListener('input', onInput);
   document.addEventListener('change', (e) => { TL.change(e.target) || CL.change(e.target); });
