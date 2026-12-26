@@ -216,7 +216,6 @@ body.boot .cr-a { animation: crin 1.1s var(--ease) .15s both; }
 .enter { animation: pagein .15s ease-out both; }
 @keyframes pagein { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
-.h2 { font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 30px; font-weight: 650; letter-spacing: -.03em; margin: 0 0 16px; }
 .sh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 44px 0 14px; }
 .sh h2 { margin: 0; font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 19px; font-weight: 650; letter-spacing: -.02em; }
 .sh h2 span { color: var(--mut2); font-weight: 500; margin-left: 7px; }
@@ -315,22 +314,6 @@ body.boot .cr-a { animation: crin 1.1s var(--ease) .15s both; }
 .ck input:checked + .ckb { background: #2F6BFF; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
 .ck input:checked + .ckb path { stroke-dashoffset: 0; }
 .ck input:focus-visible + .ckb { outline: 2px solid var(--accl); outline-offset: 2px; }
-.home-q { margin-top: 44px; }
-/* bagliore blu con i puntini dietro la barra della Home (Emanuele, 24 dic: «questo effetto di luce dietro, però blu, con anche quell'overlay
-   dei puntini»). Tutto dietro la barra e senza clic: i puntini (::before della sezione) sfumano a ellisse intorno alla barra e restano dentro i
-   margini della pagina (niente scorrimento di lato); la luce (::before della barra) nasce dal bordo alto e si allarga verso il titolo */
-.home-q { position: relative; isolation: isolate; }
-.home-q::before { content: ''; position: absolute; z-index: -2; inset: -30px -30px -64px; pointer-events: none;
-  background-image: radial-gradient(circle, rgba(140, 196, 255, .2) 0, rgba(140, 196, 255, .2) 1px, transparent 1.5px); background-size: 15px 15px; background-position: 50% 0;
-  -webkit-mask-image: radial-gradient(ellipse 66% 74% at 50% 48%, #000 0, rgba(0, 0, 0, .6) 52%, transparent 84%); mask-image: radial-gradient(ellipse 66% 74% at 50% 48%, #000 0, rgba(0, 0, 0, .6) 52%, transparent 84%); }
-.home-q .cmp::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: -100px; height: 290px; pointer-events: none;
-  background: radial-gradient(ellipse 56% 50% at 50% 46%, rgba(61, 127, 255, .4) 0, rgba(51, 115, 255, .24) 32%, rgba(47, 107, 255, .09) 60%, rgba(47, 107, 255, 0) 86%); }
-.home-q .cmp { background: radial-gradient(90% 70% at 50% 0%, rgba(61, 127, 255, .13), rgba(61, 127, 255, 0) 70%), #0B0E14;
-  box-shadow: inset 0 0 0 1px rgba(91, 151, 255, .2), inset 0 1px 0 rgba(140, 196, 255, .2), 0 -16px 48px -24px rgba(61, 127, 255, .55), 0 0 70px -14px rgba(61, 127, 255, .2), 0 30px 60px -34px rgba(0, 0, 0, .8); }
-.home-q .cmp:focus-within { box-shadow: inset 0 0 0 1px rgba(91, 151, 255, .34), inset 0 1px 0 rgba(140, 196, 255, .28), 0 -16px 52px -22px rgba(61, 127, 255, .68), 0 0 80px -12px rgba(61, 127, 255, .26), 0 30px 60px -34px rgba(0, 0, 0, .8); }
-.home-q .h2 { font-size: 26px; margin-bottom: 14px; }
-.home-q .cmp textarea { height: 96px; min-height: 0; padding-bottom: 2px; }
-.home-q .kt + textarea { height: 66px; padding-top: 12px; }
 
 /* ricetta di Trasforma */
 .rcp { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr) 30px minmax(0, 1fr); align-items: start; gap: 6px; padding: 18px 18px 20px; }
@@ -1325,7 +1308,6 @@ button.kup:hover { color: var(--ink); background: rgba(61, 127, 255, .1); box-sh
   .trg.row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .trg.row .trc:nth-child(n+5) { display: none; }
   .cv { padding-left: 22px; padding-right: 22px; }
-  .home-q::before { left: -22px; right: -22px; }
   .ph, .ph.wide { padding: 0 22px; }
   .tpg { grid-template-columns: 340px minmax(0, 1fr); }
   .tp-r { padding: 20px 22px 80px; }
@@ -1383,13 +1365,6 @@ button.kup:hover { color: var(--ink); background: rgba(61, 127, 255, .1); box-sh
   .kt { padding: 10px 10px 0; gap: 2px; overflow-x: auto; scrollbar-width: none; }
   .kt button { padding: 0 10px; flex: none; }
   .kt + textarea { padding-top: 12px; }
-  .home-q { margin-top: 28px; }
-  .home-q::before { inset: -22px -16px -48px; background-size: 13px 13px; }
-  .home-q .cmp::before { left: 0; right: 0; top: -70px; height: 220px; filter: blur(22px); }
-  .home-q .cmp-f .sp { flex-basis: 100%; height: 0; }
-  .home-q .cmp-f .gw { width: 100%; }
-  .home-q .cmp-f .go { flex: 1; height: 46px; }
-  .h2 { font-size: 24px; }
   .sh { margin-top: 34px; }
   .nw { grid-template-columns: 1fr; grid-template-rows: none; height: auto; gap: 12px; }
   .nwi:first-child { grid-row: auto; }
@@ -2675,7 +2650,6 @@ html.ob-wait body::after { content: ""; position: fixed; left: 50%; top: 50%; z-
 .hb { grid-column: 2 / -1; grid-row: 1; display: flex; align-items: center; justify-content: flex-end; height: 74px; padding: 10px 28px 0 24px; background: none; border: 0; }
 .mn { grid-column: 2; grid-row: 2; }
 .pnl { grid-column: 3; grid-row: 2; }
-.hb .hb-in { height: 38px; padding: 0 16px; }
 body.np .app { grid-template-columns: 262px minmax(0, 1fr); }
 .ph { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 @media (min-width: 761px) { .cv { padding-top: 8px; } }
@@ -2858,7 +2832,9 @@ body.np .app { grid-template-columns: 262px minmax(0, 1fr); }
 .bgrip span { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; border: solid rgba(255, 255, 255, .3); border-width: 2px 2px 0 0; border-top-right-radius: 18px; transition: border-color .15s, width .18s cubic-bezier(.22, .8, .3, 1), height .18s cubic-bezier(.22, .8, .3, 1); }
 .bgrip:hover span, .bgrip.on span, .bgrip:focus-visible span { width: 24px; height: 24px; border-color: rgba(255, 255, 255, .75); }
 @media (min-width: 761px) {
-  html.nf-prw .home-q .cmp { max-width: var(--nf-prw); }
+  /* barra al centro esatto: 42 = icone a sinistra, e a destra lo stesso vuoto (che si chiude quando la barra arriva al bordo) */
+  html.nf-prw .home-q .cmpw { max-width: calc(var(--nf-prw) + 84px); padding-right: clamp(0px, calc(100% - var(--nf-prw) - 42px), 42px); margin-left: auto; margin-right: auto; }
+  html.nf-prw .home-q .cmpw::before { right: 42px; }
   html.nf-prw .home-q .cmp-f { flex-wrap: wrap; row-gap: 4px; }   /* barra stretta: Genera va sotto, a destra */
   html.nf-prw .home-q .cmp-f .gw { margin-left: auto; }
   html.nf-prw .home-q .cmp-q { flex-wrap: wrap; row-gap: 4px; }
@@ -2930,7 +2906,7 @@ html.nf-prh .cmp textarea#pr { min-height: calc(var(--nf-prh) - 2px); }   /* gro
 .hat-ck .ckb { width: 18px; height: 18px; margin-top: 0; border-radius: 6px; }
 .hat-ck input:checked ~ span:last-child { color: var(--ink2); }
 .cmp .hatw:not(:empty) + .mnw textarea { padding-top: 12px; }
-.home-q .cmp.drag { box-shadow: inset 0 0 0 1.5px rgba(91, 151, 255, .55), 0 30px 60px -34px rgba(0, 0, 0, .8); }
+.home-q .cmp.drag, .home-q .cmp.drag:focus-within { box-shadow: inset 0 0 0 1.5px rgba(91, 151, 255, .55), 0 30px 60px -34px rgba(0, 0, 0, .8); }
 @media (hover: none) { .hat-x { opacity: 1; transform: none; } }
 
 /* pannello della miniatura: vetro scuro, angoli 14 px, si apre sotto la miniatura */
@@ -2997,3 +2973,280 @@ html.nf-prh .cmp textarea#pr { min-height: calc(var(--nf-prh) - 2px); }   /* gro
   .mnc, .mnl, .hat-a, .hat-b, .hat-b::after, .hat-x, .mnl-o { transition: none; }
   .hat-t.fresh { animation: none; }
 }
+
+/* ---------------------------------------------------------------- 26 dic 2026 · barra a sinistra che si scorre
+   Emanuele: «in basso ci vuole dell'ombra altrimenti non capisco che posso scorrere»; «la barra che esce quando scorro nella barra a sinistra la
+   vorrei custom, fine, minimal, elegante, sul grigio scuro». L'ombra c'è solo dove manca qualcosa (sotto, e più leggera sopra quando si è scesi);
+   la barra del browser è nascosta e al suo posto c'è un filo grigio scuro sopra le voci, che non toglie spazio (studio.js, sideBar) */
+.sb-sc { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sb-in { scrollbar-width: none; overscroll-behavior: contain; scroll-padding: 12px 0 70px; }
+.sb-in::-webkit-scrollbar { display: none; }
+.sb-sh { position: absolute; z-index: 2; left: 1px; right: 1px; pointer-events: none; opacity: 0; transition: opacity .22s ease; }
+.sb-sh.dn { bottom: 0; height: 104px; background: linear-gradient(0deg, rgba(5, 7, 11, .94) 0, rgba(5, 7, 11, .72) 16%, rgba(5, 7, 11, .46) 40%, rgba(5, 7, 11, .18) 70%, rgba(5, 7, 11, 0) 100%); }   /* l'ultima voce si legge ancora: a 1262x670 è MCP */
+.sb-sh.up { top: 0; height: 34px; background: linear-gradient(180deg, #0B0E15 0, rgba(11, 14, 21, .72) 42%, rgba(11, 14, 21, 0) 100%); }
+.sb-sc.dn .sb-sh.dn, .sb-sc.up .sb-sh.up { opacity: 1; }
+.sb-tk { position: absolute; z-index: 3; top: 6px; bottom: 14px; right: 0; width: 10px; pointer-events: none; }
+.sb-th { position: absolute; top: 0; left: 0; width: 10px; pointer-events: auto; touch-action: none; opacity: 0; transition: opacity .3s ease; }
+.sb-th::after { content: ''; position: absolute; top: 0; bottom: 0; right: 4px; width: 3px; border-radius: 2px; background: #2E3441; transition: background-color .15s ease; }
+.sb-sc.mv .sb-th, .sb-th:hover, .sb-th.on { opacity: 1; transition-duration: .12s; }
+.sb-th:hover::after, .sb-th.on::after { background: #465063; }
+/* il bordo della barra passa sopra l'ombra: resta intero anche negli angoli in basso */
+.sb { box-shadow: 0 20px 50px -30px rgba(0, 0, 0, .9); }
+.sb::after { content: ''; position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+@media (prefers-reduced-motion: reduce) { .sb-sh, .sb-th, .sb-th::after { transition: none; } }
+
+/* ---------------------------------------------------------------- 26 dic 2026 · Accedi e Inizia gratis
+   Emanuele: «non mi piace il bottone per accedere e inizia gratis, mi sembra proprio ai slop, guarda tipo higgsfield o pollo ai». Non più due
+   riquadri uguali: «Accedi» è solo testo, «Inizia gratis» un blocco blu piatto e basso (32 px, come i pulsanti di Higgsfield), senza bordo,
+   riflesso né ombra. Sul telefono c'è solo «Accedi», con lo stesso blocco blu. L'area da toccare è più alta del pulsante */
+.hb-lg, .hb-go { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; height: 32px; border-radius: 9px; font-size: 13.5px; letter-spacing: -.005em; white-space: nowrap; transition: color .15s ease, background-color .15s ease; }
+.hb-lg { margin-right: 6px; padding: 0 12px; font-weight: 500; color: #98A2B5; }
+.hb-lg:hover { color: #fff; }
+.hb-go { padding: 0 14px; font-weight: 600; color: #fff; background: #2F6BFF; }
+.hb-go:hover { background: #417AFF; }
+.hb-go:active { background: #2A61EA; }
+.hb-lg::after, .hb-go::after { content: ''; position: absolute; inset: -6px 0; }
+/* tutto sulla stessa griglia: a destra la testata finisce col bordo delle schede (--hbr; 12 = barra di scorrimento) e i suoi pannelli la seguono;
+   nel marchio le due parole poggiano sulla stessa riga; sul telefono margini di 16 px come le schede e «Crea» alla stessa altezza delle altre voci */
+@media (min-width: 761px) {
+  body { --hbr: clamp(42px, calc((100vw - 1414px) / 2 + 42px), 55px); }
+  body.sbc { --hbr: clamp(42px, calc((100vw - 1236px) / 2 + 42px), 55px); }
+  .hb { padding-right: var(--hbr); }
+  .ntf:not(.side) { right: calc(var(--hbr) + 34px); }
+  .acw:not(.side) { right: calc(var(--hbr) - 12px); }
+}
+@media (min-width: 761px) and (max-width: 1200px) { body, body.sbc { --hbr: 34px; } }
+@media (max-width: 760px) { .mt { padding-left: 16px; padding-right: 16px; } .tb .pl2 { margin: -3px 0; } }
+.sb-wm { align-items: baseline; }
+/* Android: toccando una scheda, o il velo della barra, niente rettangolo azzurro di serie del browser */
+html { -webkit-tap-highlight-color: transparent; }
+
+/* ---------------------------------------------------------------- 26 dic 2026 · barra della Home sempre visibile in basso
+   Emanuele: «dobbiamo trovare il modo che la barra a prescindere del dispositivo sia sempre visibile in basso». La barra è l'ultimo pezzo della
+   colonna (order) e resta attaccata al fondo mentre la pagina le scorre dietro, in linea col fondo del menu a sinistra; a fine pagina si appoggia
+   sotto l'ultimo riquadro, quindi non copre niente per sempre. Dietro ha una sfumatura del colore della pagina, con la luce blu e i puntini di prima, più quieti e senza sfocature
+   (sopra i video che girano rallenterebbero). Il titolo sta nella riga di Accedi; sul telefono lo dice la barra stessa quando è chiusa.
+   Sul telefono e nelle finestre basse a riposo è una riga sola, e si apre toccandola (dock.js, classe .on) */
+body[data-r="home"] .cv { display: flex; flex-direction: column; min-height: 100%; padding-bottom: 0; }
+body[data-r="home"] .cv > * { flex: none; }
+.home-q { order: 9; position: sticky; bottom: 0; z-index: 6; margin-top: auto; padding: 40px 0 10px; isolation: isolate; pointer-events: none; }
+.home-q .kr, .home-q .cmp { pointer-events: auto; }
+/* da dove comincia la barra il fondo è pieno: quello che c'è dietro non si vede e quindi non si tocca */
+.hq-bg { position: absolute; z-index: -5; inset: 40px -30px 0; pointer-events: auto; }
+.home-q::after { content: ''; position: absolute; z-index: -3; inset: 0 -30px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(7, 9, 14, 0) 0, rgba(7, 9, 14, .5) 12px, rgba(7, 9, 14, .88) 26px, #07090E 38px); }   /* piena dove comincia la barra: niente righe o titoli tagliati a metà */
+.home-q::before { content: ''; position: absolute; z-index: -2; inset: 0 -30px 10px; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(140, 196, 255, .2) 0, rgba(140, 196, 255, .2) 1px, transparent 1.5px); background-size: 15px 15px; background-position: 50% 100%;
+  -webkit-mask-image: radial-gradient(ellipse 62% 78% at 50% 62%, #000 0, rgba(0, 0, 0, .6) 52%, transparent 86%); mask-image: radial-gradient(ellipse 62% 78% at 50% 62%, #000 0, rgba(0, 0, 0, .6) 52%, transparent 86%); }
+.home-q .cmpw { position: relative; }
+.home-q .cmpw::before { content: ''; position: absolute; z-index: -1; left: 42px; right: 0; top: -52px; height: min(150px, 100% + 52px); pointer-events: none;
+  background: radial-gradient(ellipse 54% 50% at 50% 50%, rgba(61, 127, 255, .3) 0, rgba(51, 115, 255, .17) 34%, rgba(47, 107, 255, .06) 62%, rgba(47, 107, 255, 0) 86%); }
+.home-q .cmp { border-radius: 20px;
+  background: radial-gradient(90% 70% at 50% 0%, rgba(61, 127, 255, .12), rgba(61, 127, 255, 0) 70%), #0B0E14;
+  box-shadow: inset 0 0 0 1px rgba(91, 151, 255, .2), inset 0 1px 0 rgba(140, 196, 255, .2), 0 -12px 40px -26px rgba(61, 127, 255, .5); }
+.home-q .cmp:focus-within { box-shadow: inset 0 0 0 1px rgba(91, 151, 255, .34), inset 0 1px 0 rgba(140, 196, 255, .28), 0 -12px 44px -24px rgba(61, 127, 255, .62); }
+.home-q .hatw { padding: 14px 18px 0; }
+/* consenso accanto alle foto (va sotto solo se non ci sta): una riga in meno */
+.home-q .hatw:not(:empty):not(.hat-1) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.home-q .hatw .hat { min-width: 0; }
+.home-q .hat-ck { padding: 0; }
+.home-q .cmp textarea { height: 68px; min-height: 0; padding: 15px 20px 4px; font-size: 16px; line-height: 1.5; }
+.home-q .cmp .hatw:not(:empty) + .mnw textarea { padding-top: 10px; }
+.home-q .mnw { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 13px); mask-image: linear-gradient(180deg, transparent 0, #000 13px); }   /* testo lungo che scorre: sfuma sotto il bordo in alto */
+.home-q .cmp-f { min-height: 54px; padding: 6px 8px 8px 12px; }
+.home-q .cmp-f .go { height: 40px; }
+/* «+» delle foto ancora vuoto: accanto al testo, così la barra non si alza; con le foto la fila torna sopra. Niente griglia: in Safari, stringendo
+   la barra, il riquadro non si allungava quando Genera va a capo */
+.home-q .hatw.hat-1 { float: left; padding: 14px 0 0 14px; }
+.home-q .hatw.hat-1 + .mnw { display: flow-root; }
+.home-q .cmp-f { clear: both; }
+.home-q .cmp .hatw.hat-1 + .mnw textarea { padding: 15px 20px 4px 14px; }
+@media (min-width: 761px) and (min-height: 561px) { .home-q .hatw.hat-1 { padding-left: 21px; } }   /* il «+» in linea col logo del modello */
+/* maniglia: lo stesso arco della barra */
+.home-q .bgrip span { width: 20px; height: 20px; border-top-right-radius: 20px; }
+.home-q .bgrip:hover span, .home-q .bgrip.on span, .home-q .bgrip:focus-visible span { width: 26px; height: 26px; }
+
+/* quello che sta sopra i video della Home, che girano sempre, ha il fondo pieno al posto del vetro sfocato: i pannelli della barra, il riquadro
+   del voto e, sul telefono, testata e sezioni */
+body[data-r="home"] :is(.bpop, .mnc, .mnl, .fbk, .mt, .tb) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+body[data-r="home"] :is(.bpop, .mnc, .mnl) { border-radius: 12px; background: #0D1017; }
+body[data-r="home"] .fbk { --fbk-bg: #0D1017; }
+body[data-r="home"] .mt { background: #07090E; }
+body[data-r="home"] .tb { background: #0A0D14; }
+
+@media (min-width: 761px) {
+  /* l'avviso (es. «Dai un nome a ogni personaggio») sta prima di Genera, che resta sempre in fondo a destra */
+  .home-q .cmp-f .tp-n { order: 1; flex: 1000 1 120px; min-width: 0; max-width: max-content; }   /* prende lo spazio che resta; se è poco va su due righe */
+  .home-q .cmp-f .gw { order: 2; }
+  body[data-r="home"] .mn { position: relative; }
+  body[data-r="home"] .ph { display: flex; align-items: center; top: -74px; left: 0; right: 0; width: auto; height: 74px; margin: 0; padding: 10px 30px 0 max(30px, calc((100% - 1152px) / 2 + 30px)); overflow: visible; clip: auto; pointer-events: none; }
+  body[data-r="home"] .ph h1 { font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 24px; font-weight: 650; letter-spacing: -.03em; }
+  /* la pagina che scorre sparisce sotto il titolo senza un taglio netto (dock.js, .sc) */
+  body[data-r="home"] .mn::after { content: ''; position: absolute; z-index: 7; top: 0; left: 0; right: 12px; height: 26px; pointer-events: none; opacity: 0; transition: opacity .2s ease; background: linear-gradient(180deg, #07090E 0, rgba(7, 9, 14, .6) 40%, rgba(7, 9, 14, 0) 100%); }
+  body[data-r="home"] .mn.sc::after { opacity: 1; }
+  /* gli avvisi escono in alto, come sul telefono: in basso coprirebbero la barra e i suoi pannelli */
+  body[data-r="home"] .tw { bottom: auto; top: calc(var(--top) + 8px); }
+  /* riquadro del voto sopra la barra (sotto), ma dietro i menu e i pannelli della barra */
+  body[data-r="home"] .fbk { z-index: 79; }
+}
+/* finestre medie, iPad in verticale: se comandi, avviso e Genera non ci stanno su una riga, Genera va a capo a destra invece di finirci sopra */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .home-q .cmp-f { flex-wrap: wrap; row-gap: 4px; }
+  .home-q .cmp-f .gw { margin-left: auto; }
+}
+@media (min-width: 1000px) {
+  body[data-r="home"] .fbk { bottom: calc(var(--nf-dock, 134px) + 14px); max-height: calc(100dvh - var(--top) - var(--nf-dock, 134px) - 28px); }
+}
+body[data-r="home"] { --fbk-lift: var(--nf-dock, 64px); }
+/* iPhone girato e iPad: sopra la lineetta di sistema (con la tastiera aperta non c'è) */
+@media (min-width: 761px) { html:not(.nf-typing) .home-q { padding-bottom: max(10px, env(safe-area-inset-bottom)); } }
+/* sotto i 16 px l'iPhone ingrandisce la pagina quando si scrive e la lascia ingrandita */
+@media (pointer: coarse) { .pop-s input, .mnc-n input { font-size: 16px; } }
+/* mentre si scrive sul telefono o sul tablet: subito sopra la tastiera (dock.js); con bottom non salirebbe oltre l'inizio della pagina */
+html.nf-typing .home-q { transform: translateY(calc(-1 * var(--nf-kb, 0px))); }
+/* telefono in orizzontale con la tastiera aperta: restano due dita di schermo, la testata lascia il posto alla barra */
+html.nf-tiny .app { grid-template-rows: 0 minmax(0, 1fr); }
+html.nf-tiny .hb { visibility: hidden; }
+html.nf-tiny .home-q { padding-top: 6px; padding-bottom: 6px; }
+html.nf-tiny .hq-bg { top: 6px; }
+html.nf-tiny .home-q.on .hatw { padding-top: 8px; }
+html.nf-tiny .home-q .tp-n:not(.err) { display: none; }   /* torna quando la tastiera si chiude */
+html.nf-tiny .home-q.on :is(.hat-a, .hat-t) { width: 34px; height: 34px; }
+/* Le Novità riempiono lo spazio tra la testata e la barra (--nw-h), così «Strumenti» non spunta a metà tra le due. Quando la finestra è abbastanza
+   alta da farne vedere il titolo e la cima delle schede, tengono l'altezza di sempre. 358: sotto, la scheda Piano Pro perde la prima riga */
+body[data-r="home"] .nw { --nw-v: 100vh; --nw-h: calc(var(--nw-v) - 260px); }
+@supports (height: 100dvh) { body[data-r="home"] .nw { --nw-v: 100dvh; } }
+@media (max-height: 560px) { body[data-r="home"] .nw { --nw-h: calc(var(--nw-v) - 180px); } }
+@media (min-width: 1201px) and (max-height: 765px) { body[data-r="home"] .nw:not([data-n="1"]):not([data-n="2"]) { height: max(358px, var(--nw-h)); } }
+@media (min-width: 1201px) and (max-height: 715px) { body[data-r="home"] .nw[data-n="1"] { height: max(300px, var(--nw-h)); } }
+@media (min-width: 1201px) and (max-height: 695px) { body[data-r="home"] .nw[data-n="2"] { height: max(300px, var(--nw-h)); } }
+@media (min-width: 761px) and (max-width: 1200px) and (max-height: 923px) { body[data-r="home"] .nw:not([data-n="1"]):not([data-n="2"]) { grid-template-rows: max(230px, calc(var(--nw-h) - 238px)) 224px; } }
+@media (min-width: 761px) and (max-width: 1200px) and (max-height: 685px) { body[data-r="home"] .nw[data-n="1"] { grid-template-rows: max(260px, var(--nw-h)); } }
+@media (min-width: 761px) and (max-width: 1200px) and (max-height: 655px) { body[data-r="home"] .nw[data-n="2"] { grid-template-rows: max(260px, var(--nw-h)); } }
+/* telefono girato: schede più basse e titolo più piccolo, così i loro pulsanti restano sopra la barra */
+@media (min-width: 761px) and (max-width: 1200px) and (max-height: 430px) {
+  body[data-r="home"] #nw { --nw-1: max(200px, calc(var(--nw-v) - 152px)); grid-template-rows: var(--nw-1); }
+  body[data-r="home"] #nw:not([data-n="1"]):not([data-n="2"]) { grid-template-rows: var(--nw-1) 224px; }
+  .nc-com .d { font-size: min(36px, 9cqw); }
+}
+/* finestre medie e basse (portatili piccoli): le tre schede affiancate come sugli schermi larghi, altrimenti la seconda fila finisce dietro la barra */
+@media (min-width: 900px) and (max-width: 1200px) and (max-height: 700px) {
+  body[data-r="home"] #nw[data-n="3"] { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1.32fr) minmax(0, 1fr); height: clamp(358px, var(--nw-h), 410px); }
+  body[data-r="home"] #nw[data-n="3"] .nwi:first-child { grid-row: 1 / 3; grid-column: auto; }
+}
+@media (max-width: 1200px) and (min-width: 761px) {
+  .home-q::before, .home-q::after, .hq-bg { left: -22px; right: -22px; }
+  body[data-r="home"] .ph { padding: 10px 22px 0; }
+}
+@media (max-width: 760px) {
+  /* 158: le sezioni (64) più la barra chiusa (94) */
+  body[data-r="home"] .cv { min-height: 0; padding-top: 14px; padding-bottom: calc(158px + env(safe-area-inset-bottom)); }
+  /* fissa, come la barra delle sezioni: attaccata alla pagina, col telefono girato finirebbe sotto il bordo quando si apre */
+  .home-q { position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); margin: 0; padding-left: 16px; padding-right: 16px; }
+  .home-q::before, .home-q::after, .hq-bg { left: 0; right: 0; }
+  .home-q::after { bottom: calc(-64px - env(safe-area-inset-bottom)); }   /* anche dietro la barra delle sezioni: niente testo che traspare */
+  .home-q::before { background-size: 13px 13px; }
+  .home-q .cmpw::before { left: 40px; }
+  .home-q .cmp-f { padding: 4px 8px 8px; }
+  .home-q.on .cmp-f .gcost { padding-left: 4px; }
+  .home-q.on .hatw:not(.hat-1) { padding-right: 36px; }   /* la × dell'ultima foto non finisce sotto la maniglia */
+  .home-q .cmp-f .dd { padding: 0 6px; }
+  .home-q .cmp-f .dd + .dd { margin-left: 7px; }
+  .home-q .cmp-f .dd + .dd::before { left: -4px; }
+  .home-q .cmp-q:not(.cq-a) { flex-wrap: nowrap; }   /* modello e impostazioni sulla stessa riga: se manca posto si accorcia il nome del modello */
+  .home-q .cmp-q > .dd:first-child { flex: 0 1 auto; min-width: 0; }
+  .home-q .cmp-q > .dd:first-child > span:not(.wm) { min-width: 0; }
+  .home-q .cmp-f .sp { flex-basis: 100%; height: 0; }
+  .home-q .cmp-f .gw { width: 100%; }
+  .home-q .cmp-f .go { flex: 1; height: 44px; }
+  html.nf-typing .home-q { bottom: 0; }
+  html.nf-typing .tb, html.nf-over .mt { visibility: hidden; }
+  html.nf-tiny .mt { visibility: hidden; }
+  html.nf-tiny .home-q .cmp-f .sp { flex: 1; }
+  html.nf-tiny .home-q .cmp-f .gw { width: auto; }
+  html.nf-tiny .home-q .cmp-f .go { flex: none; }
+}
+/* telefono piccolo girato: due dita di altezza, quindi comandi e Genera su una riga sola */
+@media (min-width: 480px) and (max-width: 760px) and (max-height: 480px) {
+  .home-q.on .cmp-f .sp { flex-basis: 0; }
+  .home-q.on .cmp-f .gw { width: auto; margin-left: auto; }
+  .home-q.on .cmp-f .go { flex: none; }
+  .home-q.on .cmp-q .seg.ka { flex-basis: auto; margin-right: 12px; }
+  .home-q.on .cmp-f .tp-n { order: 1; flex: 1000 1 120px; min-width: 0; max-width: max-content; }
+  .home-q.on .cmp-f .gw { order: 2; }
+}
+@media (min-width: 480px) and (max-width: 760px) and (max-height: 300px) {
+  .home-q.on .hatw { padding-top: 8px; }
+  .home-q.on :is(.hat-a, .hat-t) { width: 34px; height: 34px; }
+}
+/* pagina ingrandita al 400% o telefono girato piccolissimo: la testata scorre via con la pagina */
+@media (max-width: 760px) and (max-height: 340px) { body[data-r="home"] .mt { position: static; } }
+@media (max-width: 374px) { .home-q .cmp-q > .dd:first-child > .i:last-child { display: none; } }
+@media (max-width: 340px) { .home-q .cmp-q:not(.cq-a) { flex-wrap: wrap; } }
+@media (max-width: 760px), (max-height: 560px) {
+  .home-q { padding-top: 30px; }
+  .hq-bg { top: 30px; }
+  .home-q::after { background: linear-gradient(180deg, rgba(7, 9, 14, 0) 0, rgba(7, 9, 14, .5) 9px, rgba(7, 9, 14, .88) 20px, #07090E 29px); }
+  .home-q .cmp { border-radius: 18px; }
+  .home-q .bgrip span { width: 18px; height: 18px; border-top-right-radius: 18px; }
+  .home-q .bgrip:hover span, .home-q .bgrip.on span, .home-q .bgrip:focus-visible span { width: 24px; height: 24px; }
+  .home-q:not(.on) .go[disabled] { pointer-events: none; }   /* testo vuoto: toccare la freccia spenta apre la barra */
+  .home-q:not(.on) .cmp { display: flex; align-items: center; min-height: 54px; cursor: text; }
+  .home-q:not(.on) .hatw { flex: none; padding: 0 0 0 10px; }
+  /* la sfumatura a destra sta sul riquadro e non sulla casella: coi nomi in blu il testo che si vede è quello dello specchio */
+  .home-q:not(.on) .mnw { flex: 1; min-width: 0; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); }
+  .home-q:not(.on) .cmp-f { flex: none; flex-wrap: nowrap; min-height: 0; padding: 0 7px 0 4px; }
+  .home-q:not(.on) .cmp textarea#pr { height: 24px !important; min-height: 0 !important; padding: 0 0 0 16px !important; overflow: hidden !important; white-space: nowrap; }
+  .home-q:not(.on) .cmp-f .sp, .home-q:not(.on) .tp-n, .home-q:not(.on) .bgrip, .home-q:not(.on) .hat-c, .home-q:not(.on) .hat-x, .home-q:not(.on) .hat-ck, .home-q:not(.on) .hat-t:nth-of-type(n+4) { display: none; }
+  .home-q:not(.on) .hat-t { width: 34px; height: 34px; }
+  .home-q:not(.on) .cmp-q.cq-0 ~ .gw .gcost { display: none; }
+}
+/* telefono a riposo: solo il tipo scelto, il testo e la freccia di Genera */
+@media (max-width: 760px) {
+  .home-q:not(.on) .cmp-f .gw { width: auto; gap: 10px; }
+  .home-q:not(.on) .cmp-f .go { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 12px; }
+  .home-q:not(.on) .kb[aria-pressed="false"], .home-q:not(.on) .cmp-q, .home-q:not(.on) .go .gl, .home-q:not(.on) .hatw.hat-1, .home-q:not(.on) .hat-a { display: none; }
+  .home-q:not(.on) .cmp textarea#pr::placeholder { color: var(--ink2); }
+  /* aperta: un velo scuro sulla pagina, il testo dietro non disturba; toccarlo la richiude (dock.js) */
+  .home-q .cmpw::after { content: ''; position: absolute; z-index: -4; left: -16px; right: -16px; top: -110vh; bottom: 0; background: rgba(7, 9, 14, .66); opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+  .home-q.on .cmpw::after { opacity: 1; pointer-events: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .home-q .cmpw::after { transition: none; } }
+/* finestra bassa ma larga (telefono in orizzontale, pagina ingrandita): tutto su una riga, modello e impostazioni compresi */
+@media (min-width: 761px) and (max-height: 560px) {
+  .home-q:not(.on) .kr { flex-direction: row; gap: 7px; }
+  .home-q:not(.on) .hatw.hat-1 { float: none; padding: 0 0 0 9px; }
+  .home-q:not(.on) .hat-a { width: 36px; height: 36px; border-radius: 11px; }
+  .home-q:not(.on) .hatw.hat-1 + .mnw { display: block; }
+  .home-q:not(.on) .cmp-q { flex-wrap: nowrap; }
+  .home-q:not(.on) .cmp-q .seg.ka { display: none; }
+  /* la larghezza scelta con la maniglia vale quando c'è posto in altezza: qui la barra è sempre piena, anche aperta */
+  html.nf-prw .home-q .cmpw { max-width: none; padding-right: 0; }
+  html.nf-prw .home-q .cmpw::before { right: 0; }
+  html.nf-prw .home-q:not(.on) .cmp-f { flex-wrap: nowrap; }
+}
+@media (min-width: 761px) and (max-width: 1100px) and (max-height: 560px) {
+  .home-q:not(.on) .cmp-q > .dd:not(.dd ~ .dd) > span:not(.wm) { display: none; }   /* del modello resta il logo */
+}
+/* ancora più strette: di Genera resta la freccia, come sul telefono, e delle foto le prime due, così il testo si legge */
+@media (min-width: 761px) and (max-width: 1000px) and (max-height: 560px) {
+  .home-q:not(.on) .go .gl, .home-q:not(.on) .hatw:not(.hat-1) .hat-a, .home-q:not(.on) .hat-t:nth-of-type(n+3) { display: none; }
+  .home-q:not(.on) .cmp-f .go { width: 40px; padding: 0; border-radius: 12px; }
+}
+/* colori forzati di Windows: niente sfumature, quindi fondo pieno e un filo intorno */
+@media (forced-colors: active) {
+  .home-q { background: Canvas; }
+  .home-q .cmp { outline: 1px solid CanvasText; outline-offset: -1px; }
+  .sb-th::after { background: CanvasText; }
+}
+/* telefoni strettissimi: la frase a riposo si legge intera e la scritta di Genera resta su una riga */
+@media (max-width: 374px) {
+  .home-q:not(.on) .cmp textarea#pr { padding-left: 10px !important; }
+  .home-q:not(.on) .mnw { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 8px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 8px), transparent); }
+  .home-q.on .cmp-f .go { padding: 0 10px; font-size: 13px; white-space: nowrap; }
+}
+@media (max-width: 340px) {
+  .home-q .cmp-q .dd + .dd::before { display: none; }
+  .home-q:not(.on) .cmp textarea#pr::placeholder { font-size: 14.5px; }
+}
+@media (max-width: 300px) { .home-q.on .cmp-f .go > .i { display: none; } }

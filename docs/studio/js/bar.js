@@ -13,6 +13,7 @@ import { esc, ic, RM, phone } from './ui.js';
 import { pub } from './session.js';
 import * as W from './work.js';
 import { seg as segHtml, glideAll } from './kit.js';
+import { prMax, low, tiny, roof } from './dock.js';
 
 let API = {};
 const KEYS = ['aspect_ratio', 'duration', 'resolution'];
@@ -39,9 +40,15 @@ export function init(api) {
   document.addEventListener('scroll', () => {
     if (!OPEN) return;
     const b = $('[data-bar][aria-expanded="true"]');
-    if (!b || Math.abs(b.getBoundingClientRect().top - OPEN.y) > 2) close();
+    if (b && Math.abs(b.getBoundingClientRect().top - OPEN.y) <= 2) return;
+    if (b && b.closest('.home-q')) placePop(); else close();   // la barra della Home resta ferma: se si sposta (tastiera del telefono) il pannello la segue
   }, true);
-  addEventListener('resize', () => { if (OPEN) close(); });
+  let winW = innerWidth;
+  addEventListener('resize', () => {   // cambia solo l'altezza (tastiera nei browser dentro le app Android): il pannello della barra la segue
+    const b = OPEN && innerWidth === winW && $('[data-bar][aria-expanded="true"]');
+    winW = innerWidth;
+    if (b && b.closest('.home-q')) placePop(); else if (OPEN) close();
+  });
   addEventListener('hashchange', () => { if (OPEN) close(); });
   on('work', (e) => onWork(e || {}));
   new MutationObserver(onMut).observe(document.body, { childList: true, subtree: true });
@@ -199,13 +206,17 @@ function place(trig) {
   const w = phone() ? vw - 16 : Math.min(OPEN.mode === 'more' ? 330 : 380, vw - 16);
   p.style.width = w + 'px';
   const h = p.offsetHeight;
-  const up = r.top - h - 10 >= 8 || r.bottom + h + 10 > vh;
-  const top = up ? Math.max(8, r.top - h - 10) : r.bottom + 10;
+  const end = roof(trig, h, 10), up = end - h >= 8 || r.bottom + h + 10 > vh;
+  const top = up ? Math.max(8, end - h) : r.bottom + 10;
   const left = phone() ? 8 : Math.max(8, Math.min(OPEN.mode === 'more' ? r.right - w : r.left, vw - w - 8));
   p.style.left = left + 'px';
   p.style.top = top + 'px';
   p.style.transformOrigin = `${Math.round(Math.max(0, Math.min(w, r.left + r.width / 2 - left)))}px ${up ? '100%' : '0'}`;
   p.dataset.up = up ? '1' : '0';
+}
+export function placePop() {
+  const b = OPEN && $('[data-bar][aria-expanded="true"]');
+  if (b) { place(b); OPEN.y = b.getBoundingClientRect().top; }
 }
 function open(trig, mode, byKey) {
   const tool = trig.dataset.btool;
@@ -449,21 +460,25 @@ function onMut() {
 
 // ------------------------------------------------------------ maniglia nell'angolo in alto a destra: barra più larga o stretta, più alta o bassa
 // (Emanuele, 26 dic: «la vorrei dall'angolo in alto a destra, così che la posso anche rimpicciolire in orizzontale»)
-// La barra resta ferma in basso a sinistra: mentre si trascina, la pagina scorre di quanto cresce la barra, così l'angolo segue il puntatore
-const HK = 'nf.bar.h', WK = 'nf.bar.w', MIN = 76, MINW = 460;
+// La barra resta sempre al centro esatto della pagina (26 dic: «deve rimanere sempre al centro»), senza contare le icone a sinistra: si stringe
+// dai due lati e l'angolo segue il puntatore. In altezza cresce verso l'alto, perché il suo fondo è fermo in basso (dock.js)
+const HK = 'nf.bar.h2', WK = 'nf.bar.w', MIN = 44, MINW = 460;
 let H = 0, W0 = 0;   // 0 = misura normale (altezza del testo, larghezza piena)
-const maxH = () => Math.max(220, Math.round(innerHeight * 0.45));
 const mid = (a, x, b) => Math.max(a, Math.min(b, x));
 const barOf = (ta) => ta.closest('.cmp');
-const fullW = (c) => { const w = c.parentElement, r = w.querySelector('.kr'); return w.getBoundingClientRect().right - (r ? r.getBoundingClientRect().right + (parseFloat(getComputedStyle(w).columnGap) || 0) : w.getBoundingClientRect().left); };
+const boxOf = (c) => c.closest('.cmpw');   // icone e barra insieme
+const RAIL = 42;   // icone a sinistra (32) più lo spazio (10), come in studio.css: a destra resta lo stesso vuoto, se la barra è abbastanza stretta
+const colW = (c) => c.closest('.home-q').clientWidth;
+const fullW = (c) => colW(c) - RAIL;
+const frame = (c, w) => ({ maxWidth: w + 2 * RAIL + 'px', paddingRight: mid(0, fullW(c) - w, RAIL) + 'px' });
 export function grip() {
   return `<button type="button" class="bgrip" aria-label="${esc(t('s.bar.grip'))}" title="${esc(t('s.bar.grip.t'))}"><span></span></button>`;
 }
 function keep(k, v) { try { if (v) localStorage.setItem(k, String(v)); else localStorage.removeItem(k); } catch (e) { /* niente */ } }
 function restoreH() {
   let h = 0, w = 0;
-  try { h = Number(localStorage.getItem(HK)) || 0; w = Number(localStorage.getItem(WK)) || 0; } catch (e) { /* niente */ }
-  if (h >= MIN) applyH(Math.min(h, maxH()));
+  try { h = Number(localStorage.getItem(HK)) || 0; w = Number(localStorage.getItem(WK)) || 0; localStorage.removeItem('nf.bar.h'); } catch (e) { /* niente */ }
+  if (h >= MIN) applyH(h);
   if (w >= MINW) applyW(w);
 }
 function applyVar(name, v) {
@@ -471,11 +486,14 @@ function applyVar(name, v) {
   r.classList.toggle(name, !!v);
   if (v) r.style.setProperty('--' + name, v + 'px'); else r.style.removeProperty('--' + name);
 }
-function applyH(h) { H = Math.round(h); applyVar('nf-prh', H); }
+// H è l'altezza scelta; quella usata non supera mai lo spazio che c'è adesso (finestra più bassa, tastiera aperta)
+function applyH(h) { H = Math.round(h); applyVar('nf-prh', H && Math.min(H, prMax($('#pr')))); }
 function applyW(w) { W0 = Math.round(w); applyVar('nf-prw', W0); }
-function fitPr(ta) {
+// righe a riposo: due sul computer, tre quando la barra si apre sul telefono (due se è girato ed è molto basso)
+export function fitPr(ta) {
   if (!ta) return;
-  ta.rows = H ? 1 : 4;
+  if (H) applyH(H);
+  ta.rows = H || tiny() ? 1 : low() && innerHeight >= 380 ? 3 : 2;
   API.grow(ta);
 }
 const saveSize = () => { keep(HK, H); keep(WK, W0); };
@@ -483,11 +501,12 @@ const saveSize = () => { keep(HK, H); keep(WK, W0); };
 const setW = (c, w) => { const f = fullW(c); applyW(w >= f - 10 ? 0 : Math.max(Math.min(MINW, f), w)); };
 function smooth(ta, fn) {
   const c = barOf(ta), h0 = ta.offsetHeight, w0 = c.offsetWidth;
+  if (ta.getAnimations) for (const a of [...ta.getAnimations(), ...boxOf(c).getAnimations()]) a.cancel();   // la misura d'arrivo si prende ferma
   fn();
   const h1 = ta.offsetHeight, w1 = c.offsetWidth, o = { duration: 200, easing: EASE };
   if (RM() || !ta.animate) return;
   if (h0 !== h1) ta.animate([{ height: h0 + 'px', minHeight: 0 }, { height: h1 + 'px', minHeight: 0 }], o);
-  if (w0 !== w1) c.animate([{ maxWidth: w0 + 'px' }, { maxWidth: w1 + 'px' }], o);
+  if (w0 !== w1) boxOf(c).animate([frame(c, w0), frame(c, w1)], o);
 }
 function resetH(anim) {
   const ta = $('#pr');
@@ -499,8 +518,8 @@ function keyGrip(key) {
   if (!ta) return;
   const c = barOf(ta);
   smooth(ta, () => {
-    if (key === 'ArrowUp' || key === 'ArrowDown') applyH(mid(MIN, (H || ta.offsetHeight) + (key === 'ArrowUp' ? 16 : -16), maxH()));
-    else if (!phone()) setW(c, Math.min(W0 || Infinity, fullW(c)) + (key === 'ArrowRight' ? 24 : -24));
+    if (key === 'ArrowUp' || key === 'ArrowDown') applyH(mid(MIN, (H || ta.offsetHeight) + (key === 'ArrowUp' ? 16 : -16), prMax(ta)));
+    else if (!phone() && !low()) setW(c, Math.min(W0 || Infinity, fullW(c)) + (key === 'ArrowRight' ? 24 : -24));
     fitPr(ta);
   });
   saveSize();
@@ -512,17 +531,17 @@ function dragGrip(e, g) {
   g.focus({ preventScroll: true });
   g.setPointerCapture(e.pointerId);
   g.classList.add('on');
-  const c = barOf(ta), sc = c.closest('.bd'), x0 = e.clientX, y0 = e.clientY, h0 = ta.offsetHeight, w0 = c.offsetWidth, b0 = c.getBoundingClientRect().bottom, wide = !phone();
+  const c = barOf(ta), x0 = e.clientX, y0 = e.clientY, h0 = ta.offsetHeight, col = colW(c), r0 = c.getBoundingClientRect().right - c.closest('.home-q').getBoundingClientRect().left, wide = !phone() && !low();   // finestre basse: solo l'altezza
   let mh = false, mw = false;   // una direzione parte solo dopo 4 px: allargando non si fissa per sbaglio anche l'altezza
   const mv = (ev) => {
     const dx = ev.clientX - x0, dy = y0 - ev.clientY;
     mh = mh || Math.abs(dy) > 4;
     mw = mw || (wide && Math.abs(dx) > 4);
     if (!mh && !mw) return;
-    if (mw) setW(c, w0 + dx);
-    if (mh) applyH(mid(MIN, h0 + dy, maxH()));
+    // finché tocca il bordo della colonna si muove solo il lato destro, poi la barra è centrata e si stringe del doppio
+    if (mw) { const r = r0 + dx; setW(c, r > col - RAIL ? r - RAIL : 2 * r - col); }
+    if (mh) applyH(mid(MIN, h0 + dy, prMax(ta)));
     fitPr(ta);
-    if (sc) sc.scrollTop += c.getBoundingClientRect().bottom - b0;
   };
   const up = () => {
     g.classList.remove('on');

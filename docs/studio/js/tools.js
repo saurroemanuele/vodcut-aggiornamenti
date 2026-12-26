@@ -10,6 +10,7 @@ import * as MN from './mention.js';
 import { S, WK, MODES, title, navTitle, LINE_K, TOOL_IC, seg as segHtml, dd, goBtn, glideAll, items, workCard, wave } from './kit.js';
 import { on } from './core.js';
 import * as B from './bar.js';
+import * as DK from './dock.js';
 
 let API = {};
 const TEXT = W.TEXT_TOOLS, TRANS = W.TRANS;
@@ -21,6 +22,7 @@ export function init(api) {
   API = api;
   api.regDD(ddSpec);
   B.init({ grow, paintFoot, cur, vLab, pLab, isTool });   // barra delle impostazioni come Pollo AI (bar.js)
+  DK.init({ fit: B.fitPr, glide: glideAll, moved: () => { api.placeDD(); B.placePop(); MN.place(); } });   // barra della Home sempre visibile in basso (dock.js)
   on('work', (e) => onWork(e || {}));
   // file trascinati su un riquadro di caricamento
   const files = (e) => !!(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
@@ -181,7 +183,8 @@ function footInner(tool, home) {
   const { g, btn } = goBits(tool, home);
   // testo vuoto: niente frase (il pulsante è spento e il riquadro dice già cosa scrivere); il rosso solo per gli errori veri
   const say = g.need && g.hint !== 'p' && !g.stale;
-  let left = home ? `<span class="cmp-q">${AUD.includes(tool) ? audSeg(tool) : ''}${quick(tool)}</span>` : say ? `<span class="meta need ${g.err && !g.cost ? 'err' : ''}">${esc(g.need)}</span>` : `<span class="meta"><span class="num">${esc(summary(tool))}</span></span>`;
+  // cq-a = c'è la scelta Voce, Musica, SFX; cq-0 = casella vuota (studio.css, barra della Home a riposo)
+  let left = home ? `<span class="cmp-q${AUD.includes(tool) ? ' cq-a' : ''}${W.form(tool).prompt.trim() ? '' : ' cq-0'}">${AUD.includes(tool) ? audSeg(tool) : ''}${quick(tool)}</span>` : say ? `<span class="meta need ${g.err && !g.cost ? 'err' : ''}">${esc(g.need)}</span>` : `<span class="meta"><span class="num">${esc(summary(tool))}</span></span>`;
   const more = home ? '' : B.moreBtn(tool);
   if (more) left = `<span class="bar-row">${left}${more}</span>`;
   const noteTxt = g.err && typeof g.err === 'string' ? g.err : home && g.need && !g.wait && !g.hint && !g.stale ? g.need : '';
@@ -222,7 +225,7 @@ export function composer() {
   if (AUD.includes(k)) lastAud = k;
   const rail = HG.map((x) => { const lab = esc(t(x.l)); return `<button type="button" class="kb" data-hk="${x.g === 'audio' ? lastAud : x.hk}" aria-pressed="${x.g === g}" aria-label="${lab}" title="${lab}">${ic(x.ic, 16)}</button>`; }).join('');
   return `<div class="cmpw"><div class="kr" role="group" aria-label="${esc(t('home.modes'))}">${rail}</div><div class="cmp"${MN.dropAttr(k)}>${MN.trayHtml(k)}
-    ${MN.box(`<textarea id="pr" rows="4" aria-label="${esc(t('tr.prompt.' + W.TOOLS[k].k))}" placeholder="${esc(MN.placeholder(k) || ph(k))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>`)}
+    ${MN.box(`<textarea id="pr" rows="2" aria-label="${esc(t('tr.prompt.' + W.TOOLS[k].k))}" placeholder="${esc(MN.placeholder(k) || ph(k))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>`)}
     <div class="cmp-f" id="cf" data-ctx="cf">${footInner(k, true)}</div>${B.grip()}</div></div>`;
 }
 function paintComposer() {
@@ -230,7 +233,7 @@ function paintComposer() {
   if (!c) return;
   const had = document.activeElement && document.activeElement.id === 'pr';
   c.outerHTML = composer();
-  grow($('#pr'));
+  DK.paint();
   MN.sync();
   glideAll();
   if (had) { const ta = $('#pr'); ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }
@@ -251,8 +254,8 @@ const prbHtml = (tool) => chipsHtml(tool) + countHtml(tool);
 // la casella cresce con il testo fino a meta' schermo circa, poi scorre
 function grow(ta) {
   if (!ta) return;
-  const max = Math.max(220, Math.round(innerHeight * (ta.id === 'pr' ? 0.45 : 0.6)));
   ta.style.height = 'auto';
+  const max = ta.id === 'pr' ? DK.prMax(ta) : Math.max(220, Math.round(innerHeight * 0.6));
   const h = ta.scrollHeight + 2;
   ta.style.height = Math.min(h, max) + 'px';
   ta.style.overflowY = h > max ? 'auto' : 'hidden';
@@ -531,6 +534,7 @@ function useIdea(i) {
   if (!ta) return;
   ta.value = f.prompt;
   promptChanged(r);
+  if (S.r === 'home') { DK.open(true); return; }
   if (phone()) { ta.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' }); return; }
   ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length);
 }
@@ -544,7 +548,7 @@ export function afterPaint(r) {
   else if (r === 'home') W.load(S.hk);
   const mact = $('#mact');
   if (mact && r !== 'clip') mact.innerHTML = isTool(r) ? goBits(r).btn : '';   // il clipping mette da sé il suo pulsante
-  grow($('#pr')); grow($('#wpr')); grow($('#tp'));
+  DK.paint(); grow($('#wpr')); grow($('#tp'));
   MN.sync();
 }
 let lastBal = null;

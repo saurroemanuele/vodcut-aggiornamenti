@@ -8,6 +8,8 @@ export const fmt = (n) => nfmt(n);
 export const RM = () => reducedMotion();
 export const MQ = matchMedia('(max-width: 760px)');
 export const phone = () => MQ.matches;
+// la parte di finestra che si vede davvero: con la tastiera del telefono o del tablet aperta finisce sopra i tasti (ingrandita con le dita, non conta)
+export const viewY = () => { const v = window.visualViewport; return v && (v.scale < 1.05 || innerHeight - v.height * v.scale > 40) ? { top: Math.max(0, v.offsetTop), bottom: Math.min(innerHeight, v.offsetTop + v.height) } : { top: 0, bottom: innerHeight }; };
 export const MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
 
 /* icone morbide a due toni (dal prototipo 36) */

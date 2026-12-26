@@ -10,7 +10,8 @@
 //  3. Evidenziazione: i nomi dei personaggi nel testo in blu, con uno strato specchio dietro la casella (testo della casella trasparente,
 //     cursore visibile). Se lo specchio non va a capo come la casella si spegne da solo: meglio niente blu che una casella rotta.
 import { t, $, $$, on } from './core.js';
-import { esc, ic } from './ui.js';
+import { esc, ic, viewY } from './ui.js';
+import { roof } from './dock.js';
 import { S, glideAll } from './kit.js';
 import * as W from './work.js';
 
@@ -62,7 +63,9 @@ const homeOn = (tool) => S.r === 'home' && !!W.REFS[tool] && W.castOn(tool);
 // la barra intera accoglie le foto trascinate (tools.js, drop)
 export const dropAttr = (tool) => (homeOn(tool) ? ' data-up="hnew"' : '');
 export const placeholder = (tool) => (homeOn(tool) ? t(tool === 'foto' ? 's.at.ph.i' : 's.at.ph') : '');
-export const trayHtml = (tool) => `<div class="hatw" id="hatw">${trayIn(tool)}</div>`;
+// hat-1 = c'è il «+» ma nessuna foto: sta accanto al testo e la barra non si alza (con le foto la fila va sopra)
+const solo = (h) => !!h && !h.includes('class="hat-t');
+export const trayHtml = (tool) => { const h = trayIn(tool); return `<div class="hatw${solo(h) ? ' hat-1' : ''}" id="hatw">${h}</div>`; };
 const seen = new Set();   // miniature già mostrate: l'entrata morbida solo la prima volta
 function trayIn(tool) {
   if (!homeOn(tool)) return '';
@@ -99,6 +102,7 @@ export function paintTray(tool) {
   const html = trayIn(tool);
   if (b.__h === html) { anchorPanel(); return; }
   b.innerHTML = html;
+  b.classList.toggle('hat-1', solo(html));
   b.__h = html;
   const back = fk ? $(sel(fk)) : fx ? $(`[data-mtx="${fx}"]`) || $('.hat-a') || $('#pr') : fr ? $('#rights') : null;
   if (back) back.focus({ preventScroll: true });
@@ -228,7 +232,7 @@ function markTiles() {
     const b = $('.hat-b', x); if (b) b.setAttribute('aria-expanded', String(on));
   });
 }
-// il pannello sta sotto la sua miniatura (sopra se sotto non c'è posto); se la miniatura non c'è più si chiude
+// il pannello sta sopra la sua miniatura, così non copre il testo e Genera (sotto se sopra non c'è posto); se la miniatura non c'è più si chiude
 function anchorPanel() {
   if (!P || P.moving) return;
   const p = $('#mnc');
@@ -237,8 +241,9 @@ function anchorPanel() {
   if (!b || !b.offsetParent || S.r !== 'home') { closePanel(false); return; }
   markTiles();
   const r = b.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight;
-  let top = r.bottom + 8;
-  if (top + ph > innerHeight - 12 && r.top - ph - 8 > 12) top = r.top - ph - 8;
+  const v = viewY();
+  let top = roof(b, ph, 8) - ph;
+  if (top < v.top + 8) top = Math.max(v.top + 8, Math.min(r.bottom + 8, v.bottom - ph - 8));
   p.style.left = Math.round(Math.max(12, Math.min(r.left - 4, innerWidth - pw - 12))) + 'px';
   p.style.top = Math.round(top) + 'px';
 }
@@ -392,7 +397,9 @@ function closeList() {
   if (l) { l.classList.remove('open'); l.hidden = true; }
   if (L.ta) { L.ta.setAttribute('aria-expanded', 'false'); L.ta.removeAttribute('aria-activedescendant'); }
 }
-// sotto la @ (sopra se sotto non c'è posto), dentro lo schermo
+// la barra della Home si è spostata (tastiera del telefono): la lista e il pannello la seguono
+export function place() { if (L.open) placeList(); if (P) anchorPanel(); }
+// sotto la @ (sopra se sotto non c'è posto), dentro la parte che si vede: con la tastiera aperta la lista si accorcia e non finisce dietro i tasti
 function placeList() {
   const l = $('#mnl'), ta = L.ta;
   if (!l || !ta || !document.contains(ta)) { closeList(); return; }
@@ -400,11 +407,11 @@ function placeList() {
   let r = charRect(ta, L.at);
   if (!r) r = { left: tb.left + 16, top: tb.top + 16, bottom: tb.top + 40 };
   const top0 = Math.max(tb.top, Math.min(r.top, tb.bottom - 20)), bot0 = Math.max(tb.top + 20, Math.min(r.bottom, tb.bottom));
-  const lw = l.offsetWidth, lh = l.offsetHeight;
-  let top = bot0 + 6;
-  if (top + lh > innerHeight - 10 && top0 - lh - 6 > 10) top = top0 - lh - 6;
-  l.style.left = Math.round(Math.max(10, Math.min(r.left - 12, innerWidth - lw - 10))) + 'px';
-  l.style.top = Math.round(Math.max(10, top)) + 'px';
+  l.style.maxHeight = '';
+  const v = viewY(), dn = v.bottom - bot0 - 16, over = top0 - v.top - 16, up = l.offsetHeight > dn && over > dn, room = up ? over : dn;
+  if (l.offsetHeight > room) l.style.maxHeight = Math.max(96, Math.round(room)) + 'px';
+  l.style.left = Math.round(Math.max(10, Math.min(r.left - 12, innerWidth - l.offsetWidth - 10))) + 'px';
+  l.style.top = Math.round(Math.max(v.top + 10, up ? top0 - l.offsetHeight - 6 : bot0 + 6)) + 'px';
 }
 // il testo al posto di [a, b], col cursore dopo: insertText tiene l'annulla del browser; se non c'è, si scrive il valore e si avvisa
 function replaceRange(ta, a, b, txt) {

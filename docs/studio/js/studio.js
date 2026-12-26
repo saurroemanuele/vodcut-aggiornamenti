@@ -2,9 +2,10 @@
 // notifiche dalla campanella, ricerca, tendine su misura, foglio del telefono, finestra dei trend e rotte (#home, #crea, #libreria…).
 // Le pagine stanno in pages.js, gli strumenti in tools.js, il clipping in clip.js. Niente dati inventati: tutto viene dal server.
 import { t, $, $$, nfmt, dfmt, CFG, SEARCH, on, emit, toast } from './core.js';
-import { esc, ic, DSC, MAC, RM, MQ, phone, avHtml, paintAvatars } from './ui.js';
+import { esc, ic, DSC, MAC, RM, MQ, phone, viewY, avHtml, paintAvatars } from './ui.js';
 import { D, isPaid, upPlan, isTopPlan, planLabel } from './data.js';
 import { signedIn, logout } from './session.js';
+import { roof } from './dock.js';
 import { openAuth, openPlans, closeModal } from './modals.js';
 import { openPortal } from './account.js';
 import { openEdit } from './profile.js';
@@ -50,7 +51,46 @@ function sbSkel() {
   if ($('#sb .sb-in')) return;
   $('#sb').innerHTML = `<div class="sb-top"><a class="sb-br" href="#home" aria-label="NoonFrame Studio, ${esc(t('nav.home'))}"><nf-logo class="nf-logo" size="24" effect="clip"></nf-logo><span class="sb-wm"><b>NoonFrame</b><span>Studio</span></span></a>
       <button type="button" class="sb-x" data-act="sbc" ${sbxAttrs()}>${ic('s-panel', 18, 1.6)}</button></div>
-    <div class="sb-in"></div>`;
+    <div class="sb-sc"><div class="sb-in"></div><i class="sb-sh up" aria-hidden="true"></i><i class="sb-sh dn" aria-hidden="true"></i><span class="sb-tk" aria-hidden="true"><i class="sb-th"></i></span></div>`;
+  sideBar();
+}
+// Ombra dove c'è altro da scorrere e barra di scorrimento nostra (26 dic, Emanuele: «in basso ci vuole dell'ombra altrimenti non capisco che posso
+// scorrere»; «la barra che esce quando scorro… custom, fine, minimal, elegante, sul grigio scuro»). Quella del browser è nascosta (studio.css):
+// questa sta sopra le voci senza togliere spazio, esce mentre si scorre o entrando col mouse, e si può trascinare
+let sbT = 0;
+function sideMark() {
+  const c = $('#sb .sb-sc'), b = $('#sb .sb-in'), th = $('#sb .sb-th');
+  if (!c) return;
+  const h = b.clientHeight, room = b.scrollHeight - h, y = Math.max(0, Math.min(room, b.scrollTop)), on = h > 0 && room > 1;
+  c.classList.toggle('dn', on && y < room - 2);
+  c.classList.toggle('up', on && y > 2);
+  th.hidden = !on;
+  if (!on) return;
+  const tk = th.parentElement.clientHeight, len = Math.max(36, Math.min(120, Math.round(tk * h / b.scrollHeight)));   // mai una riga lunga quanto la barra
+  th.style.height = len + 'px';
+  th.style.transform = `translateY(${((tk - len) * y / room).toFixed(1)}px)`;
+}
+function sideFlash() {
+  const c = $('#sb .sb-sc');
+  c.classList.add('mv');
+  clearTimeout(sbT);
+  sbT = setTimeout(() => c.classList.remove('mv'), 900);
+}
+function sideBar() {
+  const c = $('#sb .sb-sc'), b = $('#sb .sb-in'), th = $('#sb .sb-th');
+  b.addEventListener('scroll', () => { sideMark(); sideFlash(); }, { passive: true });
+  c.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') sideFlash(); });
+  th.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    e.preventDefault();
+    const y0 = e.clientY, s0 = b.scrollTop, k = (b.scrollHeight - b.clientHeight) / Math.max(1, th.parentElement.clientHeight - th.offsetHeight);
+    const move = (x) => { b.scrollTop = s0 + (x.clientY - y0) * k; };
+    const end = () => { th.classList.remove('on'); th.removeEventListener('pointermove', move); th.removeEventListener('pointerup', end); th.removeEventListener('pointercancel', end); };
+    th.setPointerCapture(e.pointerId);
+    th.classList.add('on');
+    th.addEventListener('pointermove', move); th.addEventListener('pointerup', end); th.addEventListener('pointercancel', end);
+  });
+  if (window.ResizeObserver) new ResizeObserver(sideMark).observe(b);
 }
 export function paintSide() {
   sbSkel();
@@ -62,9 +102,10 @@ export function paintSide() {
       <nav aria-label="${esc(t('sb.g.new'))}" class="sb-grp"><div class="sb-t">${esc(t('sb.g.new'))}</div>${WK.map(tl).join('')}</nav>
       <nav aria-label="${esc(t('sb.g.video'))}" class="sb-grp"><div class="sb-t">${esc(t('sb.g.video'))}</div>${tl('clip')}${TRANS.map(tl).join('')}</nav>
       <nav aria-label="${esc(t('s.g.more'))}" class="sb-end">${nv('mcp', 's-mcp', 'MCP', 'tl')}
-        <a class="nv tl" href="${esc(DISCORD())}" target="_blank" rel="noopener" title="${esc(t('news.discord.title'))}">${DSC(18)}<span class="t">${esc(t('news.discord.chip'))}</span>${ic('ext', 14, 1.9).replace('class="i"', 'class="i x"')}</a></nav>`;
+        <a class="nv tl" href="${esc(DISCORD())}" target="_blank" rel="noopener" title="${esc(t('news.discord.title'))}">${DSC(19)}<span class="t">${esc(t('news.discord.chip'))}</span>${ic('ext', 14, 1.9).replace('class="i"', 'class="i x"')}</a></nav>`;
   sideKey = sideSig();
   box.scrollTop = keep;
+  sideMark();
 }
 function setSbc(on) {
   document.body.classList.toggle('sbc', on);
@@ -72,6 +113,7 @@ function setSbc(on) {
   const b = $('#sb .sb-x');
   if (b) { const l = t(on ? 'nav.sb.expand' : 'nav.sb.collapse'); b.setAttribute('aria-label', l); b.title = l; b.setAttribute('aria-pressed', String(on)); }
   closeAcc(false); closeNtf(false);
+  sideMark();
   glideAll();
 }
 function navOn() { $$('#sb .nv').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + S.r)); glideAll(); }
@@ -144,9 +186,9 @@ function hoverClose() { clearTimeout(accT); if (accHover) accT = setTimeout(() =
 export function paintTop() {
   sbSkel();
   const me = signedIn()
-    ? `<button type="button" class="hb-b ntb" id="ntb" data-act="ntf" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntf">${ic('bell', 20, 1.6)}<i class="hb-dot" aria-hidden="true"></i></button>
+    ? `<button type="button" class="hb-b ntb" id="ntb" data-act="ntf" aria-label="${esc(t('nav.notifications'))}" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntf">${ic('bell', 20, 1.6)}<i class="hb-dot" aria-hidden="true"></i></button>
       <button type="button" class="hb-me" id="meb" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(accLabel())}">${ringSvg()}${avHtml(D.user)}</button>`
-    : `<button type="button" class="btn hb-in" data-act="login">${esc(t('nav.login'))}</button><button type="button" class="btn pri hb-in" data-act="signup">${esc(t('nav.signup'))}</button>`;
+    : `<button type="button" class="hb-lg" data-act="login">${esc(t('nav.login'))}</button><button type="button" class="hb-go" data-act="signup">${esc(t('nav.signup'))}</button>`;
   $('#hb').innerHTML = `<div class="hb-r">${me}</div>`;
   paintAvatars(D.user, $('#hb'));
   paintBell();
@@ -295,12 +337,12 @@ function srGo(i) {
 const SUB_K = { trend: 's.trend.sub', mcp: 's.mcp.sub', assistenza: 'hc.sub' };
 function paintHead() {
   const r = S.r, tool = MODES.includes(r);
-  $('#ph').innerHTML = `<h1>${esc(title(r))}</h1>${SUB_K[r] ? `<span class="phs">${esc(t(SUB_K[r]))}</span>` : ''}`;
+  $('#ph').innerHTML = `<h1>${esc(r === 'home' ? t('home.hello') : title(r))}</h1>${SUB_K[r] ? `<span class="phs">${esc(t(SUB_K[r]))}</span>` : ''}`;
   const me = signedIn()
-    ? `<button type="button" class="mt-b ntb" data-act="ntf" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntf">${ic('bell', 21)}<i class="hb-dot" aria-hidden="true"></i></button><button type="button" class="mt-a" data-act="accsheet" aria-haspopup="dialog" aria-label="${esc(accLabel())}">${ringSvg()}${avHtml(D.user)}</button>`
-    : `<button type="button" class="btn pri mt-in" data-act="login">${esc(t('nav.login'))}</button>`;
+    ? `<button type="button" class="mt-b ntb" data-act="ntf" aria-label="${esc(t('nav.notifications'))}" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntf">${ic('bell', 21)}<i class="hb-dot" aria-hidden="true"></i></button><button type="button" class="mt-a" data-act="accsheet" aria-haspopup="dialog" aria-label="${esc(accLabel())}">${ringSvg()}${avHtml(D.user)}</button>`
+    : `<button type="button" class="hb-go" data-act="login">${esc(t('nav.login'))}</button>`;
   $('#mt').innerHTML = `<a class="mk" href="#home" aria-label="${esc(t('nav.home'))}"><nf-logo class="nf-logo" size="28" effect="clip"></nf-logo></a>
-    ${tool ? `<button type="button" class="mt-t" data-act="tools" aria-haspopup="dialog">${esc(navTitle(r))}${ic('chev', 16, 2)}</button>` : `<span class="sr">${esc(title(r))}</span>`}
+    ${tool ? `<button type="button" class="mt-t" data-act="tools" aria-haspopup="dialog">${esc(navTitle(r))}${ic('chev', 16, 2)}</button>` : r === 'home' ? `<h1 class="sr">${esc(t('home.hello'))}</h1>` : `<span class="sr">${esc(title(r))}</span>`}
     <span class="sp"></span>${me}`;
   paintAvatars(D.user, $('#mt'));
   const it = (href, icon, label, cur) => `<a href="${href}" ${cur ? 'aria-current="page"' : ''}>${ic(icon, 22)}${esc(label)}</a>`;
@@ -344,7 +386,7 @@ export function repaint(part) {
 }
 
 // ------------------------------------------------------------ tendine su misura
-let ddOpen = null;
+let ddOpen = null, ddY = 0;
 function openDD(btn) {
   const key = btn.dataset.dd, sp = ddSpec(key);
   if (!sp) return;
@@ -361,6 +403,7 @@ function openDD(btn) {
   const srch = sp.search && list.length > 8 ? `<div class="pop-s">${ic('search', 15)}<input id="pops" type="search" placeholder="${esc(t('s.pop.search', { n: list.length }))}" aria-label="${esc(t('s.pop.search.a'))}" autocomplete="off" spellcheck="false"></div>` : '';
   const cols = sp.unit ? `<div class="pop-cols" aria-hidden="true"><span>${esc(sp.t)}</span><span>${esc(sp.unit)}</span></div>` : '';
   pop.innerHTML = `<div class="pop-t">${esc(sp.t)}</div>${srch}${cols}<div role="listbox" aria-label="${esc(sp.unit ? `${sp.t}, ${sp.unit}` : sp.t)}">${rows}</div>${srch ? `<p class="pop-0" hidden>${esc(t('s.pop.none'))}</p>` : ''}`;
+  pop.style.height = '';
   pop.classList.toggle('wide', !!sp.wide);
   const r = btn.getBoundingClientRect();
   pop.classList.remove('open', 'up');
@@ -369,12 +412,7 @@ function openDD(btn) {
   pop.classList.toggle('fit', fit);
   pop.style.width = fit ? Math.min(vw, Math.max(r.width, sp.wide ? 320 : 210)) + 'px' : '';
   pop.style.minWidth = fit ? '' : Math.min(vw, Math.max(r.width, 210)) + 'px';
-  const ph = pop.offsetHeight, pw = pop.offsetWidth;
-  let top = r.bottom + 6, up = false;
-  if (top + ph > innerHeight - 8 && r.top - ph - 6 > 8) { top = r.top - ph - 6; up = true; }
-  const left = Math.max(8, Math.min(r.left, innerWidth - pw - 8));
-  pop.style.left = left + 'px'; pop.style.top = top + 'px';
-  pop.classList.toggle('up', up);
+  putDD(btn);
   void pop.offsetWidth;
   pop.classList.add('open');
   btn.setAttribute('aria-expanded', 'true');
@@ -383,8 +421,23 @@ function openDD(btn) {
   const lb = $('[role="listbox"]', pop), sel = $('.opt[aria-selected="true"]', pop) || $('.opt', pop);
   if (sel) { lb.scrollTop = Math.max(0, sel.offsetTop - lb.offsetTop - (lb.clientHeight - sel.offsetHeight) / 2); sel.focus({ preventScroll: true }); }
 }
+// sotto il pulsante se ci sta, altrimenti dalla parte dove c'è più posto; se è poco la lista si accorcia e scorre
+function putDD(btn) {
+  const pop = $('#pop'), lb = $('[role="listbox"]', pop), r = btn.getBoundingClientRect(), v = btn.closest('.home-q') ? viewY() : { top: 0, bottom: innerHeight };
+  const kept = parseFloat(pop.style.height) || 0;   // si sta cercando (filterPop)
+  pop.style.height = lb.style.maxHeight = '';
+  const own = pop.offsetHeight, h = Math.max(own, kept), end = roof(btn, h, 6), dn = v.bottom - r.bottom - 14, over = end - v.top - 8, up = h > dn && over > dn, room = up ? over : dn;
+  if (own > room) lb.style.maxHeight = Math.max(96, lb.offsetHeight - (own - room)) + 'px';
+  if (kept) pop.style.height = Math.min(kept, room) + 'px';
+  pop.style.left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8)) + 'px';
+  pop.style.top = Math.max(v.top + 8, up ? end - pop.offsetHeight : r.bottom + 6) + 'px';
+  ddY = r.top;
+  pop.classList.toggle('up', up);
+}
+export const placeDD = () => { if (ddOpen && document.contains(ddOpen.btn)) putDD(ddOpen.btn); };   // la barra si è spostata (tastiera del telefono)
 function filterPop(q) {
   const pop = $('#pop'), n = norm(q.trim()), opts = $$('.opt', pop);
+  if (pop.classList.contains('up') && !pop.style.height) pop.style.height = pop.offsetHeight + 'px';   // aperto verso l'alto: cercando resta alto uguale, attaccato alla barra
   opts.forEach((o) => { o.hidden = !!n && !o.dataset.q.includes(n); });
   $$('.pop-g', pop).forEach((g) => { g.hidden = !opts.some((o) => !o.hidden && o.dataset.og === g.dataset.g); });
   const e = $('.pop-0', pop); if (e) e.hidden = opts.some((o) => !o.hidden);
@@ -658,7 +711,8 @@ export function initStudio() {
   $('#scrim').addEventListener('click', () => closeSheet(true));
   $('#win .win-bg').addEventListener('click', () => closeWin(true));
   document.addEventListener('scroll', (e) => {
-    if (ddOpen && !$('#pop').contains(e.target)) closeDD(false);
+    // la pagina scorre via da sotto la tendina: si chiude. Dalla barra della Home, che resta ferma, no: se la barra si sposta la segue
+    if (ddOpen && !$('#pop').contains(e.target)) { if (!ddOpen.btn.closest('.home-q')) closeDD(false); else if (Math.abs(ddOpen.btn.getBoundingClientRect().top - ddY) > 2) putDD(ddOpen.btn); }
     if (e.target.classList && e.target.classList.contains('tnr')) P.syncArrows(e.target);
   }, true);
   // anteprime che partono passandoci sopra col mouse; quelle che girano sempre (data-ap, vedi kit.js) uscendo non si fermano
@@ -677,10 +731,16 @@ export function initStudio() {
   });
   addEventListener('hashchange', () => { closeModal(); render(); });
   MQ.addEventListener('change', () => render(false));
-  addEventListener('resize', () => { closeDD(false); closeSearch(false); closeNtf(false); glideAll(); });
+  // nei browser dentro le app Android la tastiera accorcia la finestra: una tendina della barra della Home si sposta con lei e resta aperta
+  let winW = innerWidth;
+  addEventListener('resize', () => {
+    if (ddOpen && innerWidth === winW && ddOpen.btn.closest('.home-q')) placeDD(); else closeDD(false);
+    winW = innerWidth;
+    closeSearch(false); closeNtf(false); glideAll();
+  });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(glideAll);
   P.init({ regDD, render, go, openWin, closeWin, openSheet, repaint, refocus, notify, openWork });
-  TL.init({ regDD, render, go, repaint, refocus, notify });
+  TL.init({ regDD, render, go, repaint, refocus, notify, placeDD });
   CL.init({ regDD, go, refocus, notify, openWork });
   initViewer({ again: P.again });
   on('work', (e) => { if (!e) return; if (e.part === 'list') onWorkList(); else if (e.part === 'models') { P.onModels(); syncSide(); } });
