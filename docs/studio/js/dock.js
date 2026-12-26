@@ -1,7 +1,7 @@
 // NoonFrame Studio · barra della Home sempre visibile in basso (26 dic 2026, Emanuele: «dobbiamo trovare il modo che la barra a prescindere
 // del dispositivo sia sempre visibile in basso»). La posizione la fa il CSS (.home-q, attaccata al fondo mentre la pagina scorre). Qui:
-// - telefono e finestre basse: a riposo la barra è una riga sola; toccandola si apre, toccando fuori si richiude. Sul telefono la riga mostra solo
-//   il tipo, il testo e Genera; nelle finestre basse ma larghe anche modello e impostazioni;
+// - telefono: le tre icone stanno sopra la barra; a riposo due righe (testo e comandi), toccandola si apre, toccando fuori si richiude;
+// - finestre basse e telefono girato: a riposo una riga sola, si apre e si chiude allo stesso modo;
 // - tastiera del telefono: finché si scrive la barra sta subito sopra la tastiera e la barra delle sezioni sparisce;
 // - quanto spazio occupa (--nf-dock), per gli avvisi e il riquadro del voto, e quanto può crescere il testo;
 // - con il tasto Tab niente resta nascosto dietro la barra.
@@ -17,6 +17,8 @@ export const low = () => LOW.matches;
 export const tiny = () => root.classList.contains('nf-tiny');   // telefono in orizzontale con la tastiera aperta: resta pochissimo posto
 const box = () => $('.home-q');
 const px = (v) => Math.max(0, Math.round(v)) + 'px';
+// sul telefono in verticale le icone del tipo stanno sopra la barra: quanto spazio prendono (0 se sono di lato o nascoste)
+const rail = (b) => { const k = $('.kr', b), c = $('.cmp', b); return k && c && k.offsetHeight && k.offsetTop + k.offsetHeight <= c.offsetTop ? c.offsetTop - k.offsetTop : 0; };
 
 export function init(api) {
   API = api;
@@ -53,7 +55,7 @@ function onSize() {
 // dopo ogni disegno della pagina o della barra
 export function paint() {
   const b = box();
-  if (!b) { ON = false; seen = null; root.style.removeProperty('--nf-dock'); root.classList.remove('nf-typing', 'nf-tiny', 'nf-over'); return; }
+  if (!b) { ON = false; seen = null; root.style.removeProperty('--nf-dock'); root.classList.remove('nf-typing', 'nf-tiny', 'nf-over', 'nf-snug'); return; }
   b.classList.toggle('on', ON && low());
   const c = $('.cmp', b);
   if (RO && c !== seen) { RO.disconnect(); RO.observe(c); if ($('#pr')) RO.observe($('#pr')); seen = c; }
@@ -64,7 +66,6 @@ export function paint() {
 // a riposo sul telefono l'esempio sarebbe tagliato a metà: la riga dice «Cosa creiamo oggi?» per intero, aperta torna l'esempio
 function say() {
   const ta = $('#pr'), shut = phone() && folded();
-  for (const k of document.querySelectorAll('.home-q .kb')) { if (shut) k.setAttribute('aria-expanded', 'false'); else k.removeAttribute('aria-expanded'); }
   if (!ta) return;
   if (!ta.dataset.ph) ta.dataset.ph = ta.placeholder;
   ta.placeholder = shut ? t('home.hello') : ta.dataset.ph;
@@ -77,19 +78,23 @@ function foot(b) {
 function measure() {
   const b = box(), c = b && $('.cmp', b);
   if (!c) return;
-  root.style.setProperty('--nf-dock', px(c.offsetHeight + parseFloat(getComputedStyle(b).paddingBottom)));
+  // con la tastiera del telefono aperta e poco posto le icone sopra la barra spariscono (56 = icone e il loro spazio)
+  const typing = root.classList.contains('nf-typing');
+  root.classList.toggle('nf-snug', phone() && typing && c.offsetHeight + 56 > foot(b) - viewY().top);
+  root.style.setProperty('--nf-dock', px(c.offsetHeight + rail(b) + parseFloat(getComputedStyle(b).paddingBottom)));
   // telefono, barra aperta con testo lungo, foto o tastiera: se arriva alla testata, è la testata a lasciare il posto
-  root.classList.toggle('nf-over', phone() && (ON || root.classList.contains('nf-typing')) && foot(b) - c.offsetHeight < $('#mt').getBoundingClientRect().bottom + 6);
+  root.classList.toggle('nf-over', phone() && (ON || typing) && foot(b) - c.offsetHeight - rail(b) < $('#mt').getBoundingClientRect().bottom + 6);
 }
 const fit = () => { const ta = $('#pr'); if (ta) API.fit(ta); };
-// quanto può essere alta la casella: non oltre il 45% della finestra e mai fino a coprire la testata
+// quanto può essere alta la casella: non oltre il 45% della finestra e mai fino a coprire la testata. Sul telefono a riposo due righe di testo
 export function prMax(ta) {
   const cap = Math.max(220, Math.round(innerHeight * 0.45)), c = ta && ta.closest('.home-q .cmp');
   if (!c) return cap;
+  if (phone() && folded()) return 72;
   // in alto si ferma alla testata; con la tastiera aperta, dove comincia la parte che si vede (sul telefono anche sopra la testata)
   const b = box(), typing = root.classList.contains('nf-typing'), y0 = $('#bd').getBoundingClientRect().top;
   const top = typing ? Math.max(viewY().top, phone() ? 0 : y0) : phone() ? Math.max(0, $('#mt').getBoundingClientRect().bottom) : y0 + parseFloat(getComputedStyle(b).paddingTop);
-  return Math.max(44, Math.min(cap, Math.round(foot(b) - top - 12 - (c.offsetHeight - ta.offsetHeight))));
+  return Math.max(44, Math.min(cap, Math.round(foot(b) - top - 12 - rail(b) - (c.offsetHeight - ta.offsetHeight))));
 }
 
 // i menu e i pannelli della barra si aprono sopra il suo bordo, così il testo resta leggibile; se lì c'è poco posto, appena sopra il loro pulsante.
@@ -112,6 +117,7 @@ function setOn(v) {
   b.classList.toggle('on', v);
   say();
   fit();
+  if (!v && $('#pr')) $('#pr').scrollTop = $('#pr').scrollLeft = 0;   // richiusa: si vede l'inizio del testo
   if (API.glide) API.glide();
   if (RM() || !c.animate) return;
   // sale tutta insieme, sfumatura e luce comprese, da dietro la barra delle sezioni o dal fondo della finestra
@@ -161,10 +167,11 @@ function onDown(e) {
   if (!ON || !b || !low() || inPop(x) || popOpen()) return;   // con un menu aperto il tocco fuori chiude solo quello
   const veil = !!x.classList && x.classList.contains('cmpw');   // il velo è un suo pseudo-elemento (studio.css)
   if (veil) {
-    const r = x.getBoundingClientRect();
-    if (e.clientY > r.top - 8 && e.clientY < r.bottom + 8) return;   // lo spazio tra le icone e la barra non è fuori
+    // il bordo della barra e lo spazio tra le icone non sono fuori; il vuoto accanto alle icone sì
+    const near = (el, m) => { const r = el && el.offsetHeight && el.getBoundingClientRect(); return r && e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m; };
+    if (near($('.cmp', b), 10) || near($('.kr', b), 10)) return;
     eat = Date.now();
-  } else if (b.contains(x) && (phone() || !x.matches('.hq-bg'))) return;   // nelle finestre basse il nero accanto alla barra è fuori
+  } else if (b.contains(x)) return;
   if (veil) fold(); else late = true;
 }
 function onClick(e) {
@@ -176,8 +183,6 @@ function onClick(e) {
   // secondo tocco di un doppio tocco sulla riga chiusa: intanto sotto il dito è arrivato Genera, e partirebbe da solo (detail: non vale per la tastiera)
   if (e.detail && Date.now() - born < 700 && Math.hypot(e.clientX - at[0], e.clientY - at[1]) < 48 && x.closest('.home-q .cmp-f, .home-q .kr')) { no(); return; }
   if (!folded()) return;
-  // sul telefono a riposo si vede solo il tipo scelto: toccarlo apre la barra e mostra gli altri due
-  if (phone() && x.closest('.home-q .kb')) { no(); setOn(true); return; }
   if (x.closest('.home-q .cmp') && !x.closest('button, a, label, input')) open(true);
 }
 function onKey(e) {
@@ -201,8 +206,10 @@ function onKey(e) {
 // La tastiera copre la pagina senza rimpicciolirla: quanto manca sotto si misura contro il fondo vero, cioè la barra delle sezioni sul telefono
 // e la pagina che scorre sugli altri schermi. Si conta anche la pagina ingrandita (altezza per scala): ingrandire con due dita non è la tastiera.
 // Nei browser dentro le app Android invece è la finestra che si accorcia: si confronta con l'altezza più grande vista a questa larghezza
+// (solo sugli schermi da toccare: sul computer una finestra stretta che si abbassa non è una tastiera)
 let tall = 0, across = 0;
-const shrunk = () => { if (innerWidth !== across) { across = innerWidth; tall = 0; } tall = Math.max(tall, innerHeight); return phone() && tall - innerHeight > 120; };
+const TOUCH = matchMedia('(pointer: coarse)');
+const shrunk = () => { if (innerWidth !== across) { across = innerWidth; tall = 0; } tall = Math.max(tall, innerHeight); return TOUCH.matches && phone() && tall - innerHeight > 120; };
 function onView() {
   const v = window.visualViewport, tb = $('#tb'), b = box(), was = root.classList.contains('nf-typing'), app = shrunk();
   const bot = (tb && tb.offsetHeight ? tb : $('#bd')).getBoundingClientRect().bottom;

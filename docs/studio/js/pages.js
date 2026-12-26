@@ -429,7 +429,7 @@ export function homeC() {
   // appena la pagina è al suo posto, le scatole sanno già cosa contengono (il primo aggiornamento non le ridisegna)
   queueMicrotask(() => { [['#nwbox', nw], ['#mxbox', mx], ['#rcbox', rc]].forEach(([q, h]) => { const x = $(q); if (x) PAINTED.set(x, h); }); });
   return `<div id="nwbox">${nw}</div>
-    <section class="home-q" aria-label="${esc(t('home.hello'))}"><i class="hq-bg" aria-hidden="true"></i>${TL.composer()}</section>
+    <section class="home-q" aria-label="${esc(t('home.hello'))}">${TL.composer()}</section>
     <section class="hbox" aria-labelledby="mxh"><div class="sh"><h2 id="mxh">${esc(t('s.g.tools'))}</h2></div><div class="mx" id="mxbox">${mx}</div></section>
     <div id="trbox">${trendRow()}</div>
     <div id="cmbox">${cmRow()}</div>

@@ -13,7 +13,7 @@ import { esc, ic, RM, phone } from './ui.js';
 import { pub } from './session.js';
 import * as W from './work.js';
 import { seg as segHtml, glideAll } from './kit.js';
-import { prMax, low, tiny, roof } from './dock.js';
+import { prMax, low, tiny, roof, folded } from './dock.js';
 
 let API = {};
 const KEYS = ['aspect_ratio', 'duration', 'resolution'];
@@ -443,6 +443,7 @@ const SEEN = new WeakSet();
 function onMut() {
   const ta = document.getElementById('pr');
   if (ta && !SEEN.has(ta)) { SEEN.add(ta); fitPr(ta); }
+  else if (ta && !rowRaf) rowRaf = requestAnimationFrame(fitRow);   // modello, prezzo o avviso cambiati: i comandi restano su una riga
   if (!ROLLQ) return;
   ROLLQ = false;
   const now = nowMs();
@@ -462,8 +463,11 @@ function onMut() {
 // (Emanuele, 26 dic: «la vorrei dall'angolo in alto a destra, così che la posso anche rimpicciolire in orizzontale»)
 // La barra resta sempre al centro esatto della pagina (26 dic: «deve rimanere sempre al centro»), senza contare le icone a sinistra: si stringe
 // dai due lati e l'angolo segue il puntatore. In altezza cresce verso l'alto, perché il suo fondo è fermo in basso (dock.js)
-const HK = 'nf.bar.h2', WK = 'nf.bar.w', MIN = 44, MINW = 460;
-let H = 0, W0 = 0;   // 0 = misura normale (altezza del testo, larghezza piena)
+// Più stretta di così no (26 dic sera: «se comprimo al massimo il bottone in basso si bugga… dobbiamo bloccarlo prima»): modello, impostazioni,
+// avviso e Genera devono restare su una riga sola. Quanto serve si misura (NEED), perché cambia con lingua, modello e prezzo; se poi serve di più
+// (modello dal nome lungo, prezzo comparso) la barra si allarga da sola quanto basta e, appena può, torna alla misura scelta
+const HK = 'nf.bar.h2', WK = 'nf.bar.w', MIN = 44, MINW = 460, AIR = 36;   // AIR = respiro tra comandi e Genera alla misura minima
+let H = 0, W0 = 0, NEED = MINW, rowRaf = 0;   // 0 = misura normale (altezza del testo, larghezza piena)
 const mid = (a, x, b) => Math.max(a, Math.min(b, x));
 const barOf = (ta) => ta.closest('.cmp');
 const boxOf = (c) => c.closest('.cmpw');   // icone e barra insieme
@@ -488,17 +492,39 @@ function applyVar(name, v) {
 }
 // H è l'altezza scelta; quella usata non supera mai lo spazio che c'è adesso (finestra più bassa, tastiera aperta)
 function applyH(h) { H = Math.round(h); applyVar('nf-prh', H && Math.min(H, prMax($('#pr')))); }
-function applyW(w) { W0 = Math.round(w); applyVar('nf-prw', W0); }
-// righe a riposo: due sul computer, tre quando la barra si apre sul telefono (due se è girato ed è molto basso)
+function applyW(w) { W0 = Math.round(w); applyVar('nf-prw', W0 && Math.max(W0, NEED)); }
+// larghezza che serve ai comandi per stare su una riga (sul computer non si stringono: studio.css)
+function needW(c) {
+  const f = $('.cmp-f', c), q = f && $('.cmp-q', f), g = f && $('.gw', f);
+  if (!q || !g) return MINW;
+  const s = getComputedStyle(f), gap = parseFloat(s.columnGap) || 0;
+  return Math.ceil(parseFloat(s.paddingLeft) + parseFloat(s.paddingRight) + q.offsetWidth + g.offsetWidth + 2 * gap + ($('.tp-n', f) ? 130 + gap : 0));
+}
+// se è la colonna a essere più stretta di quello che serve: prima via il nome del modello, poi la scritta di Genera
+export function fitRow() {
+  rowRaf = 0;
+  const c = $('.home-q .cmp');
+  if (!c) return;
+  c.classList.remove('sq1', 'sq2');
+  if (phone() || folded()) return;
+  const full = fullW(c);
+  let n = needW(c);
+  if (n > full) { c.classList.add('sq1'); n = needW(c); }
+  if (n > full) { c.classList.add('sq2'); n = needW(c); }
+  NEED = Math.min(full, n + AIR);
+  if (W0) applyW(W0);
+}
+// righe a riposo: una sul telefono e due sul computer; tre quando la barra si apre (due se la finestra è molto bassa)
 export function fitPr(ta) {
   if (!ta) return;
   if (H) applyH(H);
-  ta.rows = H || tiny() ? 1 : low() && innerHeight >= 380 ? 3 : 2;
+  ta.rows = H || tiny() || (phone() && folded()) ? 1 : low() && innerHeight >= 380 ? 3 : 2;
+  fitRow();
   API.grow(ta);
 }
 const saveSize = () => { keep(HK, H); keep(WK, W0); };
 // larghezza chiesta: vicino al bordo la barra torna piena e segue la finestra
-const setW = (c, w) => { const f = fullW(c); applyW(w >= f - 10 ? 0 : Math.max(Math.min(MINW, f), w)); };
+const setW = (c, w) => { const f = fullW(c); applyW(w >= f - 10 ? 0 : Math.max(Math.min(NEED, f), w)); };
 function smooth(ta, fn) {
   const c = barOf(ta), h0 = ta.offsetHeight, w0 = c.offsetWidth;
   if (ta.getAnimations) for (const a of [...ta.getAnimations(), ...boxOf(c).getAnimations()]) a.cancel();   // la misura d'arrivo si prende ferma
@@ -519,7 +545,7 @@ function keyGrip(key) {
   const c = barOf(ta);
   smooth(ta, () => {
     if (key === 'ArrowUp' || key === 'ArrowDown') applyH(mid(MIN, (H || ta.offsetHeight) + (key === 'ArrowUp' ? 16 : -16), prMax(ta)));
-    else if (!phone() && !low()) setW(c, Math.min(W0 || Infinity, fullW(c)) + (key === 'ArrowRight' ? 24 : -24));
+    else if (!phone() && !low()) setW(c, Math.min(W0 ? Math.max(W0, NEED) : Infinity, fullW(c)) + (key === 'ArrowRight' ? 24 : -24));
     fitPr(ta);
   });
   saveSize();
