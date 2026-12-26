@@ -98,7 +98,8 @@ export function paintSide() {
   const nv = (key, icon, label, cls, extra = '') => `<a class="nv ${cls} ${r === key ? 'on' : ''}" href="#${key}" title="${esc(label)}" ${r === key ? 'aria-current="page"' : ''}>${ic(icon, 19, 1.6)}<span class="t">${esc(label)}</span>${extra}</a>`;
   const tl = (m) => nv(m, SI[m], sbLabel(m), 'tl');
   const n = okCount();
-  box.innerHTML = `<nav aria-label="Studio">${nv('home', 's-home', t('nav.home'), 'main')}${nv('libreria', 's-lib', t('nav.library'), 'main', n ? `<span class="n num">${nfmt(n)}</span>` : '')}${P.hasTrends() ? nv('trend', 's-trend', t('tr.trend.t'), 'main') : ''}</nav>
+  box.innerHTML = `<nav aria-label="Studio">${nv('home', 's-home', t('nav.home'), 'main')}${nv('libreria', 's-lib', t('nav.library'), 'main', n ? `<span class="n num">${nfmt(n)}</span>` : '')}${P.hasTrends() ? nv('trend', 's-trend', t('tr.trend.t'), 'main') : ''}
+        <button type="button" class="nv main soon" data-act="soon" title="${esc(t('nav.agent') + ' · ' + t('nav.soon'))}">${ic('s-agent', 19, 1.6)}<span class="t">${esc(t('nav.agent'))}</span><span class="n">${esc(t('nav.soon'))}</span></button></nav>
       <nav aria-label="${esc(t('sb.g.new'))}" class="sb-grp"><div class="sb-t">${esc(t('sb.g.new'))}</div>${WK.map(tl).join('')}</nav>
       <nav aria-label="${esc(t('sb.g.video'))}" class="sb-grp"><div class="sb-t">${esc(t('sb.g.video'))}</div>${tl('clip')}${TRANS.map(tl).join('')}</nav>
       <nav aria-label="${esc(t('s.g.more'))}" class="sb-end">${nv('mcp', 's-mcp', 'MCP', 'tl')}
@@ -479,7 +480,8 @@ export function closeSheet(refocusIt) {
 }
 function toolsSheet(from) {
   const row = (m) => `<a class="tr-r" href="#${m}" ${S.r === m ? 'aria-current="page"' : ''}><span class="tr-i">${ic(TOOL_IC[m], 21)}</span><span><b>${esc(navTitle(m))}</b><small>${esc(TL.lineOf(m))}</small></span></a>`;
-  openSheet(t('tr.go.crea'), `<div class="tr-g">${esc(t('s.g.tools'))}</div>${[...WK, 'clip'].map(row).join('')}<div class="tr-g">${esc(t('tr.title'))}</div>${TRANS.map(row).join('')}`, from);
+  openSheet(t('tr.go.crea'), `<div class="tr-g">${esc(t('s.g.tools'))}</div>${[...WK, 'clip'].map(row).join('')}<div class="tr-g">${esc(t('tr.title'))}</div>${TRANS.map(row).join('')}
+    <button type="button" class="tr-r soon" data-act="soon"><span class="tr-i">${ic('s-agent', 21, 1.6)}</span><span><b>${esc(t('nav.agent'))}</b><small>${esc(t('nav.soon'))}</small></span></button>`, from);
 }
 
 // ------------------------------------------------------------ finestra (anteprima di un trend)

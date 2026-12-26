@@ -589,6 +589,16 @@ function fits(ta, m) {
   return false;
 }
 // rettangolo del carattere in posizione pos (la @), letto dallo specchio
+// casella arrivata all'altezza massima: si deve vedere la riga dove sta il cursore (incollando un testo lungo restava in cima)
+export function seeCaret(ta) {
+  if (!ta || ta !== document.activeElement || ta.scrollHeight <= ta.clientHeight + 1) return;
+  const n = ta.value.length, p = ta.selectionStart;
+  if (p >= n) { ta.scrollTop = ta.scrollHeight; return; }
+  const r = charRect(ta, p), b = ta.getBoundingClientRect();
+  if (!r) ta.scrollTop = Math.round((p / n) * ta.scrollHeight - ta.clientHeight / 2);
+  else if (r.top < b.top + 14) ta.scrollTop -= b.top + 14 - r.top;
+  else if (r.bottom > b.bottom - 10) ta.scrollTop += r.bottom - b.bottom + 10;
+}
 function charRect(ta, pos) {
   const w = ta.closest('.mnw'), m = w && $('.mnm', w);
   if (!m) return null;

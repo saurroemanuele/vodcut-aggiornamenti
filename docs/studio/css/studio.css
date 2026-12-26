@@ -2679,6 +2679,11 @@ body.np .app { grid-template-columns: 262px minmax(0, 1fr); }
 .sb .nv.on .i .f { opacity: .3; }
 .sb .nv .n { font-size: 12.5px; color: #747E92; }
 .sb .nv .x { color: #646E82; }
+.sb .nv.soon { width: 100%; text-align: left; }
+.sb .nv.soon .t, .sb .nv.soon .i { color: #7C869A; }
+.sb .nv.soon .n { font-size: 11.5px; }
+.tr-r.soon { width: 100%; text-align: left; }
+.tr-r.soon b, .tr-r.soon .tr-i { color: #8790A3; }
 .sb .sb-t { padding: 18px 11px 7px; font-size: 12px; font-weight: 500; letter-spacing: 0; color: #646E82; }
 .sb .sb-grp { margin-top: 4px; border-top: 0; }
 .sb-end { margin-top: auto; padding-top: 16px; }

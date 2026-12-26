@@ -591,9 +591,11 @@ function paintCount(tool) {
   if (c) { if (h) c.outerHTML = h; else c.remove(); } else if (h) b.insertAdjacentHTML('beforeend', h);
 }
 function promptChanged(tool) {
+  const ta = S.r === 'home' ? $('#pr') : $('#wpr') || $('#tp');
   paintCount(tool);
-  grow(S.r === 'home' ? $('#pr') : $('#wpr') || $('#tp'));
+  grow(ta);
   MN.sync();
+  MN.seeCaret(ta);
   if (W.refMode(tool)) paintCards(tool);
   paintFoot(tool);
 }

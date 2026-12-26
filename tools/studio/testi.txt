@@ -32,6 +32,8 @@ nav.offers = Offerte ||| Offers ||| Offres ||| Angebote ||| Ofertas ||| Ofertas
 nav.login = Accedi ||| Sign in ||| Connexion ||| Anmelden ||| Entrar ||| Entrar
 nav.signup = Inizia gratis ||| Start free ||| Commencer gratuitement ||| Kostenlos starten ||| Comece grátis ||| Empieza gratis
 nav.notifications = Notifiche ||| Notifications ||| Notifications ||| Benachrichtigungen ||| Notificações ||| Notificaciones
+!nav.agent = Agent ||| Agent ||| Agent ||| Agent ||| Agente ||| Agente
+nav.soon = In arrivo ||| Soon ||| Bientôt ||| Bald ||| Em breve ||| Pronto
 nav.library = Libreria ||| Library ||| Bibliothèque ||| Bibliothek ||| Biblioteca ||| Biblioteca
 nav.account = Il tuo account ||| Your account ||| Ton compte ||| Dein Konto ||| Sua conta ||| Tu cuenta
 
