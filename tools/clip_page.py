@@ -1886,15 +1886,22 @@ async function loadProof() {
 }
 // prova senza accesso: si vede il video, quanto costa e che e' gratis; l'accesso con Google solo quando si crea
 let peekFor = null;
+// con YouTube spento sul sito (youtube.py) il link si ferma qui, prima di chiedere al server: di un video che non si può usare non si mostra nessun prezzo
+function ytStop(url) {
+  if (!noYt({ url })) return false;
+  peekFor = estFor = null; $('est').classList.add('hide'); $('go').disabled = false; setHint(V.ytStop, true);
+  return true;
+}
 async function peek(url) {
   const box = $('est'), b = $('go');
   if (peekFor === url && !box.classList.contains('hide')) return;
-  peekFor = url; box.classList.add('hide'); setHint(L.checking); b.disabled = true;
   step('clip_paste');
+  if (ytStop(url)) return;
+  peekFor = url; box.classList.add('hide'); setHint(L.checking); b.disabled = true;
   try {
     const r = await pub('peek', { url });
-    if (peekFor !== url) return;
     await catalog().catch(() => null);
+    if (peekFor !== url) return;            // anche mentre arrivava il listino può essere entrato un altro link
     const pk = minPack(r.cost);
     box.innerHTML = (r.thumbnail ? '<img src="' + esc(r.thumbnail) + '" alt="" referrerpolicy="no-referrer">' : '<span class="ph"></span>')
       + '<div><h3>' + esc(r.title || url) + '</h3><p class="meta">' + esc([r.channel, fmtDur(r.duration)].filter(Boolean).join(' · ')) + '</p>'
@@ -1908,8 +1915,8 @@ async function peek(url) {
   } catch (e) {
     if (peekFor !== url) return;
     peekFor = null;
-    // se la lettura non riesce si entra comunque: la stima vera la fa la pagina dopo l'accesso. Troppe prove con YouTube: entrare non serve
-    if ((e.code === 'rate' && !(V.ytNo && isYt(url))) || e.code === 'down' || e.code === 'off') { once.set('nf.pending', url); setHint(L.loginFirst); setTimeout(login, 900); }
+    // se la lettura non riesce si entra comunque: la stima vera la fa la pagina dopo l'accesso
+    if (e.code === 'rate' || e.code === 'down' || e.code === 'off') { once.set('nf.pending', url); setHint(L.loginFirst); setTimeout(login, 900); }
     else setHint(e.message, true);
   } finally { b.disabled = false; }
 }
@@ -2709,6 +2716,7 @@ async function bindPw(box, r) {
   };
 }
 async function estimate(url) {
+  if (ytStop(url)) return;
   const box = $('est'), b = $('go');
   box.classList.add('hide'); setHint(L.checking); b.disabled = true; estFor = url;
   try {
@@ -2987,6 +2995,7 @@ if not youtube.SITO:
     # chi sceglie un piano prima di incollare il link deve saperlo prima di pagare
     JS["it"]["v2"]["ytNo"], JS["it"]["v2"]["altLink"] = "Per ora i link di YouTube vanno solo nell'app.", "Usa un altro link"
     JS["en"]["v2"]["ytNo"], JS["en"]["v2"]["altLink"] = "For now, YouTube links only work in the app.", "Use another link"
+    JS["it"]["v2"]["ytStop"], JS["en"]["v2"]["ytStop"] = NO_IT, NO_EN      # sotto il campo: il link si ferma nella pagina
     JS["it"]["badLink"] = "Questo link non va bene: usa un video di Google Drive, twitch.tv/videos/… o kick.com/canale/videos/… (YouTube per ora solo dall'app)."
     JS["en"]["badLink"] = "This link won't work: use a Google Drive video, twitch.tv/videos/… or kick.com/channel/videos/… (YouTube only in the desktop app for now)."
     T["it"]["desc"] = "Incolla il link di una live di Twitch o Kick, o di un video su Google Drive: l'AI trova i momenti migliori e ti dà clip verticali pronte per TikTok, Reels e Shorts."

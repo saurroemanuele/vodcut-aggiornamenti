@@ -143,8 +143,9 @@ export function errMsg(e) {
   if (e.code === 'probe') return t('cl.e.read');
   return t('js.err');
 }
-// passa da solo (rete, server fermo, troppo traffico): con lo stesso video si può riprovare. Gli altri errori dipendono dal link o dal file
-const SOON = ['yt_net', 'yt_slow', 'yt_pause', 'yt_processing', 'net', 'server', 'replaced', 'rate', 'full', 'down', 'credits', 'file_gone', 'uploading'], STAY = ['limit', 'blocked', 'peek_cap'];
+// passa da solo (rete, server fermo, troppo traffico): con lo stesso video si può riprovare. Gli altri errori dipendono dal link o dal file,
+// oppure riprovare non serve (YouTube in pausa)
+const SOON = ['yt_net', 'yt_slow', 'yt_processing', 'net', 'server', 'replaced', 'rate', 'full', 'down', 'credits', 'file_gone', 'uploading'], STAY = ['limit', 'blocked', 'peek_cap', 'yt_pause'];
 function passes(e) {
   const why = String((e.data && e.data.why) || ''), code = String(e.code || '');
   if (SOON.includes(why) || SOON.includes(code)) return true;
