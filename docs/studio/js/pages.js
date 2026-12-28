@@ -109,7 +109,7 @@ function panelMedia(p) {
 // i testi scritti dal pannello valgono per tutte le schede solo col server nuovo (manda anche `media`): prima i creator avevano quelli di Studio
 const byPanel = (p) => 'media' in p;
 function panelCard(p, big, wide) {
-  const T = p.kind === 'creators' && !byPanel(p) ? { chip: t('cr.title'), title: t('cr.card'), cta: t('cr.apply') } : p.text, k = p.kind === 'creators' && !nExt(p.media) ? 'ugc' : 'com', link = panelLink(p);
+  const T = p.kind === 'creators' && !byPanel(p) ? { chip: t('cr.title'), title: t('cr.card'), cta: t('cr.apply') } : p.text, k = p.kind === 'creators' && !p.media ? 'ugc' : 'com', link = panelLink(p);
   const s = (x) => (typeof T[x] === 'string' ? T[x] : '');
   const when = s('sub') || [s('until'), s('date')].filter(Boolean).join(' ');
   const tt = s('title'), long = tt.length > 22;
