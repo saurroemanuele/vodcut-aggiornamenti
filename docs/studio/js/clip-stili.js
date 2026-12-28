@@ -195,10 +195,12 @@ function seeBase() {
 }
 function show(id) { const a = $(`.cp-sa[href="#clip/stili/${CSS.escape(id)}"]`); if (a) a.closest('.cp-sc').scrollIntoView({ block: 'nearest' }); }
 function rename(ok) {
-  const f = $('#cprn'), x = styleOf(ren), v = f ? f.value.replace(/\s+/g, ' ').trim() : '';
+  const f = $('#cprn'), x = styleOf(ren), v = f ? f.value.replace(/\s+/g, ' ').trim() : '', on = f && document.activeElement === f;
   ren = '';
   if (ok && x && v && v !== K.styleName(x)) K.putStyle({ ...x, name: v });
   API.paint();
+  const b = on && x && $(`[data-dd="${CSS.escape('cpst:' + x.id)}"]`);
+  if (b) b.focus({ preventScroll: true });   // con Invio o Esc si resta su questo stile
 }
 document.addEventListener('focusout', (e) => { if (e.target.id === 'cprn' && ren) setTimeout(() => { if (ren && document.activeElement !== $('#cprn')) rename(true); }, 0); });
 

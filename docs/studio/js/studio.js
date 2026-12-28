@@ -2,7 +2,7 @@
 // notifiche dalla campanella, ricerca, tendine su misura, foglio del telefono, finestra dei trend e rotte (#home, #crea, #libreria…).
 // Le pagine stanno in pages.js, gli strumenti in tools.js, il clipping in clip.js. Niente dati inventati: tutto viene dal server.
 import { t, $, $$, nfmt, dfmt, CFG, SEARCH, on, emit, toast, saveData } from './core.js';
-import { esc, ic, DSC, MAC, RM, MQ, M, vid, phone, viewY, tabbed, avHtml, paintAvatars, onEmptyTap, legalHtml, isUp, backShuts, stepIn, stepOut, stepTo, stepFree, stepOff, goTo } from './ui.js';
+import { esc, ic, DSC, MAC, RM, MQ, M, vid, phone, viewY, tabbed, rewrite, avHtml, paintAvatars, onEmptyTap, legalHtml, isUp, backShuts, stepIn, stepOut, stepTo, stepFree, stepOff, goTo } from './ui.js';
 import { D, isPaid, upPlan, isTopPlan, myPeriod, planLabel } from './data.js';
 import { signedIn, logout } from './session.js';
 import { roof } from './dock.js';
@@ -117,11 +117,11 @@ export function paintSide() {
   const agent = `<button type="button" class="nv soon" data-act="soon" title="${esc(t('nav.agent') + ' · ' + t('nav.soon'))}">${row('s-agent', t('nav.agent'), `<span class="sb-tag">${esc(t('nav.soon'))}</span>`)}</button>`;
   const app = asApp() ? '' : `<button type="button" class="nv" data-act="app" aria-haspopup="dialog" title="${esc(t('app.t'))}">${row('s-app', t('nav.app'))}</button>`;
   const crt = ROUTES.includes('creator') ? CR.sideCard(r) : '';
-  box.innerHTML = `<nav aria-label="Studio">${nv('home', 's-home', t('nav.home'))}${P.hasTrends() ? nv('trend', 's-trend', t('tr.trend.t')) : ''}</nav>
+  rewrite(box, `<nav aria-label="Studio">${nv('home', 's-home', t('nav.home'))}${P.hasTrends() ? nv('trend', 's-trend', t('tr.trend.t')) : ''}</nav>
       ${grp(t('sb.g.new'), MAKE.map(tl).join('') + agent + nv('mcp', 's-mcp', 'MCP'))}
       ${grp(t('sb.g.video'), tl('clip') + TRANS.map(tl).join(''))}
       <nav aria-label="${esc(t('nav.library'))}" class="sb-lib">${nv('libreria', 's-lib', t('nav.library'), n ? `<span class="n num">${nfmt(n)}${W.V.more ? '+' : ''}</span>` : '')}</nav>
-      <nav aria-label="${esc(t('s.g.more'))}" class="sb-end">${app}${crt}${social(18)}</nav>`;
+      <nav aria-label="${esc(t('s.g.more'))}" class="sb-end">${app}${crt}${social(18)}</nav>`)();
   sideKey = sideSig();
   box.scrollTop = keep;
   sideMark();
@@ -328,7 +328,7 @@ function viewIds(x) {
 function ntfGo(i) {
   const x = NTF[i];
   if (!x) return;
-  x.u = 0; ntfSave(); paintBell(); closeNtf(false);
+  x.u = 0; ntfSave(); paintBell(); closeNtf(true);
   if (x.sel) openWork(x.sel);
   else if (x.go) go(x.go);
 }
@@ -531,7 +531,7 @@ function pickDD(v) {
   const o = ddOpen;
   if (!o) return;
   const sp = ddSpec(o.key);
-  closeDD(false);
+  closeDD(true);   // prima di scegliere: se la voce apre una finestra, chiudendola il fuoco torna a questo pulsante
   const focus = sp.set(v);
   glideAll();
   if (focus === false) return;
@@ -717,7 +717,7 @@ function act(a, x, d, e) {
     case 'plans': e.preventDefault(); closeAcc(false); closeSheet(false); openPlans(d.pick ? { tab: d.tab || 'plans', pick: d.pick } : d.tab ? { tab: d.tab, pack: d.pack } : null); return true;
     case 'ntf': openNtf(x, e.detail === 0); return true;
     case 'sbc': setSbc(!sbcOn()); return true;
-    case 'ntf-read': NTF.forEach((n) => { n.u = 0; }); ntfSave(); paintBell(); $('#ntf').innerHTML = ntfHtml(); return true;
+    case 'ntf-read': { const keys = tabbed(x); NTF.forEach((n) => { n.u = 0; }); ntfSave(); paintBell(); $('#ntf').innerHTML = ntfHtml(); if (keys) refocus('.ntf-i'); return true; }
     case 'win-x': closeWin(true); return true;
     case 'tools': toolsSheet(x); return true;
     case 'accsheet': openSheet(t('s.account'), `<div class="acw-in">${accHtml(true)}</div>${social(22)}`, x); return true;
@@ -729,7 +729,7 @@ function act(a, x, d, e) {
     }
     case 'sheet-x': closeSheet(true); return true;
     case 'soon': toast(t('js.soon')); return true;
-    case 'app': closeAcc(false); closeSheet(false); openApp(x); return true;
+    case 'app': closeAcc(true); closeSheet(false); openApp(x); return true;
     case 'app-go': case 'app-copy': appClick(a); return true;
     default: return false;
   }
@@ -747,6 +747,7 @@ function onClick(e) {
   if (e.target.closest('.modal')) { const b = e.target.closest('[data-dd]'); if (b) openDD(b); return; }   // nelle finestre qui passano solo le tendine
   const x = e.target.closest('button, a');
   if (!x || x.disabled) return;
+  if (x.getAttribute('href') === '#main') { e.preventDefault(); $('#main').focus({ preventScroll: true }); return; }   // «Vai al contenuto»: non è una pagina
   if (x.id === 'meb') {
     if (!$('#acw').classList.contains('open')) { clearTimeout(accT); openAcc(x, e.detail === 0); }
     else if (accHover) { accHover = false; clearTimeout(accT); }
@@ -861,6 +862,12 @@ export function initStudio() {
   document.addEventListener('click', onClick);
   onEmptyTap(shutOut);
   document.addEventListener('keydown', onKey);
+  // uscendo col Tab da un pannello aperto il pannello si chiude: resterebbe sopra il comando a cui si è arrivati
+  document.addEventListener('focusin', (e) => {
+    const x = e.target; if (!tabbed(x)) return;
+    if (!x.closest('#acw, #meb')) closeAcc(false);
+    if (!x.closest('#ntf, .ntb')) closeNtf(false);
+  });
   document.addEventListener('input', onInput);
   document.addEventListener('change', (e) => { TL.change(e.target) || CL.change(e.target); });
   $('#scrim').addEventListener('click', () => closeSheet(true));

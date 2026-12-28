@@ -149,7 +149,7 @@
 .cs-fo button { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 42px; padding: 0 12px 0 10px; border-radius: 9px; font-size: 20px; line-height: 1; text-align: left; color: var(--ink2); }
 .cs-fo button span { transition: opacity .15s; }
 .cs-fo button.wait span { opacity: 0; }
-.cs-fo button:focus-visible { outline: none; color: var(--ink); background: rgba(255, 255, 255, .055); }
+.cs-fo button:focus-visible { outline-offset: -2px; color: var(--ink); background: rgba(255, 255, 255, .055); }
 @media (hover: hover) { .cs-fo button:hover { outline: none; color: var(--ink); background: rgba(255, 255, 255, .055); } }
 .cs-fo button .i { color: #6BA3FF; opacity: 0; }
 .cs-fo button[aria-selected="true"] { color: var(--ink); }

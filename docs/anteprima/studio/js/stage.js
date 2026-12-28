@@ -3,7 +3,7 @@
 // prima: pochi stanno accanto alla scheda grande, tanti prendono tutta la larghezza, sempre a righe piene (fit). Stile in css/strumenti.css, tutto
 // sotto .stg. Il Clipping ha la sua pagina (clip.js) e non passa da qui.
 import { t, $, $$, nfmt } from './core.js';
-import { esc, ic, vid, M, RM, phone } from './ui.js';
+import { esc, ic, vid, M, RM, phone, hold } from './ui.js';
 import { signedIn } from './session.js';
 import { D } from './data.js';
 import { V, TRANS, jobsRec } from './work.js';
@@ -241,9 +241,10 @@ export function paint(r) {
     if (!b.firstChild) b.innerHTML = boxHtml(r);
     b.firstElementChild.dataset.n = good.length;
     $('#res-h .num', b).textContent = nfmt(good.length);
-    const g = $('.trks, .wkg', b), old = new Map([...g.children].map((c) => [SIG.get(c) || c, c]));
+    const g = $('.trks, .wkg', b), old = new Map([...g.children].map((c) => [SIG.get(c) || c, c])), want = new Set(list.map(sig)), first = !g.firstElementChild, back = hold(g);
+    // le schede superate se ne vanno prima: le altre restano ferme dove sono, e chi ci sta sopra con la tastiera non perde il posto
+    for (const [s, c] of old) if (!want.has(s)) { c.remove(); old.delete(s); }
     let at = g.firstElementChild, k = 0;
-    const first = !at;
     for (const w of list) {
       const s = sig(w);
       let c = old.get(s);
@@ -257,7 +258,7 @@ export function paint(r) {
       const v = au ? null : $('video', c);
       if (v) apSet(v, k++ < LIVE);
     }
-    old.forEach((c) => c.remove());
+    back(true);
   }
   fit();
   const hs = (g) => (g ? [...g.children].map((c) => c.offsetHeight) : []);

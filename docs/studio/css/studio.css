@@ -33,8 +33,11 @@ img, video { display: block; }
 :focus { outline: none; }
 :focus-visible { outline: 2px solid var(--accl); outline-offset: 2px; border-radius: 10px; }
 /* chi tocca o clicca non vede il cerchio, neanche in Safari (nf-tch: ui.js). Le schede lo disegnano con un'ombra: lì la regola vale solo senza nf-tch */
-.nf-tch :focus-visible:not(input, textarea, select, [contenteditable]) { outline: none !important; }
+.nf-tch :focus-visible:not(input:not([type="radio"], [type="checkbox"]), textarea, select, [contenteditable]) { outline: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* «Vai al contenuto»: il primo Tab di ogni pagina. Si vede solo quando ci si è sopra; il contenuto, che prende il fuoco, non ha cerchio */
+a.sr:focus-visible { position: fixed; z-index: 300; left: 14px; top: 12px; width: auto; height: auto; padding: 11px 16px; clip: auto; border-radius: 12px; background: #0D1017; outline-offset: 0; }
+#main:focus { outline: none; }
 /* quello che è nascosto resta nascosto, anche se il suo stile dice display flex o grid (finestre, avvisi) */
 [hidden] { display: none !important; }
 ::selection { background: rgba(61, 127, 255, .4); }
@@ -105,10 +108,10 @@ body.boot .cr-a { animation: crin 1.1s var(--ease) .15s both; }
 .ntf-h b { font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
 .ntf-h b span { margin-left: 8px; font-size: 12.5px; font-weight: 550; color: var(--accl); }
 .ntf-all { height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; color: var(--mut); transition: color .15s, background .15s; }
-.ntf-all:hover, .ntf-all:focus-visible { color: var(--ink); background: rgba(255, 255, 255, .055); outline: none; }
+.ntf-all:hover, .ntf-all:focus-visible { color: var(--ink); background: rgba(255, 255, 255, .055); outline-offset: -2px; }
 .ntf-l { min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 2px; }
 .ntf-i { display: grid; grid-template-columns: 40px minmax(0, 1fr) 8px; align-items: center; gap: 12px; width: 100%; padding: 8px 12px 8px 8px; border-radius: 12px; text-align: left; transition: background .15s; }
-.ntf-i:hover, .ntf-i:focus-visible { background: rgba(255, 255, 255, .045); outline: none; }
+.ntf-i:hover, .ntf-i:focus-visible { background: rgba(255, 255, 255, .045); outline-offset: -2px; }
 .ntf-m { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: #121722; color: var(--accl); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
 .ntf-m img { width: 100%; height: 100%; object-fit: cover; }
 .ntf-m.bad { color: #FF9A9A; background: rgba(255, 99, 99, .08); box-shadow: inset 0 0 0 1px rgba(255, 120, 120, .16); }
@@ -283,7 +286,7 @@ body.boot .cr-a { animation: crin 1.1s var(--ease) .15s both; }
 .pop.open { visibility: visible; opacity: 1; transform: none; pointer-events: auto; transition-delay: 0s; }
 .pop-t { font-size: 11.5px; font-weight: 550; color: var(--mut2); padding: 6px 10px 5px; }
 .opt { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 40px; padding: 7px 10px; border-radius: 12px; color: var(--ink2); transition: background .15s, color .15s; }
-.opt:hover, .opt:focus-visible { background: rgba(255, 255, 255, .065); color: var(--ink); outline: none; }
+.opt:hover, .opt:focus-visible { background: rgba(255, 255, 255, .065); color: var(--ink); outline-offset: -2px; }
 .opt .ol { flex: 1; min-width: 0; }
 .opt .ol b { display: block; font-weight: 550; }
 .opt .ol small { display: block; color: var(--mut); font-size: 12px; line-height: 1.35; }
@@ -1072,14 +1075,14 @@ button.lr:hover { background: rgba(255, 255, 255, .035); }
 .abt { display: flex; flex-wrap: wrap; gap: 8px; }
 .alist { padding: 6px; }
 .arow { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 10px; color: var(--ink2); font-size: 13.5px; transition: background .12s, color .12s; }
-a.arow:hover, a.arow:focus-visible { background: rgba(255, 255, 255, .04); color: var(--ink); outline: none; }
+a.arow:hover, a.arow:focus-visible { background: rgba(255, 255, 255, .04); color: var(--ink); outline-offset: -2px; }
 .ai { flex: none; display: grid; place-items: center; width: 18px; color: var(--mut); }
 .al { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .arow em { font-style: normal; color: var(--mut); font-size: 12.5px; white-space: nowrap; }
 .arow .ar { flex: none; color: var(--mut2); }
 .arow .dd.adl { margin-right: -6px; }
 .alog { display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; margin-top: 2px; border-radius: 10px; color: var(--mut); font-size: 13.5px; transition: background .12s, color .12s; }
-.alog:hover, .alog:focus-visible { color: var(--ink); background: rgba(255, 255, 255, .04); outline: none; }
+.alog:hover, .alog:focus-visible { color: var(--ink); background: rgba(255, 255, 255, .04); outline-offset: -2px; }
 @media (max-width: 760px) {
   .acard { padding: 16px; }
   .alist { padding: 4px; }
@@ -1114,7 +1117,7 @@ a.arow:hover, a.arow:focus-visible { background: rgba(255, 255, 255, .04); color
 .acw.open { visibility: visible; opacity: 1; transform: none; pointer-events: auto; transition: opacity .12s ease, transform .18s var(--out), visibility 0s; }
 .acw-in { --rgbg: #0A0D13; padding-bottom: 6px; }
 .acw-h { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 11px; transition: background .12s; }
-.acw-h:hover, .acw-h:focus-visible { background: rgba(255, 255, 255, .04); outline: none; }
+.acw-h:hover, .acw-h:focus-visible { background: rgba(255, 255, 255, .04); outline-offset: -2px; }
 .acw-h .av { width: 36px; height: 36px; font-size: 12.5px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
 .acw-who { min-width: 0; flex: 1; }
 .acw-who b { display: block; font: 600 14px/1.3 'Host Grotesk', 'Geist', sans-serif; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1124,7 +1127,7 @@ a.arow:hover, a.arow:focus-visible { background: rgba(255, 255, 255, .04); color
 .acw-ct > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .acw-n { flex: none; color: var(--mut); font-size: 12.5px; transition: color .12s; }
 .acw-n b { margin-right: 4px; color: var(--ink); font: 600 15px 'Host Grotesk', 'Geist', sans-serif; letter-spacing: -.01em; }
-.acw-n:hover, .acw-n:focus-visible { color: var(--ink2); outline: none; }
+.acw-n:hover, .acw-n:focus-visible { color: var(--ink2); }
 .acw-bar { height: 2px; margin-top: 11px; border-radius: 2px; background: rgba(255, 255, 255, .08); overflow: hidden; }
 .acw-bar i { display: block; height: 100%; border-radius: inherit; background: var(--acc); }
 .acw-s { margin: 8px 0 0; font-size: 12px; line-height: 1.4; color: var(--mut2); }
@@ -1139,7 +1142,7 @@ a.arow:hover, a.arow:focus-visible { background: rgba(255, 255, 255, .04); color
 .acw-l { padding: 2px 0; }
 .acw-l + .acw-l { margin-top: 2px; padding-top: 4px; box-shadow: inset 0 1px 0 var(--line2); }
 .acw-l > a, .acw-l > button, .acw-lang button { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border-radius: 9px; color: var(--ink2); font-size: 13px; text-align: left; transition: background .1s, color .1s; }
-.acw-l > a:hover, .acw-l > button:hover, .acw-lang button:hover, .acw-l > a:focus-visible, .acw-l > button:focus-visible, .acw-lang button:focus-visible { background: rgba(255, 255, 255, .05); color: var(--ink); outline: none; }
+.acw-l > a:hover, .acw-l > button:hover, .acw-lang button:hover, .acw-l > a:focus-visible, .acw-l > button:focus-visible, .acw-lang button:focus-visible { background: rgba(255, 255, 255, .05); color: var(--ink); outline-offset: -2px; }
 .acw-l .i { color: var(--mut); }
 .acw-l .x { margin-left: auto; color: var(--mut2); }
 .acw-l em { margin-left: auto; display: flex; align-items: center; gap: 4px; font-style: normal; font-size: 12px; color: var(--mut); }

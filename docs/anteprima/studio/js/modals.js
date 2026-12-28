@@ -190,7 +190,9 @@ function paySheet(item, info, k, onPaid) {
     let busy = false, paid = false, closed = false, polling = false, credited = false, pp = false, run = 0, pwin = null;
     const frame = el('iframe', { class: 'co-frame', src, title: t('pay.sheet'), allow: 'payment *', referrerpolicy: 'no-referrer' });
     const wait = el('div', { class: 'co-wait' }, el('span', { class: 'spin' }));
-    const sheet = el('div', { class: 'co-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('pay.sheet') }, wait, frame);
+    const edge = el('span', { class: 'sr', tabindex: '0', 'aria-hidden': 'true' });   // Maiusc+Tab dal primo comando del foglio: si resta nel foglio, non si va dietro il velo
+    edge.addEventListener('focus', () => frame.focus());
+    const sheet = el('div', { class: 'co-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('pay.sheet') }, wait, edge, frame);
     const bgd = el('div', { class: 'co-bg' }, sheet);
     const send = (ev, data) => { try { frame.contentWindow.postMessage({ nf: 'pay', ev, ...(data || {}) }, location.origin); } catch (e) { /* niente */ } };
     const drop = (w) => { try { if (w) w.close(); } catch (e) { /* niente */ } };

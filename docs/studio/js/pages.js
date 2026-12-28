@@ -2,7 +2,7 @@
 // Libreria con i dettagli a destra, Account, Piani e crediti. Tutto dai dati veri: pannelli del pannello admin, listino,
 // modelli e lavori dell'account. Niente schede finte: quello che non c'è non si mostra.
 import { t, $, $$, nfmt, eur, dfmt, dayHour, CFG, LANG, on, toast } from './core.js';
-import { esc, ic, vid, LG, GOOGLE, mlogo, M, RM, phone, avHtml, paintAvatars, DSC, goTo } from './ui.js';
+import { esc, ic, vid, LG, GOOGLE, mlogo, M, RM, phone, avHtml, paintAvatars, DSC, goTo, rewrite } from './ui.js';
 import { D, isPaid, planOf, planLabel, upPlan, isTopPlan, myPeriod, yearMonth, offerForPlan, bestPack, setClipHour } from './data.js';
 import { signedIn, pub, rpc } from './session.js';
 import { openAuth } from './modals.js';
@@ -613,7 +613,7 @@ const PAINTED = new WeakMap();
 function setBox(b, h) {
   if (!b || PAINTED.get(b) === h) return;
   const at = $$('.rb.strip', b).map((x) => x.scrollLeft);   // da telefono: una striscia già fatta scorrere resta dov'era
-  PAINTED.set(b, h); b.innerHTML = h;
+  PAINTED.set(b, h); rewrite(b, h)(true);
   $$('.rb', b).forEach((x, i) => { if (at[i]) { x.classList.add('strip'); x.scrollLeft = at[i]; } });
 }
 export function paintRecent() { setBox($('#rcbox'), recentHtml()); }
@@ -1102,9 +1102,10 @@ function hcCat(c) {
 export function syncArrows(row) {
   const sh = row.previousElementSibling, max = row.scrollWidth - row.clientWidth - 2;
   if (!sh) return;
-  const [a, b] = $$('.arw', sh);
+  const [a, b] = $$('.arw', sh), f = document.activeElement;
   if (a) a.disabled = row.scrollLeft <= 2;
   if (b) b.disabled = row.scrollLeft >= max;
+  if (f && f.disabled && (f === a || f === b)) (f === a ? b : a).focus({ preventScroll: true });   // in fondo alla fila la freccia si spegne: il fuoco passa all'altra
 }
 export function afterPaint(r) {
   if (r === 'trend') paintTail();

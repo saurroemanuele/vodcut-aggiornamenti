@@ -1,7 +1,7 @@
 // NoonFrame Studio · pagine degli strumenti della proposta 36 (comandi a sinistra, i tuoi lavori ed esempi a destra) e il riquadro
 // «Cosa creiamo oggi?» della Home. Tutto sopra work.js: modelli veri, parametri del modello scelto, prezzo del server, file nel nostro storage.
 import { t, $, $$, nfmt, hasT } from './core.js';
-import { esc, ic, mlogo, makerOf, RM, phone, isUp, backShuts } from './ui.js';
+import { esc, ic, mlogo, makerOf, RM, phone, isUp, backShuts, rewrite, still } from './ui.js';
 import { D } from './data.js';
 import { signedIn } from './session.js';
 import * as W from './work.js';
@@ -44,7 +44,7 @@ export function init(api) {
     const p = pick;
     pick = null;
     const x = p.fresh ? W.charOf(p.tool, p.fresh) : null;
-    if (x && !x.imgs.length && !x.name.trim()) W.removeChar(p.tool, p.fresh);
+    if (x && !x.imgs.length && !x.name.trim()) { W.removeChar(p.tool, p.fresh); API.refocus('[data-up="cnew"]'); }
   }, true);
   const mact = $('#mact'); if (mact) mact.addEventListener('click', whyNot);
   document.addEventListener('visibilitychange', askModels);
@@ -209,10 +209,18 @@ function footInner(tool, home) {
   const nt = noteTxt ? `<p class="tp-n${red ? ' err' : ''}"${red ? ' role="alert"' : ''}>${ic('info', 13)}${esc(noteTxt)}</p>` : '';
   return `${left}<span class="sp"></span>${btn}${nt || (ai ? `<p class="tp-n">${ic('info', 13)}${esc(ai)}</p>` : '')}`;
 }
+let goIdle = null;   // «Genera» si spegne mentre parte e mentre arriva il prezzo: riacceso riprende il fuoco, se intanto non si è fatto altro (still in ui.js)
 export function paintFoot(tool) {
   if (!tool || tool !== cur() || !isTool(tool)) return;
   const cf = $('#cf');
-  if (cf) cf.innerHTML = footInner(tool, S.r === 'home');
+  if (cf) {
+    const was = cf.contains(document.activeElement) && document.activeElement.matches('.go');
+    rewrite(cf, footInner(tool, S.r === 'home'))();
+    const go = $('.go', cf);
+    if (was) goIdle = still();
+    if (goIdle && !goIdle()) goIdle = null;
+    if (goIdle && go && !go.disabled) { goIdle = null; go.focus({ preventScroll: true }); }
+  }
   if (cf && S.r === 'home' && AUD.includes(tool)) glideAll();   // la scelta Voce / Musica / SFX è nuova: il segno sotto torna al suo posto
   const k = $('#kper'), m = W.model(tool);
   if (k && m) k.textContent = priceTxt(m, tool);
@@ -586,7 +594,7 @@ function onWork(e) {
   if (e.part === 'go') { paintFoot(tool); paintNotes(tool); return; }
   if (e.part === 'slots' || e.part === 'progress') {
     if (S.r === tool && TRANS.includes(tool)) {
-      const s = $('#tps'); if (s) s.innerHTML = slotsHtml(tool);
+      const s = $('#tps'); if (s) rewrite(s, slotsHtml(tool))(true);
       const rg = $('#tprights'); if (rg && e.part === 'slots') rg.innerHTML = rightsHtml(tool);
     }
     if (e.part === 'slots') paintCast(tool);

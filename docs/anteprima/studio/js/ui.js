@@ -31,28 +31,43 @@ addEventListener('pointerdown', () => HT.classList.add('nf-tch'), true);
 addEventListener('keydown', (e) => {
   if (/^(Tab|Escape|Arrow|Home$|End$|Page)/.test(e.key) || (/^(Enter| )$/.test(e.key) && (e.ctrlKey || e.metaKey || !(e.target.matches && e.target.matches(FIELD))))) HT.classList.remove('nf-tch');
 }, true);
+// tenendo premuto Invio un pulsante si preme una volta sola (alcuni costano crediti)
+addEventListener('keydown', (e) => { if (e.repeat && e.key === 'Enter' && e.target.closest && e.target.closest('button, a')) e.preventDefault(); }, true);
 export const tabbed = (el) => el.matches(':focus-visible') && (el.matches(FIELD) || !HT.classList.contains('nf-tch'));   // ci si è arrivati con la tastiera
 
-// riscrive un pezzo di pagina senza che chi ci sta lavorando perda il posto. Torna la funzione che rimette il fuoco (e il cursore, nei campi) sullo stesso
-// comando: si chiama quando i comandi nuovi sono pronti, e dice se il fuoco era lì dentro
+// Chi lavora in un pezzo di pagina che si ridisegna non perde il posto. hold() si chiama prima di riscriverlo e torna la funzione che rimette il fuoco (e il
+// cursore, nei campi) sullo stesso comando: si chiama quando i comandi nuovi sono pronti, e dice se il fuoco era lì dentro. Con near, se quel comando non
+// c'è più, il fuoco va a quello che ne ha preso il posto
 const attr = (k, v) => `[data-${k}="${CSS.escape(v)}"]`;
 function nameOf(f) {
   if (f.id) return '#' + CSS.escape(f.id);
-  const d = f.dataset, s = f.closest('[data-seg]');
+  const d = f.dataset, s = f.closest('[data-seg]'), k = ['dd', 'bar', 'sel'].find((x) => d[x]);
   if (s && d.v != null) return attr('seg', s.dataset.seg) + ' ' + attr('v', d.v);
-  if (d.dd) return attr('dd', d.dd);
-  if (d.act) return attr('act', d.act) + ['id', 'v', 'n', 'h', 'i'].map((k) => (d[k] == null ? '' : attr(k, d[k]))).join('');
+  if (k) return attr(k, d[k]);
+  if (d.act) return attr('act', d.act) + ['id', 'v', 'n', 'h', 'i'].map((x) => (d[x] == null ? '' : attr(x, d[x]))).join('');
   return f.getAttribute('href') ? `a[href="${CSS.escape(f.getAttribute('href'))}"]` : '';
 }
-export function rewrite(b, html) {
-  const a = document.activeElement, f = a !== b && b.contains(a) ? a : null, key = f && nameOf(f);
-  const pos = f && f.selectionStart != null ? [f.selectionStart, f.selectionEnd] : null;
-  b.innerHTML = html;
-  return () => {
-    const n = key && b.querySelector(key);
-    if (n && !n.disabled) { n.focus({ preventScroll: true }); if (pos && n.setSelectionRange) try { n.setSelectionRange(...pos); } catch (e) { /* campo senza selezione */ } }
-    return !!f;
+export function hold(b) {
+  const a = document.activeElement, f = a !== b && b.contains(a) ? a : null;
+  if (!f) return () => false;
+  const all = (q) => (q ? [...b.querySelectorAll(q)] : []), key = nameOf(f), kin = f.localName + (f.classList[0] ? '.' + CSS.escape(f.classList[0]) : '');
+  const i = all(key).indexOf(f), j = all(kin).indexOf(f), pos = f.selectionStart != null ? [f.selectionStart, f.selectionEnd] : null;
+  return (near) => {
+    const l = all(key), n = l[i] || l[0] || (near ? all(kin)[j] : null);
+    if (n && !n.disabled && n !== document.activeElement) { n.focus({ preventScroll: true }); if (pos && n.setSelectionRange) try { n.setSelectionRange(...pos); } catch (e) { /* campo senza selezione */ } }
+    return true;
   };
+}
+export function rewrite(b, html) { const back = hold(b); b.innerHTML = html; return back; }
+// Un pulsante spento mentre si aspetta il server perde il fuoco: riacceso lo riprende, ma solo se intanto non si è premuto né toccato niente. Chi scorre con
+// la barra spaziatrice non deve ritrovarsi su «Genera»
+let moves = 0;
+for (const k of ['keydown', 'pointerdown']) addEventListener(k, () => { moves++; }, true);
+export const still = () => { const n = moves; return () => n === moves && document.activeElement === document.body; };
+export function pause(b) {
+  const idle = b && b === document.activeElement ? still() : null;
+  if (b) b.disabled = true;
+  return () => { if (b) b.disabled = false; if (idle && idle()) b.focus({ preventScroll: true }); };
 }
 
 /* «Indietro» sul telefono (il tasto o il gesto) chiude quello che sta sopra la pagina, non la pagina: finché c'è qualcosa di aperto la cronologia ha un

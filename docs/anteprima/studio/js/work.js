@@ -3,6 +3,7 @@
 // il prezzo lo calcola sempre il server, i file vanno solo nel nostro storage, i crediti tornano se un lavoro non riesce.
 // La pagina (studio.js) ascolta l'evento 'work' e ridisegna solo il pezzo che è cambiato.
 import { t, $, el, nfmt, dfmt, dayHour, toast, svg, ICON, CFG, emit, LANG } from './core.js';
+import { pause } from './ui.js';
 import { D, refresh, allLevels } from './data.js';
 import { openModal, closeModal, openAuth, openPlans, confirmBox } from './modals.js';
 import * as G from './gen.js';
@@ -1132,7 +1133,7 @@ function poll() {
   }, 4000);
 }
 export async function download(id, b) {
-  if (b) b.disabled = true;
+  const wake = pause(b);
   try {
     const r = await G.library({ act: 'url', asset: id });
     if (r.url && String(r.url).startsWith(CFG.sb + '/storage/v1/')) {
@@ -1140,10 +1141,10 @@ export async function download(id, b) {
       document.body.append(a); a.click(); a.remove();
     }
   } catch (e) { toast(G.errMsg(e)); }
-  if (b) b.disabled = false;
+  wake();
 }
 export async function cancelJob(id, b) {
-  if (b) b.disabled = true;
+  const wake = pause(b);
   try {
     const r = await G.cancel(id);
     V.open = V.open.filter((x) => x.id !== id);
@@ -1151,7 +1152,7 @@ export async function cancelJob(id, b) {
     toast(t('tr.job.cancelled'));
     refresh();
     freed();
-  } catch (e) { toast(G.errMsg(e)); if (b) b.disabled = false; }
+  } catch (e) { toast(G.errMsg(e)); wake(); }
   note('list');
 }
 export function hideFailed(id) {
@@ -1251,7 +1252,7 @@ export function openReport(id) {
   const send = el('button', { class: 'pw-go', type: 'button', disabled: true }, t('tr.rep.send'));
   const nt = el('textarea', { class: 'tr-ta', rows: '3', maxlength: '500', placeholder: t('tr.rep.note'), 'aria-label': t('tr.rep.note') });
   const list = el('div', { class: 'tr-reasons', role: 'radiogroup', 'aria-label': t('tr.rep.t') }, ...reasons.map((r) => {
-    const inp = el('input', { type: 'radio', name: 'tr-rep', value: r, id: 'tr-r-' + r });
+    const inp = el('input', { type: 'radio', name: 'tr-rep', value: r, id: 'tr-r-' + r, ...(r === reasons[0] ? { 'data-focus': '' } : {}) });
     inp.addEventListener('change', () => { reason = r; send.disabled = false; });
     return el('label', { class: 'tr-reason', for: 'tr-r-' + r }, inp, el('span', null, t('tr.rep.' + r)));
   }));
