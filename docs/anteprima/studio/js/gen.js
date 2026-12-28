@@ -3,6 +3,7 @@
 // I file vanno solo nel nostro storage (link firmato dal server), mai direttamente al fornitore.
 import { t, nfmt, CFG, LANG } from './core.js';
 import { fn, signedIn } from './session.js';
+import { mname } from './ui.js';
 
 const call = (op, body, auth = true) => fn('gen', { op, lang: LANG, ...(body || {}) }, { auth });
 
@@ -12,7 +13,7 @@ export function models(force) {
   const who = signedIn() ? 'in' : 'out';
   if (!force && modelsP && modelsFor === who) return modelsP;
   modelsFor = who;
-  const p = call('models', {}, signedIn()).then((j) => (Array.isArray(j.models) ? j.models : []));
+  const p = call('models', {}, signedIn()).then((j) => (Array.isArray(j.models) ? j.models : []).map((m) => (m && typeof m.name === 'string' ? { ...m, name: mname(m.name) } : m)));
   modelsP = p;
   p.catch(() => { if (modelsP === p) modelsP = null; });   // se non arriva, la prossima volta si richiede
   return p;

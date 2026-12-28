@@ -56,6 +56,7 @@ function fit() {
   Provini.layout();
   Taglio.resize();
   Sala.resize();
+  Bar.refit();
   Piani.count();
   // le clip partono, e si spengono, subito dopo le parole: quanto è largo il titolo lo decide la lingua
   if (!TEL.matches) {

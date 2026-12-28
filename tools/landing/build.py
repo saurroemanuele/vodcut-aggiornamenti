@@ -179,7 +179,8 @@ class Page:
         s = html.escape(self.raw(key), quote=False)
         if s.count("*") % 2:
             ERR.append(f"{key} [{self.lang}]: asterischi spaiati")
-        return re.sub(r"\*([^*]+)\*", r"<i>\1</i>", s).replace("|", "<br>")
+        # dopo un trattino (sous-titres) il titolo non va a capo: U+2060 lo tiene unito
+        return re.sub(r"(?<=\w)-(?=\w)", "-\u2060", re.sub(r"\*([^*]+)\*", r"<i>\1</i>", s)).replace("|", "<br>")
 
     # ---- per i motori di ricerca e per chi condivide il link
     def meta(self) -> str:

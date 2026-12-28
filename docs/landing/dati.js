@@ -1,7 +1,7 @@
 // NoonFrame · pagina d'ingresso: i dati che cambiano da soli, dalla forma del server a quella che serve per disegnarli (pezzi.js).
 // Li usa il browser, quando arrivano le risposte fresche, e tools/landing/prepara.mjs, quando si genera la pagina: stessi dati, stesso disegno.
 // Solo funzioni: qui non si chiede e non si salva niente.
-import { logoKey, makerOf } from '../studio/js/ui.js';
+import { logoKey, makerOf, mname } from '../studio/js/ui.js';
 import { cleanShow, lite, cleanTools, arrange, okLink } from '../studio/js/vetrina.js';
 import { costOf } from '../studio/js/conti.js';
 
@@ -34,7 +34,7 @@ export function models(list) {
     if (!m || typeof m.id !== 'string' || typeof m.name !== 'string' || m.soon || !m.ready) continue;
     const t = TOOLS.find((x) => arr(m.modes).includes(MODE[x]) && (m.params || {})[MODE[x]]), p = t && from(m, MODE[t]);
     if (!p) continue;
-    const a = vals(m.params[MODE[t]].aspect_ratio), o = { id: m.id.slice(0, 60), n: m.name.slice(0, 60), t, c: makerOf(m).slice(0, 40), l: logoKey(m), p };
+    const a = vals(m.params[MODE[t]].aspect_ratio), o = { id: m.id.slice(0, 60), n: mname(m.name).slice(0, 60), t, c: makerOf(m).slice(0, 40), l: logoKey(m), p };
     if (a.length > 1) o.a = a;
     const u = t === 'crea' || t === 'foto' ? costOf(m, t === 'crea' ? 'v' : 'f') : null;
     if (u) o.u = [u.c, u.sec, u.res];

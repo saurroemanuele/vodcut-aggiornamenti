@@ -78,7 +78,8 @@ symbol .f, .i .f { fill: currentColor; stroke: none; opacity: 0; }
 .tst-a { margin-right: 10px; }
 .tst-b, .via, .mini-v { background: var(--blu); color: #fff; transition: background .2s; }
 .tst-b:hover, .via:hover, .mini-v:hover { background: #4179FF; }
-.tst-b { display: flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 11px; font: 600 var(--s)/1 var(--disp); }
+.tst-b { display: flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 11px; font: 600 var(--s)/1 var(--disp); white-space: nowrap; }
+.tst-b .sm { display: none; }
 
 /* ------------------------------------------------------------ le scene: ognuna si ferma in alto e la prossima le passa sopra.
    --ten: per quanto la scena prima resta ferma da sola; --dis: quanto è lunga la dissolvenza fra due film */
@@ -127,6 +128,9 @@ html.salto main > .sc { opacity: 0; transition: opacity .2s var(--glide); }
 .pan input[type="url"] { height: 46px; }
 .pan textarea::-webkit-scrollbar { display: none; }
 .pan ::placeholder { color: #98A4BA; opacity: 1; }
+/* la copia invisibile della frase: dice quante parole stanno nelle due righe (barra.js) */
+.mis { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; white-space: pre-wrap; overflow-wrap: break-word; }
+.mis i { display: inline-block; height: 1px; }
 .su { grid-area: s; position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; font-weight: 500; font-size: var(--s); color: var(--ink2); cursor: pointer; transition: border-color .2s, color .2s; }
 .su:hover { border-color: rgba(255, 255, 255, .3); color: #fff; }
 .su-x { display: none; }
@@ -310,6 +314,8 @@ img.fl { animation: carrello 14s linear both; }
 .pia-t { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: clamp(18px, 2.2vw, 40px); }
 .pia-m { display: flex; align-items: center; gap: 14px; color: var(--mut); font-size: var(--s); }
 .pia-s { white-space: nowrap; }
+/* nelle altre lingue il titolo è più lungo: resta su una riga anche accanto al modello */
+html:not(:lang(it)) .pia-t h2 { font-size: calc(var(--xl) * .84); }
 .pia-r { --a: calc(var(--l) * 5.5); --v: calc(var(--l) * 5.6); display: flex; align-items: center; padding: 20px 0; border-top: 1px solid var(--line); }
 .pia-a { flex: 0 0 var(--a); }
 .pia-h, .pia-p, .pia-n, .pia-o { display: block; }
@@ -424,6 +430,7 @@ img.fl { animation: carrello 14s linear both; }
 .fgl[data-out="1"] { animation: svanisce .18s both; }
 .fgl[data-out="1"]::backdrop { animation: svanisce .18s both; }
 @keyframes svanisce { to { opacity: 0; } }
+.fgl:focus-visible { outline: none; }
 .fgl-b { padding: 26px 26px 24px; }
 .fgl h2 { font: 700 26px/1.1 var(--disp); letter-spacing: -.035em; color: var(--ink); padding-right: 44px; }
 .fgl h2 + p { margin: 10px 0 22px; }
@@ -467,8 +474,11 @@ img.fl { animation: carrello 14s linear both; }
   #p-crea .su::after { content: ''; position: absolute; inset: -9px -8px; }
   #p-crea .su.togli { top: 10px; } #p-crea .su.togli .su-t { display: none; } #p-crea .su.togli .su-x { display: block; color: var(--mut); }
   #p-crea:has(.su.togli) textarea { width: calc(100% - 30px); }
+  .tst-b .lg { display: none; } .tst-b .sm { display: inline; }
+  .bar .via { letter-spacing: -.02em; } html:lang(de) .bar .via { font-size: 14px; }
+  html:not(:lang(it)) .pia-t h2 { font-size: var(--xl); }
   .tipi { gap: 0; } .tipi button { width: 44px; justify-content: center; } .tipi button:first-child { margin-left: -11px; } .tipi button span { display: none; }
-  .bar .mod { width: auto; flex: 1; min-width: 0; margin-left: 2px; padding: 0 2px 0 8px; gap: 6px; font-size: 13px; line-height: 1.14; letter-spacing: -.01em; }
+  .bar .mod { width: auto; flex: 1; min-width: 0; margin-left: 2px; padding: 0 2px 0 7px; gap: 5px; font-size: 12.5px; line-height: 1.16; letter-spacing: -.022em; }
   .bar .mod .wm { width: 17px; height: 17px; }
   .bar .mod > .i { display: none; }
   .bar .mod .mod-n { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

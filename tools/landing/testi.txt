@@ -26,6 +26,7 @@ lp.meta.alt = NoonFrame, video AI da una frase e clip dai tuoi video ||| NoonFra
 lp.h.sez = Sezioni ||| Sections ||| Rubriques ||| Bereiche ||| Seções ||| Secciones
 lp.h.piani = Piani ||| Plans ||| Offres ||| Pläne ||| Planos ||| Planes
 lp.h.apri = Apri Studio ||| Open Studio ||| Ouvrir Studio ||| Studio öffnen ||| Abrir o Studio ||| Abrir Studio
+lp.h.via = Inizia gratis ||| Start free ||| S’inscrire ||| Loslegen ||| Comece grátis ||| Empieza gratis
 lp.h.salta = Vai alla barra per creare ||| Skip to the create bar ||| Aller à la barre de création ||| Zur Leiste zum Erstellen ||| Ir para a barra de criação ||| Ir a la barra para crear
 lp.h.su = NoonFrame, torna in alto ||| NoonFrame, back to top ||| NoonFrame, retour en haut ||| NoonFrame, nach oben ||| NoonFrame, voltar ao topo ||| NoonFrame, volver arriba
 
@@ -51,11 +52,14 @@ lp.b.vuoi = Che cosa vuoi fare ||| What do you want to do ||| Que veux-tu faire 
 lp.b.esce = Che cosa esce ||| What you get ||| Ce que tu obtiens ||| Was dabei entsteht ||| O que sai ||| Qué obtienes
 lp.b.desc = Descrivi quello che vuoi creare ||| Describe what you want to create ||| Décris ce que tu veux créer ||| Beschreib, was du erstellen willst ||| Descreva o que você quer criar ||| Describe lo que quieres crear
 lp.b.frase = Scrivi una frase ||| Write a sentence ||| Écris une phrase ||| Schreib einen Satz ||| Escreva uma frase ||| Escribe una frase
+lp.b.frase1 = Scrivi qui ||| Write here ||| Écris ici ||| Schreib hier ||| Escreva aqui ||| Escribe aquí
+lp.b.link1 = Incolla un link ||| Paste a link ||| Colle un lien ||| Dein Link ||| Cole um link ||| Tu enlace
 lp.b.usa = Usa la frase ||| Use this ||| Utiliser la phrase ||| Satz verwenden ||| Usar a frase ||| Usar la frase
 lp.b.canc = Cancella ||| Clear ||| Effacer ||| Löschen ||| Limpar ||| Borrar
 lp.b.file = Scegli un file ||| Choose a file ||| Choisir un fichier ||| Datei wählen ||| Escolher arquivo ||| Elegir archivo
 lp.b.costo = {n} crediti per ora di video ||| {n} credits per hour of video ||| {n} crédits par heure de vidéo ||| {n} Credits pro Stunde Video ||| {n} créditos por hora de vídeo ||| {n} créditos por hora de vídeo
 lp.b.vuota = Incolla un link o scegli un file. ||| Paste a link or choose a file. ||| Colle un lien ou choisis un fichier. ||| Füg einen Link ein oder wähl eine Datei. ||| Cole um link ou escolha um arquivo. ||| Pega un enlace o elige un archivo.
+lp.b.yt = YouTube è in pausa: scegli il file del video. ||| YouTube is paused: choose the video file. ||| YouTube est en pause : choisis le fichier. ||| YouTube pausiert: Wähl die Videodatei. ||| YouTube em pausa: escolha o arquivo do vídeo. ||| YouTube está en pausa: elige el archivo.
 lp.b.apro = Apro Studio… ||| Opening Studio… ||| Ouverture… ||| Studio öffnet… ||| Abrindo o Studio… ||| Abriendo Studio…
 lp.b.apro1 = Apro… ||| Opening… ||| J’ouvre… ||| Öffne… ||| Abrindo… ||| Abriendo…
 lp.b.nuovi = Nuovi ||| New ||| Nouveaux ||| Neu ||| Novos ||| Nuevos
@@ -72,10 +76,10 @@ lp.mc.t = Chiedilo *in chat.* ||| Ask for it *in chat.* ||| Demande-le *dans le 
 lp.mc.go = Collega MCP ||| Connect MCP ||| Connecter MCP ||| MCP verbinden ||| Conectar MCP ||| Conectar MCP
 
 # ---- piani
-lp.pi.t = Quanti video *ci fai.* ||| How many videos *you get.* ||| Combien de vidéos *tu fais.* ||| So viele Videos *machst du.* ||| Quantos vídeos *você faz.* ||| Cuántos vídeos *haces.*
+lp.pi.t = Quanti video *ci fai.* ||| How many videos *you get.* ||| Combien de vidéos *ça fait.* ||| So viele Videos *sind drin.* ||| Quantos vídeos *você faz.* ||| Cuántos vídeos *te salen.*
 lp.pi.da = da {p} ||| from {p} ||| dès {p} ||| ab {p} ||| a partir de {p} ||| desde {p}
 lp.pi.ore = o {n} ore di Clipping ||| or {n} hours of Clipping ||| ou {n} heures de Clipping ||| oder {n} Stunden Clipping ||| ou {n} horas de Clipping ||| o {n} horas de Clipping
-lp.pi.mis = Video da {s} secondi in {r} con ||| {s}-second {r} videos with ||| Vidéos de {s} secondes en {r} avec ||| Videos mit {s} Sekunden in {r} mit ||| Vídeos de {s} segundos em {r} com ||| Vídeos de {s} segundos en {r} con
+lp.pi.mis = Video da {s} secondi in {r} con ||| {s}-second {r} videos with ||| Vidéos de {s} s en {r} avec ||| {s}-Sekunden-Videos in {r} mit ||| Vídeos de {s} s em {r} com ||| Vídeos de {s} s en {r} con
 lp.pi.off = Primo mese a {l} se ti abboni entro {h} ore dalla prima volta che entri. ||| First month at {l} if you subscribe within {h} hours of first signing in. ||| Premier mois à {l} si tu t’abonnes dans les {h} heures qui suivent ta première connexion. ||| Erster Monat für {l}, wenn du innerhalb von {h} Stunden nach deiner ersten Anmeldung abonnierst. ||| Primeiro mês por {l} se você assinar em até {h} horas depois de entrar pela primeira vez. ||| Primer mes a {l} si te suscribes en las {h} horas siguientes a tu primera entrada.
 lp.pi.off0 = Primo mese a {l}. ||| First month at {l}. ||| Premier mois à {l}. ||| Erster Monat für {l}. ||| Primeiro mês por {l}. ||| Primer mes a {l}.
 lp.pi.ric = Per il solo Clipping bastano le ricariche, da {p}. ||| For Clipping alone, top-ups are enough, from {p}. ||| Pour le Clipping seul, les recharges suffisent, dès {p}. ||| Nur für Clipping reichen Aufladungen, ab {p}. ||| Só para o Clipping, bastam as recargas, a partir de {p}. ||| Solo para el Clipping bastan las recargas, desde {p}.

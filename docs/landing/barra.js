@@ -111,18 +111,32 @@ function group(box, set) {
 
 // ------------------------------------------------------------ la frase. Finché il campo è vuoto ci si scrive da sola quella del film che si vede
 const short = (s) => { const i = s.indexOf(':'), u = i > 0 && i < 90 ? s.slice(i + 1).trim() : s; return u ? u[0].toUpperCase() + u.slice(1) : s; };
-const cut = (s, n) => { if (s.length <= n) return s; const u = s.slice(0, n); return `${u.slice(0, u.lastIndexOf(' ')).replace(/[\s,.;:]+$/, '')}…`; };
-let typing = 0;
+// quante parole stanno nelle due righe del campo: lo dice una copia invisibile. Sul telefono la seconda riga lascia il posto a «Usa la frase»
+let typing = 0, goal = '', MIR = null;
+function cut(s) {
+  const w = P.clientWidth, c = getComputedStyle(P), l = s.split(' '), tail = TEL.matches ? USE.offsetWidth + 4 : 0;
+  if (!w) return s;
+  MIR = MIR || P.parentNode.appendChild(Object.assign(document.createElement('div'), { className: 'mis' }));
+  Object.assign(MIR.style, { width: `${w}px`, font: c.font, lineHeight: c.lineHeight, letterSpacing: c.letterSpacing });
+  const say = (n) => (n >= l.length ? s : `${l.slice(0, n).join(' ').replace(/[\s,.;:]+$/, '')}…`), high = parseFloat(c.lineHeight) * 2 + 2;
+  const fits = (n) => { MIR.textContent = say(n); if (tail) MIR.append(Object.assign(document.createElement('i'), { style: `width:${tail}px` })); return MIR.offsetHeight <= high; };
+  let a = 1, b = l.length;
+  while (a < b) { const m = Math.ceil((a + b) / 2); if (fits(m)) a = m; else b = m - 1; }
+  return say(a);
+}
 export function ghost(p, now) {
   full = p.slice(0, PMAX);
   clearInterval(typing);
-  const w = P.clientWidth || 337, s = cut(short(full), Math.max(40, Math.round(TEL.matches ? (w * 2 - 110) / 7.5 - 8 : (w * 2) / 7.8 - 14)));
-  if (now || reducedMotion()) { P.placeholder = s; return; }
-  const step = Math.max(1, s.length / 52);
+  typing = 0;
+  goal = cut(short(full));
+  if (now || reducedMotion()) { P.placeholder = goal; return; }
+  const step = Math.max(1, goal.length / 52);
   let i = 0;
   P.placeholder = '';
-  typing = setInterval(() => { i += step; P.placeholder = s.slice(0, Math.round(i)); if (i >= s.length) clearInterval(typing); }, 26);
+  typing = setInterval(() => { i += step; P.placeholder = goal.slice(0, Math.round(i)); if (i >= goal.length) { clearInterval(typing); typing = 0; } }, 26);
 }
+// la finestra è cambiata, o è arrivato il carattere giusto: la stessa frase, nella misura nuova
+export function refit() { paintMini(); if (!full) return; goal = cut(short(full)); if (!typing) P.placeholder = goal; }
 function setText(v, typed) {
   S.text = v;
   mine();
@@ -135,13 +149,15 @@ function setText(v, typed) {
 
 // ------------------------------------------------------------ il link di un video
 const PLAT = [['twitch', /twitch\.tv/i], ['kick', /kick\.com/i], ['drive', /(drive|docs)\.google\.com/i]];
+// finché YouTube è in pausa lo si dice qui: aprire Studio per sentirselo dire là è un giro a vuoto
+const read = (s) => { const r = readLink(s); return !CFG.yt && /youtube\.com/.test(r.url) ? { url: '', err: 'lp.b.yt' } : r; };
 const LIKE = /^(https?:\/\/|www\.)?[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/|\?|$)/i;   // somiglia a un indirizzo: se non è di quelli buoni si dice subito
 // la frase accanto al link ha sempre il suo posto: cambiando non sposta niente
 function tell(s, strong) { if (SAY.textContent !== s) SAY.textContent = s; SAY.classList.toggle('si', !!strong); V.setAttribute('aria-invalid', !!strong); }
 export const cost = () => { if (!SAY.classList.contains('si')) tell(t('lp.b.costo', { n: fmt(clipHour()) })); };
 function linkSeen() {
   S.link = V.value.trim();
-  const r = readLink(S.link), p = (PLAT.find(([, re]) => re.test(S.link)) || [])[0];
+  const r = read(S.link), p = (PLAT.find(([, re]) => re.test(S.link)) || [])[0];
   for (const s of $$('.piat span', BAR)) s.classList.toggle('on', !!r.url && s.dataset.p === p);
   if (r.err && S.link.length > 9 && LIKE.test(S.link)) tell(t(r.err), true); else { SAY.classList.remove('si'); cost(); }
   paintMini();
@@ -150,7 +166,7 @@ function linkSeen() {
 function send() {
   if (going) return;
   if (S.mode === 'clip') {
-    const r = readLink(V.value);
+    const r = read(V.value);
     if (!r.url) { tell(t(r.err || 'lp.b.vuota'), true); V.focus(); return; }
     hit('tab', 'lp_clip');
     go('#da=' + pack({ t: 'clip', v: r.url }));
@@ -170,7 +186,7 @@ let here = '', held = false, heldY = 0, last = 1e9;
 const near = () => NEAR[here] || S.mode;
 export function follow(id) { if (id === here) return; here = id; paintMini(); }
 function paintMini() {
-  const clip = near() === 'clip', s = clip ? S.link || t('cl2.ph') : S.text.trim() || t('lp.b.frase'), n = $('.mini-t span', MINI);
+  const clip = near() === 'clip', tel = TEL.matches, s = clip ? S.link || t(tel ? 'lp.b.link1' : 'cl2.ph') : S.text.trim() || t(tel ? 'lp.b.frase1' : 'lp.b.frase'), n = $('.mini-t span', MINI);
   if (n.textContent !== s) n.textContent = s;
   $('.mini-v', MINI).setAttribute('aria-label', t(clip ? 'cl.go' : 'tr.g.go'));
   for (const b of $$('[data-modo]', MINI)) b.setAttribute('aria-pressed', (b.dataset.modo === 'clip') === clip);
@@ -238,7 +254,7 @@ export function init(ms, fresh) {
     const b = e.target.closest('button');
     if (!b) return;
     const m = b.dataset.modo || near();
-    if (b.classList.contains('mini-v') && (m === 'clip' ? readLink(S.link).url : S.text.trim())) { setMode(m); send(); return; }
+    if (b.classList.contains('mini-v') && (m === 'clip' ? read(S.link).url : S.text.trim())) { setMode(m); send(); return; }
     openBar(m, true);
   });
   // tornando indietro da Studio la barra è di nuovo pronta, con quello che c'era scritto

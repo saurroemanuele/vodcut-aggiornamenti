@@ -232,6 +232,8 @@ export function logoKey(m) {
   if (hit) return hit[1];
   return LOGO_MAKER[makerOf(m)] || '';
 }
+// nel listino un modello ha un pezzo di nome in italiano: si mostra quello vero
+export const mname = (s) => String(s).replace(/ Dialoghi$/, ' Dialogue');
 export const makerOf = (m) => String((m && m.params && m.params.info && m.params.info.maker) || '');
 export function mlogo(m) {
   const k = typeof m === 'string' ? m : logoKey(m);
