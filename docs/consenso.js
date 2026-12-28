@@ -174,7 +174,7 @@
   // ------------------------------------------------------------ stile: dentro la finestra (shadow DOM), così nessuna pagina lo cambia e lei non cambia le pagine
   const FONT = '@font-face{font-family:"NF Titoli";src:url(/studio/fonts/host-grotesk.woff2) format("woff2");font-weight:300 800;font-display:swap}';
   const CSS = `
-:host{all:initial;position:fixed;z-index:44;right:20px;bottom:calc(var(--nf-dock,6px) + 14px);width:var(--nf-largo,400px);max-width:calc(100vw - 40px)}
+:host{all:initial;position:fixed;z-index:44;left:var(--nf-sx,auto);right:var(--nf-dx,20px);margin:0 auto;bottom:calc(var(--nf-dock,6px) + 14px);width:var(--nf-largo,400px);max-width:var(--nf-max,calc(100vw - 40px));container-type:inline-size}
 :host(.su){z-index:120}
 *{box-sizing:border-box}
 .f{--c:#0E121B;--l:rgba(255,255,255,.1);--i:#F3F6FB;--m:#A9B4C7;--b:rgba(255,255,255,.08);--h:rgba(255,255,255,.13);--o:#8CC4FF;--s:rgba(255,255,255,.2);
@@ -212,6 +212,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--o);outline-offset:2
 label{cursor:pointer}
 .g label{cursor:default}
 @media (hover:hover){.x:hover{background:var(--b);color:var(--i)}.b:hover{background:var(--h)}.b.u:hover{background:#4279FF}.z>*:hover{color:var(--i)}}
+@media (min-width:761px) and (min-height:561px){
+ @container (min-width:600px){
+  .f:not(.pr){display:grid;grid-template:auto 1fr/1fr minmax(0,300px);column-gap:28px;padding:18px 20px 12px}
+  .f:not(.pr) .a{grid-area:1/2/3/3;padding-top:30px}
+  .f:not(.pr) .r{margin-top:0}
+  .f:not(.pr) .x{top:6px;right:8px;width:36px;height:36px}
+  .f:not(.pr) .b{height:44px}
+ }
+}
 @media (max-width:760px),(max-height:560px){
  :host{left:0;right:0;bottom:0;width:auto;max-width:none}
  .f{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);padding:22px max(20px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));border-width:1px 0 0;border-radius:22px 22px 0 0;box-shadow:0 -20px 60px -10px rgba(0,0,0,.6);opacity:1;transform:translateY(100%);transition:transform .34s cubic-bezier(.22,.8,.24,1)}

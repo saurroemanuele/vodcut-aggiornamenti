@@ -2875,6 +2875,9 @@ html.nf-over .hf, html.nf-tiny .hf { visibility: hidden; }
   body[data-r="home"] .fbk { bottom: calc(var(--nf-dock, 134px) + 14px); max-height: calc(100dvh - var(--top) - var(--nf-dock, 134px) - 28px); }
 }
 body[data-r="home"] { --fbk-lift: var(--nf-dock, 64px); }
+/* finestra dei cookie (docs/consenso.js) dal computer: al centro, sopra la barra e larga come lei; dove c'è il pannello a sinistra, al centro del resto */
+@media (min-width: 761px) and (min-height: 561px) { body { --nf-sx: calc(var(--sbw) + var(--hfl, 0px) + 20px); --nf-largo: 750px; --nf-max: calc(100vw - var(--sbw) - var(--hfl, 0px) - 40px); }
+  body[data-r="home"] { --nf-sx: var(--nf-bl, calc(var(--sbw) + 20px)); --nf-dx: var(--nf-br, 20px); --nf-max: calc(100vw - var(--nf-bl, 254px) - var(--nf-br, 20px)); } }
 /* iPhone girato e iPad: sopra la lineetta di sistema (con la tastiera aperta non c'è) */
 @media (min-width: 761px) { html:not(.nf-typing) .home-q { padding-bottom: max(10px, env(safe-area-inset-bottom)); } }
 /* sotto i 16 px l'iPhone ingrandisce la pagina quando si scrive e la lascia ingrandita */

@@ -58,7 +58,7 @@ function onSize() {
 // dopo ogni disegno della pagina o della barra
 export function paint() {
   const b = box();
-  if (!b) { ON = false; seen = null; root.style.removeProperty('--nf-dock'); root.classList.remove('nf-typing', 'nf-tiny', 'nf-over', 'nf-snug'); return; }
+  if (!b) { ON = false; seen = null; ['--nf-dock', '--nf-bl', '--nf-br'].forEach((k) => root.style.removeProperty(k)); root.classList.remove('nf-typing', 'nf-tiny', 'nf-over', 'nf-snug'); return; }
   b.classList.toggle('on', ON && low());
   const c = $('.cmp', b);
   if (RO && c !== seen) { RO.disconnect(); RO.observe(c); if ($('#pr')) RO.observe($('#pr')); seen = c; }
@@ -85,6 +85,10 @@ function measure() {
   const typing = root.classList.contains('nf-typing');
   root.classList.toggle('nf-snug', phone() && typing && c.offsetHeight + 56 > foot(b) - viewY().top);
   root.style.setProperty('--nf-dock', px(c.offsetHeight + rail(b) + parseFloat(getComputedStyle(b).paddingBottom)));
+  // dove comincia e dove finisce di lato: la finestra dei cookie le sta al centro
+  const r = c.getBoundingClientRect();
+  root.style.setProperty('--nf-bl', px(r.left));
+  root.style.setProperty('--nf-br', px(root.clientWidth - r.right));
   // telefono, barra aperta con testo lungo, foto o tastiera: se arriva alla testata, è la testata a lasciare il posto
   root.classList.toggle('nf-over', phone() && (ON || typing) && foot(b) - c.offsetHeight - rail(b) < $('#mt').getBoundingClientRect().bottom + 6);
 }
