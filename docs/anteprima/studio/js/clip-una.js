@@ -2,7 +2,7 @@
 // Appena cambia qualcosa il video lascia il posto all'anteprima: il fotogramma pulito della clip con titolo e sottotitoli disegnati da cliplook.js.
 // Le modifiche non salvate restano finché la scheda è aperta: si può passare a un'altra clip, ricaricare o rientrare e ritrovarle.
 import { t, $, $$, LOCALE, toast } from './core.js';
-import { esc, ic, RM, phone } from './ui.js';
+import { esc, ic, RM, phone, rewrite } from './ui.js';
 import { signedIn } from './session.js';
 import { openAuth, openPlans } from './modals.js';
 import { seg as segHtml, glideAll } from './kit.js';
@@ -114,7 +114,7 @@ function follows(j, c) {
   if (b.text === was.text && b.on === was.on) return;
   if (!E.mine) Object.assign(E, b);
   E.b = b;
-  if (tab === 'titolo') tabKey = '';
+  fillTitle();
   W.redraw('u');
 }
 const dirty = () => { const c = clip(); return !!(E && c) && touched(E, now(job(), c)); };
@@ -191,7 +191,8 @@ function loadWords() {
   const k = key() + ':' + c.v;
   if (wKey === k) return;      // già lette, in arrivo o non riuscite: per riprovare si azzera wKey
   wKey = k; WD = null; wBad = false;
-  K.words(j, c).then((l) => { if (wKey !== k) return; WD = l; tabKey = ''; W.redraw('u'); API.paint(); }, () => { if (wKey !== k) return; wBad = true; tabKey = ''; API.paint(); });
+  // arrivate: «Parole» si riscrive (paintTab), nelle altre schede cambiano solo le anteprime. Intanto ci si può stare scrivendo il titolo
+  K.words(j, c).then((l) => { if (wKey !== k) return; WD = l; W.redraw('u'); W.redraw('e'); API.paint(); }, () => { if (wKey !== k) return; wBad = true; API.paint(); });
 }
 const wordNow = (i) => (E.w.has(i) ? E.w.get(i) : WD[i][2]);
 function setWord(i, v) {
@@ -317,9 +318,9 @@ const TABS = () => ['titolo', ...(K.can('words') ? ['parole'] : []), 'durata', '
 const styleIds = () => K.editIds(W.allIds());
 const curTpl = (j, c) => E.tpl || K.tplOf(E.look || c.look || j.look);
 const BODY = {
-  titolo: (j, c, no) => { const l = ready(j, c); return `<div class="ps cp-ti">${Z.toggle('cp-hon', t('cl2.h.t'), E.on, no)}
-      <div class="win-pr"><textarea id="cpht" rows="3" maxlength="${K.HOOK_MAX}" aria-label="${esc(t('cl2.h.t'))}" placeholder="${esc(t('cl2.h.ph'))}" ${no || !E.on ? 'disabled' : ''}>${esc(E.text)}</textarea><span class="cp-cnt num" id="cphc" aria-hidden="true"></span></div></div>${l.length ? `
-      <div class="ps" id="cprd"><div class="pl"><span class="cp-k">${esc(t('cl2.h.ready'))}</span></div>${l.map((x) => `<button type="button" class="cp-ry" data-act="cp-use" aria-pressed="false" ${no ? 'disabled' : ''}>${esc(x)}</button>`).join('')}</div>` : ''}`; },
+  titolo: (j, c, no) => `<div class="ps cp-ti">${Z.toggle('cp-hon', t('cl2.h.t'), E.on, no)}
+      <div class="win-pr"><textarea id="cpht" rows="3" maxlength="${K.HOOK_MAX}" aria-label="${esc(t('cl2.h.t'))}" placeholder="${esc(t('cl2.h.ph'))}" ${no || !E.on ? 'disabled' : ''}>${esc(E.text)}</textarea><span class="cp-cnt num" id="cphc" aria-hidden="true"></span></div></div>
+      <div class="ps" id="cprd" hidden></div>`,
   parole: (j, c, no) => `<div class="ps cp-wp"><div class="cp-wb"><input id="cpwi" type="text" maxlength="${W_LEN}" autocomplete="off" spellcheck="true" enterkeyhint="next" aria-label="${esc(t('cl2.w.fix'))}" placeholder="${esc(t('cl2.w.tap'))}" disabled><button type="button" class="btn" data-act="cp-wx" disabled>${esc(t('cl2.w.cut'))}</button></div>
       <div class="cp-wl" id="cpwl" role="group" aria-label="${esc(t('cl2.e.parole'))}">${!c.hasWords ? `<p class="cp-0">${esc(t('cl2.w.none'))}</p>` : WD ? WD.map((w, i) => `<button type="button" class="cp-wd" data-act="cp-wd" data-i="${i}" ${no ? 'disabled' : ''}>${esc(w[2])}</button>`).join(' ')
     : wBad ? `<p class="cp-0">${esc(t('js.err'))}</p><button type="button" class="btn" data-act="cp-wre">${ic('retry', 15)}${esc(t('pay.retry'))}</button>` : '<span class="sk"></span>'.repeat(26)}</div></div>`,
@@ -339,27 +340,41 @@ function paintTab(j, c) {
   if (!b || k === tabKey) return;
   tabKey = k;
   said = -1; win = null;
-  b.innerHTML = BODY[tab](j, c, no);
+  // la stessa scheda scritta di nuovo: chi ci sta lavorando resta dov'è, col fuoco e con l'elenco allo stesso punto
+  const is = [tab, key(), tab === 'stile' ? styleIds().join() : ''].join('|'), same = b.cpTab === is, y = same ? b.scrollTop : 0, x = same && tab === 'stile' ? $('#cppk').scrollLeft : 0;
+  const back = rewrite(b, BODY[tab](j, c, no));
+  b.cpTab = is;
   b.dataset.t = tab;
-  b.scrollTop = 0;
+  b.scrollTop = y;
   if (tab === 'titolo') syncTitle();
   if (tab === 'parole') { loadWords(); syncWords(true); mark(); }
   if (tab === 'durata') { wireDur(b); syncDur(); }
   // il template di adesso è già in vista: nella griglia si scende fino a lui, nella fila del telefono si scorre di lato
-  if (tab === 'stile') { loadWords(); W.mount(b); const s = $('.cp-tp[aria-pressed="true"]', b), p = $('#cppk'); if (s && phone()) p.scrollLeft = s.offsetLeft - p.offsetLeft - 16; else if (s) { const r = s.getBoundingClientRect(), q = b.getBoundingClientRect(); if (r.bottom > q.bottom) b.scrollTop = r.top - q.top - (q.height - r.height) / 2; } }
+  if (tab === 'stile') { loadWords(); W.mount(b); const s = $('.cp-tp[aria-pressed="true"]', b), p = $('#cppk'); if (same) p.scrollLeft = x; else if (s && phone()) p.scrollLeft = s.offsetLeft - p.offsetLeft - 16; else if (s) { const r = s.getBoundingClientRect(), q = b.getBoundingClientRect(); if (r.bottom > q.bottom) b.scrollTop = r.top - q.top - (q.height - r.height) / 2; } }
+  if (back()) queueMicrotask(Z.land);
 }
-// conto delle lettere, titolo pronto in uso
+// conto delle lettere, titoli pronti e quello in uso
 function syncTitle() {
-  const x = $('#cphc');
-  if (x) x.textContent = E.text.length + ' / ' + K.HOOK_MAX;
-  $$('#cprd .cp-ry').forEach((b) => b.setAttribute('aria-pressed', String(E.on && b.textContent === E.text.trim())));
+  const x = $('#cphc'), r = $('#cprd');
+  if (!r) return;
+  const j = job(), c = clip(), l = ready(j, c), no = shut(j, c) ? 'disabled' : '';
+  x.textContent = E.text.length + ' / ' + K.HOOK_MAX;
+  put(r, l.length ? `<div class="pl"><span class="cp-k">${esc(t('cl2.h.ready'))}</span></div>${l.map((s, i) => `<button type="button" class="cp-ry" data-act="cp-use" data-i="${i}" aria-pressed="false" ${no}>${esc(s)}</button>`).join('')}` : '');
+  r.hidden = !l.length;
+  $$('.cp-ry', r).forEach((b) => b.setAttribute('aria-pressed', String(E.on && b.textContent === E.text.trim())));
+}
+// il titolo della bozza nei comandi della scheda. Il campo non si riscrive mai (chi ci sta scrivendo perderebbe il cursore) e, se c'è già quel testo, non si tocca
+function fillTitle() {
+  const f = $('#cpht'), s = $('[data-act="cp-hon"]');
+  if (!f) return;
+  f.disabled = !E.on || shut(job(), clip());
+  if (f.value.replace(/\n/g, ' ') !== E.text) f.value = E.text;
+  s.setAttribute('aria-checked', String(E.on));
+  syncTitle();
 }
 function setTitle(on, text) {
   write({ on, text });
-  const f = $('#cpht'), s = $('[data-act="cp-hon"]');
-  if (f) { f.disabled = !on; f.value = text; }
-  if (s) s.setAttribute('aria-checked', String(on));
-  syncTitle();
+  fillTitle();
   changed(true);
 }
 // i tagli si guardano nel video; tornando alle altre schede si rivede l'anteprima, se c'è qualcosa di cambiato da vedere
@@ -542,7 +557,7 @@ async function stop() {
 function undo() {
   DR.delete(key());
   draft();
-  sel = -1; tabKey = ''; fail('');
+  sel = -1; tabKey = $('#cpeb').cpTab = ''; fail('');
   put('#cppr', W.frame('u:pre', scene(), 'film'), wake);
   setSee('video');
   API.paint();

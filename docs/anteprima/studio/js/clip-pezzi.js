@@ -1,7 +1,7 @@
 // NoonFrame Studio · Clipping, i pezzi in comune fra le pagine del percorso: scrittura solo di quello che cambia, testata del pannello,
 // riquadro del video, disegni del formato, stato di un lavoro, scaricare e eliminare
 import { t, $, el, nfmt, toast, svg } from './core.js';
-import { esc, ic, viewY } from './ui.js';
+import { esc, ic, viewY, rewrite } from './ui.js';
 import { confirmBox, closeModal, openAuth } from './modals.js';
 import * as K from './clip-core.js';
 
@@ -10,27 +10,11 @@ export const LOCK_IC = 'M7.5 11V8a4.5 4.5 0 0 1 9 0v3M5.5 11h13v9.5h-13z';
 export const lock = (s = 22) => svg(LOCK_IC, s, 2);
 
 // scrive un pezzo di pagina solo se è cambiato: video, disegni e campi degli altri pezzi restano dove sono. Il fuoco resta sullo stesso comando
-const attr = (k, v) => `[data-${k}="${CSS.escape(v)}"]`;
-function nameOf(f) {
-  if (f.id) return '#' + CSS.escape(f.id);
-  const d = f.dataset, s = f.closest('[data-seg]');
-  if (s && d.v != null) return attr('seg', s.dataset.seg) + ' ' + attr('v', d.v);
-  if (d.dd) return attr('dd', d.dd);
-  if (d.act) return attr('act', d.act) + ['id', 'v', 'n', 'h', 'i'].map((k) => (d[k] == null ? '' : attr(k, d[k]))).join('');
-  return f.getAttribute('href') ? `a[href="${CSS.escape(f.getAttribute('href'))}"]` : '';
-}
 export function put(sel, html, after) {
   const b = typeof sel === 'string' ? $(sel) : sel;
   if (!b || b.cpHtml === html) return false;
-  const f = document.activeElement !== b && b.contains(document.activeElement) ? document.activeElement : null, key = f && nameOf(f);
-  const pos = f && f.selectionStart != null ? [f.selectionStart, f.selectionEnd] : null;
   b.cpHtml = html;
-  b.innerHTML = html;
-  if (f) {
-    const n = key && b.querySelector(key);
-    if (n && !n.disabled) { n.focus({ preventScroll: true }); if (pos && n.setSelectionRange) try { n.setSelectionRange(...pos); } catch (e) { /* campo senza selezione */ } }
-    queueMicrotask(land);
-  }
+  if (rewrite(b, html)()) queueMicrotask(land);
   if (after) after(b);
   return true;
 }

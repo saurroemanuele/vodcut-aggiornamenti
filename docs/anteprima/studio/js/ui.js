@@ -33,6 +33,28 @@ addEventListener('keydown', (e) => {
 }, true);
 export const tabbed = (el) => el.matches(':focus-visible') && (el.matches(FIELD) || !HT.classList.contains('nf-tch'));   // ci si è arrivati con la tastiera
 
+// riscrive un pezzo di pagina senza che chi ci sta lavorando perda il posto. Torna la funzione che rimette il fuoco (e il cursore, nei campi) sullo stesso
+// comando: si chiama quando i comandi nuovi sono pronti, e dice se il fuoco era lì dentro
+const attr = (k, v) => `[data-${k}="${CSS.escape(v)}"]`;
+function nameOf(f) {
+  if (f.id) return '#' + CSS.escape(f.id);
+  const d = f.dataset, s = f.closest('[data-seg]');
+  if (s && d.v != null) return attr('seg', s.dataset.seg) + ' ' + attr('v', d.v);
+  if (d.dd) return attr('dd', d.dd);
+  if (d.act) return attr('act', d.act) + ['id', 'v', 'n', 'h', 'i'].map((k) => (d[k] == null ? '' : attr(k, d[k]))).join('');
+  return f.getAttribute('href') ? `a[href="${CSS.escape(f.getAttribute('href'))}"]` : '';
+}
+export function rewrite(b, html) {
+  const a = document.activeElement, f = a !== b && b.contains(a) ? a : null, key = f && nameOf(f);
+  const pos = f && f.selectionStart != null ? [f.selectionStart, f.selectionEnd] : null;
+  b.innerHTML = html;
+  return () => {
+    const n = key && b.querySelector(key);
+    if (n && !n.disabled) { n.focus({ preventScroll: true }); if (pos && n.setSelectionRange) try { n.setSelectionRange(...pos); } catch (e) { /* campo senza selezione */ } }
+    return !!f;
+  };
+}
+
 /* «Indietro» sul telefono (il tasto o il gesto) chiude quello che sta sopra la pagina, non la pagina: finché c'è qualcosa di aperto la cronologia ha un
    passo in più (nfov). Chiudendo in un altro modo il passo si toglie; se intanto si è andati altrove resta lì, e tornandoci sopra lo si salta */
 export const isUp = (id) => { const m = document.getElementById(id); return !!m && !m.hidden && !m.classList.contains('out'); };
