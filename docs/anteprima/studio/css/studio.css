@@ -3521,3 +3521,5 @@ body:is([data-r="piani"], [data-r="creator"], [data-cp="one"], [data-cp="stile"]
 .sheet .acw-in + .soc { margin-top: -3px; }
 .sheet .soc > * { width: 48px; height: 48px; border-radius: 14px; }
 .sheet .soc > :active { color: #E9EDF5; background: rgba(255, 255, 255, .06); }
+/* sconto a ore: quanto manca, nella fascia della scheda dei crediti */
+body[data-r="home"] #nw .pg-col small b[data-left] { font-size: 15px; font-weight: 600; letter-spacing: 0; color: #fff; }

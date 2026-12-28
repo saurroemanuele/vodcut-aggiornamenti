@@ -58,7 +58,7 @@ function offersFrom(list) {
   return arr(list).map((o) => ({
     id: txt(o.id), kind: txt(o.kind), title: txt(o.title), subtitle: txt(o.subtitle), badge: txt(o.badge),
     credits: num(o.credits), price: num(o.price), plan: txt(o.plan), months: num(o.months), fullPrice: num(o.fullPrice),
-    endsAt: txt(o.endsAt),
+    endsAt: txt(o.endsAt), hours: num(o.hours) || 0,
   })).filter((o) => o.id && o.price != null && (!o.endsAt || new Date(o.endsAt) > new Date()));
 }
 
@@ -116,6 +116,23 @@ export function loadProfile(force) {
 }
 export function forgetProfile() { clearTimeout(profT); profT = 0; profFails = 0; profP = null; profFor = ''; D.prof = null; }
 
+// lo sconto delle prime ore: il conto parte la prima volta che una persona entra (una volta sola, lo tiene il server). Si chiede insieme al listino;
+// se è partito adesso (true) il listino va riletto, perché prima lo sconto non c'era. Poi basta richiederlo ogni tanto
+let hoursFor = '', hoursAt = 0;
+function startHours() {
+  const u = D.user, now = Date.now();
+  if (!u || (hoursFor === u.id && now - hoursAt < 600000)) return Promise.resolve(false);
+  hoursFor = u.id; hoursAt = now;
+  return Promise.race([rpc('first_hours_open').then((r) => !!(r && r.opened), () => { hoursAt = 0; return false; }), new Promise((ok) => setTimeout(ok, 4000, false))]);
+}
+// quando lo sconto finisce con la pagina aperta, i prezzi tornano pieni da soli
+let endT = 0;
+function watchEnd() {
+  clearTimeout(endT);
+  const ms = Math.min(...D.offers.filter((o) => o.endsAt).map((o) => new Date(o.endsAt) - Date.now()));
+  if (ms < 864e5) endT = setTimeout(() => { D.offers = D.offers.filter((o) => !o.endsAt || new Date(o.endsAt) > new Date()); emit('data', D); refresh(); }, Math.max(0, ms) + 500);
+}
+
 let seq = 0, tries = 0, retryT = 0, readAt = 0;
 export async function refresh() {
   const my = ++seq;
@@ -123,7 +140,9 @@ export async function refresh() {
   try {
     if (D.user) {
       loadProfile();
-      const j = await fn('ai', { op: 'catalog', lang: LANG }, { auth: true });
+      const ask = () => fn('ai', { op: 'catalog', lang: LANG }, { auth: true });
+      let [j, opened] = await Promise.all([ask(), startHours()]);
+      if (opened) j = await ask();
       if (my !== seq) return;
       D.acct = {
         balance: num(j.balance) || 0, monthly: num(j.monthly) || 0, extra: num(j.extra) || 0,
@@ -150,6 +169,7 @@ export async function refresh() {
     D.err = null;
     tries = 0;
     readAt = Date.now();
+    watchEnd();
   } catch (e) {
     if (my !== seq) return;
     if (e.auth) { D.user = null; D.acct = null; D.offers = []; D.mine = null; }
@@ -251,9 +271,14 @@ export function offerForPlan(id) {
   const o = D.offers.find((x) => x.kind === 'plan' && x.plan === id && x.fullPrice && x.price < x.fullPrice);
   return o ? { ...o, pct: Math.round((1 - o.price / o.fullPrice) * 100), once: o.months == null || o.months === 1 } : null;
 }
-// lo sconto vale anche sui pacchetti più grandi, con la stessa percentuale
+// lo sconto vale anche sui pacchetti più grandi: la stessa percentuale, arrotondata a ,99 come fa il server (offer_level_price e levelOff in pay)
 export const cents = (n) => Math.round(n * 100 + 1e-6);
-export const offPrice = (l, o) => Math.round((cents(l.price) * cents(o.price)) / cents(o.fullPrice)) / 100;
+export const offPrice = (l, o) => (cents(l.price) === cents(o.fullPrice) ? o.price : Math.min(l.price, Math.max(0.99, (Math.round((cents(l.price) * o.price) / cents(o.fullPrice)) * 100 - 1) / 100)));
+// lo sconto a ore: {ends: quando finisce per te, in millisecondi (0 per chi non è entrato), hours: quante ore dura}. null se non c'è
+export function offHours() {
+  const o = isPaid() ? null : D.offers.find((x) => x.kind === 'plan' && x.hours > 0);
+  return o ? { hours: o.hours, ends: D.user && o.endsAt ? new Date(o.endsAt).getTime() : 0 } : null;
+}
 // quello che si può dire di tutti gli sconti insieme: il più alto, se ce l'hanno tutti i piani (all), se è uguale su tutti (same) e se vale solo il primo
 // mese (once). null senza sconti
 export function offSum() {

@@ -24,6 +24,12 @@ export const hasT = (key) => T[key] != null;
 const NF = new Intl.NumberFormat(LOCALE, { useGrouping: 'always' }), EF = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'EUR', useGrouping: 'always' });
 export const nfmt = (n) => NF.format(Math.round(Number(n) || 0));
 export const eur = (n) => EF.format(Number(n) || 0);
+// quanto manca a una scadenza: 5:42:10. Le scritte con data-left (il momento, in millisecondi) vanno avanti da sole, un secondo alla volta
+const leftOf = (end) => { const s = Math.max(0, Math.ceil((end - Date.now()) / 1000)), p = (n) => String(n).padStart(2, '0'); return `${Math.floor(s / 3600)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`; };
+const tick = () => { for (const e of document.querySelectorAll('[data-left]')) { const s = leftOf(Number(e.dataset.left)); if (e.textContent !== s) e.textContent = s; } };
+setInterval(tick, 1000);
+// il numero si scrive appena il pezzo è nella pagina: nell'html resta vuoto, così due disegni uguali restano uguali
+export const leftHtml = (end) => { queueMicrotask(tick); requestAnimationFrame(tick); return `<b class="num" data-left="${Number(end) || 0}"></b>`; };
 export function dfmt(iso, opts) {
   const d = new Date(iso);
   if (!iso || isNaN(d)) return '';

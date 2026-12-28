@@ -338,6 +338,8 @@ h1 { margin: 0 auto; max-width: 15ch; font-size: clamp(36px, 7.2vw, 64px); line-
 .pw .pwthen { margin: 8px 0 0; font-size: 13px; color: var(--fg-3); min-height: 1em; }
 /* sconto sul primo mese su piu' piani: una scheda per piano, quella scelta va nel pulsante */
 .pwpl { margin: 16px 0 0; }
+.offl { font-variant-numeric: tabular-nums; font-weight: 650; color: #3DC978; white-space: nowrap; }
+.pw .pwoffl { margin: -4px 0 10px; font-size: 12.5px; }
 .pw .pwdisc { display: inline-flex; margin: 0 0 10px; padding: 4px 11px; border-radius: 99px; background: rgba(61,201,120,.14); box-shadow: inset 0 0 0 1px rgba(61,201,120,.4); color: #3DC978; font-size: 12.5px; font-weight: 700; }
 .pwts { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
 .pwt { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 11px 4px 10px; border-radius: 14px; border: 1.5px solid var(--line-2); background: rgba(var(--fg-rgb),.03); color: var(--fg); font-family: var(--body); cursor: pointer; transition: border-color .15s, background .15s; }
@@ -1924,10 +1926,31 @@ async function peek(url) {
 // PLANOFF: l'offerta su un piano in primo piano; PLANOFFS: una per piano (es. lo sconto sul primo mese di tutti i piani)
 let OFF = null, PLANOFF = null, PLANOFFS = [], offAt = 0;
 const offLive = (o) => !!(o && o.endsAt && Date.parse(o.endsAt) > Date.now() && o.left !== 0);
-const planOff = (pid) => PLANOFFS.find((o) => o.plan === pid) || null;
+const planOff = (pid) => PLANOFFS.find((o) => o.plan === pid && offLive(o)) || null;
+// lo sconto delle prime ore: il conto parte la prima volta che una persona entra (una volta sola, lo tiene il server). Le offerte si chiedono dopo
+let hoursP = null, hoursFor = '';
+function startHours() {
+  const m = S ? me().email : '';
+  if (!m) return Promise.resolve();
+  if (!hoursP || hoursFor !== m) { hoursFor = m; hoursP = Promise.race([rpc('first_hours_open').catch(() => {}), new Promise((k) => setTimeout(k, 4000))]); }
+  return hoursP;
+}
+// quanto manca allo sconto su tutti i piani, solo quando scade davvero presto
+const offLeft = () => { const e = Math.min(...PLANOFFS.filter(offLive).map((o) => Date.parse(o.endsAt))); return e - Date.now() < 3 * 86400000 ? ' <span class="offl" data-offleft="' + e + '">' + esc(CV.offEnds.replace('{t}', leftTxt(e - Date.now()))) + '</span>' : ''; };
+setInterval(() => {
+  const el = document.querySelector('[data-offleft]'); if (!el) return;
+  const ms = Number(el.dataset.offleft) - Date.now();
+  if (ms > 0) { document.querySelectorAll('[data-offleft]').forEach((x) => { x.textContent = CV.offEnds.replace('{t}', leftTxt(ms)); }); return; }
+  // finito con la pagina aperta: si ridisegna coi prezzi pieni
+  document.querySelectorAll('[data-offleft]').forEach((x) => x.remove());
+  PLANOFFS = PLANOFFS.filter(offLive); if (!offLive(PLANOFF)) PLANOFF = null;
+  paintSide();
+  if (view === 'plans') paintPlans(); else if (estFor) { const u = estFor; estFor = null; estimate(u); }
+}, 1000);
 async function getOffer(need, want) {
   if (!want && Date.now() - offAt < 60000 && (OFF || !need)) return OFF;
   try {
+    await startHours();
     const r = await pub('offer', { need: need || 0, lang: LANG, ...(want ? { want } : {}) }, true);
     OFF = r.offer && r.offer.endsAt && Date.parse(r.offer.endsAt) > Date.now() ? r.offer : null;
     PLANOFF = offLive(r.planOffer) ? r.planOffer : null;
@@ -2235,7 +2258,7 @@ function paintPlans() {
   // abbonamenti
   if (plans.length) {
     const offNow = allOff && !yearly;   // con l'annuale lo sconto sul primo mese non vale
-    h += '<div class="pl-sh"><div><h3>' + esc(V.subsT) + (offNow ? '<em class="pl-tag">' + esc(V.offTag) + '</em>' : '') + '</h3><p>' + esc(offNow ? V.offAllD : V.subsD) + '</p></div>'
+    h += '<div class="pl-sh"><div><h3>' + esc(V.subsT) + (offNow ? '<em class="pl-tag">' + esc(V.offTag) + '</em>' : '') + '</h3><p>' + esc(offNow ? V.offAllD : V.subsD) + (offNow ? offLeft() : '') + '</p></div>'
       + (hasYear ? '<div class="pl-per" role="tablist"><button type="button" role="tab" data-per="month" class="' + (yearly ? '' : 'on') + '" aria-selected="' + !yearly + '">' + esc(V.monthly) + '</button>'
         + '<button type="button" role="tab" data-per="year" class="' + (yearly ? 'on' : '') + '" aria-selected="' + yearly + '">' + esc(V.yearly) + (fm >= 2 ? '<em>' + esc(V.freeMo.replace('{n}', fm)) + '</em>' : save ? '<em>−' + save + '%</em>' : '') + '</button></div>' : '') + '</div>';
     h += '<div class="pl-grid">' + plans.map((p) => {
@@ -2670,7 +2693,7 @@ async function bindPw(box, r) {
     // sconto su piu' piani: tutti i piani che bastano per il video, col prezzo del primo mese e quello normale barrato; il pulsante segue la scelta
     const ok = plans.filter(covers), box = $('pwpl');
     if (PLANOFFS.length > 1 && ok.length > 1) {
-      box.innerHTML = '<p class="pwdisc">' + esc(CV.pwDisc) + '</p><div class="pwts">' + ok.map((p) => {
+      box.innerHTML = '<p class="pwdisc">' + esc(CV.pwDisc) + '</p>' + (offLeft() ? '<p class="pwoffl">' + offLeft() + '</p>' : '') + '<div class="pwts">' + ok.map((p) => {
         const o = planOff(p.id);
         return '<button type="button" class="pwt ' + tone(plans, p) + '" role="radio" data-pl="' + esc(p.id) + '"><b>' + esc(p.name) + '</b><span class="pwt-p">' + esc(eur(o ? o.price : p.price_eur)) + '</span>'
           + (o ? '<span class="pwt-f"><s>' + esc(eur(p.price_eur)) + '</s>' + (o.badge ? '<em>' + esc(o.badge) + '</em>' : '') + '</span>' : '')

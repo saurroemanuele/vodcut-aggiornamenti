@@ -2,7 +2,7 @@
 import { t, $, $$, el, nfmt, toast, errText, LANG, on, CFG } from './core.js';
 import { stepIn, stepOut } from './ui.js';
 import { IN_APP, login, fn, user, preview, framed, sessionLost } from './session.js';
-import { D, refresh, planLabel, offSum, subNow } from './data.js';
+import { D, refresh, planLabel, offSum, offHours, subNow } from './data.js';
 import { dropBuy } from './paywall.js';
 
 // ------------------------------------------------------------ apri e chiudi (con il fuoco che torna dove era)
@@ -95,9 +95,9 @@ export function openAuth(mode, route, { say, onGo } = {}) {
   if (say) { $('b', buy).textContent = say[0]; $('span', buy).textContent = say[1]; }
   // vantaggi veri e basta: crediti di benvenuto e sconto si vedono solo se il listino pubblico li manda
   const perk = (k, txt) => { const x = $(`[data-perk="${k}"]`, m); x.hidden = !txt; $('.pk-t', x).textContent = txt || ''; };
-  const o = say ? null : offSum();
+  const o = say ? null : offSum(), oh = offHours();
   perk('credits', D.welcome && !say ? t('auth.perk.credits', { n: nfmt(D.welcome) }) : '');
-  perk('offer', o ? t(!o.once ? 'auth.perk.off' : o.same ? 'auth.perk.offer' : 'auth.perk.offerup', { n: o.pct }) : '');
+  perk('offer', o && oh ? t('auth.perk.hours', { n: o.pct, h: oh.hours }) : o ? t(!o.once ? 'auth.perk.off' : o.same ? 'auth.perk.offer' : 'auth.perk.offerup', { n: o.pct }) : '');
   $('#inapp', m).hidden = !IN_APP;
   const g = $('#google', m);
   g.disabled = false;

@@ -16,10 +16,10 @@
 //                                 scheda di tab se c'è, altrimenti dove conviene. Con pick e credits resta il pacchetto detto, se basta
 //   model    {v: id} | {f: id}    il modello di video o di foto con cui fare il conto: chi stava generando ritrova il suo
 // Senza opzioni chi ha già il pacchetto più grande trova le ricariche, tutti gli altri i piani.
-import { t, $, $$, nfmt, eur, dfmt, toast, errText, on, CFG, LANG, LOCALE } from './core.js';
+import { t, $, $$, nfmt, eur, dfmt, leftHtml, toast, errText, on, CFG, LANG, LOCALE } from './core.js';
 import { esc, ic, mlogo, M, RM, phone, stepFree, spare } from './ui.js';
 import { apHold } from './kit.js';
-import { D, isPaid, planOf, salePlans, allLevels, myLevel, upPlan, yearMonth, offerForPlan, offPrice, offSum, cents, subNow, refresh, waitForChange, clipHour } from './data.js';
+import { D, isPaid, planOf, salePlans, allLevels, myLevel, upPlan, yearMonth, offerForPlan, offPrice, offSum, offHours, cents, subNow, refresh, waitForChange, clipHour } from './data.js';
 import { fn, hit, counts, preview, framed } from './session.js';
 import * as G from './gen.js';
 import { refCode, addRef, keepRef, refusedRef, forgetRefused } from './ref.js';
@@ -259,9 +259,17 @@ const slot = (id, list) => `<span class="sl"><span data-sl="${esc(id)}"></span>$
 // piani insieme, quindi si dice il più alto
 function swHtml(ps, off) {
   if (!hasYear(ps) || late()) return '';
-  const o = off && offSum(), b = (v, l, s) => `<button type="button" role="radio" data-pw="per" data-val="${v}"><span>${esc(l)}</span>${s ? ` <small>${esc(s)}</small>` : ''}</button>`;
-  const y = [t('pay.year'), yearGain(ps)], m = [t('pay.month'), o ? t(!o.once ? 'pl.offx' : o.same ? 'pl.off1' : 'pl.offup', { n: o.pct }) : ''], [a, z] = [y, m].map((x) => long(x.join(' ').trim()));
+  const o = off && offSum(), oh = o && offHours(), b = (v, l, s) => `<button type="button" role="radio" data-pw="per" data-val="${v}"><span>${esc(l)}</span>${s ? ` <small>${esc(s).replace('0:00:00', () => leftHtml(oh.ends))}</small>` : ''}</button>`;
+  const y = [t('pay.year'), yearGain(ps)], m = [t('pay.month'), o ? t(oh ? (oh.ends ? 'pl.offl' : 'pl.offh') : !o.once ? 'pl.offx' : o.same ? 'pl.off1' : 'pl.offup', { n: o.pct, h: oh && oh.hours, t: '0:00:00' }) : ''], [a, z] = [y, m].map((x) => long(x.join(' ').trim()));
   return `<div class="py-sw" role="radiogroup" aria-label="${esc(t('pl.per'))}" style="--w:${(a + z).toFixed(1)};--a:${((a + 2.7) / (a + z + 5.4)).toFixed(3)}">${b('year', ...y)}${b('month', ...m)}<i class="py-kn" aria-hidden="true"></i></div>`;
+}
+// lo sconto a ore nel foglio (telefono e finestra; nella pagina sul computer lo dice il comando del periodo): a chi è entrato quanto manca, agli
+// altri quanto dura da quando entrano
+function hoursHtml() {
+  const o = late() ? null : offHours();
+  if (!o) return '';
+  const h = o.ends ? esc(t('pl.left', { t: '{t}' })).replace('{t}', leftHtml(o.ends)) : esc(t('pl.hours', { n: o.hours }));
+  return `<p class="py-of num">${h}</p>`;
 }
 // il comando dei crediti: i numeri (gruppo a scelta unica, per la tastiera e per chi ascolta la pagina) e sotto la linea con una tacca per numero e la
 // maniglia da trascinare. Con un numero solo resta il numero. xs: [{n: crediti, me: è il tuo}]
@@ -371,7 +379,7 @@ function rowsHtml(ps) {
 const packRows = (ks) => `<div class="py-p" role="radiogroup" aria-label="${esc(t('acc.extra'))}" data-lv="pk" style="--n:${ks.length}">${ks.map((k) => `<button type="button" role="radio" data-pw="pk" data-plan="pk" data-val="${esc(k.id)}" aria-label="${esc([t('s.cr.n', { n: nfmt(k.credits) }), eur(k.price), mark(k, ks)].filter(Boolean).join(', '))}"><span class="py-rn num"><b>${esc(t('s.cr.n', { n: nfmt(k.credits) }))}</b></span>
     ${mark(k, ks) ? `<em class="py-rc">${esc(mark(k, ks))}</em>` : ''}<span class="py-rp num">${k.was ? `<s>${esc(eur(k.was))}</s> ` : ''}<b>${esc(eur(k.price))}</b></span></button>`).join('')}<i class="py-kn" aria-hidden="true"></i></div>`;
 // i crediti si scelgono qui solo se almeno un piano ha più pacchetti: altrimenti il numero è già nella riga
-const sheetHtml = (ps) => `${swHtml(ps)}${rowsHtml(late() ? [picked(ps)] : ps)}${!late() && ps.some((p) => p.levels.length > 1) ? `<div class="py-ls">${ps.map((p) => lvHtml(p, t('tab.credits'))).join('')}</div>` : ''}`;
+const sheetHtml = (ps) => `${swHtml(ps)}${hoursHtml()}${rowsHtml(late() ? [picked(ps)] : ps)}${!late() && ps.some((p) => p.levels.length > 1) ? `<div class="py-ls">${ps.map((p) => lvHtml(p, t('tab.credits'))).join('')}</div>` : ''}`;
 
 // ------------------------------------------------------------ sotto: quello che c'è in ogni piano, il confronto, le ricariche, le domande
 // Sul telefono sono righe chiuse, che si aprono una alla volta, e quello che c'è in ogni piano sta dentro il confronto

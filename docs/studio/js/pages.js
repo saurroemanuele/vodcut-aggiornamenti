@@ -1,9 +1,9 @@
 // NoonFrame Studio · pagine della proposta 36: Home (Novità, «Cosa creiamo oggi?», Strumenti, Trend, Recenti), Trend, MCP,
 // Libreria con i dettagli a destra, Account, Piani e crediti. Tutto dai dati veri: pannelli del pannello admin, listino,
 // modelli e lavori dell'account. Niente schede finte: quello che non c'è non si mostra.
-import { t, $, $$, nfmt, eur, dfmt, dayHour, CFG, LANG, on, toast } from './core.js';
+import { t, $, $$, nfmt, eur, dfmt, dayHour, leftHtml, CFG, LANG, on, toast } from './core.js';
 import { esc, ic, vid, LG, GOOGLE, mlogo, M, RM, phone, avHtml, paintAvatars, DSC, goTo, rewrite } from './ui.js';
-import { D, isPaid, planOf, planLabel, upPlan, isTopPlan, myPeriod, yearMonth, offerForPlan, bestPack, setClipHour } from './data.js';
+import { D, isPaid, planOf, planLabel, upPlan, isTopPlan, myPeriod, yearMonth, offerForPlan, offHours, bestPack, setClipHour } from './data.js';
 import { signedIn, pub, rpc } from './session.js';
 import { openAuth } from './modals.js';
 import { asApp } from './install.js';
@@ -138,7 +138,8 @@ function proCard() {
   const up = upPlan();
   if (up) {
     const { off, base, price, per, unit } = upPrice(up);
-    const tag = off && off.pct > 0 ? `<span class="pg pg-col" aria-hidden="true"><b>−${off.pct}%</b>${off.once || off.months > 1 ? `<i></i><small>${esc(off.once ? t('s.first.m') : t('s.off.n', { n: off.months }))}</small>` : ''}</span>` : '';
+    const oh = offHours();   // lo sconto a ore: al posto di «il primo mese», che sta già accanto al prezzo, quanto manca
+    const tag = off && off.pct > 0 ? `<span class="pg pg-col" aria-hidden="true"><b>−${off.pct}%</b>${off.once || off.months > 1 ? `<i></i><small>${oh && oh.ends ? leftHtml(oh.ends) : esc(off.once ? t('s.first.m') : t('s.off.n', { n: off.months }))}</small>` : ''}</span>` : '';
     const aria = `${upLabel(up)}: ${t('pay.credits', { n: nfmt(up.monthly) })}, ${eur(price)} ${unit}`;
     return `<button type="button" class="nwi" data-act="up" data-per="${per}"${upLabel(up, true).length > 13 ? ' data-long' : ''} aria-label="${esc(aria)}"><span class="nc nc-pro ${tag ? 'tg-1' : ''}">${wall}<span class="nc-ov"></span>${tag}
       <span class="nc-tx"><span class="nc-k">${ic('card', 14)}${esc(t('pop.plan', { p: up.name }))}</span><span class="d">${nfmt(up.monthly)} <i>${esc(t('s.cr.month'))}</i></span>${up.tagline ? `<span class="nc-s">${esc(up.tagline)}</span>` : ''}
