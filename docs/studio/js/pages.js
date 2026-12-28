@@ -56,7 +56,7 @@ function topbar() {
   new MutationObserver(see).observe(h, { childList: true });
   see();
 }
-const okLink = (u) => typeof u === 'string' && (/^https:\/\/[^\s<>"']+$/i.test(u) || /^mailto:[^\s<>"']+$/i.test(u));
+const okLink = (u) => typeof u === 'string' && (/^#[a-z0-9-]{2,30}$/.test(u) || /^https:\/\/[^\s<>"']+$/i.test(u) || /^mailto:[^\s<>"']+$/i.test(u));
 const extLink = (u) => /^https:/i.test(u) && !u.startsWith(location.origin + '/');
 const linkAttrs = (u) => `href="${esc(u)}"${extLink(u) ? ' target="_blank" rel="noopener"' : ''}`;
 const arrows = () => `<button type="button" class="arw" data-scr="-1" aria-label="${esc(t('s.prev'))}" disabled>${ic('chevr', 16, 2).replace('<path', '<path transform="rotate(180 12 12)"')}</button><button type="button" class="arw" data-scr="1" aria-label="${esc(t('s.next'))}">${ic('chevr', 16, 2)}</button>`;
@@ -88,7 +88,7 @@ async function loadPanels() {
 const PMEDIA = { discord: 'n-discord', creators: 'creator/copertina', contest: 'contest', annuncio: 'ex-mente' };
 const PIC = { discord: () => DSC(14), creators: () => ic('people', 14), contest: () => ic('trend', 14), annuncio: () => ic('bell', 14) };
 function panelLink(p) {
-  if (p.kind === 'creators') return '#creator';   // la pagina del programma (creator.js), mai la mail del pannello
+  if (p.kind === 'creators' && !/^(#|https:)/.test(p.link || '')) return '#creator';   // la pagina del programma (creator.js), mai la mail del pannello
   if (okLink(p.link)) return p.link;
   if (p.kind === 'discord') return CFG.links.discord;
   return '';
@@ -96,17 +96,29 @@ function panelLink(p) {
 // da telefono si vedono tante schede piccole: i video con la copertina non hanno autoplay, li scarica e li avvia kit.js quando stanno per entrare
 // nello schermo (data-ap). Con autoplay partivano tutti insieme appena aperta la pagina, anche quelli in fondo, e la barra si apriva a scatti
 const calm = (h) => (phone() ? h.replace(/( poster="[^>]*?) autoplay preload="auto" data-ap/g, '$1 data-ap preload="none"') : h);
-function panelCard(p, big) {
-  // la scheda dei creator ha i testi di Studio (testi.txt), che vincono su quelli del pannello
-  const T = p.kind === 'creators' ? { chip: t('cr.title'), title: t('cr.card'), cta: t('cr.apply') } : p.text, k = p.kind === 'discord' ? 'com' : 'ugc', link = panelLink(p);
+// il video o la foto della scheda, scelti dal pannello admin: il nome di un file di docs/studio/media oppure un file caricato da lì (bucket trend,
+// cartella novita/). Senza, quello di sempre del suo tipo
+const NMEDIA = /^[a-z0-9][a-z0-9/-]{0,60}$/, NFILE = /^trend\/(?:novita|strumenti)\/[A-Za-z0-9_/-]{1,300}\.(mp4|jpg|jpeg|png|webp)$/;
+const nExt = (u) => (typeof u === 'string' && okMedia(u) ? (NFILE.exec(u.slice(SB_PUB.length)) || [])[1] || '' : '');
+function panelMedia(p) {
+  const e = nExt(p.media);
+  if (e === 'mp4') return vid('', true, { src: p.media, poster: nExt(p.poster) && nExt(p.poster) !== 'mp4' ? p.poster : '' });
+  if (e) return `<img src="${esc(p.media)}" alt="" decoding="async">`;
+  return vid(typeof p.media === 'string' && NMEDIA.test(p.media) ? p.media : PMEDIA[p.kind] || 'ex-mente', true);
+}
+// i testi scritti dal pannello valgono per tutte le schede solo col server nuovo (manda anche `media`): prima i creator avevano quelli di Studio
+const byPanel = (p) => 'media' in p;
+function panelCard(p, big, wide) {
+  const T = p.kind === 'creators' && !byPanel(p) ? { chip: t('cr.title'), title: t('cr.card'), cta: t('cr.apply') } : p.text, k = p.kind === 'creators' && !nExt(p.media) ? 'ugc' : 'com', link = panelLink(p);
   const s = (x) => (typeof T[x] === 'string' ? T[x] : '');
-  const when = [s('until'), s('date')].filter(Boolean).join(' ');
+  const when = s('sub') || [s('until'), s('date')].filter(Boolean).join(' ');
   const tt = s('title'), long = tt.length > 22;
-  const inner = `<span class="nc nc-${k}"><span class="nc-m">${calm(vid(PMEDIA[p.kind] || 'ex-mente', true))}</span><span class="nc-ov"></span>${p.test ? `<span class="nc-team">${esc(t('news.team'))}</span>` : ''}
+  const inner = `<span class="nc nc-${k}"><span class="nc-m">${calm(panelMedia(p))}</span><span class="nc-ov"></span>${p.test ? `<span class="nc-team">${esc(t('news.team'))}</span>` : ''}
     <span class="nc-tx">${s('chip') ? `<span class="nc-k">${(PIC[p.kind] || PIC.annuncio)()}${esc(s('chip'))}</span>` : ''}<span class="d ${long ? 'w' : ''}">${esc(tt)}</span>${when ? `<span class="nc-s">${esc(when)}</span>` : ''}
     ${s('cta') ? `<span class="nc-cta ${big ? '' : 'sm'}">${esc(s('cta'))}${ic(link && extLink(link) ? 'ext' : 'arrow', 14, 2)}</span>` : ''}</span></span>`;
   const aria = `aria-label="${esc([s('chip'), tt].filter(Boolean).join(': '))}"`;
-  return link ? `<a class="nwi" ${linkAttrs(link)} ${aria}>${inner}</a>` : `<button type="button" class="nwi" data-act="soon" ${aria}>${inner}</button>`;
+  const cls = `nwi ${wide ? 'nw-w' : 'nw-h'}`;
+  return link ? `<a class="${cls}" ${linkAttrs(link)} ${aria}>${inner}</a>` : `<span class="${cls}">${inner}</span>`;   // senza link è un avviso: si legge e basta
 }
 // la scheda che vende: il piano sopra il tuo (con lo sconto del primo mese se c'è), oppure la ricarica a chi ha già il più grande
 // Il muro dietro: solo video fatti da noi con Studio, che girano. Tre colonne da quattro, ognuna ripetuta per lo scorrimento senza fine;
@@ -138,17 +150,33 @@ function proCard() {
     <span class="nc-tx"><span class="nc-k">${ic('coin', 14)}${esc(t('pop.topup'))}</span><span class="d">+${nfmt(k.credits)} <i>${esc(t('s.cr'))}</i></span>
     <span class="pr-r"><span class="nc-btn">${esc(t('pop.get'))}${ic('arrow', 14, 2)}</span><span class="pr-p"><b>${esc(eur(k.price))}</b></span></span></span></span></button>`;
 }
-function newsHtml() {
-  if (cold) return `<section><div class="nw" id="nw" data-n="3" data-pro>${GHOST.repeat(3)}</div></section>`;
+// Quali schede e in che ordine lo decide il pannello admin (Studio › Novità). La prima è la grande; quella dei crediti (kind 'piano') la disegna
+// proCard secondo il piano di chi guarda, dal pannello si sposta o si toglie. Al massimo quattro.
+// Col server di prima la scheda dei crediti non è nell'elenco: Discord, creator, crediti
+const PLAN = { kind: 'piano' };
+function newsList() {
   const ps = (PANELS || []).slice();
-  const first = ps.find((p) => p.kind === 'discord') || ps[0];
-  const rest = ps.filter((p) => p !== first);
-  const cards = [];
-  if (first) cards.push(panelCard(first, true));
+  if (ps.some(byPanel)) {
+    const l = ps.slice(0, 4), has = l.some((p) => p.kind === 'piano');
+    if (!has && late()) l.splice(1, 0, PLAN);   // il pagamento non è riuscito: l'avviso si vede sempre
+    return l.slice(0, 4);
+  }
+  const first = ps.find((p) => p.kind === 'discord') || ps[0], rest = ps.filter((p) => p !== first).slice(0, first ? 2 : 3);
+  return [...(first ? [first] : []), ...rest.slice(0, 1), PLAN, ...rest.slice(1)];
+}
+function newsHtml() {
+  const tel = phone();
+  // da telefono nel riquadro con la luce blu, come Strumenti: una grande in alto e sotto due a metà; se restano in due, la seconda è larga
+  const box = (n, pro, cards) => `<section class="${tel ? 'hbox nwb' : 'nwb'}" aria-labelledby="h-nw">${tel ? `<div class="sh"><h2 id="h-nw">${esc(t('news.label'))}</h2></div>` : `<h2 class="sr" id="h-nw">${esc(t('news.label'))}</h2>`}<div class="nw" id="nw" data-n="${n}"${pro ? ' data-pro' : ''}>${cards}</div></section>`;
+  const wide = (i, n) => i === 0 || (n % 2 === 0 && i === n - 1), size = (h, i, n) => h.replace('class="nwi', `class="nwi ${wide(i, n) ? 'nw-w' : 'nw-h'}`);
+  if (cold) return box(3, true, [0, 1, 2].map((i) => size(GHOST, i, 3)).join(''));
   const pro = proCard() || (D.ready ? '' : GHOST);   // finché il listino non arriva il posto della scheda del piano c'è già
-  if (pro) cards.push(pro);
-  rest.slice(0, 4 - cards.length).forEach((p) => cards.push(panelCard(p, false)));
-  return cards.length ? `<section aria-labelledby="h-nw"><h2 class="sr" id="h-nw">${esc(t('news.label'))}</h2><div class="nw" id="nw" data-n="${cards.length}"${pro && first ? ' data-pro' : ''}>${cards.join('')}</div></section>` : '';
+  const l = newsList().filter((p) => p.kind !== 'piano' || pro);
+  if (!l.length) return '';
+  // sul computer la scheda dei crediti sta nel posto alto della seconda colonna: in quello basso il prezzo e il pulsante non ci stanno
+  const at = l.findIndex((p) => p.kind === 'piano');
+  if (!tel && at > 1) l.splice(1, 0, l.splice(at, 1)[0]);
+  return box(l.length, l.length > 1 && l[1].kind === 'piano', l.map((p, i) => (p.kind === 'piano' ? size(pro, i, l.length) : panelCard(p, i === 0, wide(i, l.length)))).join(''));
 }
 function paintNews() { setBox($('#nwbox'), newsHtml()); }
 
