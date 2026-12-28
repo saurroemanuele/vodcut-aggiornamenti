@@ -115,16 +115,15 @@ export function hookStyle(u) {
 
 /* ---------------------------------------------------------------- testo del titolo: a capo e parola colorata come fa il motore */
 export function hookContent(txt) {
-  const w = String(txt || '').trim().split(/\s+/).filter(Boolean);
-  if (!w.length) return '';
-  const last = w.length > 1 ? w.pop() : null;
-  let lines = [w.join(' ')];
-  if ((w.join(' ') + (last ? ' ' + last : '')).length > 16 && w.length > 1) {
-    const k = Math.ceil(w.length / 2);
-    lines = [w.slice(0, k).join(' '), w.slice(k).join(' ')];
-  }
-  if (last) lines[lines.length - 1] = (lines[lines.length - 1] + ' *' + last + '*').trim();
-  return lines.join('\n');
+  const w = String(txt || '').trim().split(/\s+/).filter(Boolean), n = w.length;
+  if (!n) return '';
+  // due righe quando è lunga (si legge meglio sul telefono)
+  const k = n > 2 && w.join(' ').length > 16 ? Math.ceil((n - 1) / 2) : n;
+  // la parola colorata è l'ultima vera: faccine e segni in fondo (CITTA 🔥) restano senza colore. Con una parola sola niente colore
+  let i = n - 1;
+  while (i > 0 && !/[\p{L}\p{N}]/u.test(w[i])) i--;
+  if (i) w[i] = '*' + w[i] + '*';
+  return [w.slice(0, k), w.slice(k)].filter((r) => r.length).map((r) => r.join(' ')).join('\n');
 }
 // titolo da gaming: tutto il titolo della clip su due righe lunghe uguali, le parole chiave colorate
 export function hookTitle(title, kw = [], max = 72) {
