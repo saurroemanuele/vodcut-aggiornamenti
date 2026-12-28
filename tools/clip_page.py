@@ -1242,7 +1242,7 @@ function normLink(raw) {
   const inText = s.match(/(?:^|[^A-Za-z])(h?t?tps?:?\/{1,3}[^\s<>"']+)/i); if (inText) s = inText[1];
   const sch = s.match(/^([A-Za-z]{3,7})(:?\/*|:)/);
   if (sch && sch[2] && /^(https?|htps?|ttps?|htttps?|hhttps?|httsp|htpps|httpss|hhtps)$/i.test(sch[1])) s = 'https://' + s.slice(sch[0].length).replace(/^\/+/, '');
-  if (!/^https?:\/\//i.test(s) && /^(www\.|m\.)?(twitch\.tv|player\.twitch\.tv|clips\.twitch\.tv|kick\.com|youtube\.com|youtu\.be|drive\.google\.com|docs\.google\.com)\//i.test(s)) s = 'https://' + s;
+  if (!/^https?:\/\//i.test(s) && /^(www\.|m\.|music\.)?(twitch\.tv|player\.twitch\.tv|clips\.twitch\.tv|kick\.com|youtube\.com|youtu\.be|drive\.google\.com|docs\.google\.com)\//i.test(s)) s = 'https://' + s;
   let u; try { u = new URL(s.replace(/^http:/i, 'https:')); } catch (e) { return { url: String(raw || '').trim() }; }
   const h = u.hostname.toLowerCase().replace(/^(www|m|mobile)\./, ''), p = u.pathname.replace(/\/+$/, '');
   if (h === 'twitch.tv' || h === 'player.twitch.tv') {
@@ -1688,7 +1688,7 @@ function renderDone(j) {
     + '<aside class="edit"><div><h3>' + esc(L.editT) + '</h3><p>' + esc(L.editD) + '</p></div>'
     + (mobile ? '<button class="btn btn-white" id="sendpc" type="button">' + esc(L.editMob) + '</button>' : '<a class="btn btn-white" href="{dl}">' + esc(L.editDesk) + '</a>')
     + '<p class="ok hide" id="sentok">' + esc(L.editSent) + '</p></aside>';
-  $('again').onclick = () => { goHome(); $('url').value = ''; $('url').focus(); };
+  $('again').onclick = () => { $('url').value = ''; goHome(); $('url').focus(); };
   $('toproj').onclick = () => setView('projects');
   // tutte le clip una dopo l'altra (il browser chiede il permesso la prima volta)
   const da = $('dlall');
@@ -1772,7 +1772,7 @@ function openPlayer(j, list, idx) {
   document.body.append(bg); document.documentElement.classList.add('noscroll'); addEventListener('keydown', key); draw();
 }
 
-function showAsk() { $('hero').classList.remove('hide', 'step2'); $('est').classList.add('hide'); $('run').classList.add('hide'); $('done').classList.add('hide'); setHint(costNote()); }
+function showAsk() { $('hero').classList.remove('hide', 'step2'); $('est').classList.add('hide'); $('run').classList.add('hide'); $('done').classList.add('hide'); if (!ytStop(normLink($('url').value).url)) setHint(costNote()); }
 let bal = null;
 // senza accesso: "Dal browser: da 2,99 €…" con la ricarica piu' piccola del catalogo (il "pass" del mockup)
 function minPack(cost) {
@@ -1792,7 +1792,7 @@ async function poll(id, now) {
     const r = await call('status', { job: id });
     bal = r.balance; showSignedIn(bal);
     current = r.job;
-    if (current.status === 'done' && current.expired) { showAsk(); $('url').value = isUp(current) ? '' : current.url; setHint(L.expired); loadHist(); return; }
+    if (current.status === 'done' && current.expired) { showAsk(); $('url').value = isUp(current) || noYt(current) ? '' : current.url; setHint(noYt(current) ? V.ytExp : L.expired); loadHist(); return; }
     if (current.status === 'done') {
       $('hero').classList.add('hide');
       step('clip_done', current.id);
@@ -1889,7 +1889,7 @@ let peekFor = null;
 // con YouTube spento sul sito (youtube.py) il link si ferma qui, prima di chiedere al server: di un video che non si può usare non si mostra nessun prezzo
 function ytStop(url) {
   if (!noYt({ url })) return false;
-  peekFor = estFor = null; $('est').classList.add('hide'); $('go').disabled = false; setHint(V.ytStop, true);
+  peekFor = estFor = null; $('hero').classList.remove('step2'); $('est').classList.add('hide'); $('go').disabled = false; setHint(V.ytStop, true);
   return true;
 }
 async function peek(url) {
@@ -2758,17 +2758,21 @@ async function estimate(url) {
 $('ask').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const url = readLink(true);
-  if (!url) { if (!normLink($('url').value).err) setHint(L.badLink, true); $('url').focus(); return; }
+  if (!url) { const n = normLink($('url').value); if (!n.err && !ytStop(n.url)) setHint(L.badLink, true); $('url').focus(); return; }
   if (!S) { peek(url); return; }
   estimate(url);
 });
 // incollando un link valido la stima parte da sola
 $('url').addEventListener('input', (ev) => {
   // mentre si scrive a mano non si mostrano errori: solo quando si incolla
-  const url = readLink(ev.inputType === 'insertFromPaste' || ev.inputType === 'insertReplacementText') || '';
-  if (!S) { if (url !== peekFor) { $('est').classList.add('hide'); if (url) peek(url); } return; }
+  const inc = ev.inputType === 'insertFromPaste' || ev.inputType === 'insertReplacementText', url = readLink(inc) || '';
+  if (!url && inc && ytStop(normLink($('url').value).url)) return;      // un canale, una playlist, una clip di YouTube
+  // lo stesso link di nuovo: se il riquadro c'è già, o sta arrivando, resta com'è
+  if (url && url === (S ? estFor : peekFor) && (!$('est').classList.contains('hide') || $('go').disabled)) return;
   $('est').classList.add('hide');
-  if (url && url !== estFor) { step('clip_paste'); estimate(url); }
+  if (!url) return;
+  if (!S) { peek(url); return; }
+  step('clip_paste'); estimate(url);
 });
 
 (async function boot() {
@@ -2996,6 +3000,8 @@ if not youtube.SITO:
     JS["it"]["v2"]["ytNo"], JS["it"]["v2"]["altLink"] = "Per ora i link di YouTube vanno solo nell'app.", "Usa un altro link"
     JS["en"]["v2"]["ytNo"], JS["en"]["v2"]["altLink"] = "For now, YouTube links only work in the app.", "Use another link"
     JS["it"]["v2"]["ytStop"], JS["en"]["v2"]["ytStop"] = NO_IT, NO_EN      # sotto il campo: il link si ferma nella pagina
+    JS["it"]["v2"]["ytExp"] = "Le clip di questo video sono scadute (restano 7 giorni). " + JS["it"]["v2"]["ytNo"]      # dal sito non si possono rifare
+    JS["en"]["v2"]["ytExp"] = "The clips from this video have expired (they stay for 7 days). " + JS["en"]["v2"]["ytNo"]
     JS["it"]["badLink"] = "Questo link non va bene: usa un video di Google Drive, twitch.tv/videos/… o kick.com/canale/videos/… (YouTube per ora solo dall'app)."
     JS["en"]["badLink"] = "This link won't work: use a Google Drive video, twitch.tv/videos/… or kick.com/channel/videos/… (YouTube only in the desktop app for now)."
     T["it"]["desc"] = "Incolla il link di una live di Twitch o Kick, o di un video su Google Drive: l'AI trova i momenti migliori e ti dà clip verticali pronte per TikTok, Reels e Shorts."

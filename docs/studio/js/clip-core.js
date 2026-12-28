@@ -220,7 +220,7 @@ export const visit = {      // finché la scheda è aperta
 export const C = {
   open: false,                                      // la pagina del Clipping è aperta
   raw: '', ask: '', link: { url: '', err: '' },
-  est: null, estFor: '', estBusy: false, estErr: '', estWhy: '', estSeq: 0, estT: 0,      // estWhy: cosa non va, 'link', 'file' o 'again' (passa da solo)
+  est: null, estFor: '', estBusy: false, estErr: '', estWhy: '', estSeq: 0, estT: 0,      // estWhy: cosa non va, 'link', 'file', 'again' (passa da solo) o 'stay' (YouTube in pausa: il link è giusto, riprovare non serve)
   file: null,                                       // il video dal computer: { name, size, state, p, phase, speed, left, stuck, upload, err, again, img, dur }
   lost: '',                                         // nome del file scelto prima di entrare: va scelto di nuovo
   tpl: 'auto', mode: 'auto', lang: '', touched: false,       // touched: scelto a mano per questo video
@@ -498,7 +498,7 @@ async function estimate(url, quiet) {
     if (my !== C.estSeq) return;
     C.est = null;
     if (e.auth) return;
-    if (e.code === 'trial_out') C.paid = false; else { C.estErr = errMsg(e); C.estWhy = passes(e) ? 'again' : 'link'; }
+    if (e.code === 'trial_out') C.paid = false; else { C.estErr = errMsg(e); C.estWhy = passes(e) ? 'again' : [e.code, e.data && e.data.why].includes('yt_pause') ? 'stay' : 'link'; }
   } finally {
     if (my === C.estSeq) { C.estBusy = false; up(); }
   }

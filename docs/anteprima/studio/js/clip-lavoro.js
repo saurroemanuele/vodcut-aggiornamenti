@@ -146,7 +146,7 @@ function endHtml(s) {
   if (s === 'guest') return say(t('cl2.guest.t'), [], `<button type="button" class="btn pri lg" data-act="cp-in">${esc(t('nav.login'))}</button>`);
   if (s === 'gone') return say(t('cl2.gone.t'), [t('cl2.gone.s')], `<button type="button" class="btn pri lg" data-act="cp-new">${esc(t('cl2.new'))}</button>`);
   if (s === 'err') return say(t('cl.proj.err'), [], `<button type="button" class="btn pri lg" data-act="cp-re">${ic('retry', 15)}${esc(t('pay.retry'))}</button>`);
-  const again = j.url && K.readLink(j.url).url ? `<button type="button" class="btn pri lg" data-act="cl-retry" data-id="${j.id}">${ic('retry', 15)}${esc(t(j.status === 'done' ? 'cl2.redo' : 'pay.retry'))}</button>` : `<button type="button" class="btn pri lg" data-act="cp-new">${esc(t('cl2.new'))}</button>`;
+  const again = j.url && j.errorCode !== 'yt_pause' && K.readLink(j.url).url ? `<button type="button" class="btn pri lg" data-act="cl-retry" data-id="${j.id}">${ic('retry', 15)}${esc(t(j.status === 'done' ? 'cl2.redo' : 'pay.retry'))}</button>` : `<button type="button" class="btn pri lg" data-act="cp-new">${esc(t('cl2.new'))}</button>`;
   const btns = again + `<button type="button" class="btn lg" data-act="cl-del" data-id="${j.id}">${ic('trash', 15)}${esc(t('tr.del'))}</button>`, cov = cover(j), back2 = j.refunded && !K.saysRefund(j) ? t('cl.refunded') : '';
   if (j.status === 'cancelled') return say(t('cl.st.cancel'), [back2], btns, cov);
   if (j.status === 'done') return say(t('cl2.exp.t'), [t('cl2.exp.s')], btns, cov);

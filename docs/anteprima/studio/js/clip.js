@@ -275,7 +275,7 @@ function jobCard(j) {
 }
 
 // ------------------------------------------------------------ il pulsante: quanto costa, quante clip, perché non si può ancora
-const WHY = { link: 'cl.go.check', file: 'cl2.f.fix', again: 'cl2.n.again' };
+const WHY = { link: 'cl.go.check', file: 'cl2.f.fix', again: 'cl2.n.again', stay: 'cl2.n.again' };
 const need = (k, v) => `<span class="meta need">${esc(t(k, v))}</span>`;
 function homeFoot() {
   if (signedIn() && C.paid === false) return paywallHtml();
