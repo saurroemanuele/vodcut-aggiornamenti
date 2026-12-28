@@ -1,0 +1,3040 @@
+{
+ "quando": "2026-12-28T21:36Z",
+ "modelli": [
+  {
+   "id": "happywan",
+   "n": "HappyWan",
+   "t": "crea",
+   "c": "Alibaba",
+   "l": "wan",
+   "p": [
+    11,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    110,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "happywan-prime",
+   "n": "HappyWan Prime",
+   "t": "crea",
+   "c": "Alibaba",
+   "l": "wan",
+   "p": [
+    15,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    155,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "seedance-26",
+   "n": "Seedance 2.6",
+   "t": "crea",
+   "c": "ByteDance",
+   "l": "bytedance",
+   "p": [
+    108,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    540,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "seedance-25",
+   "n": "Seedance 2.5",
+   "t": "crea",
+   "c": "ByteDance",
+   "l": "bytedance",
+   "p": [
+    49,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    525,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "flux-31",
+   "n": "Flux 3.1",
+   "t": "crea",
+   "c": "Black Forest Labs",
+   "l": "flux",
+   "p": [
+    27,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    135,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "kling-45",
+   "n": "Kling 4.5",
+   "t": "crea",
+   "c": "Kling",
+   "l": "kling",
+   "p": [
+    15,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    275,
+    5,
+    "1080p"
+   ]
+  },
+  {
+   "id": "veo-31",
+   "n": "Veo 3.1",
+   "t": "crea",
+   "c": "Google",
+   "l": "google",
+   "p": [
+    88,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9"
+   ],
+   "u": [
+    528,
+    6,
+    "720p"
+   ]
+  },
+  {
+   "id": "kling-4",
+   "n": "Kling 4.0",
+   "t": "crea",
+   "c": "Kling",
+   "l": "kling",
+   "p": [
+    35,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    175,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "minimax-h3",
+   "n": "MiniMax H3",
+   "t": "crea",
+   "c": "MiniMax",
+   "l": "minimax",
+   "p": [
+    11,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    70,
+    5,
+    "768p"
+   ]
+  },
+  {
+   "id": "ray-32",
+   "n": "Ray 3.2",
+   "t": "crea",
+   "c": "Luma",
+   "l": "luma",
+   "p": [
+    22,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    220,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "veo-31-fast",
+   "n": "Veo 3.1 Fast",
+   "t": "crea",
+   "c": "Google",
+   "l": "google",
+   "p": [
+    33,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9"
+   ],
+   "u": [
+    198,
+    6,
+    "720p"
+   ]
+  },
+  {
+   "id": "seedance-25-flash",
+   "n": "Seedance 2.5 Flash",
+   "t": "crea",
+   "c": "ByteDance",
+   "l": "bytedance",
+   "p": [
+    30,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    335,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "seedance-20",
+   "n": "Seedance 2.0",
+   "t": "crea",
+   "c": "ByteDance",
+   "l": "bytedance",
+   "p": [
+    31,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    335,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "kling-3",
+   "n": "Kling 3.0 Video",
+   "t": "crea",
+   "c": "Kling",
+   "l": "kling",
+   "p": [
+    34,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    170,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "kling-o3",
+   "n": "Kling O3",
+   "t": "crea",
+   "c": "Kling",
+   "l": "kling",
+   "p": [
+    25,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    125,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "wan-30",
+   "n": "Wan 3.0",
+   "t": "crea",
+   "c": "Alibaba",
+   "l": "wan",
+   "p": [
+    11,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    110,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "wan-30-prime",
+   "n": "Wan 3.0 Prime",
+   "t": "crea",
+   "c": "Alibaba",
+   "l": "wan",
+   "p": [
+    15,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    155,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "happy-horse-11",
+   "n": "Happy Horse 1.1",
+   "t": "crea",
+   "c": "Alibaba",
+   "l": "happyhorse",
+   "p": [
+    31,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    155,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "minimax-h3-max",
+   "n": "MiniMax H3 Max",
+   "t": "crea",
+   "c": "MiniMax",
+   "l": "minimax",
+   "p": [
+    11,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    90,
+    5,
+    "768p"
+   ]
+  },
+  {
+   "id": "hailuo-23",
+   "n": "Hailuo 2.3",
+   "t": "crea",
+   "c": "MiniMax",
+   "l": "hailuo",
+   "p": [
+    13,
+    "s"
+   ],
+   "u": [
+    78,
+    6,
+    "768p"
+   ]
+  },
+  {
+   "id": "flux-3-max",
+   "n": "Flux 3 Max",
+   "t": "crea",
+   "c": "Black Forest Labs",
+   "l": "flux",
+   "p": [
+    38,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    190,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "flux-3",
+   "n": "Flux 3",
+   "t": "crea",
+   "c": "Black Forest Labs",
+   "l": "flux",
+   "p": [
+    38,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    190,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "ltx-25",
+   "n": "LTX 2.5",
+   "t": "crea",
+   "c": "Lightricks",
+   "l": "lightricks",
+   "p": [
+    27,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9"
+   ],
+   "u": [
+    162,
+    6,
+    "720p"
+   ]
+  },
+  {
+   "id": "grok-imagine-15",
+   "n": "Grok Imagine 1.5",
+   "t": "crea",
+   "c": "xAI",
+   "l": "grok",
+   "p": [
+    18,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    155,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "veo-31-lite",
+   "n": "Veo 3.1 Lite",
+   "t": "crea",
+   "c": "Google",
+   "l": "google",
+   "p": [
+    11,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9"
+   ],
+   "u": [
+    66,
+    6,
+    "720p"
+   ]
+  },
+  {
+   "id": "omni-flash-12",
+   "n": "Omni Flash 1.2",
+   "t": "crea",
+   "c": "Google",
+   "l": "gemini",
+   "p": [
+    7,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9"
+   ],
+   "u": [
+    95,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "seedance-20-fast",
+   "n": "Seedance 2.0 Fast",
+   "t": "crea",
+   "c": "ByteDance",
+   "l": "bytedance",
+   "p": [
+    25,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    270,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "seedance-20-mini",
+   "n": "Seedance 2.0 Mini",
+   "t": "crea",
+   "c": "ByteDance",
+   "l": "bytedance",
+   "p": [
+    16,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    175,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "kling-4-flash",
+   "n": "Kling 4.0 Flash",
+   "t": "crea",
+   "c": "Kling",
+   "l": "kling",
+   "p": [
+    21,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    105,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "kling-3-turbo",
+   "n": "Kling 3.0 Turbo",
+   "t": "crea",
+   "c": "Kling",
+   "l": "kling",
+   "p": [
+    31,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    155,
+    5,
+    "1080p"
+   ]
+  },
+  {
+   "id": "wan-27",
+   "n": "Wan 2.7",
+   "t": "crea",
+   "c": "Alibaba",
+   "l": "wan",
+   "p": [
+    22,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    110,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "minimax-h3-max-turbo",
+   "n": "MiniMax H3 Max Turbo",
+   "t": "crea",
+   "c": "MiniMax",
+   "l": "minimax",
+   "p": [
+    6,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    45,
+    5,
+    "768p"
+   ]
+  },
+  {
+   "id": "flux-31-fast",
+   "n": "Flux 3.1 Fast",
+   "t": "crea",
+   "c": "Black Forest Labs",
+   "l": "flux",
+   "p": [
+    22,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    110,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "ltx-23",
+   "n": "LTX 2.3",
+   "t": "crea",
+   "c": "Lightricks",
+   "l": "lightricks",
+   "p": [
+    18,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9"
+   ],
+   "u": [
+    108,
+    6,
+    "1080p"
+   ]
+  },
+  {
+   "id": "grok-imagine-15-lite",
+   "n": "Grok Imagine 1.5 Lite",
+   "t": "crea",
+   "c": "xAI",
+   "l": "grok",
+   "p": [
+    5,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    35,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "pixverse-v6",
+   "n": "PixVerse V6",
+   "t": "crea",
+   "c": "PixVerse",
+   "l": "pixverse",
+   "p": [
+    8,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    70,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "pixverse-v6-max",
+   "n": "PixVerse V6 Max",
+   "t": "crea",
+   "c": "PixVerse",
+   "l": "pixverse",
+   "p": [
+    18,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    150,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "vidu-q3-turbo",
+   "n": "Vidu Q3 Turbo",
+   "t": "crea",
+   "c": "Vidu",
+   "l": "vidu",
+   "p": [
+    8,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    85,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "muse-video-2",
+   "n": "Muse Video 2",
+   "t": "crea",
+   "c": "Meta",
+   "l": "meta",
+   "p": [
+    18,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    90,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "nano-banana-3",
+   "n": "Nano Banana 3",
+   "t": "foto",
+   "c": "Google",
+   "l": "nanobanana",
+   "p": [
+    16,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "4:5",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    16,
+    1,
+    "1K"
+   ]
+  },
+  {
+   "id": "nano-banana-pro",
+   "n": "Nano Banana Pro",
+   "t": "foto",
+   "c": "Google",
+   "l": "nanobanana",
+   "p": [
+    33,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "4:5",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    33,
+    1,
+    "2K"
+   ]
+  },
+  {
+   "id": "seedream-55",
+   "n": "Seedream 5.5",
+   "t": "foto",
+   "c": "ByteDance",
+   "l": "bytedance",
+   "p": [
+    7,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "4:5",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    12,
+    1,
+    "2K"
+   ]
+  },
+  {
+   "id": "flux-31-img",
+   "n": "FLUX.3.1",
+   "t": "foto",
+   "c": "Black Forest Labs",
+   "l": "flux",
+   "p": [
+    7,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "4:5",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    14,
+    1,
+    "2K"
+   ]
+  },
+  {
+   "id": "flux-3-img",
+   "n": "FLUX.3",
+   "t": "foto",
+   "c": "Black Forest Labs",
+   "l": "flux",
+   "p": [
+    11,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "4:5",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    22,
+    1,
+    "2K"
+   ]
+  },
+  {
+   "id": "kling-image-4",
+   "n": "Kling Image 4",
+   "t": "foto",
+   "c": "Kling",
+   "l": "kling",
+   "p": [
+    14,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    14,
+    1,
+    "2K"
+   ]
+  },
+  {
+   "id": "nano-banana-21",
+   "n": "Nano Banana 2.1",
+   "t": "foto",
+   "c": "Google",
+   "l": "nanobanana",
+   "p": [
+    10,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "4:5",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    15,
+    1,
+    "2K"
+   ]
+  },
+  {
+   "id": "ideogram-46",
+   "n": "Ideogram 4.6",
+   "t": "foto",
+   "c": "Ideogram",
+   "l": "ideogram",
+   "p": [
+    22,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "4:5",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    22,
+    1,
+    "2K"
+   ]
+  },
+  {
+   "id": "grok-image-2",
+   "n": "Grok Imagine Image 2",
+   "t": "foto",
+   "c": "xAI",
+   "l": "grok",
+   "p": [
+    14,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    18,
+    1,
+    "2K"
+   ]
+  },
+  {
+   "id": "mai-image-27",
+   "n": "MAI-Image-2.7",
+   "t": "foto",
+   "c": "Microsoft",
+   "l": "microsoft",
+   "p": [
+    9,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "4:5",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    9,
+    1,
+    "1K"
+   ]
+  },
+  {
+   "id": "qwen-image-3",
+   "n": "Qwen Image 3",
+   "t": "foto",
+   "c": "Alibaba",
+   "l": "qwen",
+   "p": [
+    9,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "4:5",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    17,
+    1,
+    "2K"
+   ]
+  },
+  {
+   "id": "wan-27-image-pro",
+   "n": "Wan 2.7 Image Pro",
+   "t": "foto",
+   "c": "Alibaba",
+   "l": "wan",
+   "p": [
+    17,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    17,
+    1,
+    ""
+   ]
+  },
+  {
+   "id": "krea-3",
+   "n": "Krea 3",
+   "t": "foto",
+   "c": "Krea",
+   "l": "krea",
+   "p": [
+    11,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "4:5",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    18,
+    1,
+    "2K"
+   ]
+  },
+  {
+   "id": "recraft-v41",
+   "n": "Recraft V4.1",
+   "t": "foto",
+   "c": "Recraft",
+   "l": "recraft",
+   "p": [
+    8,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    8,
+    1,
+    ""
+   ]
+  },
+  {
+   "id": "nano-banana-lite",
+   "n": "Nano Banana Lite",
+   "t": "foto",
+   "c": "Google",
+   "l": "nanobanana",
+   "p": [
+    13,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "4:5",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    13,
+    1,
+    "1K"
+   ]
+  },
+  {
+   "id": "seedream-5-flash",
+   "n": "Seedream 5 Flash",
+   "t": "foto",
+   "c": "ByteDance",
+   "l": "bytedance",
+   "p": [
+    6,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "4:5",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    6,
+    1,
+    ""
+   ]
+  },
+  {
+   "id": "flux-31-fast-img",
+   "n": "FLUX.3.1 Fast",
+   "t": "foto",
+   "c": "Black Forest Labs",
+   "l": "flux",
+   "p": [
+    4,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "4:5",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    9,
+    1,
+    "2K"
+   ]
+  },
+  {
+   "id": "flux-3-klein",
+   "n": "FLUX.3 Klein",
+   "t": "foto",
+   "c": "Black Forest Labs",
+   "l": "flux",
+   "p": [
+    2,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "4:5",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    4,
+    1,
+    "2K"
+   ]
+  },
+  {
+   "id": "muse-image",
+   "n": "Muse Image",
+   "t": "foto",
+   "c": "Meta",
+   "l": "meta",
+   "p": [
+    3,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "4:5",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    3,
+    1,
+    "2K"
+   ]
+  },
+  {
+   "id": "eleven-v4",
+   "n": "Eleven v4",
+   "t": "voce",
+   "c": "ElevenLabs",
+   "l": "elevenlabs",
+   "p": [
+    18,
+    "k"
+   ]
+  },
+  {
+   "id": "eleven-v4-turbo",
+   "n": "Eleven v4 Turbo",
+   "t": "voce",
+   "c": "ElevenLabs",
+   "l": "elevenlabs",
+   "p": [
+    9,
+    "k"
+   ]
+  },
+  {
+   "id": "eleven-v3",
+   "n": "Eleven v3",
+   "t": "voce",
+   "c": "ElevenLabs",
+   "l": "elevenlabs",
+   "p": [
+    22,
+    "k"
+   ]
+  },
+  {
+   "id": "eleven-dialogue-v3",
+   "n": "Eleven v3 Dialoghi",
+   "t": "voce",
+   "c": "ElevenLabs",
+   "l": "elevenlabs",
+   "p": [
+    22,
+    "k"
+   ]
+  },
+  {
+   "id": "eleven-multilingual-v2",
+   "n": "Eleven Multilingual v2",
+   "t": "voce",
+   "c": "ElevenLabs",
+   "l": "elevenlabs",
+   "p": [
+    22,
+    "k"
+   ]
+  },
+  {
+   "id": "eleven-turbo-25",
+   "n": "Eleven Turbo v2.5",
+   "t": "voce",
+   "c": "ElevenLabs",
+   "l": "elevenlabs",
+   "p": [
+    11,
+    "k"
+   ]
+  },
+  {
+   "id": "minimax-speech-28-hd",
+   "n": "MiniMax Speech 2.8 HD",
+   "t": "voce",
+   "c": "MiniMax",
+   "l": "minimax",
+   "p": [
+    22,
+    "k"
+   ]
+  },
+  {
+   "id": "minimax-speech-28-turbo",
+   "n": "MiniMax Speech 2.8 Turbo",
+   "t": "voce",
+   "c": "MiniMax",
+   "l": "minimax",
+   "p": [
+    14,
+    "k"
+   ]
+  },
+  {
+   "id": "gemini-38-flash-tts",
+   "n": "Gemini 3.8 Flash TTS",
+   "t": "voce",
+   "c": "Google",
+   "l": "gemini",
+   "p": [
+    10,
+    "k"
+   ]
+  },
+  {
+   "id": "gemini-38-flash-lite-tts",
+   "n": "Gemini 3.8 Flash Lite TTS",
+   "t": "voce",
+   "c": "Google",
+   "l": "gemini",
+   "p": [
+    7,
+    "k"
+   ]
+  },
+  {
+   "id": "inworld-tts-15",
+   "n": "Inworld TTS 1.5 Max",
+   "t": "voce",
+   "c": "Inworld",
+   "l": "inworld",
+   "p": [
+    3,
+    "k"
+   ]
+  },
+  {
+   "id": "qwen-3-tts",
+   "n": "Qwen 3 TTS",
+   "t": "voce",
+   "c": "Alibaba",
+   "l": "qwen",
+   "p": [
+    20,
+    "k"
+   ]
+  },
+  {
+   "id": "seed-tts-3",
+   "n": "Seed TTS 3.0",
+   "t": "voce",
+   "c": "ByteDance",
+   "l": "bytedance",
+   "p": [
+    5,
+    "k"
+   ]
+  },
+  {
+   "id": "qwen-audio-3-tts",
+   "n": "Qwen Audio 3.0 TTS",
+   "t": "voce",
+   "c": "Alibaba",
+   "l": "qwen",
+   "p": [
+    11,
+    "k"
+   ]
+  },
+  {
+   "id": "eleven-sfx-3",
+   "n": "Eleven Sound Effects v3",
+   "t": "sfx",
+   "c": "ElevenLabs",
+   "l": "elevenlabs",
+   "p": [
+    1,
+    "s"
+   ]
+  },
+  {
+   "id": "eleven-music-25",
+   "n": "Eleven Music v2.5",
+   "t": "musica",
+   "c": "ElevenLabs",
+   "l": "elevenlabs",
+   "p": [
+    132,
+    "min"
+   ]
+  },
+  {
+   "id": "eleven-music-2",
+   "n": "Eleven Music v2",
+   "t": "musica",
+   "c": "ElevenLabs",
+   "l": "elevenlabs",
+   "p": [
+    132,
+    "min"
+   ]
+  },
+  {
+   "id": "eleven-music-1",
+   "n": "Eleven Music v1",
+   "t": "musica",
+   "c": "ElevenLabs",
+   "l": "elevenlabs",
+   "p": [
+    132,
+    "min"
+   ]
+  }
+ ],
+ "strumenti": {
+  "blue": {
+   "sostituisci": [
+    0
+   ],
+   "modifica-kling": [
+    1
+   ]
+  },
+  "hide": [],
+  "adapt": false,
+  "media": {},
+  "order": [
+   "vetrina",
+   "m:seedance-26",
+   "m:kling-45",
+   "mcp",
+   "clipping",
+   "happywan",
+   "m:minimax-h3-max",
+   "m:flux-3-max",
+   "muovi",
+   "sostituisci",
+   "modifica-kling",
+   "modifica-grok"
+  ]
+ },
+ "lingue": {
+  "it": {
+   "vetrina": [
+    {
+     "id": "fca922da-6501-434c-aded-715452928c05",
+     "mode": "t2v",
+     "name": "Kling 4.5",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/fca922da-6501-434c-aded-715452928c05/bc85a1db.mp4",
+     "fresh": true,
+     "model": "kling-45",
+     "params": {
+      "duration": 5,
+      "resolution": "1080p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Climax di una battaglia anime shonen: due combattenti originali, uno avvolto da un’aura arancione infuocata e l’altro da fulmini viola crepitanti, si lanciano l’uno contro l’altro in alto sopra una città in rovina. I pugni si scontrano a mezz’aria e l’impatto libera un’onda d’urto sferica gigantesca che squarcia le nuvole e manda in frantumi le finestre sotto. Fotogrammi d’impatto rapidi, schermo che trema e linee di velocità, la camera si allontana di colpo per mostrare la scala, poi torna in un lampo sui loro sguardi decisi. Animazione in cel shading vivace, colori saturi e decisi, composizione dinamica, lo scontro al centro, energia da duello leggendario."
+    },
+    {
+     "id": "e758250f-4c0a-4d27-828c-b74eac2d46a6",
+     "mode": "t2v",
+     "name": "Seedance 2.6",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/e758250f-4c0a-4d27-828c-b74eac2d46a6/54de4333.mp4",
+     "fresh": true,
+     "model": "seedance-26",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Momento da supereroe da blockbuster: un eroe originale con un’armatura nera opaca percorsa da linee blu elettrico luminose piomba dal cielo e atterra con un ginocchio e un pugno a terra in mezzo a un viale della città al tramonto. L’impatto spacca l’asfalto in un’onda d’urto circolare, detriti, polvere e scintille volano al rallentatore mentre i fari delle auto lampeggiano. L’eroe si rialza piano mentre la camera si avvicina alla visiera che si accende di blu elettrico. Luce epica da cinema, controluce caldo del tramonto, lens flare anamorfici, polvere volumetrica, riflessi dell’armatura dettagliatissimi, soggetto al centro, energia da trailer, niente loghi né scritte."
+    },
+    {
+     "id": "5fe4a0eb-b9f9-48b2-99c7-f9dc0be0dc75",
+     "mode": "t2v",
+     "name": "Flux 3 Max",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/5fe4a0eb-b9f9-48b2-99c7-f9dc0be0dc75/d4a485ee.mp4",
+     "fresh": true,
+     "model": "flux-3-max",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Scena da videogioco platform 3D coloratissimo: un piccolo robot rotondo con grandi occhi luminosi corre tra isole sospese in alto nel cielo, fa un doppio salto sopra una trappola rotante, afferra una stella dorata scintillante ed esplode in una pioggia di coriandoli e brillantini. La camera lo segue fluida da dietro e di lato come in un platform moderno da console, poi gli gira davanti per la posa della vittoria. Colori vivaci e saturi, materiali morbidi come giocattoli, animazione elastica e giocosa, cascate e nuvole sullo sfondo, soggetto al centro, allegro e appagante, niente interfaccia né scritte."
+    },
+    {
+     "id": "1bba5f90-2098-4fe9-9ad0-8d975aae88e7",
+     "mode": "t2v",
+     "name": "MiniMax H3 Max",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/1bba5f90-2098-4fe9-9ad0-8d975aae88e7/2c641d5b.mp4",
+     "fresh": true,
+     "model": "minimax-h3-max",
+     "params": {
+      "duration": 5,
+      "resolution": "768p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Inseguimento cyberpunk a tutta velocità: un pilota con una giacca luminosa sfreccia su una moto futuristica al neon in una megalopoli bagnata dalla pioggia, di notte, zigzagando tra auto volanti e cartelloni olografici altissimi senza scritte. La moto lascia lunghe scie di luce rossa e solleva muri d’acqua. Una camera bassa in stile FPV sfiora l’asfalto bagnato subito dietro la ruota, poi la moto derapa di traverso verso l’obiettivo al rallentatore. Riflessi ovunque, neon viola e rossi, look cinematografico ispirato agli anime, mosso di velocità, soggetto al centro, adrenalina pura."
+    }
+   ],
+   "pannelli": [
+    {
+     "id": "discord",
+     "kind": "discord",
+     "link": "https://discord.gg/5cQvNEBfee",
+     "test": false,
+     "text": {
+      "l1": "Entra su",
+      "l3": "prompt e anteprime",
+      "cta": "Entra",
+      "chip": "Community",
+      "title": "Entra nella community su Discord"
+     },
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    },
+    {
+     "id": "creator",
+     "kind": "creators",
+     "link": "#creator",
+     "test": false,
+     "text": {
+      "cta": "Candidati",
+      "chip": "Programma Creator",
+      "title": "Guadagna con i tuoi video"
+     },
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    },
+    {
+     "id": "piano",
+     "kind": "piano",
+     "link": null,
+     "test": false,
+     "text": {},
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    }
+   ],
+   "listino": {
+    "packs": [
+     {
+      "id": "xs",
+      "name": "Ricarica XS",
+      "sort": 0,
+      "credits": 150,
+      "tagline": "Per una live: circa 35 minuti di video sul sito",
+      "price_eur": 3.99
+     },
+     {
+      "id": "s",
+      "name": "Ricarica S",
+      "sort": 1,
+      "credits": 300,
+      "tagline": null,
+      "price_eur": 5.99
+     },
+     {
+      "id": "l",
+      "name": "Ricarica L",
+      "sort": 2,
+      "credits": 900,
+      "tagline": null,
+      "price_eur": 14.99
+     }
+    ],
+    "plans": [
+     {
+      "id": "starter",
+      "name": "Starter",
+      "open": 2,
+      "sort": 1,
+      "perks": [
+       "Tutti i modelli video, foto, voce e musica",
+       "Clip dai tuoi video lunghi",
+       "Niente marchio NoonFrame",
+       "Collega Claude e ChatGPT"
+      ],
+      "levels": [
+       {
+        "credits": 1200,
+        "price_eur": 11.99,
+        "price_year_eur": 119.9
+       }
+      ],
+      "monthly": 1200,
+      "tagline": "Per iniziare",
+      "price_eur": 11.99,
+      "price_year_eur": 119.9
+     },
+     {
+      "id": "pro",
+      "name": "Pro",
+      "open": 2,
+      "sort": 2,
+      "perks": [
+       "Tutto quello che c’è in Starter",
+       "Più video, foto e clip ogni mese",
+       "Crediti a un prezzo più basso"
+      ],
+      "levels": [
+       {
+        "credits": 3200,
+        "price_eur": 29.99,
+        "price_year_eur": 299.9
+       }
+      ],
+      "monthly": 3200,
+      "tagline": "Per chi pubblica ogni settimana",
+      "price_eur": 29.99,
+      "price_year_eur": 299.9
+     },
+     {
+      "id": "ultimate",
+      "name": "Ultimate",
+      "open": 2,
+      "sort": 3,
+      "perks": [
+       "Tutto quello che c’è in Pro",
+       "Ancora più video, foto e clip ogni mese",
+       "Il prezzo più basso per credito"
+      ],
+      "levels": [
+       {
+        "credits": 8000,
+        "price_eur": 69.99,
+        "price_year_eur": 699.9
+       }
+      ],
+      "monthly": 8000,
+      "tagline": "Per chi crea ogni giorno",
+      "price_eur": 69.99,
+      "price_year_eur": 699.9
+     }
+    ],
+    "offers": [
+     {
+      "id": "32e52bf8-894b-4e1d-88cf-ff847ef16c93",
+      "kind": "plan",
+      "plan": "starter",
+      "badge": "−25%",
+      "hours": null,
+      "price": 8.99,
+      "title": "Starter a 8,99 € il primo mese",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Poi 11,99 €/mese. Disdici quando vuoi.",
+      "fullPrice": 11.99
+     },
+     {
+      "id": "60740da2-c108-42e3-91f6-6c635e7ad5a2",
+      "kind": "plan",
+      "plan": "pro",
+      "badge": "−20%",
+      "hours": null,
+      "price": 23.99,
+      "title": "Pro a 23,99 € il primo mese",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Poi 29,99 €/mese. Disdici quando vuoi.",
+      "fullPrice": 29.99
+     },
+     {
+      "id": "a6279a8d-d482-45fd-9eae-9b4acc32b79a",
+      "kind": "plan",
+      "plan": "ultimate",
+      "badge": "−20%",
+      "hours": null,
+      "price": 55.99,
+      "title": "Ultimate a 55,99 € il primo mese",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Poi 69,99 €/mese. Disdici quando vuoi.",
+      "fullPrice": 69.99
+     }
+    ],
+    "clip_per_hour": 240
+   }
+  },
+  "en": {
+   "vetrina": [
+    {
+     "id": "fca922da-6501-434c-aded-715452928c05",
+     "mode": "t2v",
+     "name": "Kling 4.5",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/fca922da-6501-434c-aded-715452928c05/bc85a1db.mp4",
+     "fresh": true,
+     "model": "kling-45",
+     "params": {
+      "duration": 5,
+      "resolution": "1080p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Shonen anime battle climax: two original fighters, one wrapped in a blazing orange aura and the other in crackling violet lightning, rush at each other high above a ruined city. Their fists collide in mid-air and the clash releases a gigantic spherical shockwave that splits the clouds and shatters the windows below. Fast impact frames, screen shake and speed lines, the camera pulls back rapidly to reveal the scale, then snaps back in on their determined eyes. Vibrant cel-shaded animation, bold saturated colors, dynamic composition, the clash centered in frame, legendary-fight energy."
+    },
+    {
+     "id": "e758250f-4c0a-4d27-828c-b74eac2d46a6",
+     "mode": "t2v",
+     "name": "Seedance 2.6",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/e758250f-4c0a-4d27-828c-b74eac2d46a6/54de4333.mp4",
+     "fresh": true,
+     "model": "seedance-26",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Blockbuster superhero moment: an original armored hero in a sleek matte black suit traced with glowing electric blue lines drops from the sky and lands in a superhero pose, one knee and one fist on the ground, in the middle of a city avenue at dusk. The impact cracks the asphalt in a circular shockwave, sending debris, dust and sparks flying in slow motion while car lights flicker. The hero slowly rises as the camera pushes in on a visor that lights up electric blue. Epic cinematic lighting, warm sunset backlight, anamorphic lens flares, volumetric dust, ultra-detailed armor reflections, main subject centered, movie-trailer energy, no logos or text."
+    },
+    {
+     "id": "5fe4a0eb-b9f9-48b2-99c7-f9dc0be0dc75",
+     "mode": "t2v",
+     "name": "Flux 3 Max",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/5fe4a0eb-b9f9-48b2-99c7-f9dc0be0dc75/d4a485ee.mp4",
+     "fresh": true,
+     "model": "flux-3-max",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Vibrant 3D platformer game scene: a small round robot hero with big glowing eyes dashes across floating islands high in the sky, double-jumps over a spinning trap, grabs a shining golden star and bursts into a shower of confetti and sparkles. The camera follows smoothly from behind and to the side like a modern console platformer, then swoops around to the front for the victory pose. Bright saturated colors, soft toy-like materials, playful bouncy animation, waterfalls and clouds in the background, main subject centered, joyful and satisfying, no HUD, no text."
+    },
+    {
+     "id": "1bba5f90-2098-4fe9-9ad0-8d975aae88e7",
+     "mode": "t2v",
+     "name": "MiniMax H3 Max",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/1bba5f90-2098-4fe9-9ad0-8d975aae88e7/2c641d5b.mp4",
+     "fresh": true,
+     "model": "minimax-h3-max",
+     "params": {
+      "duration": 5,
+      "resolution": "768p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Cyberpunk chase at full speed: a rider in a glowing jacket races a futuristic neon motorcycle through a rain-soaked megacity at night, weaving between flying cars and towering holographic billboards with no text. The bike leaves long red light trails and throws up sheets of water. A low FPV-style camera skims the wet asphalt right behind the rear wheel, then the bike power-slides sideways toward the lens in slow motion. Reflections everywhere, purple and red neon, cinematic anime-inspired look, motion blur, main subject centered, pure adrenaline."
+    }
+   ],
+   "pannelli": [
+    {
+     "id": "discord",
+     "kind": "discord",
+     "link": "https://discord.gg/5cQvNEBfee",
+     "test": false,
+     "text": {
+      "l1": "Join us on",
+      "l3": "prompts and previews",
+      "cta": "Join",
+      "chip": "Community",
+      "title": "Join the community on Discord"
+     },
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    },
+    {
+     "id": "creator",
+     "kind": "creators",
+     "link": "#creator",
+     "test": false,
+     "text": {
+      "cta": "Apply",
+      "chip": "Creator Program",
+      "title": "Earn with your videos"
+     },
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    },
+    {
+     "id": "piano",
+     "kind": "piano",
+     "link": null,
+     "test": false,
+     "text": {},
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    }
+   ],
+   "listino": {
+    "packs": [
+     {
+      "id": "xs",
+      "name": "Ricarica XS",
+      "sort": 0,
+      "credits": 150,
+      "tagline": "For one stream: about 35 minutes of video on the web",
+      "price_eur": 3.99
+     },
+     {
+      "id": "s",
+      "name": "Ricarica S",
+      "sort": 1,
+      "credits": 300,
+      "tagline": null,
+      "price_eur": 5.99
+     },
+     {
+      "id": "l",
+      "name": "Ricarica L",
+      "sort": 2,
+      "credits": 900,
+      "tagline": null,
+      "price_eur": 14.99
+     }
+    ],
+    "plans": [
+     {
+      "id": "starter",
+      "name": "Starter",
+      "open": 2,
+      "sort": 1,
+      "perks": [
+       "Every video, photo, voice and music model",
+       "Clips from your long videos",
+       "No NoonFrame watermark",
+       "Connect Claude and ChatGPT"
+      ],
+      "levels": [
+       {
+        "credits": 1200,
+        "price_eur": 11.99,
+        "price_year_eur": 119.9
+       }
+      ],
+      "monthly": 1200,
+      "tagline": "To get started",
+      "price_eur": 11.99,
+      "price_year_eur": 119.9
+     },
+     {
+      "id": "pro",
+      "name": "Pro",
+      "open": 2,
+      "sort": 2,
+      "perks": [
+       "Everything in Starter",
+       "More videos, photos and clips every month",
+       "Lower price per credit"
+      ],
+      "levels": [
+       {
+        "credits": 3200,
+        "price_eur": 29.99,
+        "price_year_eur": 299.9
+       }
+      ],
+      "monthly": 3200,
+      "tagline": "For weekly creators",
+      "price_eur": 29.99,
+      "price_year_eur": 299.9
+     },
+     {
+      "id": "ultimate",
+      "name": "Ultimate",
+      "open": 2,
+      "sort": 3,
+      "perks": [
+       "Everything in Pro",
+       "Even more videos, photos and clips",
+       "The lowest price per credit"
+      ],
+      "levels": [
+       {
+        "credits": 8000,
+        "price_eur": 69.99,
+        "price_year_eur": 699.9
+       }
+      ],
+      "monthly": 8000,
+      "tagline": "For daily creators",
+      "price_eur": 69.99,
+      "price_year_eur": 699.9
+     }
+    ],
+    "offers": [
+     {
+      "id": "32e52bf8-894b-4e1d-88cf-ff847ef16c93",
+      "kind": "plan",
+      "plan": "starter",
+      "badge": "−25%",
+      "hours": null,
+      "price": 8.99,
+      "title": "Starter for €8.99 the first month",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Then €11.99/month. Cancel anytime.",
+      "fullPrice": 11.99
+     },
+     {
+      "id": "60740da2-c108-42e3-91f6-6c635e7ad5a2",
+      "kind": "plan",
+      "plan": "pro",
+      "badge": "−20%",
+      "hours": null,
+      "price": 23.99,
+      "title": "Pro for €23.99 the first month",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Then €29.99/month. Cancel anytime.",
+      "fullPrice": 29.99
+     },
+     {
+      "id": "a6279a8d-d482-45fd-9eae-9b4acc32b79a",
+      "kind": "plan",
+      "plan": "ultimate",
+      "badge": "−20%",
+      "hours": null,
+      "price": 55.99,
+      "title": "Ultimate for €55.99 the first month",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Then €69.99/month. Cancel anytime.",
+      "fullPrice": 69.99
+     }
+    ],
+    "clip_per_hour": 240
+   }
+  },
+  "fr": {
+   "vetrina": [
+    {
+     "id": "fca922da-6501-434c-aded-715452928c05",
+     "mode": "t2v",
+     "name": "Kling 4.5",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/fca922da-6501-434c-aded-715452928c05/bc85a1db.mp4",
+     "fresh": true,
+     "model": "kling-45",
+     "params": {
+      "duration": 5,
+      "resolution": "1080p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Apogée d’un combat d’anime shônen : deux combattants originaux, l’un entouré d’une aura orange flamboyante, l’autre d’éclairs violets crépitants, foncent l’un sur l’autre très haut au-dessus d’une ville en ruine. Leurs poings se percutent en plein ciel et le choc libère une gigantesque onde sphérique qui fend les nuages et fait voler en éclats les vitres en contrebas. Images d’impact rapides, écran qui tremble et lignes de vitesse, la caméra recule brusquement pour montrer l’échelle, puis revient d’un coup sur leurs regards déterminés. Animation en cel shading éclatante, couleurs saturées, composition dynamique, le choc au centre de l’image, énergie de combat légendaire."
+    },
+    {
+     "id": "e758250f-4c0a-4d27-828c-b74eac2d46a6",
+     "mode": "t2v",
+     "name": "Seedance 2.6",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/e758250f-4c0a-4d27-828c-b74eac2d46a6/54de4333.mp4",
+     "fresh": true,
+     "model": "seedance-26",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Moment de super-héros digne d’un blockbuster : un héros original en armure noir mat parcourue de lignes bleu électrique lumineuses tombe du ciel et atterrit un genou et un poing au sol au milieu d’une avenue au crépuscule. L’impact fissure l’asphalte en une onde de choc circulaire, débris, poussière et étincelles volent au ralenti pendant que les phares des voitures clignotent. Le héros se relève lentement tandis que la caméra s’approche de sa visière qui s’allume en bleu électrique. Lumière épique de cinéma, contre-jour chaud du couchant, lens flares anamorphiques, poussière volumétrique, reflets de l’armure ultra détaillés, sujet au centre, énergie de bande-annonce, sans logos ni texte."
+    },
+    {
+     "id": "5fe4a0eb-b9f9-48b2-99c7-f9dc0be0dc75",
+     "mode": "t2v",
+     "name": "Flux 3 Max",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/5fe4a0eb-b9f9-48b2-99c7-f9dc0be0dc75/d4a485ee.mp4",
+     "fresh": true,
+     "model": "flux-3-max",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Scène de jeu de plateforme 3D éclatante : un petit robot rond aux grands yeux lumineux file à travers des îles flottantes haut dans le ciel, enchaîne un double saut au-dessus d’un piège rotatif, attrape une étoile dorée scintillante et éclate en une pluie de confettis et de paillettes. La caméra le suit en douceur, de derrière et de côté, comme dans un jeu de plateforme moderne sur console, puis passe devant lui pour la pose de victoire. Couleurs vives et saturées, matières douces comme des jouets, animation rebondissante et joueuse, cascades et nuages en arrière-plan, sujet au centre, joyeux et satisfaisant, sans interface ni texte."
+    },
+    {
+     "id": "1bba5f90-2098-4fe9-9ad0-8d975aae88e7",
+     "mode": "t2v",
+     "name": "MiniMax H3 Max",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/1bba5f90-2098-4fe9-9ad0-8d975aae88e7/2c641d5b.mp4",
+     "fresh": true,
+     "model": "minimax-h3-max",
+     "params": {
+      "duration": 5,
+      "resolution": "768p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Course-poursuite cyberpunk à pleine vitesse : un pilote en veste lumineuse fonce sur une moto futuriste néon à travers une mégapole trempée de pluie, la nuit, en se faufilant entre des voitures volantes et d’immenses panneaux holographiques sans texte. La moto laisse de longues traînées de lumière rouge et soulève des gerbes d’eau. Une caméra basse façon FPV rase l’asphalte mouillé juste derrière la roue arrière, puis la moto dérape de travers vers l’objectif au ralenti. Reflets partout, néons violets et rouges, allure cinématographique inspirée des anime, flou de mouvement, sujet au centre, adrénaline pure."
+    }
+   ],
+   "pannelli": [
+    {
+     "id": "discord",
+     "kind": "discord",
+     "link": "https://discord.gg/5cQvNEBfee",
+     "test": false,
+     "text": {
+      "l1": "Rejoins-nous sur",
+      "l3": "prompts et avant-premières",
+      "cta": "Rejoindre",
+      "chip": "Communauté",
+      "title": "Rejoins la communauté sur Discord"
+     },
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    },
+    {
+     "id": "creator",
+     "kind": "creators",
+     "link": "#creator",
+     "test": false,
+     "text": {
+      "cta": "Postuler",
+      "chip": "Programme Creator",
+      "title": "Monétise tes vidéos"
+     },
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    },
+    {
+     "id": "piano",
+     "kind": "piano",
+     "link": null,
+     "test": false,
+     "text": {},
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    }
+   ],
+   "listino": {
+    "packs": [
+     {
+      "id": "xs",
+      "name": "Ricarica XS",
+      "sort": 0,
+      "credits": 150,
+      "tagline": "Pour un live : environ 35 minutes de vidéo sur le site",
+      "price_eur": 3.99
+     },
+     {
+      "id": "s",
+      "name": "Ricarica S",
+      "sort": 1,
+      "credits": 300,
+      "tagline": null,
+      "price_eur": 5.99
+     },
+     {
+      "id": "l",
+      "name": "Ricarica L",
+      "sort": 2,
+      "credits": 900,
+      "tagline": null,
+      "price_eur": 14.99
+     }
+    ],
+    "plans": [
+     {
+      "id": "starter",
+      "name": "Starter",
+      "open": 2,
+      "sort": 1,
+      "perks": [
+       "Tous les modèles vidéo, photo, voix, musique",
+       "Clips tirés de tes longues vidéos",
+       "Sans filigrane NoonFrame",
+       "Connecte Claude et ChatGPT"
+      ],
+      "levels": [
+       {
+        "credits": 1200,
+        "price_eur": 11.99,
+        "price_year_eur": 119.9
+       }
+      ],
+      "monthly": 1200,
+      "tagline": "Pour commencer",
+      "price_eur": 11.99,
+      "price_year_eur": 119.9
+     },
+     {
+      "id": "pro",
+      "name": "Pro",
+      "open": 2,
+      "sort": 2,
+      "perks": [
+       "Tout ce qu’il y a dans Starter",
+       "Plus de vidéos, photos et clips chaque mois",
+       "Un crédit moins cher"
+      ],
+      "levels": [
+       {
+        "credits": 3200,
+        "price_eur": 29.99,
+        "price_year_eur": 299.9
+       }
+      ],
+      "monthly": 3200,
+      "tagline": "Pour publier chaque semaine",
+      "price_eur": 29.99,
+      "price_year_eur": 299.9
+     },
+     {
+      "id": "ultimate",
+      "name": "Ultimate",
+      "open": 2,
+      "sort": 3,
+      "perks": [
+       "Tout ce qu’il y a dans Pro",
+       "Encore plus de vidéos, photos et clips",
+       "Le prix le plus bas par crédit"
+      ],
+      "levels": [
+       {
+        "credits": 8000,
+        "price_eur": 69.99,
+        "price_year_eur": 699.9
+       }
+      ],
+      "monthly": 8000,
+      "tagline": "Pour créer chaque jour",
+      "price_eur": 69.99,
+      "price_year_eur": 699.9
+     }
+    ],
+    "offers": [
+     {
+      "id": "32e52bf8-894b-4e1d-88cf-ff847ef16c93",
+      "kind": "plan",
+      "plan": "starter",
+      "badge": "−25%",
+      "hours": null,
+      "price": 8.99,
+      "title": "Starter à 8,99 € le premier mois",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Puis 11,99 €/mois. Résilie quand tu veux.",
+      "fullPrice": 11.99
+     },
+     {
+      "id": "60740da2-c108-42e3-91f6-6c635e7ad5a2",
+      "kind": "plan",
+      "plan": "pro",
+      "badge": "−20%",
+      "hours": null,
+      "price": 23.99,
+      "title": "Pro à 23,99 € le premier mois",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Puis 29,99 €/mois. Résilie quand tu veux.",
+      "fullPrice": 29.99
+     },
+     {
+      "id": "a6279a8d-d482-45fd-9eae-9b4acc32b79a",
+      "kind": "plan",
+      "plan": "ultimate",
+      "badge": "−20%",
+      "hours": null,
+      "price": 55.99,
+      "title": "Ultimate à 55,99 € le premier mois",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Puis 69,99 €/mois. Résilie quand tu veux.",
+      "fullPrice": 69.99
+     }
+    ],
+    "clip_per_hour": 240
+   }
+  },
+  "de": {
+   "vetrina": [
+    {
+     "id": "fca922da-6501-434c-aded-715452928c05",
+     "mode": "t2v",
+     "name": "Kling 4.5",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/fca922da-6501-434c-aded-715452928c05/bc85a1db.mp4",
+     "fresh": true,
+     "model": "kling-45",
+     "params": {
+      "duration": 5,
+      "resolution": "1080p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Höhepunkt eines Shōnen-Anime-Kampfes: Zwei eigene Kämpfer, der eine von einer lodernden orangefarbenen Aura umhüllt, der andere von knisternden violetten Blitzen, stürmen hoch über einer zerstörten Stadt aufeinander zu. Ihre Fäuste prallen in der Luft zusammen, und der Zusammenstoß löst eine gigantische kugelförmige Druckwelle aus, die die Wolken spaltet und unten die Fenster zerspringen lässt. Schnelle Impact-Frames, Bildschirmbeben und Speedlines, die Kamera zieht rasant zurück, um die Größe zu zeigen, und schnellt dann wieder auf ihre entschlossenen Augen. Leuchtende Cel-Shading-Animation, kräftige gesättigte Farben, dynamische Komposition, der Zusammenprall in der Bildmitte, Energie eines legendären Kampfes."
+    },
+    {
+     "id": "e758250f-4c0a-4d27-828c-b74eac2d46a6",
+     "mode": "t2v",
+     "name": "Seedance 2.6",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/e758250f-4c0a-4d27-828c-b74eac2d46a6/54de4333.mp4",
+     "fresh": true,
+     "model": "seedance-26",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Superhelden-Moment wie im Blockbuster: Ein eigener Held in einer schlanken mattschwarzen Rüstung mit leuchtend elektrisch blauen Linien stürzt vom Himmel und landet in der Abenddämmerung mit einem Knie und einer Faust am Boden mitten auf einer Großstadtallee. Der Aufprall sprengt den Asphalt in einer kreisförmigen Druckwelle, Trümmer, Staub und Funken fliegen in Zeitlupe, während Autoscheinwerfer flackern. Der Held richtet sich langsam auf, die Kamera fährt an sein Visier heran, das elektrisch blau aufleuchtet. Epische Kinobeleuchtung, warmes Gegenlicht der Abendsonne, anamorphe Lens Flares, volumetrischer Staub, extrem detaillierte Reflexe auf der Rüstung, Figur in der Bildmitte, Trailer-Energie, keine Logos oder Schrift."
+    },
+    {
+     "id": "5fe4a0eb-b9f9-48b2-99c7-f9dc0be0dc75",
+     "mode": "t2v",
+     "name": "Flux 3 Max",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/5fe4a0eb-b9f9-48b2-99c7-f9dc0be0dc75/d4a485ee.mp4",
+     "fresh": true,
+     "model": "flux-3-max",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Knallbunte Szene aus einem 3D-Plattformspiel: Ein kleiner runder Roboterheld mit großen leuchtenden Augen flitzt über schwebende Inseln hoch am Himmel, springt doppelt über eine rotierende Falle, schnappt sich einen glänzenden goldenen Stern und zerplatzt in einem Regen aus Konfetti und Glitzer. Die Kamera folgt ihm geschmeidig von hinten und seitlich wie in einem modernen Konsolen-Plattformspiel und schwenkt dann für die Siegerpose nach vorn. Leuchtende, satte Farben, weiche Materialien wie Spielzeug, verspielte federnde Animation, Wasserfälle und Wolken im Hintergrund, Figur in der Bildmitte, fröhlich und befriedigend, kein HUD, keine Schrift."
+    },
+    {
+     "id": "1bba5f90-2098-4fe9-9ad0-8d975aae88e7",
+     "mode": "t2v",
+     "name": "MiniMax H3 Max",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/1bba5f90-2098-4fe9-9ad0-8d975aae88e7/2c641d5b.mp4",
+     "fresh": true,
+     "model": "minimax-h3-max",
+     "params": {
+      "duration": 5,
+      "resolution": "768p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Cyberpunk-Verfolgungsjagd mit Vollgas: Ein Fahrer in leuchtender Jacke rast nachts auf einem futuristischen Neon-Motorrad durch eine regennasse Megastadt und schlängelt sich zwischen fliegenden Autos und riesigen holografischen Werbetafeln ohne Schrift hindurch. Das Motorrad zieht lange rote Lichtspuren und wirbelt Wasserfontänen auf. Eine tiefe Kamera im FPV-Stil gleitet direkt hinter dem Hinterrad über den nassen Asphalt, dann driftet das Motorrad in Zeitlupe quer auf die Linse zu. Überall Reflexe, Neon in Lila und Rot, filmischer Anime-Look, Bewegungsunschärfe, Figur in der Bildmitte, pures Adrenalin."
+    }
+   ],
+   "pannelli": [
+    {
+     "id": "discord",
+     "kind": "discord",
+     "link": "https://discord.gg/5cQvNEBfee",
+     "test": false,
+     "text": {
+      "l1": "Komm zu uns auf",
+      "l3": "Prompts und Vorschauen",
+      "cta": "Beitreten",
+      "chip": "Community",
+      "title": "Tritt der Community auf Discord bei"
+     },
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    },
+    {
+     "id": "creator",
+     "kind": "creators",
+     "link": "#creator",
+     "test": false,
+     "text": {
+      "cta": "Bewerben",
+      "chip": "Creator-Programm",
+      "title": "Verdiene mit deinen Videos"
+     },
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    },
+    {
+     "id": "piano",
+     "kind": "piano",
+     "link": null,
+     "test": false,
+     "text": {},
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    }
+   ],
+   "listino": {
+    "packs": [
+     {
+      "id": "xs",
+      "name": "Ricarica XS",
+      "sort": 0,
+      "credits": 150,
+      "tagline": "Für einen Stream: etwa 35 Minuten Video auf der Website",
+      "price_eur": 3.99
+     },
+     {
+      "id": "s",
+      "name": "Ricarica S",
+      "sort": 1,
+      "credits": 300,
+      "tagline": null,
+      "price_eur": 5.99
+     },
+     {
+      "id": "l",
+      "name": "Ricarica L",
+      "sort": 2,
+      "credits": 900,
+      "tagline": null,
+      "price_eur": 14.99
+     }
+    ],
+    "plans": [
+     {
+      "id": "starter",
+      "name": "Starter",
+      "open": 2,
+      "sort": 1,
+      "perks": [
+       "Alle Modelle für Video, Foto, Stimme, Musik",
+       "Clips aus deinen langen Videos",
+       "Kein NoonFrame-Wasserzeichen",
+       "Claude und ChatGPT verbinden"
+      ],
+      "levels": [
+       {
+        "credits": 1200,
+        "price_eur": 11.99,
+        "price_year_eur": 119.9
+       }
+      ],
+      "monthly": 1200,
+      "tagline": "Für den Einstieg",
+      "price_eur": 11.99,
+      "price_year_eur": 119.9
+     },
+     {
+      "id": "pro",
+      "name": "Pro",
+      "open": 2,
+      "sort": 2,
+      "perks": [
+       "Alles aus Starter",
+       "Mehr Videos, Fotos und Clips jeden Monat",
+       "Günstigerer Preis pro Credit"
+      ],
+      "levels": [
+       {
+        "credits": 3200,
+        "price_eur": 29.99,
+        "price_year_eur": 299.9
+       }
+      ],
+      "monthly": 3200,
+      "tagline": "Für alle, die jede Woche posten",
+      "price_eur": 29.99,
+      "price_year_eur": 299.9
+     },
+     {
+      "id": "ultimate",
+      "name": "Ultimate",
+      "open": 2,
+      "sort": 3,
+      "perks": [
+       "Alles aus Pro",
+       "Noch mehr Videos, Fotos und Clips",
+       "Der niedrigste Preis pro Credit"
+      ],
+      "levels": [
+       {
+        "credits": 8000,
+        "price_eur": 69.99,
+        "price_year_eur": 699.9
+       }
+      ],
+      "monthly": 8000,
+      "tagline": "Für alle, die jeden Tag posten",
+      "price_eur": 69.99,
+      "price_year_eur": 699.9
+     }
+    ],
+    "offers": [
+     {
+      "id": "32e52bf8-894b-4e1d-88cf-ff847ef16c93",
+      "kind": "plan",
+      "plan": "starter",
+      "badge": "−25%",
+      "hours": null,
+      "price": 8.99,
+      "title": "Starter für 8,99 € im ersten Monat",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Danach 11,99 €/Monat. Jederzeit kündbar.",
+      "fullPrice": 11.99
+     },
+     {
+      "id": "60740da2-c108-42e3-91f6-6c635e7ad5a2",
+      "kind": "plan",
+      "plan": "pro",
+      "badge": "−20%",
+      "hours": null,
+      "price": 23.99,
+      "title": "Pro für 23,99 € im ersten Monat",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Danach 29,99 €/Monat. Jederzeit kündbar.",
+      "fullPrice": 29.99
+     },
+     {
+      "id": "a6279a8d-d482-45fd-9eae-9b4acc32b79a",
+      "kind": "plan",
+      "plan": "ultimate",
+      "badge": "−20%",
+      "hours": null,
+      "price": 55.99,
+      "title": "Ultimate für 55,99 € im ersten Monat",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Danach 69,99 €/Monat. Jederzeit kündbar.",
+      "fullPrice": 69.99
+     }
+    ],
+    "clip_per_hour": 240
+   }
+  },
+  "pt": {
+   "vetrina": [
+    {
+     "id": "fca922da-6501-434c-aded-715452928c05",
+     "mode": "t2v",
+     "name": "Kling 4.5",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/fca922da-6501-434c-aded-715452928c05/bc85a1db.mp4",
+     "fresh": true,
+     "model": "kling-45",
+     "params": {
+      "duration": 5,
+      "resolution": "1080p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Clímax de uma batalha de anime shonen: dois lutadores originais, um envolto numa aura laranja flamejante e o outro em raios violeta crepitantes, avançam um contra o outro bem alto sobre uma cidade em ruínas. Os punhos se chocam no ar e o impacto libera uma gigantesca onda de choque esférica que rasga as nuvens e estilhaça as janelas lá embaixo. Quadros de impacto rápidos, tela tremendo e linhas de velocidade, a câmera se afasta de repente para mostrar a escala e volta num instante aos olhares determinados. Animação em cel shading vibrante, cores saturadas e fortes, composição dinâmica, o choque no centro, energia de luta lendária."
+    },
+    {
+     "id": "e758250f-4c0a-4d27-828c-b74eac2d46a6",
+     "mode": "t2v",
+     "name": "Seedance 2.6",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/e758250f-4c0a-4d27-828c-b74eac2d46a6/54de4333.mp4",
+     "fresh": true,
+     "model": "seedance-26",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Momento de super-herói de blockbuster: um herói original com uma armadura preta fosca riscada de linhas azul-elétrico brilhantes despenca do céu e aterrissa com um joelho e um punho no chão no meio de uma avenida da cidade ao entardecer. O impacto racha o asfalto numa onda de choque circular, escombros, poeira e faíscas voam em câmera lenta enquanto os faróis dos carros piscam. O herói se levanta devagar enquanto a câmera se aproxima do visor, que acende em azul-elétrico. Iluminação épica de cinema, contraluz quente do pôr do sol, lens flares anamórficos, poeira volumétrica, reflexos da armadura ultradetalhados, personagem no centro, energia de trailer, sem logos nem textos."
+    },
+    {
+     "id": "5fe4a0eb-b9f9-48b2-99c7-f9dc0be0dc75",
+     "mode": "t2v",
+     "name": "Flux 3 Max",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/5fe4a0eb-b9f9-48b2-99c7-f9dc0be0dc75/d4a485ee.mp4",
+     "fresh": true,
+     "model": "flux-3-max",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Cena colorida de jogo de plataforma 3D: um pequeno robô redondo de olhos grandes e brilhantes corre por ilhas flutuantes no alto do céu, dá um pulo duplo sobre uma armadilha giratória, pega uma estrela dourada reluzente e explode numa chuva de confete e brilhos. A câmera o segue suavemente por trás e de lado, como num jogo de plataforma moderno de console, depois gira para a frente na pose da vitória. Cores vivas e saturadas, materiais macios como brinquedos, animação elástica e divertida, cachoeiras e nuvens ao fundo, personagem no centro, alegre e satisfatório, sem interface nem textos."
+    },
+    {
+     "id": "1bba5f90-2098-4fe9-9ad0-8d975aae88e7",
+     "mode": "t2v",
+     "name": "MiniMax H3 Max",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/1bba5f90-2098-4fe9-9ad0-8d975aae88e7/2c641d5b.mp4",
+     "fresh": true,
+     "model": "minimax-h3-max",
+     "params": {
+      "duration": 5,
+      "resolution": "768p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Perseguição cyberpunk a toda velocidade: um piloto de jaqueta luminosa acelera uma moto futurista de neon por uma megacidade encharcada de chuva à noite, costurando entre carros voadores e enormes painéis holográficos sem letras. A moto deixa longos rastros de luz vermelha e levanta paredes de água. Uma câmera baixa no estilo FPV passa rente ao asfalto molhado logo atrás da roda traseira, depois a moto derrapa de lado em direção à lente em câmera lenta. Reflexos por toda parte, neon roxo e vermelho, visual cinematográfico inspirado em anime, desfoque de movimento, personagem no centro, pura adrenalina."
+    }
+   ],
+   "pannelli": [
+    {
+     "id": "discord",
+     "kind": "discord",
+     "link": "https://discord.gg/5cQvNEBfee",
+     "test": false,
+     "text": {
+      "l1": "Entre no",
+      "l3": "prompts e prévias",
+      "cta": "Entrar",
+      "chip": "Comunidade",
+      "title": "Entre na comunidade no Discord"
+     },
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    },
+    {
+     "id": "creator",
+     "kind": "creators",
+     "link": "#creator",
+     "test": false,
+     "text": {
+      "cta": "Candidate-se",
+      "chip": "Programa Creator",
+      "title": "Monetize seus vídeos"
+     },
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    },
+    {
+     "id": "piano",
+     "kind": "piano",
+     "link": null,
+     "test": false,
+     "text": {},
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    }
+   ],
+   "listino": {
+    "packs": [
+     {
+      "id": "xs",
+      "name": "Ricarica XS",
+      "sort": 0,
+      "credits": 150,
+      "tagline": "Para uma live: cerca de 35 minutos de vídeo no site",
+      "price_eur": 3.99
+     },
+     {
+      "id": "s",
+      "name": "Ricarica S",
+      "sort": 1,
+      "credits": 300,
+      "tagline": null,
+      "price_eur": 5.99
+     },
+     {
+      "id": "l",
+      "name": "Ricarica L",
+      "sort": 2,
+      "credits": 900,
+      "tagline": null,
+      "price_eur": 14.99
+     }
+    ],
+    "plans": [
+     {
+      "id": "starter",
+      "name": "Starter",
+      "open": 2,
+      "sort": 1,
+      "perks": [
+       "Todos os modelos de vídeo, foto, voz e som",
+       "Clipes dos seus vídeos longos",
+       "Sem marca d’água do NoonFrame",
+       "Conecte o Claude e o ChatGPT"
+      ],
+      "levels": [
+       {
+        "credits": 1200,
+        "price_eur": 11.99,
+        "price_year_eur": 119.9
+       }
+      ],
+      "monthly": 1200,
+      "tagline": "Para começar",
+      "price_eur": 11.99,
+      "price_year_eur": 119.9
+     },
+     {
+      "id": "pro",
+      "name": "Pro",
+      "open": 2,
+      "sort": 2,
+      "perks": [
+       "Tudo o que há no Starter",
+       "Mais vídeos, fotos e clipes todo mês",
+       "Preço menor por crédito"
+      ],
+      "levels": [
+       {
+        "credits": 3200,
+        "price_eur": 29.99,
+        "price_year_eur": 299.9
+       }
+      ],
+      "monthly": 3200,
+      "tagline": "Para quem publica toda semana",
+      "price_eur": 29.99,
+      "price_year_eur": 299.9
+     },
+     {
+      "id": "ultimate",
+      "name": "Ultimate",
+      "open": 2,
+      "sort": 3,
+      "perks": [
+       "Tudo o que há no Pro",
+       "Ainda mais vídeos, fotos e clipes",
+       "O menor preço por crédito"
+      ],
+      "levels": [
+       {
+        "credits": 8000,
+        "price_eur": 69.99,
+        "price_year_eur": 699.9
+       }
+      ],
+      "monthly": 8000,
+      "tagline": "Para quem cria todo dia",
+      "price_eur": 69.99,
+      "price_year_eur": 699.9
+     }
+    ],
+    "offers": [
+     {
+      "id": "32e52bf8-894b-4e1d-88cf-ff847ef16c93",
+      "kind": "plan",
+      "plan": "starter",
+      "badge": "−25%",
+      "hours": null,
+      "price": 8.99,
+      "title": "Starter por 8,99 € no primeiro mês",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Depois 11,99 €/mês. Cancele quando quiser.",
+      "fullPrice": 11.99
+     },
+     {
+      "id": "60740da2-c108-42e3-91f6-6c635e7ad5a2",
+      "kind": "plan",
+      "plan": "pro",
+      "badge": "−20%",
+      "hours": null,
+      "price": 23.99,
+      "title": "Pro por 23,99 € no primeiro mês",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Depois 29,99 €/mês. Cancele quando quiser.",
+      "fullPrice": 29.99
+     },
+     {
+      "id": "a6279a8d-d482-45fd-9eae-9b4acc32b79a",
+      "kind": "plan",
+      "plan": "ultimate",
+      "badge": "−20%",
+      "hours": null,
+      "price": 55.99,
+      "title": "Ultimate por 55,99 € no primeiro mês",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Depois 69,99 €/mês. Cancele quando quiser.",
+      "fullPrice": 69.99
+     }
+    ],
+    "clip_per_hour": 240
+   }
+  },
+  "es": {
+   "vetrina": [
+    {
+     "id": "fca922da-6501-434c-aded-715452928c05",
+     "mode": "t2v",
+     "name": "Kling 4.5",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/fca922da-6501-434c-aded-715452928c05/bc85a1db.mp4",
+     "fresh": true,
+     "model": "kling-45",
+     "params": {
+      "duration": 5,
+      "resolution": "1080p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Clímax de una batalla de anime shonen: dos luchadores originales, uno envuelto en un aura naranja ardiente y el otro en rayos violetas chisporroteantes, se lanzan el uno contra el otro muy por encima de una ciudad en ruinas. Sus puños chocan en el aire y el impacto libera una gigantesca onda expansiva esférica que parte las nubes y hace añicos las ventanas de abajo. Fotogramas de impacto rápidos, pantalla que tiembla y líneas de velocidad, la cámara se aleja de golpe para mostrar la escala y vuelve en un instante a sus miradas decididas. Animación en cel shading vibrante, colores saturados e intensos, composición dinámica, el choque en el centro, energía de combate legendario."
+    },
+    {
+     "id": "e758250f-4c0a-4d27-828c-b74eac2d46a6",
+     "mode": "t2v",
+     "name": "Seedance 2.6",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/e758250f-4c0a-4d27-828c-b74eac2d46a6/54de4333.mp4",
+     "fresh": true,
+     "model": "seedance-26",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Momento de superhéroe de superproducción: un héroe original con una armadura negra mate surcada por líneas azul eléctrico luminosas cae del cielo y aterriza con una rodilla y un puño en el suelo en mitad de una avenida al atardecer. El impacto agrieta el asfalto en una onda expansiva circular, escombros, polvo y chispas vuelan a cámara lenta mientras parpadean los faros de los coches. El héroe se levanta despacio mientras la cámara se acerca a su visor, que se ilumina de azul eléctrico. Iluminación épica de cine, contraluz cálido del atardecer, destellos anamórficos, polvo volumétrico, reflejos de la armadura ultradetallados, protagonista en el centro, energía de tráiler, sin logos ni textos."
+    },
+    {
+     "id": "5fe4a0eb-b9f9-48b2-99c7-f9dc0be0dc75",
+     "mode": "t2v",
+     "name": "Flux 3 Max",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/5fe4a0eb-b9f9-48b2-99c7-f9dc0be0dc75/d4a485ee.mp4",
+     "fresh": true,
+     "model": "flux-3-max",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Escena colorida de juego de plataformas 3D: un pequeño robot redondo de grandes ojos brillantes corre por islas flotantes en lo alto del cielo, hace un doble salto sobre una trampa giratoria, atrapa una estrella dorada reluciente y estalla en una lluvia de confeti y destellos. La cámara lo sigue con suavidad desde atrás y de lado, como en un juego de plataformas moderno de consola, y luego gira al frente para la pose de victoria. Colores vivos y saturados, materiales suaves como juguetes, animación elástica y juguetona, cascadas y nubes al fondo, protagonista en el centro, alegre y satisfactorio, sin interfaz ni textos."
+    },
+    {
+     "id": "1bba5f90-2098-4fe9-9ad0-8d975aae88e7",
+     "mode": "t2v",
+     "name": "MiniMax H3 Max",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/1bba5f90-2098-4fe9-9ad0-8d975aae88e7/2c641d5b.mp4",
+     "fresh": true,
+     "model": "minimax-h3-max",
+     "params": {
+      "duration": 5,
+      "resolution": "768p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Persecución cyberpunk a toda velocidad: un piloto con una chaqueta luminosa acelera una moto futurista de neón por una megaciudad empapada por la lluvia de noche, zigzagueando entre coches voladores y enormes carteles holográficos sin letras. La moto deja largas estelas de luz roja y levanta cortinas de agua. Una cámara baja estilo FPV roza el asfalto mojado justo detrás de la rueda trasera y luego la moto derrapa de lado hacia el objetivo a cámara lenta. Reflejos por todas partes, neón morado y rojo, estética cinematográfica inspirada en el anime, desenfoque de movimiento, protagonista en el centro, adrenalina pura."
+    }
+   ],
+   "pannelli": [
+    {
+     "id": "discord",
+     "kind": "discord",
+     "link": "https://discord.gg/5cQvNEBfee",
+     "test": false,
+     "text": {
+      "l1": "Únete en",
+      "l3": "prompts y avances",
+      "cta": "Entrar",
+      "chip": "Comunidad",
+      "title": "Únete a la comunidad en Discord"
+     },
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    },
+    {
+     "id": "creator",
+     "kind": "creators",
+     "link": "#creator",
+     "test": false,
+     "text": {
+      "cta": "Postúlate",
+      "chip": "Programa Creator",
+      "title": "Monetiza tus vídeos"
+     },
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    },
+    {
+     "id": "piano",
+     "kind": "piano",
+     "link": null,
+     "test": false,
+     "text": {},
+     "media": null,
+     "poster": null,
+     "ends_at": null
+    }
+   ],
+   "listino": {
+    "packs": [
+     {
+      "id": "xs",
+      "name": "Ricarica XS",
+      "sort": 0,
+      "credits": 150,
+      "tagline": "Para un directo: unos 35 minutos de vídeo en la web",
+      "price_eur": 3.99
+     },
+     {
+      "id": "s",
+      "name": "Ricarica S",
+      "sort": 1,
+      "credits": 300,
+      "tagline": null,
+      "price_eur": 5.99
+     },
+     {
+      "id": "l",
+      "name": "Ricarica L",
+      "sort": 2,
+      "credits": 900,
+      "tagline": null,
+      "price_eur": 14.99
+     }
+    ],
+    "plans": [
+     {
+      "id": "starter",
+      "name": "Starter",
+      "open": 2,
+      "sort": 1,
+      "perks": [
+       "Todos los modelos de vídeo, foto, voz y audio",
+       "Clips de tus vídeos largos",
+       "Sin marca de agua de NoonFrame",
+       "Conecta Claude y ChatGPT"
+      ],
+      "levels": [
+       {
+        "credits": 1200,
+        "price_eur": 11.99,
+        "price_year_eur": 119.9
+       }
+      ],
+      "monthly": 1200,
+      "tagline": "Para empezar",
+      "price_eur": 11.99,
+      "price_year_eur": 119.9
+     },
+     {
+      "id": "pro",
+      "name": "Pro",
+      "open": 2,
+      "sort": 2,
+      "perks": [
+       "Todo lo que hay en Starter",
+       "Más vídeos, fotos y clips cada mes",
+       "Precio más bajo por crédito"
+      ],
+      "levels": [
+       {
+        "credits": 3200,
+        "price_eur": 29.99,
+        "price_year_eur": 299.9
+       }
+      ],
+      "monthly": 3200,
+      "tagline": "Para publicar cada semana",
+      "price_eur": 29.99,
+      "price_year_eur": 299.9
+     },
+     {
+      "id": "ultimate",
+      "name": "Ultimate",
+      "open": 2,
+      "sort": 3,
+      "perks": [
+       "Todo lo que hay en Pro",
+       "Aún más vídeos, fotos y clips",
+       "El precio más bajo por crédito"
+      ],
+      "levels": [
+       {
+        "credits": 8000,
+        "price_eur": 69.99,
+        "price_year_eur": 699.9
+       }
+      ],
+      "monthly": 8000,
+      "tagline": "Para crear cada día",
+      "price_eur": 69.99,
+      "price_year_eur": 699.9
+     }
+    ],
+    "offers": [
+     {
+      "id": "32e52bf8-894b-4e1d-88cf-ff847ef16c93",
+      "kind": "plan",
+      "plan": "starter",
+      "badge": "−25%",
+      "hours": null,
+      "price": 8.99,
+      "title": "Starter a 8,99 € el primer mes",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Después 11,99 €/mes. Cancela cuando quieras.",
+      "fullPrice": 11.99
+     },
+     {
+      "id": "60740da2-c108-42e3-91f6-6c635e7ad5a2",
+      "kind": "plan",
+      "plan": "pro",
+      "badge": "−20%",
+      "hours": null,
+      "price": 23.99,
+      "title": "Pro a 23,99 € el primer mes",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Después 29,99 €/mes. Cancela cuando quieras.",
+      "fullPrice": 29.99
+     },
+     {
+      "id": "a6279a8d-d482-45fd-9eae-9b4acc32b79a",
+      "kind": "plan",
+      "plan": "ultimate",
+      "badge": "−20%",
+      "hours": null,
+      "price": 55.99,
+      "title": "Ultimate a 55,99 € el primer mes",
+      "endsAt": "2026-12-31T22:59:00+00:00",
+      "months": 1,
+      "credits": null,
+      "subtitle": "Después 69,99 €/mes. Cancela cuando quieras.",
+      "fullPrice": 69.99
+     }
+    ],
+    "clip_per_hour": 240
+   }
+  }
+ }
+}

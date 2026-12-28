@@ -22,6 +22,7 @@ import { apHold } from './kit.js';
 import { D, isPaid, planOf, salePlans, allLevels, myLevel, upPlan, yearMonth, offerForPlan, offPrice, offSum, offHours, cents, subNow, refresh, waitForChange, clipHour } from './data.js';
 import { fn, hit, counts, preview, framed } from './session.js';
 import * as G from './gen.js';
+import { SIZE, costOf } from './conti.js';
 import { refCode, addRef, keepRef, refusedRef, forgetRefused } from './ref.js';
 import { openPortal } from './account.js';
 import { onboardingOpen } from './onboarding-studio.js';
@@ -168,13 +169,12 @@ function youHtml() {
 
 // ------------------------------------------------------------ quanti video, foto e ore di clip ci stanno nei crediti
 // Dai prezzi veri dei modelli (gen, op models). Il modello lo sceglie chi guarda, uno per i video e uno per le foto, e vale ovunque: schede, telefono e
-// finestra. La misura è la stessa per tutti, o la più vicina che il modello ha: video di 5 secondi a 720p, foto a 2K. Finché i prezzi non arrivano il
+// finestra. La misura è la stessa per tutti, o la più vicina che il modello ha (conti.js): video di 5 secondi a 720p, foto a 2K. Finché i prezzi non arrivano il
 // posto resta vuoto, se non arrivano sparisce.
 // KNOWN: i modelli più noti, nell'ordine in cui si vedono; i nomi qui servono solo a tenere il posto (.gh), quelli che si leggono arrivano dal catalogo.
 // CMP, le righe del confronto: [modello, modo, qualità, secondi]
 const KNOWN = { happywan: 'HappyWan', 'kling-4': 'Kling 4.0', 'seedance-26': 'Seedance 2.6', 'veo-31-fast': 'Veo 3.1 Fast', 'nano-banana-pro': 'Nano Banana Pro', 'eleven-v4': 'Eleven v4' };
 const CMP = [['happywan', 't2v', '720p', 5], ['kling-4', 't2v', '720p', 5], ['seedance-26', 't2v', '720p', 5], ['nano-banana-pro', 't2i', '2K', 1]];
-const SIZE = { v: { mode: 't2v', id: 'happywan', px: 720, sec: 5 }, f: { mode: 't2i', id: 'nano-banana-pro', px: 2048, sec: 1 } };   // id: quello di partenza
 let MODELS = null, asking = false, mTry = 0, mT = 0;   // null = in arrivo, vuoto = non arrivato
 const UNITS = { v: [], f: [] };
 function loadModels() {
@@ -193,13 +193,7 @@ function askModels() { if (MODELS && !MODELS.length && ($('#plbox') || winOn()))
 // intanto può essere arrivato agli strumenti (tools.js), o è tornata la rete
 on('work', (e) => { if (e && e.part === 'models') askModels(); });
 addEventListener('online', askModels);
-const pxOf = (r) => (/K$/.test(r) ? 1024 : 1) * (parseFloat(r) || 0);   // '2K' e '1080p' si confrontano; 'base' (misura sola) vale 0
-function unitOf(m, k) {
-  const z = SIZE[k], by = (m && m.ready !== false && !m.soon && m.prices && m.prices[z.mode]) || {}, rs = Object.keys(by).sort((a, b) => pxOf(a) - pxOf(b));
-  if (!rs.length) return null;
-  const res = rs.find((r) => pxOf(r) >= z.px) || rs[rs.length - 1], sec = Object.keys(by[res]).map(Number).sort((a, b) => Math.abs(a - z.sec) - Math.abs(b - z.sec) || b - a)[0], c = Number(by[res][sec]);
-  return c > 0 ? { m, c, sec, res: pxOf(res) ? res : '' } : null;
-}
+const unitOf = (m, k) => { const u = costOf(m, k); return u && { m, ...u }; };
 const unit = (k) => UNITS[k].find((x) => x.m.id === C.mod[k]) || UNITS[k].find((x) => x.m.id === SIZE[k].id) || UNITS[k][0] || null;
 const costs = () => CMP.map(([id, mode, res, sec]) => {
   const m = (MODELS || []).find((x) => x.id === id && !x.soon && x.ready !== false), q = m && m.prices && m.prices[mode] && m.prices[mode][res], c = q ? Number(q[sec]) : 0;
