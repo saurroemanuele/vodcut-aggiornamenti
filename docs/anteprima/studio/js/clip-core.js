@@ -112,7 +112,7 @@ const SRV = [
 ];
 function srvKey(msg) {
   const s = String(msg || '');
-  for (const [rx, k] of SRV) if (rx.test(s)) return k;
+  for (const [rx, k] of SRV) if (rx.test(s)) return k === 'cl.e.youtube' && can('file') ? 'cl2.e.yt_file' : k;
   return '';
 }
 const BY_CODE = { blocked: 'cl.e.blocked', paused: 'cl.e.paused', off: 'cl.e.paused', cap: 'cl.e.paused', limit: 'cl.e.limit', full: 'cl.e.full', rate: 'cl.e.rate', down: 'cl.e.down',
