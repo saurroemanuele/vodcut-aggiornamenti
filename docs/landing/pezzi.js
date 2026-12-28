@@ -99,7 +99,7 @@ const video = (n, at) => `<video data-src="${M}${n}.mp4" data-poster="${M}${n}.j
 const HOOK = { h1: 'cl2.x.h1.h', h2: 'cl2.x.h2.h', h3: 'cl2.x.h3.h', g1: 'cl2.x.g1.h', p3: 'cl2.x.p3.h', g4: 'cl2.x.g4.h', p5: 'cl2.x.p5.h', g2: 'cl2.x.g2.h', p7: 'cl2.x.p7.h', p6: 'cl2.x.p6.h', g3: 'cl2.x.g3.h' };
 const clp = (id) => `<figure class="clp" data-id="${id}">${video('clip/' + id)}<canvas role="img" aria-label="${esc(t(HOOK[id]))}"></canvas></figure>`;
 const RIGA = ['ex-oro', 'ex-fulmini', 'nb-spadaccina', 'nb-gatto', 'ex-fiamma', 'nb-drago', 'ex-treno', 'nb-ritratto', 'nb-astronauta'];
-const FES = [['foto'], ['voce', 'mu-voce', '50% 24%'], ['musica', 'mu-musica', '50% 34%'], ['sfx', 'ex-fulmine', '50% 30%']];
+const FES = [['foto'], ['voce', 'mu-voce', '50% 32%'], ['musica', 'mu-musica', '50% 18%'], ['sfx', 'ex-fulmine', '50% 26%']];
 const fes = () => FES.map(([x, v, at]) => `<button type="button" class="fes" data-t="${x}"><span class="fes-m">${v ? video(v, at) : `<span class="fes-n">${[...RIGA, ...RIGA].map((i) => `<img data-src="${L}riga/${i}.webp" width="800" height="450" alt="">`).join('')}</span>`}</span><span class="xl">${esc(t(NAME[x]))}</span>${ic('arrow', 34)}</button>`).join('');
 // la prima copertina è già nella pagina: si vede subito, e il film le parte sopra
 const tela = (d) => { const r = rows(d, 'video')[0]; return r && r.f.p ? `<img class="fl viva" src="${esc(r.f.p)}" alt="" fetchpriority="high">` : ''; };

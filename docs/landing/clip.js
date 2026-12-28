@@ -22,11 +22,17 @@ export function sceneOf(id) {
   return { look: lookOf(LOOK[id]), kind: game ? 'gaming' : 'podcast', hook, title: title.replace(/\*/g, '') || hook,
     kw: title ? [...title.matchAll(/\*([^*]+)\*/g)].map((m) => m[1]) : long(hook), words: t(`cl2.x.${id}.w`).split(' '), spot: id === 'h3' ? .5 : undefined };
 }
-// le clip di una scena. Finché la scena è coperta le scritte stanno ferme: l'animazione costa solo quando si vede
+// le clip di una scena. Finché la scena è coperta le scritte stanno ferme: l'animazione costa solo quando si vede. Piccole, titolo e parlato stanno
+// insieme (both), come nei riquadri di Studio; grandi, prima il titolo e poi il parlato, come nel video vero, e due vicine non fanno mai lo stesso
 const V = new Map();      // riquadro .clp → la sua anteprima viva
-export function mount(root) {
-  const sc = root.closest('.sc'), l = $$('.clp', root).map((f) => { const v = view($('canvas', f), () => sceneOf(f.dataset.id), { both: true }); v.hold(true); V.set(f, v); return v; });
-  on('scena', (e) => { if (e.s === sc) for (const v of l) v.hold(!e.on); });
+export function mount(root, both) {
+  const sc = root.closest('.sc'), l = $$('.clp', root).map((f) => { const v = view($('canvas', f), () => sceneOf(f.dataset.id), { both }); v.hold(true); V.set(f, v); return v; });
+  let first = !both;
+  on('scena', (e) => {
+    if (e.s !== sc) return;
+    for (const v of l) v.hold(!e.on);
+    if (e.on && first) { first = false; l.forEach((v, i) => setTimeout(() => v.restart(), i % 3 * 1900)); }
+  });
 }
 export const restart = (f) => { const v = V.get(f); if (v) v.restart(); };
 export const redraw = () => { for (const v of V.values()) v.redraw(); };

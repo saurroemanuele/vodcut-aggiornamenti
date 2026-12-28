@@ -214,7 +214,7 @@ export function update(d) {
 export function init(d) {
   X = d;
   OUT.forEach((f, i) => { f.style.setProperty('--i', i); add($('video', f), { when: () => mode === 'clip' && (!TEL.matches || f.classList.contains('on')) }); });
-  mount(USC);
+  mount(USC, true);
   PROG.addEventListener('click', (e) => {
     const b = e.target.closest('.pr'), i = b ? Number(b.dataset.i) : -1, r = R[i];
     if (!r || (i === I && !EX && b.getAttribute('aria-pressed') === 'true' && S.mine)) return;

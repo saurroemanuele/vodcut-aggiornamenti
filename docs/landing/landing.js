@@ -19,7 +19,7 @@ import * as Taglio from './taglio.js';
 import * as Provini from './provini.js';
 import * as Piani from './piani.js';
 
-const ROOT = document.documentElement, MAIN = $('main'), FILA = $('.fila'), ROW = $('.fila-n'), NEWS = $('#novita');
+const ROOT = document.documentElement, MAIN = $('main'), FILA = $('.fila'), ROW = $('.fila-n'), TEXT = document.createRange(), NEWS = $('#novita');
 const fresh = () => shows(X.vetrina, X.strumenti, X.modelli).filter((s) => s.fresh).map((s) => s.id);
 
 // ------------------------------------------------------------ le clip in fila. Sul computer scorrono di lato mentre si scende, sul telefono col dito
@@ -28,7 +28,7 @@ function slide(y, vh) {
   if (TEL.matches) { if (ROW.style.transform) ROW.style.transform = ''; return; }
   const p = Scene.span($('#clip'));
   if (!p) return;
-  const a = p[0] - vh * .7, b = p[1] - vh * .3;
+  const a = p[0] - vh * .4, b = p[1] - vh * .3;
   if (y > a - vh && y < b + vh) ROW.style.transform = `translate3d(${(-wide * lim((y - a) / (b - a))).toFixed(1)}px,0,0)`;
 }
 
@@ -57,6 +57,11 @@ function fit() {
   Taglio.resize();
   Sala.resize();
   Piani.count();
+  // le clip partono, e si spengono, subito dopo le parole: quanto è largo il titolo lo decide la lingua
+  if (!TEL.matches) {
+    TEXT.selectNodeContents($('.fila-t h2'));
+    FILA.style.setProperty('--tx', `${Math.ceil(Math.max(TEXT.getBoundingClientRect().right, $('.fila-t .frec').getBoundingClientRect().right))}px`);
+  }
   wide = Math.max(0, ROW.offsetWidth - W);
   Scene.measure();
 }

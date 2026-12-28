@@ -267,7 +267,7 @@ def check_page(lang: str, out: str):
     """La pagina finita: niente segnaposto rimasti, ogni file che nomina c'è, un solo h1, le ancore dei link vecchi."""
     for x in re.findall(r"\{\{[^}]*\}\}", out):
         ERR.append(f"[{lang}] segnaposto rimasto: {x}")
-    for u in set(re.findall(r'(?:src|href|poster)="(/[^"#?]*)', out)):
+    for u in set(re.findall(r'(?:src|href|poster)="(/[^"#?]*)', out)) | {OG[lang]}:
         f = DOCS / u.strip("/")
         if u.startswith("/anteprima/landing") or (LIVE and u in [path_of(l) for l in LANGS]):
             continue

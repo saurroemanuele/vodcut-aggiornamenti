@@ -12,6 +12,7 @@ const W0 = 960, H0 = 540;             // il video, nelle sue misure
 // l'inquadratura di ogni momento, in quelle misure: [x, y, largo, alto]; cx: chi parla, al centro sul telefono. Il terzo ha due persone, una per volta
 const Q = [{ a: [702, 68, 171, 304], cx: 787 }, { a: [106, 68, 171, 304], cx: 187 }, { a: [70, 104, 232, 206], b: [670, 88, 232, 206], cx: 187, cx2: 787 }];
 const LOOK = lookOf('intervista'), STYLE = hookStyle(LOOK.hook), SUBS = { ...LOOK.subs, sizeV: .052 };
+const EDGE = 24;                       // quanto resta fra l'inquadratura e il bordo dello schermo
 const PART = 5 / 9;                    // nel terzo, a che punto comincia a parlare la seconda persona
 
 let Z = {}, a = null, b = null, pan = null, was = '', TXT = null, heads = [];
@@ -70,10 +71,13 @@ function draw(dt) {
   const A = z.a, B = z.b || z.a;
   if (!a || still) { a = [...A]; b = [...B]; }
   for (let i = 0; i < 4; i++) { a[i] += (A[i] - a[i]) * e; b[i] += (B[i] - b[i]) * e; }
-  const px = (r) => [Z.x + r[0] * Z.s, Z.y + r[1] * Z.s, r[2] * Z.s, r[3] * Z.s].map((n) => Math.round(n * 2) / 2), one = px(a), two = px(b), k = `${one}|${two}|${q}${second}${at}`;
+  // su uno schermo meno largo del video l'inquadratura accesa resta tutta in vista: è il film che si sposta quel tanto
+  const f = second ? B : A, l = Z.x + f[0] * Z.s, r = l + f[2] * Z.s, to = Z.x + Math.max(0, EDGE - l) - Math.max(0, r - Z.W + EDGE);
+  pan = pan === null || still ? to : pan + (to - pan) * e;
+  const px = (r) => [pan + r[0] * Z.s, Z.y + r[1] * Z.s, r[2] * Z.s, r[3] * Z.s].map((n) => Math.round(n * 2) / 2), one = px(a), two = px(b), k = `${one}|${two}|${q}${second}${at}`;
   if (k === was) return;
   was = k;
-  V.style.transform = `translate(${Z.x}px, ${Z.y}px) scale(${Z.s})`;
+  V.style.transform = `translate(${pan.toFixed(1)}px, ${Z.y}px) scale(${Z.s})`;
   G.setTransform(Z.k, 0, 0, Z.k, 0, 0);
   G.clearRect(0, 0, Z.W, Z.H);
   G.fillStyle = 'rgba(7,9,14,.56)';
