@@ -604,6 +604,9 @@ async function sendFile() {
   if (STOP === ctl) STOP = null;
   up();
 }
+// il link scritto nella pagina d'ingresso (arrivo.js): come se fosse stato incollato qui. link: quello che c'è adesso
+export const putLink = (v) => onLink(v, true);
+export const link = () => C.link.url || '';
 export const retryFile = () => { if (C.file && RAW) { C.file.state = 'wait'; sendFile(); } };
 // il file non serve più: si ferma e si butta anche quello già arrivato
 function dropFile() {

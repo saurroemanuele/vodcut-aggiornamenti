@@ -22,6 +22,7 @@ import { paintBar, barFull, initBar } from './tabbar.js';
 import * as CR from './creator.js';
 import { mountFoot } from './footer.js';
 import { canView, openView, closeView, initViewer, viewerSync } from './viewer.js';
+import { arrive } from './arrivo.js';
 
 const DISCORD = () => CFG.links.discord;
 // Instagram e Discord: icone piccole in fondo alla barra a sinistra; sul telefono in fondo al foglio dell'account.
@@ -652,6 +653,7 @@ function clipStep() {
   return true;
 }
 export function render(scroll = true) {
+  const door = arrive();   // un link con dentro qualcosa (arrivo.js): il modulo si riempie e l'indirizzo torna pulito
   const raw = location.hash.replace(/^#/, '').split('/')[0];
   S.r = parse();
   if (S.r === 'trend' && !P.hasTrends() && P.trendsKnown()) S.r = 'home';
@@ -666,6 +668,7 @@ export function render(scroll = true) {
   // il link della finestra dei piani (#plans, anche dopo l'accesso): la pagina dei piani con la finestra aperta
   if (PLAN_ROUTES[raw] && signedIn()) setTimeout(() => openPlans(), 60);
   if (raw === 'app') setTimeout(() => openApp(), 60);   // noonframe.com/app, inquadrato dal computer
+  if (door) setTimeout(() => openAuth(door, '#' + S.r), 60);   // chi arriva da «Inizia gratis», «Accedi» o «Genera» della pagina d'ingresso
   if (S.focusTa) {
     S.focusTa = false;
     const ta = $('#wpr');

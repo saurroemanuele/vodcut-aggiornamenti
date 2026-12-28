@@ -795,6 +795,19 @@ function restoreForm(tool) {
   putBack(tool, { video: x.video, image: x.image, refs: x.refs, cast: x.cast });
   note('form', tool);
 }
+// quello che arriva con un link (arrivo.js): modello, impostazioni e frase prendono il posto di quelli di prima, il resto (file, aspetto) rimane.
+// Si scrive anche fra i moduli salvati, che è da dove si riprende dopo l'accesso con Google
+export function put(tool, { model: id, params: a, prompt }) {
+  const f = form(tool), x = {};
+  if (id) { x.model = id; x.params = {}; }
+  if (a && Object.keys(a).length) x.params = a;
+  if (prompt) x.prompt = prompt;
+  Object.assign(f, x);
+  if (V.restored[tool]) { changed(tool); return; }
+  const all = savedForms();
+  all[tool] = { ...(all[tool] || {}), ...x };
+  store.set('sessionStorage', SS, { u: D.user ? D.user.id : '', f: all });
+}
 // rimette nel modulo i file già caricati (solo quelli ancora pronti); restituisce quanti non ci sono più. BACK: intanto non si può generare, se no
 // partirebbe (e si pagherebbe) un video senza i suoi personaggi. Si alza subito, prima di ridisegnare: chi chiama ridisegna dopo
 const BACK = {};

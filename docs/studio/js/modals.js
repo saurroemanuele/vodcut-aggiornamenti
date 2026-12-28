@@ -4,6 +4,7 @@ import { stepIn, stepOut } from './ui.js';
 import { IN_APP, login, fn, user, preview, framed, sessionLost } from './session.js';
 import { D, refresh, planLabel, offSum, offHours, subNow } from './data.js';
 import { dropBuy } from './paywall.js';
+import { carry } from './arrivo.js';
 
 // ------------------------------------------------------------ apri e chiudi (con il fuoco che torna dove era)
 let lastFocus = null;
@@ -129,8 +130,8 @@ function go(btn) {
   setTimeout(() => { if (document.visibilityState === 'visible') { btn.disabled = false; $('[data-o="google"]', btn).textContent = t('auth.google'); } }, 8000);
 }
 export async function copyLink() {
-  // serve per aprire Studio in un altro browser: col codice del creator, che là non è salvato
-  const c = window.NFConsenso, u = (c ? c.codice.porta(location.href, true) : location.href).split('#')[0];
+  // serve per aprire Studio in un altro browser: col codice del creator, che là non è salvato, e con quello che è già scritto (arrivo.js)
+  const c = window.NFConsenso, u = (c ? c.codice.porta(location.href, true) : location.href).split('#')[0] + carry();
   try { await navigator.clipboard.writeText(u); toast(t('auth.copied')); }
   catch (e) { prompt('', u); }
 }

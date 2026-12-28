@@ -14,6 +14,7 @@ import { failMsg } from './gen.js';
 import { audioHtml } from './player.js';
 import { S, WK, MODES, nameOf as title, navTitle, TOOL_IC, NAV_IC, toolIc, seg as segHtml, dd, glideAll, items, FILTERS, FILTER_K, inFilter, thumb, workCard, when, credLeft, planLeft, planPer, stateTxt, shortTitle, wave, arOf, AR_RE, runMedia, ringSvg, masonry, fewFit, keepY, frag, morph, morphIn } from './kit.js';
 import * as TL from './tools.js';
+import { okMedia, extLink, linkAttrs, panelLink, panelMedia, byPanel, cleanShow, lite, cleanTools, arrange, titleHtml } from './vetrina.js';
 
 let API = {};
 export function init(api) {
@@ -56,9 +57,6 @@ function topbar() {
   new MutationObserver(see).observe(h, { childList: true });
   see();
 }
-const okLink = (u) => typeof u === 'string' && (/^#[a-z0-9-]{2,30}$/.test(u) || /^https:\/\/[^\s<>"']+$/i.test(u) || /^mailto:[^\s<>"']+$/i.test(u));
-const extLink = (u) => /^https:/i.test(u) && !u.startsWith(location.origin + '/');
-const linkAttrs = (u) => `href="${esc(u)}"${extLink(u) ? ' target="_blank" rel="noopener"' : ''}`;
 const arrows = () => `<button type="button" class="arw" data-scr="-1" aria-label="${esc(t('s.prev'))}" disabled>${ic('chevr', 16, 2).replace('<path', '<path transform="rotate(180 12 12)"')}</button><button type="button" class="arw" data-scr="1" aria-label="${esc(t('s.next'))}">${ic('chevr', 16, 2)}</button>`;
 
 // ------------------------------------------------------------ pannelli delle Novità (dal pannello admin, nella lingua della pagina)
@@ -85,29 +83,10 @@ async function loadPanels() {
   try { localStorage.setItem(PK, JSON.stringify(PANELS.filter((p) => !p.test))); } catch (e) { /* spazio pieno */ }
   if (S.r === 'home' && !S.win) paintNews();
 }
-const PMEDIA = { discord: 'n-discord', creators: 'creator/copertina', contest: 'contest', annuncio: 'ex-mente' };
 const PIC = { discord: () => DSC(14), creators: () => ic('people', 14), contest: () => ic('trend', 14), annuncio: () => ic('bell', 14) };
-function panelLink(p) {
-  if (p.kind === 'creators' && !/^(#|https:)/.test(p.link || '')) return '#creator';   // la pagina del programma (creator.js), mai la mail del pannello
-  if (okLink(p.link)) return p.link;
-  if (p.kind === 'discord') return CFG.links.discord;
-  return '';
-}
 // da telefono si vedono tante schede piccole: i video con la copertina non hanno autoplay, li scarica e li avvia kit.js quando stanno per entrare
 // nello schermo (data-ap). Con autoplay partivano tutti insieme appena aperta la pagina, anche quelli in fondo, e la barra si apriva a scatti
 const calm = (h) => (phone() ? h.replace(/( poster="[^>]*?) autoplay preload="auto" data-ap/g, '$1 data-ap preload="none"') : h);
-// il video o la foto della scheda, scelti dal pannello admin: il nome di un file di docs/studio/media oppure un file caricato da lì (bucket trend,
-// cartella novita/). Senza, quello di sempre del suo tipo
-const NMEDIA = /^[a-z0-9][a-z0-9/-]{0,60}$/, NFILE = /^trend\/(?:novita|strumenti)\/[A-Za-z0-9_/-]{1,300}\.(mp4|jpg|jpeg|png|webp)$/;
-const nExt = (u) => (typeof u === 'string' && okMedia(u) ? (NFILE.exec(u.slice(SB_PUB.length)) || [])[1] || '' : '');
-function panelMedia(p) {
-  const e = nExt(p.media);
-  if (e === 'mp4') return vid('', true, { src: p.media, poster: nExt(p.poster) && nExt(p.poster) !== 'mp4' ? p.poster : '' });
-  if (e) return `<img src="${esc(p.media)}" alt="" decoding="async">`;
-  return vid(typeof p.media === 'string' && NMEDIA.test(p.media) ? p.media : PMEDIA[p.kind] || 'ex-mente', true);
-}
-// i testi scritti dal pannello valgono per tutte le schede solo col server nuovo (manda anche `media`): prima i creator avevano quelli di Studio
-const byPanel = (p) => 'media' in p;
 function panelCard(p, big, wide) {
   const T = p.kind === 'creators' && !byPanel(p) ? { chip: t('cr.title'), title: t('cr.card'), cta: t('cr.apply') } : p.text, k = p.kind === 'creators' && !p.media ? 'ugc' : 'com', link = panelLink(p);
   const s = (x) => (typeof T[x] === 'string' ? T[x] : '');
@@ -241,8 +220,6 @@ const TRK = 'nf.studio.trends.' + LANG, TRH = 'nf.trend';
 let TRENDS = null, trLoaded = false;
 try { const c = JSON.parse(localStorage.getItem(TRK) || 'null'); if (Array.isArray(c)) TRENDS = c; } catch (e) { /* niente */ }
 const MODE_TOOL = { t2v: 'crea', r2v: 'crea', t2i: 'foto', i2i: 'foto', tts: 'voce', music: 'musica', sfx: 'sfx', motion: 'muovi', recast: 'sostituisci', v2v: 'modifica' };
-const SB_PUB = String(CFG.sb || '') + '/storage/v1/object/public/';
-const okMedia = (u) => typeof u === 'string' && !!CFG.sb && u.startsWith(SB_PUB);
 function cleanTrend(x) {
   if (!x || typeof x !== 'object' || typeof x.title !== 'string') return null;
   const tool = MODE_TOOL[x.mode] || (MODES.includes(x.tool) ? x.tool : 'crea');
@@ -394,20 +371,6 @@ function cmRow() {
 const VTK = 'nf.studio.vt.' + LANG;
 let VT = [];
 try { const c = JSON.parse(localStorage.getItem(VTK) || 'null'); if (Array.isArray(c)) VT = c; } catch (e) { /* niente */ }
-function cleanShow(x) {
-  if (!x || typeof x !== 'object' || typeof x.model !== 'string' || x.mode !== 't2v') return null;
-  const cover = okMedia(x.cover) ? x.cover : '', poster = okMedia(x.poster) ? x.poster : '';
-  if (!cover) return null;
-  return { id: String(x.id || ''), model: x.model.slice(0, 60), name: typeof x.name === 'string' ? x.name.slice(0, 60) : x.model, prompt: typeof x.prompt === 'string' ? x.prompt.slice(0, 600) : '',
-    cover, poster, video: x.type !== 'image' && /\.(mp4|webm)(\?|$)/i.test(cover), fresh: x.fresh === true };
-}
-// i video della vetrina arrivano come li ha fatti il modello, anche 14 MB per 5 secondi: di questi nel sito c'è una copia leggera con la sua copertina
-// (media/vetrina, stesso nome del file). Quelli nuovi, finché non hanno la copia, si vedono dal loro indirizzo
-const LITE = ['bc85a1db', '54de4333', 'd4a485ee', '2c641d5b'];
-function lite(x) {
-  const id = (/\/([0-9a-f]{8})\.mp4$/.exec(x.cover) || [])[1];
-  return LITE.includes(id) ? { ...x, cover: `${M}vetrina/${id}.mp4`, poster: `${M}vetrina/${id}.jpg` } : x;
-}
 async function loadShowcase() {
   const list = await pub('studio_showcase_get', { p_lang: LANG });
   if (!Array.isArray(list)) return;   // non ancora online o rete giù: resta quello di prima
@@ -428,47 +391,12 @@ function rowCls(i, n, big) {
   return (half ? 'mw ' : '') + (n % 2 && i === n - 1 ? 'vodd ' : '');
 }
 
-// Dal pannello (Trend di Studio › Vetrina, public.studio_tools_get): le schede fisse nascoste (`hide`, chiavi `hk` di tools() qui sotto), le
-// parti blu dei titoli (`blue`: chiave della scheda, o 'm:<modello>' per la vetrina → posizioni delle parti di titleParts), l'ordine delle schede
-// (`order`) e se seguire l'onboarding (`adapt`). Le stesse chiavi stanno in FIXED e ORDER_DEF di supabase/functions/trend/vetrina.ts.
-// Una scheda nascosta sparisce solo dalla Home: il modello resta acceso nel resto di Studio.
-const HKEYS = ['happywan', 'clipping', 'muovi', 'sostituisci', 'modifica-kling', 'modifica-grok', 'mcp'];
-const BKEY = /^(happywan|clipping|muovi|sostituisci|modifica-kling|modifica-grok|mcp|m:[a-z0-9][a-z0-9._-]{0,63})$/;
-// ordine delle schede, deciso dal pannello: chiavi fisse, 'm:<modello>' per una scheda della vetrina e 'vetrina' = il posto delle schede
-// della vetrina non elencate; vuoto = ORDER_DEF. Le prime due schede visibili sono le grandi in alto.
-const ORDER_DEF = ['happywan', 'clipping', 'vetrina', 'muovi', 'sostituisci', 'modifica-kling', 'modifica-grok', 'mcp'];
-// grafiche delle schede rifatte dal pannello (Trend di Studio › Vetrina › Grafica, `media`): per nome del file di Studio l'indirizzo pubblico
-// nel bucket trend, cartella strumenti/, e la copertina. Stessi nomi e stessa regola degli indirizzi di public.studio_tools_get
-// (migrazione 20261224040000_studio_strumenti_grafiche); mv-robot e sw-ritratto sono foto, gli altri video. Senza: i file di docs/studio/media.
-const MKEYS = ['hw-ronin', 'mcp-ronin', 'mv-break', 'mv-robot-balla', 'mv-robot', 'sw-androide', 'sw-ritratto', 'ed-moto', 'ed-hover', 'gk-giorno', 'gk-notte'];
-const MPIC = new Set(['mv-robot', 'sw-ritratto']);
-const MURL = /^trend\/strumenti\/(?:[A-Za-z0-9_-]{1,64}\/){1,4}[A-Za-z0-9_-]{1,64}\.(mp4|jpg|jpeg|png|webp)$/;
-const mExt = (u) => (typeof u === 'string' && okMedia(u) ? (MURL.exec(u.slice(SB_PUB.length)) || [])[1] || '' : '');
-function cleanMedia(m) {
-  const out = {};
-  if (!m || typeof m !== 'object' || Array.isArray(m)) return out;
-  for (const k of MKEYS) {
-    const v = m[k];
-    if (!v || typeof v !== 'object') continue;
-    const e = mExt(v.src);
-    if (!e || (MPIC.has(k) ? e === 'mp4' : e !== 'mp4')) continue;
-    out[k] = MPIC.has(k) || !mExt(v.poster) || mExt(v.poster) === 'mp4' ? { src: v.src } : { src: v.src, poster: v.poster };
-  }
-  return out;
-}
 let MEDIA = {};
 const tv = (name, auto) => vid(name, auto, MEDIA[name]);
 const tp = (name) => esc(MEDIA[name] ? MEDIA[name].src : `${M}${name}.jpg`);
 let HIDE = new Set(), BLUE = {}, ORDER = [], ADAPT = false;
 function setTools(r) {
-  const h = new Set((Array.isArray(r.hide) ? r.hide : []).filter((k) => HKEYS.includes(k)));
-  const b = {};
-  if (r.blue && typeof r.blue === 'object' && !Array.isArray(r.blue)) {
-    for (const [k, a] of Object.entries(r.blue)) if (BKEY.test(k) && Array.isArray(a)) b[k] = a.filter((i) => Number.isInteger(i) && i >= 0 && i < 20);
-  }
-  const o = [...new Set((Array.isArray(r.order) ? r.order : []).filter((k) => typeof k === 'string' && (k === 'vetrina' || BKEY.test(k))))].slice(0, 40);
-  const a = r.adapt === true;
-  const md = cleanMedia(r.media);
+  const { hide: h, blue: b, order: o, adapt: a, media: md } = cleanTools(r);
   const same = h.size === HIDE.size && [...h].every((k) => HIDE.has(k)) && JSON.stringify(b) === JSON.stringify(BLUE) && o.join() === ORDER.join() && a === ADAPT && JSON.stringify(md) === JSON.stringify(MEDIA);
   HIDE = h; BLUE = b; ORDER = o; ADAPT = a; MEDIA = md;
   return same;
@@ -498,32 +426,6 @@ async function loadMe() {
   const same = CATS && CATS.size === c.size && [...c].every((x) => CATS.has(x));
   CATS = c;
   if (!same && S.r === 'home' && !S.win) paintTools();
-}
-const catOf = (o) => (o.hk === 'clipping' ? 'clip' : o.hk === 'mcp' ? '' : 'video');
-// l'ordine finale delle schede visibili: posto nell'ordine del pannello (una scheda fissa che manca va in fondo, nell'ordine di sempre;
-// una scheda della vetrina non elencata va al posto 'vetrina'), poi con l'onboarding prima le categorie scelte
-function arrange(list) {
-  const ord = ORDER.length ? ORDER : ORDER_DEF;
-  const at = new Map(ord.map((k, i) => [k, i]));
-  const slot = at.has('vetrina') ? at.get('vetrina') : ord.length;
-  const out = list.map((o, j) => {
-    const k = o.bk || o.hk;
-    return { o, j, i: at.has(k) ? at.get(k) : o.vt ? slot : ord.length + 1 };
-  }).sort((a, b) => a.i - b.i || a.j - b.j).map((x) => x.o);
-  if (!ADAPT || !CATS || !CATS.size) return out;
-  const yes = out.filter((o) => CATS.has(catOf(o)));
-  return yes.length && yes.length < out.length ? [...yes, ...out.filter((o) => !CATS.has(catOf(o)))] : out;
-}
-// titoli bianco e blu. Parti: parole separate da spazi, e una parola attaccata si divide dove ricomincia una maiuscola (HappyWan →
-// Happy|Wan). Senza scelta dal pannello è blu l'ultima parte, se ce n'è più d'una. Stessa regola di titleParts in
-// supabase/functions/trend/vetrina.ts e in trend.js del pannello.
-function titleParts(s) {
-  return String(s).trim().split(/\s+/).filter(Boolean).flatMap((w, i) => w.replace(/([a-z])([A-Z])/g, '$1\n$2').split('\n').map((x, j) => ({ x, sp: i > 0 && j === 0 })));
-}
-function titleHtml(s, pick) {
-  const ps = titleParts(s), n = ps.length;
-  const on = new Set(Array.isArray(pick) ? pick : n > 1 ? [n - 1] : []);
-  return ps.map((o, i) => (o.sp ? ' ' : '') + (on.has(i) ? `<i>${esc(o.x)}</i>` : esc(o.x))).join('').replace(/<\/i>( ?)<i>/g, '$1');
 }
 function showcase(add) {
   const list = VT.filter((x) => x.model !== 'happywan').map((x) => ({ x, m: W.mById(x.model) })).filter((v) => v.m || !W.V.models);
@@ -569,7 +471,7 @@ function tools() {
     card: () => vid('mcp', true), cc: 'mmcp' });
   // schede nascoste dal pannello fuori, poi l'ordine del pannello (e dell'onboarding): le prime due sono le grandi in alto, le altre a righe da
   // tre che si ricompongono senza buchi
-  const L = arrange([...top, ...mid, ...tail].filter((o) => !HIDE.has(o.hk)));
+  const L = arrange([...top, ...mid, ...tail].filter((o) => !HIDE.has(o.hk)), ORDER, ADAPT ? CATS : null);
   const big = L.slice(0, 2), rest = L.slice(2);
   big.forEach((o) => { o.big = true; o.cls = big.length === 1 ? 'mx6 mbig' : 'mw mbig'; });
   const tel = mosaic(rest);
