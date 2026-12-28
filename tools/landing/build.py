@@ -42,8 +42,8 @@ CHECK = "--check" in sys.argv
 LANGS, SITE, SB, KEY, ERR = ST.LANGS, ST.SITE, ST.SB, ST.SB_KEY, ST.ERR
 DATI = HERE / "dati.json"
 # i moduli di Studio che servono anche qui: gli stessi file con la stessa impronta, così passando a Studio sono già nel browser
-SHARED = ("core", "ui", "session", "data", "conti", "vetrina", "clip-link", "pacco", "nome")
-FREE_WORDS = ST.FREE_WORDS | {"Twitch", "Kick", "Drive", "ChatGPT", "VS", "Code", "Instagram", "Windows", "Mac", "xattr", "cr", "Applications", "app", "open", "NoonFrame.app"}
+SHARED = ("core", "ui", "session", "data", "conti", "vetrina", "clip-link", "pacco", "nome", "cliplook")
+FREE_WORDS = ST.FREE_WORDS | {"Twitch", "Kick", "Drive", "ChatGPT", "VS", "Code", "Instagram", "Windows", "Mac", "xattr", "cr", "Applications", "app", "open", "amp", "Creator"}
 # presentazione per i motori di ricerca e per chi condivide il link
 OG = {l: f"/landing/og-{l}.jpg" for l in LANGS}
 VERIFY = "ARsuTk6v1O_ER9c3LhR758GaG5tOuTTTrLrspeQR910"
@@ -127,18 +127,20 @@ def assets() -> tuple[str, str]:
                                 **{f"/landing/{f.name}": f"/landing/{f.name}?v={mark(f)}" for f in own}}})
     tags = (f'<link rel="stylesheet" href="/landing/landing.css?v={mark(DOCS / "landing" / "landing.css")}">\n'
             + f'<script type="importmap">{imap}</script>\n'
+            + "".join(f'<link rel="modulepreload" href="{u}">\n' for u in json.loads(imap)["imports"].values() if "/landing.js" not in u)
             + consenso.tag(auto=True) + "\n"
             + f'<script type="module" src="/landing/landing.js?v={mark(DOCS / "landing" / "landing.js")}"></script>')
     return tags, imap
 
 
-# In testa, prima di tutto: chi non resta su questa pagina parte subito, senza aspettare che si disegni.
+# In testa, prima di tutto: chi è già entrato vede subito «Apri Studio» e non «Accedi», e chi non resta su questa pagina parte senza aspettare che si disegni.
 #   ?via=CODICE   il link di un creator: conta il clic (la funzione affiliate riceve solo il codice, e solo se le statistiche non sono spente) e porta a
 #                 Studio, nella lingua di chi apre, col codice nell'indirizzo. ?ref=CODICE invece resta qui
 #   lingua        solo da noonframe.com senza lingua: quella scelta l'ultima volta, se no quella del browser. Mai per i motori di ricerca e per chi
 #                 fa l'anteprima di un link: devono trovare la pagina che hanno chiesto
 def head_js() -> str:
-    return ("(function(){if(window.top!==window.self)return;"
+    return ("(function(){try{if((JSON.parse(localStorage.getItem('nf.sess'))||{}).rt)document.documentElement.classList.add('in')}catch(e){}"
+            "if(window.top!==window.self)return;"
             "var L=" + js_json(LANGS) + ",q=new URLSearchParams(location.search),w='',i,c=(q.get('via')||'').trim().toUpperCase(),"
             "b=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']).map(function(x){return String(x).slice(0,2).toLowerCase()});"
             "function p(l){return l==='it'?'/':'/'+l+'/'}"
@@ -214,7 +216,7 @@ class Page:
         return '<script type="application/ld+json">' + js_json({"@context": "https://schema.org", "@graph": g}) + "</script>"
 
     def faq_html(self) -> str:
-        return "".join(f'<details class="fq" name="fq"><summary><span>{html.escape(q)}</span></summary><div class="fq-a"><p>{html.escape(a)}</p></div></details>' for q, a in self.faq())
+        return "".join(f'<details class="fq" name="fq"{"" if i else " open"}><summary><span>{html.escape(q)}</span></summary><div class="fq-a"><p>{html.escape(a)}</p></div></details>' for i, (q, a) in enumerate(self.faq()))
 
     # ---- quello che serve agli script: solo i testi che usano davvero
     def texts(self, keys: set) -> str:
@@ -225,9 +227,6 @@ class Page:
         if not LIVE:
             cfg["prova"] = True   # nell'anteprima le visite non si contano
         return js_json(cfg)
-
-    def langs(self) -> str:
-        return "".join(f'<a href="{here_of(l)}" lang="{l}" hreflang="{l}" data-lang="{l}"{" aria-current=" + chr(34) + "true" + chr(34) if l == self.lang else ""}>{ST.LANG_NAMES[l]}</a>' for l in LANGS)
 
 
 FAQ = ["cosa", "gratis", "lavoro", "clip", "lunghezza", "disdetta"]
@@ -289,7 +288,7 @@ def render(lang: str, T: dict, tpl: str, tags: str, imap: str, keys: set, z: dic
     P, hj = Page(lang, T, z["pezzi"]), head_js()
     csp = ("default-src 'self'; script-src 'self' " + sha(imap) + " " + sha(hj) + "; style-src 'self' 'unsafe-inline'; img-src 'self' data: " + SB
            + "; media-src 'self' " + SB + "; font-src 'self'; connect-src " + SB + "; object-src 'none'; base-uri 'self'; form-action 'none'")
-    blocks = {"meta": P.meta, "ld": P.ld, "faq": P.faq_html, "langs": P.langs, "assets": lambda: tags, "head_js": lambda: f"<script>{hj}</script>",
+    blocks = {"meta": P.meta, "ld": P.ld, "faq": P.faq_html, "assets": lambda: tags, "head_js": lambda: f"<script>{hj}</script>",
               "csp": lambda: f'<meta http-equiv="Content-Security-Policy" content="{csp}">', "loghi": lambda: LOGHI}
     values = {"lang": lang, "lang_name": ST.LANG_NAMES[lang], "home": here_of(lang), "anno": str(datetime.date.today().year), **P.links}
 

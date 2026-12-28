@@ -1,52 +1,69 @@
-// NoonFrame · pagina d'ingresso: i video girano quando si vedono e si fermano fuori dallo schermo, sempre muti. Stesse regole di Studio (data-ap in
-// kit.js), senza portarsi dietro il resto. Ogni <video data-ap> può avere il suo file in data-src: allora si scarica solo quando sta per servire.
-// Con «meno movimento» o «risparmio dati» resta la copertina.
-import { reducedMotion, saveData, $$ } from '../studio/js/core.js';
+// NoonFrame · pagina d'ingresso: quali video girano. Le scene si coprono una con l'altra, quindi non basta sapere che un video è nella finestra: conta
+// quanto se ne vede davvero, anche se la scena dopo gli è già passata sopra. Girano i più grandi, sempre muti; gli altri aspettano sulla copertina.
+// Un <video> dentro una scena tiene file e copertina in data-src e data-poster (le immagini in data-src): si scaricano solo quando stanno per servire.
+import { $$ } from '../studio/js/core.js';
+import { TEL, still, after } from './base.js';
 
+const MAX = () => (TEL.matches ? 5 : 9);   // quanti insieme
+const ALL = new Map();                      // video → {sc: la sua scena, on: è nella finestra, pri: viene prima degli altri, when: si vede adesso?}
+let held = false, wait = 0;
+
+const io = new IntersectionObserver((es) => { for (const e of es) { const o = ALL.get(e.target); if (o) o.on = e.isIntersecting; } plan(); }, { threshold: [0, .25, .6] });
+const near = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { near.unobserve(e.target); fetchOf(e.target); } }, { rootMargin: '70% 30%' });
+function fetchOf(n) {
+  if (n.dataset.poster) { n.poster = n.dataset.poster; delete n.dataset.poster; }
+  if (n.tagName !== 'VIDEO') for (const i of $$('img[data-src]', n)) { i.src = i.dataset.src; delete i.dataset.src; }
+}
+
+// Safari toglie la copertina appena si chiede di partire, e finché non ha il primo fotogramma il riquadro è nero: intanto la copertina fa da sfondo
 const APPLE = /Apple/.test(navigator.vendor || '');
-export const still = () => reducedMotion() || saveData();
-const seen = new Set();   // quelli a schermo adesso
-let held = false;
-
-// Safari toglie la copertina appena si chiede di partire, e finché non ha il primo fotogramma il riquadro è nero: intanto fa da sfondo
 function cover(v) {
   if (!APPLE || !v.poster || v.readyState > 1 || v.dataset.cov) return;
-  const c = getComputedStyle(v), show = () => { v.style.objectPosition = ''; }, at = () => { if (v.currentTime > 0) { show(); v.removeEventListener('timeupdate', at); } };
+  const c = getComputedStyle(v), was = v.style.objectPosition, show = () => { v.style.objectPosition = was; }, at = () => { if (v.currentTime > 0) { show(); v.removeEventListener('timeupdate', at); } };
   v.dataset.cov = '1';
-  v.style.background = `${c.objectPosition} / ${c.objectFit === 'contain' ? 'contain' : 'cover'} no-repeat url("${v.poster}")`;
+  v.style.background = `${c.objectPosition} / cover no-repeat url("${v.poster}")`;
   v.style.objectPosition = '-9999px 0';
   if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(show); else v.addEventListener('timeupdate', at);
+  setTimeout(() => { if (v.paused) show(); }, 1500);   // non è partito: torna la copertina di prima
 }
-export function play(v) {
-  if (still() || held) return;
-  if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src;
-  if (!v.paused) return;
+function play(v) {
+  if (v.dataset.src) { v.src = v.dataset.src; delete v.dataset.src; }
+  if (!v.paused || v.ended) return;
   v.muted = true;
-  v.preload = 'auto';
   cover(v);
   const p = v.play();
-  if (p && p.catch) p.catch(() => { if (v.dataset.cov) v.style.objectPosition = ''; });
+  if (p && p.catch) p.catch(() => {});
 }
-const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver((es) => {
-  for (const e of es) {
-    const v = e.target;
-    if (!v.isConnected) { io.unobserve(v); seen.delete(v); continue; }
-    if (e.isIntersecting) { seen.add(v); play(v); } else { seen.delete(v); if (!v.paused) v.pause(); }
-  }
-}, { rootMargin: '120px 80px' }) : null;
 
-// i video di un pezzo di pagina appena scritto
-export function watch(root = document) { for (const v of $$('video[data-ap]', root)) if (io) io.observe(v); else play(v); }
+export function plan() { if (!wait) wait = setTimeout(choose, 70); }
+function choose() {
+  wait = 0;
+  const vh = innerHeight, vw = innerWidth, l = [], tops = new Map();
+  for (const [v, o] of ALL) {
+    if (!v.isConnected) { forget(v); continue; }
+    if (!o.on || held || document.hidden || (o.when && !o.when())) continue;
+    if (!tops.has(o.sc)) { const n = o.sc && after(o.sc); tops.set(o.sc, n ? n.getBoundingClientRect().top : 1e9); }
+    const b = v.getBoundingClientRect(), h = Math.min(b.bottom, vh, tops.get(o.sc)) - Math.max(b.top, 0), w = Math.min(b.right, vw) - Math.max(b.left, 0);
+    if (h > 40 && w > 22) l.push([v, h * w + (o.pri || 0) * 1e9]);
+  }
+  const yes = new Set(still() ? [] : l.sort((a, b) => b[1] - a[1]).slice(0, MAX()).map((x) => x[0]));
+  for (const v of ALL.keys()) if (yes.has(v)) play(v); else if (!v.paused) v.pause();
+}
+
+export function add(v, o = {}) {
+  if (ALL.has(v)) return;
+  v.muted = v.defaultMuted = true;
+  ALL.set(v, { sc: v.closest('.sc'), on: false, ...o });
+  io.observe(v);
+  near.observe(v);
+}
+export const watch = (root, o) => { for (const v of $$('video', root)) add(v, o); };
+export const watchImg = (n) => near.observe(n);   // un riquadro di immagini in data-src
+export function forget(v) { ALL.delete(v); io.unobserve(v); near.unobserve(v); }
 // un pezzo che sta per essere sostituito: i suoi video smettono di scaricarsi
 export function drop(root) {
-  for (const v of $$('video', root)) {
-    if (io) io.unobserve(v);
-    seen.delete(v);
-    v.pause();
-    if (v.getAttribute('src')) { v.removeAttribute('src'); v.load(); }
-  }
+  for (const v of $$('video', root)) { forget(v); v.pause(); if (v.getAttribute('src')) { v.removeAttribute('src'); v.load(); } }
 }
-// con un foglio aperto sopra la pagina stanno fermi quelli sotto
-export function hold(on) { held = on; for (const v of seen) if (on) v.pause(); else play(v); }
-// tornando sulla scheda, i browser che li hanno fermati li fanno ripartire
-document.addEventListener('visibilitychange', () => { if (!document.hidden) for (const v of seen) play(v); });
+// con un foglio aperto sopra la pagina stanno tutti fermi
+export function hold(on) { held = on; plan(); }
+document.addEventListener('visibilitychange', plan);

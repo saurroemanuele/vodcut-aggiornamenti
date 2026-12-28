@@ -23,11 +23,17 @@ export function panelLink(p) {
 // cartella novita/). Senza, quello di sempre del suo tipo
 const NMEDIA = /^[a-z0-9][a-z0-9/-]{0,60}$/, NFILE = /^trend\/(?:novita|strumenti)\/[A-Za-z0-9_/-]{1,300}\.(mp4|jpg|jpeg|png|webp)$/;
 const nExt = (u) => (typeof u === 'string' && okMedia(u) ? (NFILE.exec(u.slice(SB_PUB.length)) || [])[1] || '' : '');
-export function panelMedia(p) {
+// dove sta: {src, poster} un video, {img} una foto
+export function panelSrc(p) {
   const e = nExt(p.media);
-  if (e === 'mp4') return vid('', true, { src: p.media, poster: nExt(p.poster) && nExt(p.poster) !== 'mp4' ? p.poster : '' });
-  if (e) return `<img src="${esc(p.media)}" alt="" decoding="async">`;
-  return vid(typeof p.media === 'string' && NMEDIA.test(p.media) ? p.media : PMEDIA[p.kind] || 'ex-mente', true);
+  if (e === 'mp4') return { src: p.media, poster: nExt(p.poster) && nExt(p.poster) !== 'mp4' ? p.poster : '' };
+  if (e) return { img: p.media };
+  const n = typeof p.media === 'string' && NMEDIA.test(p.media) ? p.media : PMEDIA[p.kind] || 'ex-mente';
+  return { src: `${M}${n}.mp4`, poster: `${M}${n}.jpg` };
+}
+export function panelMedia(p) {
+  const s = panelSrc(p);
+  return s.img ? `<img src="${esc(s.img)}" alt="" decoding="async">` : vid('', true, s);
 }
 // i testi scritti dal pannello valgono per tutte le schede solo col server nuovo (manda anche `media`): prima i creator avevano quelli di Studio
 export const byPanel = (p) => 'media' in p;

@@ -1,7 +1,8 @@
-// NoonFrame · pagina d'ingresso: un menu solo, per le scelte della barra (modello, formato) e per la lingua. Sul computer si apre accanto al suo
-// pulsante, dalla parte dove c'è posto; sul telefono è un foglio che sale dal basso. Si usa anche solo con la tastiera.
+// NoonFrame · pagina d'ingresso: un menu solo, per i modelli e per la lingua. Sul computer si apre accanto al suo pulsante, dalla parte dove c'è
+// posto; sul telefono è un foglio che sale dal basso. Si usa anche solo con la tastiera.
 // Qui non ci sono frasi: chi lo apre dà titolo e voci già pronte.
-const PH = matchMedia('(max-width: 760px)');
+import { TEL as PH } from './base.js';
+
 let M = null;   // {b: il pulsante, n: il nodo, back: il fondo scuro, sheet: è un foglio}
 
 export const menuOpen = () => !!M;
@@ -23,7 +24,7 @@ const shut = () => { if (!M || !M.sheet || !PH.matches) closeMenu(); };
 const moved = (e) => { if (M && !M.sheet && !M.n.contains(e.target)) place(); };
 const outside = (e) => { if (M && !M.n.contains(e.target) && !M.b.contains(e.target)) closeMenu(); };
 
-// accanto al pulsante: sotto se ci sta, se no sopra, mai fuori dalla finestra. Se il pulsante esce dallo schermo il menu si chiude
+// accanto al pulsante, allineato al bordo più vicino: sotto se ci sta, se no sopra, mai fuori dalla finestra. Se il pulsante esce dallo schermo il menu si chiude
 function place() {
   const { b, n } = M, r = b.getBoundingClientRect(), gap = 8, edge = 12;
   if (r.bottom < 0 || r.top > innerHeight) { closeMenu(); return; }
@@ -32,7 +33,8 @@ function place() {
   n.classList.toggle('up', up);
   n.style.top = up ? 'auto' : `${r.bottom + gap}px`;
   n.style.bottom = up ? `${innerHeight - r.top + gap}px` : 'auto';
-  n.style.left = `${Math.round(Math.max(edge, Math.min(r.left, innerWidth - n.offsetWidth - edge)))}px`;
+  const x = r.left + r.width / 2 > innerWidth / 2 ? r.right - n.offsetWidth : r.left;
+  n.style.left = `${Math.round(Math.max(edge, Math.min(x, innerWidth - n.offsetWidth - edge)))}px`;
 }
 
 // groups: [{t: titolo del gruppo ('' = senza), l: [{v, html}]}]; cur: la voce di adesso; pick(v)

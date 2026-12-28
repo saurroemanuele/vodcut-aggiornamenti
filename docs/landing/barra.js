@@ -1,156 +1,224 @@
-// NoonFrame · pagina d'ingresso: la barra. Si scrive un'idea e si sceglie il modello, oppure si incolla il link di un video: con un clic si passa
-// da una cosa all'altra e quello che era scritto resta. «Genera» e «Crea le clip» portano in Studio con tutto già al suo posto (docs/studio/js/
-// arrivo.js): qui non si fa partire e non si paga niente.
-// La forma sta in tools/landing/page.html, qui la si trova dai data-*:
-//   form[data-bar]  [data-tool]  textarea[data-p]  input[data-v]  [data-vl] (logo della piattaforma)  [data-e] (frase d'errore)
-//   button[data-dd="m"] (modello)  button[data-dd="a"] (formato)  [data-when="testo|clip"] (pezzi che servono solo in un caso)
-import { CFG, t, $, $$ } from '../studio/js/core.js';
-import { esc, ic, mlogo, fmt } from '../studio/js/ui.js';
+// NoonFrame · pagina d'ingresso: la barra. Sta ferma in basso e sono le scene a passarle sotto: in cima e in fondo alla pagina è piena, scorrendo resta
+// in una riga. Si scrive un'idea e si sceglie il modello, oppure si incolla il link di un video: con un clic si passa da una cosa all'altra e quello che
+// era scritto resta. «Genera» e «Crea le clip» portano in Studio con tutto già al suo posto (docs/studio/js/arrivo.js): qui non parte e non si paga niente.
+// Quello che succede qui lo sanno le altre parti dall'evento «barra» (il bus di core.js): la barra non conosce nessuna scena.
+import { CFG, t, $, $$, emit, reducedMotion } from '../studio/js/core.js';
+import { esc, mlogo, fmt } from '../studio/js/ui.js';
 import { hit } from '../studio/js/session.js';
-import { readLink, platLogo } from '../studio/js/clip-link.js';
+import { readLink } from '../studio/js/clip-link.js';
 import { pack } from '../studio/js/pacco.js';
+import { clipHour } from '../studio/js/data.js';
 import { openMenu, closeMenu } from './menu.js';
-import { TOOLS } from './dati.js';
+import { NAME } from './pezzi.js';
+import { TEL, FINE } from './base.js';
 
-const PMAX = 5000;                                                     // la frase più lunga che un modello accetta
-const FINE = matchMedia('(hover: hover) and (pointer: fine)');         // col dito il campo non prende il fuoco da solo: aprirebbe la tastiera
-const PH = { crea: 'tr.ph.t2v', foto: 'tr.ph.t2i', voce: 'tr.ph.tts', musica: 'tr.ph.music', sfx: 'tr.ph.sfx' };
-const S = { t: 'crea', m: {}, a: {} };                                 // strumento; modello e formato scelti, uno per strumento
-let F = null, P = null, V = null, MS = [], NEW = new Set();
+const PMAX = 5000;                                   // la frase più lunga che un modello accetta
+const SOUND = ['voce', 'musica', 'sfx'];
+const TYPE = (x) => (x === 'crea' ? 'video' : x === 'foto' ? 'foto' : 'audio');
+// mode: crea o clip; type: video, foto o audio, e per l'audio sound; m: il modello scelto di ogni strumento; mine: la persona ha scelto o scritto qualcosa,
+// da lì niente cambia più da solo
+export const S = { mode: 'crea', type: 'video', sound: 'voce', text: '', link: '', mine: false, m: {} };
+export const tool = () => (S.type === 'video' ? 'crea' : S.type === 'foto' ? 'foto' : S.sound);
+
+const DOCK = $('#barra'), BAR = $('.bar', DOCK), MINI = $('.mini', DOCK), P = $('#frase'), V = $('#link'), USE = $('#usa'), SAY = $('#avv'), MOD = $('#mod');
+const field = () => (S.mode === 'clip' ? V : P);
+let MS = [], NEW = [], full = '', going = false;
+
+export function mine() { if (S.mine) return; S.mine = true; emit('barra', 'mio'); }
 
 // ------------------------------------------------------------ verso Studio
 // il codice di un creator che non è salvato sul dispositivo viaggia nell'indirizzo (docs/consenso.js)
-export function studio(h) {
+function studio(h) {
   const u = new URL(CFG.links.studio, location.href), CK = window.NFConsenso;
   u.hash = h;
   return CK ? CK.codice.porta(u.href) : u.href;
 }
 // chi comincia a scrivere fra poco apre Studio: la pagina si prende prima
-let warm = false;
-function ready() {
-  if (warm) return;
-  warm = true;
-  document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: CFG.links.studio }));
+function warm() { if (!$('link[rel="prefetch"]')) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: CFG.links.studio })); }
+function go(h) {
+  const b = $(S.mode === 'clip' ? '#p-clip .via span' : '#p-crea .via span', BAR);
+  going = true;
+  b.dataset.was = b.textContent;
+  b.textContent = t(TEL.matches && S.mode === 'crea' ? 'lp.b.apro1' : 'lp.b.apro');
+  location.href = studio(h);
 }
 
-// ------------------------------------------------------------ modelli e formati
-const of = (tool) => MS.filter((m) => m.t === tool);
-const cur = () => of(S.t).find((m) => m.id === S.m[S.t]) || of(S.t)[0] || null;
-const ratio = (m) => (m && m.a ? (m.a.includes(S.a[S.t]) ? S.a[S.t] : m.a[0]) : '');
-function shape(v) {
-  const [a, b] = String(v).split(':').map(Number), k = 13;
-  return a > 0 && b > 0 ? `<span class="ar" style="width:${a >= b ? k : Math.max(5, Math.round((k * a) / b))}px;height:${a >= b ? Math.max(5, Math.round((k * b) / a)) : k}px"></span>` : '';
-}
-export const price = ([n, u]) => t(u === 's' && n === 1 ? 's.p.s1' : 's.p.' + u, { n: fmt(n) });
+// ------------------------------------------------------------ modelli
+const of = (x) => MS.filter((m) => m.t === x);
+export const model = () => { const l = of(tool()); return l.find((m) => m.id === S.m[tool()]) || l[0] || null; };
+const price = ([n, u]) => t('s.p.' + (u === 's' && n === 1 ? 's1' : u), { n: fmt(n) });
 const line = (m) => ({ v: m.id, html: `${mlogo(m.l)}<span class="mnu-n">${esc(m.n)}</span><span class="mnu-p num">${esc(price(m.p))}</span>` });
-function pickModel(b) {
-  const l = of(S.t), fresh = l.filter((m) => NEW.has(m.id));
-  openMenu(b, {
-    title: t('s.model'), wide: true, cur: (cur() || {}).id,
-    groups: fresh.length ? [{ t: esc(t('home.new')), l: fresh.map(line) }, { t: esc(t('nav.' + (S.t === 'crea' ? 'video' : 'images'))), l: l.filter((m) => !NEW.has(m.id)).map(line) }] : [{ t: '', l: l.map(line) }],
-    pick: (id) => { S.m[S.t] = id; paint(); },
+// le voci del menu: prima i modelli nuovi della vetrina, poi tutti gli altri. ok: quali vanno bene
+export function groupsOf(x, ok = () => true) {
+  const l = of(x).filter(ok), fresh = NEW.map((id) => l.find((m) => m.id === id)).filter(Boolean);
+  return fresh.length ? [{ t: esc(t('lp.b.nuovi')), l: fresh.map(line) }, { t: esc(t('s.all')), l: l.filter((m) => !fresh.includes(m)).map(line) }] : [{ t: esc(t(NAME[x])), l: l.map(line) }];
+}
+// un pulsante con dentro il modello scelto; la freccia in fondo resta la sua
+export function face(b, m) {
+  const k = [m.id, m.n, m.l].join('|');
+  if (b.dataset.m === k) return;
+  b.dataset.m = k;
+  b.innerHTML = `${mlogo(m.l)}<span class="mod-n">${esc(m.n)}</span>${b.lastElementChild.outerHTML}`;
+  b.setAttribute('aria-label', `${t('s.model')}: ${m.n}`);
+}
+function paintModel() { const m = model(); if (m) face(MOD, m); }
+export function setModels(ms, fresh) { MS = ms; NEW = fresh; paintModel(); }
+// il programma della prima scena va avanti da solo: la barra gli va dietro
+export function tune(x, id) { if (SOUND.includes(x)) S.sound = x; if (id) S.m[x] = id; paintModel(); }
+export function setModel(id) {
+  const m = MS.find((x) => x.id === id);
+  if (!m) return;
+  mine();
+  S.m[m.t] = id;
+  hit('tab', 'lp_modello');
+  setTool(m.t);
+}
+export function setTool(x) {
+  if (SOUND.includes(x)) S.sound = x;
+  setMode('crea');
+  if (S.type === TYPE(x)) { paintModel(); emit('barra', 'modello'); } else setType(TYPE(x));
+}
+
+// ------------------------------------------------------------ che cosa si fa e che cosa esce
+export function setMode(m) {
+  if (S.mode === m) return;
+  closeMenu();
+  S.mode = DOCK.dataset.modo = m;
+  for (const b of $$('.tabs button', BAR)) { const on = b.dataset.modo === m; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }
+  for (const p of $$('.pan', BAR)) p.inert = p.id !== 'p-' + m;
+  paintMini();
+  emit('barra', 'modo');
+}
+function setType(x) {
+  if (S.type === x) return;
+  S.type = x;
+  for (const b of $$('.tipi button', BAR)) { const on = b.dataset.tipo === x; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }
+  paintModel();
+  emit('barra', 'tipo');
+}
+// schede e scelte sono due gruppi soli: con le frecce si passa da una voce all'altra
+function group(box, set) {
+  box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) set(b); });
+  box.addEventListener('keydown', (e) => {
+    const l = $$('button', box), i = l.indexOf(document.activeElement), to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: l.length - 1 }[e.key];
+    if (to == null) return;
+    e.preventDefault();
+    const n = l[(to + l.length) % l.length];
+    set(n);
+    n.focus();
   });
 }
-function pickRatio(b) {
-  const m = cur();
-  if (!m || !m.a) return;
-  openMenu(b, { title: t('tr.p.aspect_ratio'), cur: ratio(m), groups: [{ t: '', l: m.a.map((v) => ({ v, html: `<span class="ar-w">${shape(v)}</span><span class="mnu-n num">${esc(v)}</span>` })) }], pick: (v) => { S.a[S.t] = v; paint(); } });
-}
-// i modelli della pagina, e quelli nuovi della vetrina (vanno per primi nel menu)
-export function setModels(ms, fresh) {
-  MS = ms || [];
-  NEW = new Set(fresh || []);
-  if (F) paint();
-}
 
-// ------------------------------------------------------------ disegno
-function paint() {
-  const clip = S.t === 'clip', m = clip ? null : cur();
-  F.dataset.t = S.t;
-  for (const b of $$('[data-tool]', F)) { const on = b.dataset.tool === S.t; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }
-  for (const x of $$('[data-when]', F)) { const on = (x.dataset.when === 'clip') === clip; x.classList.toggle('off', !on); x.inert = !on; }
-  if (!m) return;
-  P.placeholder = t(PH[S.t]);
-  const bm = $('[data-dd="m"]', F), ba = $('[data-dd="a"]', F), r = ratio(m);
-  if (bm) { bm.innerHTML = `${mlogo(m.l)}<span class="dd-n">${esc(m.n)}</span>${ic('chev', 14, 2)}`; bm.setAttribute('aria-label', `${t('s.model')}: ${m.n}`); }
-  if (ba) {
-    ba.disabled = !r;
-    ba.innerHTML = r ? `<span class="ar-w">${shape(r)}</span><span class="num">${esc(r)}</span>${ic('chev', 14, 2)}` : `<span class="num">${esc(t('s.auto'))}</span>`;
-    ba.setAttribute('aria-label', `${t('tr.p.aspect_ratio')}: ${r || t('s.auto')}`);
-  }
+// ------------------------------------------------------------ la frase. Finché il campo è vuoto ci si scrive da sola quella del film che si vede
+const short = (s) => { const i = s.indexOf(':'), u = i > 0 && i < 90 ? s.slice(i + 1).trim() : s; return u ? u[0].toUpperCase() + u.slice(1) : s; };
+const cut = (s, n) => { if (s.length <= n) return s; const u = s.slice(0, n); return `${u.slice(0, u.lastIndexOf(' ')).replace(/[\s,.;:]+$/, '')}…`; };
+let typing = 0;
+export function ghost(p, now) {
+  full = p.slice(0, PMAX);
+  clearInterval(typing);
+  const w = P.clientWidth || 337, s = cut(short(full), Math.max(40, Math.round(TEL.matches ? (w * 2 - 110) / 7.5 - 8 : (w * 2) / 7.8 - 14)));
+  if (now || reducedMotion()) { P.placeholder = s; return; }
+  const step = Math.max(1, s.length / 52);
+  let i = 0;
+  P.placeholder = '';
+  typing = setInterval(() => { i += step; P.placeholder = s.slice(0, Math.round(i)); if (i >= s.length) clearInterval(typing); }, 26);
 }
-// la frase d'errore ha sempre il suo posto: comparendo non sposta niente
-function say(s) { const e = $('[data-e]', F); if (e && e.textContent !== s) e.textContent = s; F.classList.toggle('bad', !!s); V.setAttribute('aria-invalid', !!s); }
-
-export function setTool(x, focus) {
-  if (!F || (x !== 'clip' && !TOOLS.includes(x))) return;
-  closeMenu();
-  S.t = x;
-  say('');
-  paint();
-  if (focus) (x === 'clip' ? V : P).focus({ preventScroll: focus !== 'show' });
-}
-// un'altra parte della pagina riempie la barra: una frase col suo modello (dalla vetrina), o solo lo strumento
-export function fill({ tool, model, text }) {
-  if (model) S.m[tool] = model;
-  if (text != null) P.value = text;
-  setTool(tool, FINE.matches ? 'show' : false);
+function setText(v, typed) {
+  S.text = v;
+  mine();
+  const on = !!v.trim();
+  USE.classList.toggle('togli', on);
+  $('.su-t', USE).textContent = t(on ? 'lp.b.canc' : 'lp.b.usa');
+  paintMini();
+  emit('barra', typed ? 'scrive' : 'testo');
 }
 
 // ------------------------------------------------------------ il link di un video
-const platOf = (u) => (/twitch\.tv/.test(u) ? 'twitch' : /kick\.com/.test(u) ? 'kick' : /drive\.google/.test(u) ? 'drive' : /youtu/.test(u) ? 'youtube' : '');
+const PLAT = [['twitch', /twitch\.tv/i], ['kick', /kick\.com/i], ['drive', /(drive|docs)\.google\.com/i]];
+const LIKE = /^(https?:\/\/|www\.)?[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/|\?|$)/i;   // somiglia a un indirizzo: se non è di quelli buoni si dice subito
+// la frase accanto al link ha sempre il suo posto: cambiando non sposta niente
+function tell(s, strong) { if (SAY.textContent !== s) SAY.textContent = s; SAY.classList.toggle('si', !!strong); V.setAttribute('aria-invalid', !!strong); }
+export const cost = () => { if (!SAY.classList.contains('si')) tell(t('lp.b.costo', { n: fmt(clipHour()) })); };
 function linkSeen() {
-  const r = readLink(V.value), box = $('[data-vl]', F), p = r.url ? platOf(r.url) : '';
-  if (box && box.dataset.p !== p) { box.dataset.p = p; box.innerHTML = platLogo(p, 18); }
-  if (!V.value.trim() || r.url) say('');
+  S.link = V.value.trim();
+  const r = readLink(S.link), p = (PLAT.find(([, re]) => re.test(S.link)) || [])[0];
+  for (const s of $$('.piat span', BAR)) s.classList.toggle('on', !!r.url && s.dataset.p === p);
+  if (r.err && S.link.length > 9 && LIKE.test(S.link)) tell(t(r.err), true); else { SAY.classList.remove('si'); cost(); }
+  paintMini();
 }
 
 function send() {
-  if (S.t === 'clip') {
+  if (going) return;
+  if (S.mode === 'clip') {
     const r = readLink(V.value);
-    if (r.err) { say(t(r.err)); V.focus(); return; }
+    if (!r.url) { tell(t(r.err || 'lp.b.vuota'), true); V.focus(); return; }
     hit('tab', 'lp_clip');
-    go(r.url ? '#da=' + pack({ t: 'clip', v: r.url }) : '#clip');
+    go('#da=' + pack({ t: 'clip', v: r.url }));
     return;
   }
-  const m = cur(), p = P.value.trim().slice(0, PMAX);
+  // senza una frase vale quella che si sta vedendo: chi preme Genera al volo parte da lì
+  if (!P.value.trim() && full) { P.value = full; setText(full); P.scrollTop = 0; }
+  const m = model(), p = P.value.trim().slice(0, PMAX);
   hit('tab', 'lp_genera');
-  if (!m) { go('#' + S.t); return; }
-  if (!p) { go(`#${S.t}/${m.id}`); return; }
-  const x = { t: S.t, m: m.id, p, e: 1 };
-  if (m.a && m.a.includes(S.a[S.t])) x.a = { aspect_ratio: S.a[S.t] };
-  go('#da=' + pack(x));
+  go(m && p ? '#da=' + pack({ t: tool(), m: m.id, p, e: 1 }) : '#' + tool());
 }
-function go(h) { F.classList.add('go'); location.href = studio(h); }
+
+// ------------------------------------------------------------ piena o in una riga
+// In una riga segue la scena: davanti alle clip è già su Clipping, davanti ai modelli su Crea. Aprendola si arriva lì, e quello che era scritto resta
+const NEAR = { clipping: 'clip', clip: 'clip', crea: 'crea', modelli: 'crea' };
+let here = '', held = false, heldY = 0, last = 1e9;
+const near = () => NEAR[here] || S.mode;
+export function follow(id) { if (id === here) return; here = id; paintMini(); }
+function paintMini() {
+  const clip = near() === 'clip', s = clip ? S.link || t('cl2.ph') : S.text.trim() || t('lp.b.frase'), n = $('.mini-t span', MINI);
+  if (n.textContent !== s) n.textContent = s;
+  $('.mini-v', MINI).setAttribute('aria-label', t(clip ? 'cl.go' : 'tr.g.go'));
+  for (const b of $$('[data-modo]', MINI)) b.setAttribute('aria-pressed', (b.dataset.modo === 'clip') === clip);
+}
+// y: dove si è, end: dove comincia l'ultima scena
+export function place(y = scrollY, end = last) {
+  last = end;
+  const vh = innerHeight, far = Math.abs(y - heldY);
+  if (held && far > 220 && !DOCK.contains(document.activeElement)) held = false;
+  if (held && far > vh * .9) { held = false; if (BAR.contains(document.activeElement)) document.activeElement.blur(); }
+  const big = held || y < vh * .42 || y + vh > end + vh * .62, now = big ? 'piena' : 'mini';
+  if (DOCK.dataset.stato === now) return;
+  DOCK.dataset.stato = now;
+  BAR.inert = !big;
+  MINI.inert = big;
+  if (!big) closeMenu();
+}
+// apre la barra piena dovunque ci si trovi
+export function openBar(m, focus) {
+  if (m) setMode(m);
+  held = true;
+  heldY = scrollY;
+  place();
+  if (focus) field().focus({ preventScroll: true });
+}
 
 // ------------------------------------------------------------ avvio
-export function init(form, ms, fresh) {
-  F = form; P = $('[data-p]', F); V = $('[data-v]', F);
+export function init(ms, fresh) {
   setModels(ms, fresh);
-  F.addEventListener('submit', (e) => { e.preventDefault(); if (!F.classList.contains('go')) send(); });
-  F.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) { const box = e.target.closest('[data-field]'); if (box && !e.target.closest('textarea, input')) (S.t === 'clip' ? V : P).focus(); return; }
-    if (b.dataset.tool) setTool(b.dataset.tool, FINE.matches);
-    else if (b.dataset.dd === 'm') pickModel(b);
-    else if (b.dataset.dd === 'a') pickRatio(b);
+  cost();
+  BAR.addEventListener('submit', (e) => { e.preventDefault(); send(); });
+  BAR.addEventListener('keydown', (e) => { if (e.key === 'Escape' && held) { held = false; document.activeElement.blur(); place(); } });
+  group($('.tabs', BAR), (b) => setMode(b.dataset.modo));
+  group($('.tipi', BAR), (b) => setType(b.dataset.tipo));
+  P.addEventListener('input', () => setText(P.value, true));
+  P.addEventListener('focus', mine);
+  for (const x of [P, V]) {
+    x.addEventListener('focus', () => { warm(); emit('barra', 'fuoco'); });
+    x.addEventListener('blur', () => emit('barra', 'via'));
+  }
+  // Invio manda, Maiuscolo + Invio va a capo; mentre si compone una lettera (accenti, tastiere asiatiche) Invio non è un invio. Col dito va a capo
+  P.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && FINE.matches) { e.preventDefault(); send(); } });
+  USE.addEventListener('click', () => {
+    P.value = S.text.trim() ? '' : full;
+    setText(P.value, !P.value);
+    if (FINE.matches || !P.value) P.focus();
+    P.scrollTop = 0;
   });
-  // le scelte sopra la barra sono un gruppo solo: con le frecce si passa da una all'altra
-  F.addEventListener('keydown', (e) => {
-    const b = e.target.closest('[data-tool]');
-    if (b) {
-      const l = $$('[data-tool]', F), i = l.indexOf(b), to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: l.length - 1 }[e.key];
-      if (to == null) return;
-      e.preventDefault();
-      const n = l[(to + l.length) % l.length];
-      setTool(n.dataset.tool);
-      n.focus();
-      return;
-    }
-    // Invio manda, Maiuscolo + Invio va a capo; mentre si compone una lettera (accenti, tastiere asiatiche) Invio non è un invio
-    if (e.target === P && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!F.classList.contains('go')) send(); }
-  });
-  for (const x of [P, V]) x.addEventListener('focus', ready, { once: true });
   V.addEventListener('input', linkSeen);
   // chi incolla nella frase il link di un video vuole le clip: si passa al Clipping col link già dentro
   P.addEventListener('paste', (e) => {
@@ -158,9 +226,29 @@ export function init(form, ms, fresh) {
     if (P.value.trim() || !s || /\s/.test(s) || !readLink(s).url) return;
     e.preventDefault();
     V.value = s;
-    setTool('clip', true);
     linkSeen();
+    openBar('clip', true);
   });
-  addEventListener('pageshow', () => { F.classList.remove('go'); linkSeen(); });   // tornando indietro da Studio la barra è di nuovo pronta
-  paint();
+  MOD.addEventListener('click', () => {
+    mine();
+    emit('barra', 'menu');
+    openMenu(MOD, { title: t('s.model'), wide: true, cur: (model() || {}).id, groups: S.type === 'audio' ? SOUND.flatMap((x) => groupsOf(x)) : groupsOf(tool()), pick: setModel });
+  });
+  MINI.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const m = b.dataset.modo || near();
+    if (b.classList.contains('mini-v') && (m === 'clip' ? readLink(S.link).url : S.text.trim())) { setMode(m); send(); return; }
+    openBar(m, true);
+  });
+  // tornando indietro da Studio la barra è di nuovo pronta, con quello che c'era scritto
+  const back = () => {
+    going = false;
+    for (const s of $$('[data-was]', BAR)) { s.textContent = s.dataset.was; delete s.dataset.was; }
+    if (P.value !== S.text) setText(P.value, true);
+    if (V.value.trim() !== S.link) linkSeen();
+  };
+  addEventListener('pageshow', back);
+  back();
+  paintMini();
 }

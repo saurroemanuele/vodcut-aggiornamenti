@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="{{v:lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{{b:csp}}
+{{b:head_js}}
+{{b:meta}}
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#07090E">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/studio/app/icona-180.png">
+<link rel="preload" href="/studio/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/studio/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+{{b:ld}}
+<script src="/noonframe-logo.js" defer></script>
+{{b:assets}}
+</head>
+<body>
+<svg class="sr" aria-hidden="true" focusable="false">{{z:icone}}</svg>
+<a class="salta" href="#barra">{{t:lp.h.salta}}</a>
+
+<header class="tst">
+  <a class="tst-l" href="#sala" aria-label="{{t:lp.h.su}}"><nf-logo size="24" effect="clip"></nf-logo><b>NoonFrame</b></a>
+  <nav aria-label="{{t:lp.h.sez}}">
+    <a href="#clipping">{{t:s.clip}}</a>
+    <a href="#modelli">{{t:menu.models}}</a>
+    <a href="#mcp">{{t:nav.mcp}}</a>
+    <a href="#piani">{{t:lp.h.piani}}</a>
+  </nav>
+  <a class="tst-a so" href="{{v:studio}}#entra">{{t:nav.login}}</a>
+  <a class="tst-b so" href="{{v:studio}}#inizia">{{t:nav.signup}}</a>
+  <a class="tst-b si" href="{{v:studio}}">{{t:lp.h.apri}}</a>
+</header>
+
+<main id="main">
+
+  <!-- La barra: una sola in tutta la pagina. Sta ferma in basso, sono le scene che le passano sopra -->
+  <div class="dock-w">
+    <div class="dock" id="barra" data-modo="crea" data-stato="piena" tabindex="-1">
+      <form class="bar" novalidate>
+        <div class="tabs" role="tablist" aria-label="{{t:lp.b.vuoi}}">
+          <button type="button" role="tab" id="t-crea" data-modo="crea" aria-selected="true" aria-controls="p-crea"><svg class="i" width="21" height="21" aria-hidden="true"><use href="#i-crea"/></svg>{{t:menu.create}}</button>
+          <button type="button" role="tab" id="t-clip" data-modo="clip" aria-selected="false" aria-controls="p-clip" tabindex="-1"><svg class="i" width="21" height="21" aria-hidden="true"><use href="#i-s-clip"/></svg>{{t:s.clip}}</button>
+          <i class="tabs-l" aria-hidden="true"></i>
+        </div>
+
+        <div class="pan" role="tabpanel" id="p-crea" aria-labelledby="t-crea">
+          <label class="sr" for="frase">{{t:lp.b.desc}}</label>
+          <textarea id="frase" rows="2" maxlength="5000" spellcheck="false" placeholder="{{t:lp.b.desc}}"></textarea>
+          <button type="button" class="su" id="usa"><span class="su-t">{{t:lp.b.usa}}</span><svg class="i su-x" width="18" height="18" aria-hidden="true"><use href="#i-x"/></svg></button>
+          <div class="rig">
+            <div class="tipi" role="radiogroup" aria-label="{{t:lp.b.esce}}">
+              <button type="button" role="radio" aria-checked="true" data-tipo="video" aria-label="{{t:nav.video}}"><svg class="i" width="21" height="21" aria-hidden="true"><use href="#i-s-video"/></svg><span>{{t:nav.video}}</span></button>
+              <button type="button" role="radio" aria-checked="false" data-tipo="foto" aria-label="{{t:nav.images}}" tabindex="-1"><svg class="i" width="21" height="21" aria-hidden="true"><use href="#i-s-img"/></svg><span>{{t:nav.images}}</span></button>
+              <button type="button" role="radio" aria-checked="false" data-tipo="audio" aria-label="{{t:nav.audio}}" tabindex="-1"><svg class="i" width="21" height="21" aria-hidden="true"><use href="#i-s-voce"/></svg><span>{{t:nav.audio}}</span></button>
+            </div>
+            <button type="button" class="mod" id="mod" aria-haspopup="listbox" aria-expanded="false">{{z:mod}}<svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          </div>
+          <button type="submit" class="via"><span>{{t:tr.g.go}}</span></button>
+        </div>
+
+        <div class="pan" role="tabpanel" id="p-clip" aria-labelledby="t-clip" inert>
+          <label class="sr" for="link">{{t:cl.link}}</label>
+          <input id="link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="{{t:cl2.ph}}" aria-describedby="avv">
+          <a class="su" id="file" href="{{v:studio}}#clip"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-upload"/></svg><span class="su-t">{{t:lp.b.file}}</span></a>
+          <div class="rig">
+            <div class="piat">{{z:piat}}</div>
+            <p class="avv" id="avv" role="status"></p>
+          </div>
+          <button type="submit" class="via"><span>{{t:cl.go}}</span></button>
+        </div>
+      </form>
+
+      <div class="mini" inert>
+        <button type="button" data-modo="crea" aria-pressed="true" aria-label="{{t:menu.create}}"><svg class="i" width="19" height="19" aria-hidden="true"><use href="#i-crea"/></svg><span>{{t:menu.create}}</span></button>
+        <button type="button" data-modo="clip" aria-pressed="false" aria-label="{{t:s.clip}}"><svg class="i" width="19" height="19" aria-hidden="true"><use href="#i-s-clip"/></svg><span>{{t:s.clip}}</span></button>
+        <button type="button" class="mini-t"><span></span></button>
+        <button type="button" class="mini-v" aria-label="{{t:tr.g.go}}"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1 · La sala: il film a tutto schermo. Con Clipping diventa il video lungo con le sue clip -->
+  <section class="sc s-sala" id="sala" data-modo="crea" data-film>
+    <div class="sc-in">
+      <div class="tela" aria-hidden="true">{{z:tela}}</div>
+      <div class="vel" aria-hidden="true"></div>
+      <div class="sala-g">
+        <p class="es" aria-hidden="true">{{t:lp.es}}</p>
+        <h1 class="xl" id="titolo"><span class="r1">{{t:lp.t.crea}}</span> <span class="r2">{{t:lp.t.o.crea}}</span></h1>
+      </div>
+      <div class="prog" role="group" aria-label="{{t:lp.pr.video}}">{{z:prog}}</div>
+      <div class="usc" aria-hidden="true">{{z:usc}}</div>
+      <div class="ond ond-sala" aria-hidden="true"><canvas></canvas></div>
+    </div>
+  </section>
+
+  <!-- 2 · Clipping, il taglio: l'inquadratura verticale segue chi parla -->
+  <section class="sc s-taglio" id="clipping">
+    <div class="sc-in">
+      <div class="tg-f" aria-hidden="true"><video data-src="/landing/media/podcast.mp4" data-poster="/landing/media/podcast.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div>
+      <canvas class="tg-b" aria-hidden="true"></canvas>
+      <h2 class="xl">{{h:lp.tg.t}}</h2>
+      <div class="tg-m" aria-hidden="true"><img src="/landing/media/podcast.jpg" alt="" loading="lazy" decoding="async"><i></i></div>
+      <div class="ond ond-tg" aria-hidden="true"><canvas></canvas></div>
+    </div>
+  </section>
+
+  <!-- 3 · Clipping, le clip: la pellicola in verticale -->
+  <section class="sc s-fila" id="clip">
+    <div class="sc-in">
+      <div class="fila-t">
+        <h2 class="xl">{{h:lp.fi.t}}</h2>
+        <button type="button" class="frec" data-prova><span>{{t:lp.fi.prova}}</span><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </div>
+      <div class="fila" role="group" aria-label="{{t:lp.fi.es}}"><div class="fila-n">{{z:fila}}</div></div>
+    </div>
+  </section>
+
+  <!-- 4 · Tutto il resto: quattro fessure panoramiche -->
+  <section class="sc s-fes" id="crea">
+    <h2 class="sr">{{t:lp.fe.t}}</h2>
+    <div class="sc-in">{{z:fes}}</div>
+  </section>
+
+  <!-- 5 · I modelli: il foglio dei provini -->
+  <section class="sc s-prov" id="modelli" data-ferma>
+    <div class="sc-in" data-z="prov">{{z:prov}}</div>
+  </section>
+
+  <!-- 6 · MCP -->
+  <section class="sc s-mcp" id="mcp" data-ferma>
+    <div class="sc-in">
+      <div class="mcp-f" aria-hidden="true"><video data-src="/studio/media/mcp.mp4" data-poster="/studio/media/mcp.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div>
+      <div class="mcp-t">
+        <h2 class="xl">{{h:lp.mc.t}}</h2>
+        <ul class="ass">
+          <li><svg width="24" height="24" aria-hidden="true"><use href="#lg-claude"/></svg>Claude</li>
+          <li><svg width="24" height="24" aria-hidden="true"><use href="#lg-openai"/></svg>ChatGPT</li>
+          <li><svg width="24" height="24" aria-hidden="true"><use href="#lg-cursor"/></svg>Cursor</li>
+          <li><svg width="24" height="24" aria-hidden="true"><use href="#lg-vscode"/></svg>VS Code</li>
+        </ul>
+        <a class="frec" href="{{v:studio}}#mcp"><span>{{t:lp.mc.go}}</span><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · Piani, misurati in pellicola: ogni striscia è un video -->
+  <section class="sc s-pia" id="piani" data-ferma>
+    <div class="sc-in">
+      <div class="pia-t">
+        <h2 class="xl">{{h:lp.pi.t}}</h2>
+        <p class="pia-m"><span class="pia-s">{{z:mis}}</span><button type="button" class="mod" id="pia-mod" aria-haspopup="listbox" aria-expanded="false" aria-label="{{t:s.model}}">{{z:pmod}}<svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-chev"/></svg></button></p>
+      </div>
+      <div class="pia-l" data-z="piani">{{z:piani}}</div>
+      <p class="pia-x" data-z="nota">{{z:nota}}</p>
+    </div>
+  </section>
+
+  <!-- 8 · Novità dal pannello: senza nessuna, la scena non c'è -->
+  <section class="sc s-nov" id="novita" data-film>
+    <h2 class="sr">{{t:news.label}}</h2>
+    <div class="sc-in" data-z="novita">{{z:novita}}</div>
+  </section>
+
+  <!-- 9 · Domande -->
+  <section class="sc s-dom" id="domande" data-ferma>
+    <div class="sc-in">
+      <div class="dom-s"><video data-src="/studio/media/hw-tram2.mp4" data-poster="/studio/media/hw-tram2.jpg" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video><h2 class="xl">{{t:pl.faq}}</h2></div>
+      <div class="dom">{{b:faq}}<button type="button" class="dom-a" data-app aria-haspopup="dialog"><span>{{t:lp.app.q}}</span><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+    </div>
+  </section>
+
+  <!-- 10 · Chiusura: di nuovo la sala, con la barra piena -->
+  <section class="sc s-fine" id="fine" data-film>
+    <div class="sc-in">
+      <div class="fine-f" aria-hidden="true"><video data-src="/studio/media/hw-drago.mp4" data-poster="/studio/media/hw-drago.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div>
+      <div class="vel" aria-hidden="true"></div>
+      <h2 class="xl" id="titolo-fine"><span class="r1">{{t:lp.e.crea}}</span> <span class="r2">{{t:lp.e.o.crea}}</span></h2>
+    </div>
+  </section>
+</main>
+
+<!-- Il piede di Studio (docs/studio/js/footer.js), coi link di questa pagina -->
+<footer class="ft">
+  <div class="ft-t">
+    <nav aria-label="{{t:foot.nav}}"><div class="ft-i">
+      <a href="{{v:studio}}#crea">{{t:nav.video}}</a><a href="{{v:studio}}#foto">{{t:nav.images}}</a><a href="{{v:studio}}#clip">{{t:s.clip}}</a><a href="{{v:studio}}#mcp">{{t:nav.mcp}}</a><a href="{{v:studio}}#piani">{{t:lp.h.piani}}</a><a href="{{v:studio}}#creator">Creator</a><a href="{{v:contact}}">{{t:foot.contact}}</a>
+    </div></nav>
+    <div class="ft-e">
+      <span class="ft-c">© {{v:anno}} NoonFrame</span>
+      <span class="ft-lg"><a href="{{v:terms}}">{{t:foot.terms}}</a><a href="{{v:privacy}}">{{t:foot.privacy}}</a>{{z:cookie}}<a href="{{v:report}}">{{t:foot.report}}</a></span>
+      <span class="ft-x">
+        <span class="ft-s"><a href="{{v:instagram}}" target="_blank" rel="noopener" aria-label="Instagram"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-s-ig"/></svg></a><a href="{{v:discord}}" target="_blank" rel="noopener" aria-label="Discord">{{z:dsc}}</a></span>
+        <button type="button" class="ft-l" aria-haspopup="listbox" aria-expanded="false" aria-label="{{t:s.lang}}: {{v:lang_name}}"><svg class="i" width="17" height="17" aria-hidden="true"><use href="#i-globe"/></svg><span>{{v:lang_name}}</span></button>
+      </span>
+    </div>
+  </div>
+  <div class="ft-w" aria-hidden="true"><canvas></canvas></div>
+</footer>
+
+<!-- L'app per computer di prima: per chi la usa già e per i link vecchi (#download, #scarica-m) -->
+<dialog class="fgl" id="download" aria-labelledby="fgl-t">
+  <div class="fgl-b">
+    <button type="button" class="fgl-x" data-x aria-label="{{t:a11y.close}}"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <h2 id="fgl-t">{{t:lp.app.t}}</h2>
+    <p>{{t:lp.app.s}}</p>
+    <div class="fgl-r"><a class="fgl-d" href="{{v:win}}">Windows</a><p>{{t:lp.app.win.s}}</p></div>
+    <div class="fgl-r" id="scarica-m"><a class="fgl-d" href="{{v:mac}}">Mac</a><p>{{t:lp.app.mac.s}}</p>
+      <div class="fgl-c"><code>xattr -cr /Applications/NoonFrame.app &amp;&amp; open /Applications/NoonFrame.app</code><button type="button" data-copy aria-label="{{t:s.copy}}"><svg class="i" width="19" height="19" aria-hidden="true"><use href="#i-copy"/></svg></button><span data-say role="status"></span></div>
+    </div>
+  </div>
+</dialog>
+
+{{b:loghi}}
+<script type="application/json" id="nf-t">{{texts}}</script>
+<script type="application/json" id="nf-cfg">{{config}}</script>
+<script type="application/json" id="nf-dati">{{dati}}</script>
+</body>
+</html>
