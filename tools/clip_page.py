@@ -2898,7 +2898,7 @@ SRV_EN = {
     "Questo video è troppo pesante, oppure è una live ancora in corso: in quel caso riprova quando è finita": "This video is too big, or it's a stream that is still live: if so, try again once it's over",
     "In questo momento non riusciamo a leggere i video di YouTube. Riprova tra qualche minuto": "We can't read YouTube videos right now. Try again in a few minutes",
     "YouTube è molto lento in questo momento. Riprova tra qualche minuto": "YouTube is very slow right now. Try again in a few minutes",
-    "YouTube in questo momento è in pausa: intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive": "YouTube is paused right now: meanwhile you can use a Twitch, Kick or Google Drive link",
+    "YouTube in questo momento è in pausa: intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive": "YouTube links don't work on the website for now. Use the free desktop app, or a Google Drive link.",
     "YouTube in questo momento è in pausa: riprova domani. Intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive": "YouTube is paused right now: try again tomorrow. Meanwhile you can use a Twitch, Kick or Google Drive link",
     "Accedi per vedere quanto costa questo video": "Sign in to see what this video costs",
     "Hai raggiunto il limite di video per oggi: riprova domani": "You've reached today's video limit: try again tomorrow",
@@ -2916,7 +2916,7 @@ SRV_EN = {
     "Google Drive ha bloccato i download di questo file per qualche ora perché è stato scaricato troppe volte. Riprova più tardi, oppure caricalo qui come file": "Google Drive has blocked downloads of this file for a few hours because it was downloaded too many times. Try again later, or upload it as a file from NoonFrame Studio",
     "Non riesco a leggere quanto dura questo video di Google Drive: prova con un file MP4": "I can't read how long this Google Drive video is: try an MP4 file",
     "Questo file di Google Drive è troppo grande per le clip dal web: prova con una versione più leggera": "This Google Drive file is too big for web clips: try a lighter version",
-    "YouTube in questo momento non ci lascia leggere questo video. Riprova tra qualche minuto": "YouTube is blocking this video. Use the free desktop app, or a Google Drive link.",
+    "YouTube in questo momento non ci lascia leggere questo video. Riprova tra qualche minuto": "YouTube links don't work on the website for now. Use the free desktop app, or a Google Drive link.",
     "Durata del video non valida": "Invalid video length",
     "Questa modifica non è ancora disponibile: riprova tra poco": "This edit isn't available yet: try again shortly",
     "Non sono riuscito a cambiare tutte le clip: riprova": "I couldn't change all the clips: please try again",
@@ -2952,12 +2952,12 @@ SRV_EN = {
 
 # in italiano: le frasi del server che su questa pagina cambiano (qui non si caricano file). Se cambi «app gratis per computer» cambia anche appW
 SRV_QUI = {
-    # YouTube blocca il nostro server finché non si passa a Vid Kraken: riprovare non serve, l'app e Google Drive invece vanno
-    "YouTube in questo momento non ci lascia leggere questo video. Riprova tra qualche minuto": "YouTube ci blocca questo video. Usa l'app gratis per computer, oppure un link di Google Drive.",
+    # finché non c'è Vid Kraken i link di YouTube dal sito non vanno (webclip_yt_plan): riprovare non serve, l'app e Google Drive sì
+    "YouTube in questo momento non ci lascia leggere questo video. Riprova tra qualche minuto": "Per ora i link di YouTube non funzionano sul sito. Usa l'app gratis per computer, oppure un link di Google Drive.",
     "YouTube mostra questo video solo a chi ha confermato l'età, quindi non possiamo leggerlo. Se è tuo, caricalo qui come file": "YouTube mostra questo video solo a chi ha confermato l'età, quindi non possiamo leggerlo. Se è tuo, caricalo come file da NoonFrame Studio.",
     "Questo video è solo per gli abbonati del canale. Se è tuo, caricalo qui come file": "Questo video è solo per gli abbonati del canale. Se è tuo, caricalo come file da NoonFrame Studio.",
     "Questo video si vede solo in alcuni Paesi e da qui non riusciamo a leggerlo. Se è tuo, caricalo qui come file": "Questo video si vede solo in alcuni Paesi e da qui non riusciamo a leggerlo. Se è tuo, caricalo come file da NoonFrame Studio.",
-    "YouTube in questo momento è in pausa: intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive": "YouTube in questo momento è in pausa: intanto puoi usare un link di Twitch, Kick o Google Drive.",
+    "YouTube in questo momento è in pausa: intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive": "Per ora i link di YouTube non funzionano sul sito. Usa l'app gratis per computer, oppure un link di Google Drive.",
     "YouTube in questo momento è in pausa: riprova domani. Intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive": "YouTube in questo momento è in pausa: riprova domani. Intanto puoi usare un link di Twitch, Kick o Google Drive.",
     "Per ora le clip si fanno con video fino a 6 ore: se è più lungo, carica un file con solo il pezzo che ti serve": "Per ora le clip si fanno con video fino a 6 ore: se è più lungo, carica un file con solo il pezzo che ti serve da NoonFrame Studio.",
     "Google Drive ha bloccato i download di questo file per qualche ora perché è stato scaricato troppe volte. Riprova più tardi, oppure caricalo qui come file": "Google Drive ha bloccato i download di questo file per qualche ora perché è stato scaricato troppe volte. Riprova più tardi, oppure caricalo come file da NoonFrame Studio.",
