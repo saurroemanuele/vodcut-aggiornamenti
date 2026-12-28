@@ -29,6 +29,7 @@
 const MIB = 1048576;
 const INSIEME = 3;
 const ATTESE = [1, 2, 4, 8, 15, 30];          // secondi prima di riprovare, sempre di più
+const AVVIO = 15;                             // secondi in cui si bussa ogni secondo: a riposo il server dei pezzi è spento, e si accende in 3 o 4
 const GIRI = 25, GIRI_FUNZIONE = 5;           // tentativi di fila a vuoto prima di arrendersi: circa 10 minuti per i pezzi, mezzo per begin e done
 const MUTO = 30, MUTO_MAX = 300;              // secondi di silenzio prima di dare per persa una connessione
 
@@ -120,20 +121,22 @@ export async function carica(file, { begin, done, onProgress, signal }) {
 
   const via = () => navigator.onLine === false;
 
-  async function attesa(e, quanti) {
+  // dal: da quando si aspetta che il server si accenda. 0: è già acceso
+  async function attesa(e, quanti, dal) {
     if (via()) {                              // senza rete si aspetta e basta: non è un tentativo
       dillo({ fermo: true });
       for (let i = 0; i < 30 && via() && !stop; i++) await pausa(1000);       // l'evento online non arriva in tutti i browser
       return;
     }
-    if (++giri > quanti) throw arreso(e);
-    if (giri > (s.fase === 'preparo' ? 4 : 1)) dillo({ fermo: true });        // all'inizio può essere solo il server che si accende
-    await pausa(1000 * Math.max(e.dopo || 0, ATTESE[Math.min(giri, ATTESE.length) - 1]) * (0.8 + 0.4 * Math.random()));
+    const avvio = Date.now() - dal < 1000 * AVVIO;        // questi tentativi non contano
+    if (!avvio && ++giri > quanti) throw arreso(e);
+    if (giri > (s.fase === 'preparo' && !dal ? 4 : 1)) dillo({ fermo: true });
+    await pausa(1000 * Math.max(e.dopo || 0, avvio ? 1 : ATTESE[Math.min(giri, ATTESE.length) - 1]) * (0.8 + 0.4 * Math.random()));
   }
 
   // Fa una cosa finché non riesce. L'attesa è una per tutti: tre pezzi che cadono insieme sono un tentativo solo.
   // Un no vero ferma anche gli altri pezzi
-  async function insisti(fa, quanti) {
+  async function insisti(fa, quanti, dal = 0) {
     try {
       for (;;) {
         while (cancello) await cancello;
@@ -145,7 +148,7 @@ export async function carica(file, { begin, done, onProgress, signal }) {
           return r;
         } catch (e) {
           if (stop || !passa(e)) throw e;
-          if (!cancello) cancello = Promise.race([attesa(e, quanti), annullato]).finally(() => { cancello = null; });
+          if (!cancello) cancello = Promise.race([attesa(e, quanti, dal), annullato]).finally(() => { cancello = null; });
         }
       }
     } catch (e) {
@@ -198,7 +201,7 @@ export async function carica(file, { begin, done, onProgress, signal }) {
     const peso = (n) => Math.min(p.part, file.size - n * p.part);
     if (!manca) {
       // chiederlo sveglia anche il server: i pezzi partono solo quando risponde
-      const c = await insisti(() => chiedi('GET', su + (p.resumed ? '&r=1' : ''), p.token), GIRI);
+      const c = await insisti(() => chiedi('GET', su + (p.resumed ? '&r=1' : ''), p.token), GIRI, Date.now());
       const ci = new Set(c.have);
       manca = c.closed ? [] : Array.from({ length: p.parts }, (_, n) => n).filter((n) => !ci.has(n));
     }

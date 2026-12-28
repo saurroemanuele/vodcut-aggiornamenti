@@ -184,6 +184,25 @@ function runsOf(line) {
   if (last < line.length || !out.length) out.push({ s: line.slice(last), hl: false });
   return out;
 }
+// Gli accenti delle maiuscole (PERCHÉ, È, CITTÀ) salgono oltre la riga, e in certi caratteri col contorno coprono la lettera che hanno sopra: quella
+// riga scende di quanto basta. Torna di quanto scende ogni riga; se nessun accento tocca niente sono tutti zeri. Gemella in web/text.js del motore
+const EMOJI = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u200d\ufe0f]/u;
+function dropsOf(m, texts, left, lh, edge) {
+  const out = texts.map(() => 0), size = (c) => m.measureText(c);
+  const cells = (i) => { let x = left(i); return [...texts[i].normalize('NFC')].map((c) => { const a = x; x += size(c).width; return [c, a, x]; }); };
+  for (let i = 1; i < texts.length; i++) {
+    let d = 0, over = null;
+    for (const [c, a, b] of cells(i)) {
+      const bare = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (!bare || bare === c.normalize('NFD')) continue;
+      const top = size(c).actualBoundingBoxAscent || 0, up = top - (size(bare).actualBoundingBoxAscent || 0);
+      over = over || cells(i - 1).filter(([o]) => o.trim() && !EMOJI.test(o));
+      for (const [o, oa, ob] of over) if (ob > a - edge && oa < b + edge) d = Math.max(d, Math.min(up, (size(o).actualBoundingBoxDescent || 0) + top + edge - lh));
+    }
+    out[i] = out[i - 1] + d;
+  }
+  return out;
+}
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
 export function drawText(t0, H) {
@@ -200,8 +219,9 @@ export function drawText(t0, H) {
   const widths = lines.map((runs) => Math.max(runs.reduce((a, r) => a + r.w, 0), wOf(' ')));
   const lh = px * t.lineH, sw = t.stroke ? t.strokeW * px : 0;
   const pad = Math.ceil((t.box ? 0.35 * px : 0) + sw + (t.shadow ? 0.08 * px : 0) + 2);
-  const tw = Math.max(...widths, 1), th = lh * lines.length;
   m.textBaseline = 'middle';
+  const drop = dropsOf(m, lines.map((runs) => runs.map((r) => r.s).join('')), (i) => -widths[i] / 2, lh, Math.max(sw, 0.06 * px));
+  const tw = Math.max(...widths, 1), th = lh * lines.length + drop[lines.length - 1];
   let exT = 0, exB = 0, exX = 0;
   lines.forEach((runs, i) => {
     const s = runs.map((r) => r.s).join('');
@@ -218,7 +238,7 @@ export function drawText(t0, H) {
     g.fillStyle = hexA(t.boxColor, (t.boxOp ?? 80) / 100);
     g.beginPath(); g.roundRect(0.5, 0.5, c.width - 1, c.height - 1, Math.min(c.height / 2, t.boxR * px)); g.fill();
   }
-  const xAt = (i) => (c.width - widths[i]) / 2, yAt = (i) => pad + exT + lh * i + lh / 2;
+  const xAt = (i) => (c.width - widths[i]) / 2, yAt = (i) => pad + exT + lh * i + drop[i] + lh / 2;
   lines.forEach((runs, i) => {
     let x = xAt(i);
     for (const r of runs) {

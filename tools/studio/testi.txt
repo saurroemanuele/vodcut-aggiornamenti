@@ -969,6 +969,7 @@ cl2.lost = Scegli di nuovo «{f}» per continuare ||| Choose “{f}” again to 
 cl2.left = ancora {m} min ||| {m} min left ||| encore {m} min ||| noch {m} Min. ||| faltam {m} min ||| quedan {m} min
 cl2.left.s = meno di un minuto ||| under a minute ||| moins d’une minute ||| unter einer Minute ||| menos de um minuto ||| menos de un minuto
 cl2.up.stuck = In pausa: aspetto la connessione ||| Paused: waiting for the connection ||| En pause : en attente de la connexion ||| Pausiert: Warte auf die Verbindung ||| Em pausa: esperando a conexão ||| En pausa: esperando la conexión
+cl2.up.prep = Preparo il caricamento… ||| Getting the upload ready… ||| Je prépare l’envoi… ||| Upload wird vorbereitet… ||| Preparando o envio… ||| Preparando la subida…
 cl2.up.check = Controllo il file… ||| Checking the file… ||| Je vérifie le fichier… ||| Datei wird geprüft… ||| Verificando o arquivo… ||| Comprobando el archivo…
 cl2.up.wait = File in caricamento ||| File uploading ||| Fichier en cours d’envoi ||| Datei wird hochgeladen ||| Enviando o arquivo ||| Subiendo el archivo
 cl2.f.fix = C’è un problema col file ||| There’s a problem with the file ||| Problème avec le fichier ||| Problem mit der Datei ||| Problema com o arquivo ||| Problema con el archivo

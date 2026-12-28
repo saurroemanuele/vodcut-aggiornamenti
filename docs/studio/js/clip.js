@@ -171,7 +171,7 @@ function fileHtml(f, e) {
   const left = f.left == null ? '' : f.left < 60 ? t('cl2.left.s') : t('cl2.left', { m: Math.ceil(f.left / 60) });
   const base = [e && e.duration ? K.durTxt(e.duration) : '', K.sizeTxt(f.size)].filter(Boolean).join(' · ');
   const meta = f.state === 'err' ? f.err : f.state !== 'up' ? base
-    : f.stuck ? t('cl2.up.stuck') : f.phase === 'controllo' || f.p >= 1 ? t('cl2.up.check') : [Math.floor(f.p * 100) + '%', f.speed > 0 ? K.sizeTxt(f.speed) + '/s' : '', left].filter(Boolean).join(' · ');
+    : f.stuck ? t('cl2.up.stuck') : f.phase === 'controllo' || f.p >= 1 ? t('cl2.up.check') : f.phase !== 'carico' ? t('cl2.up.prep') : [Math.floor(f.p * 100) + '%', f.speed > 0 ? K.sizeTxt(f.speed) + '/s' : '', left].filter(Boolean).join(' · ');
   const btn = (f.state === 'err' && f.again ? `<button type="button" class="cp-vx b2" data-act="cp-again">${esc(t('pay.retry'))}</button>` : '') + swap(f.state === 'up' ? 'cl.cancel' : 'cl2.change');
   return Z.videoBlock({ img: f.img, platform: 'file', title: (e && e.title) || f.name, meta: esc(meta), btn, p: f.state === 'up' ? f.p : null, cls: f.state === 'err' ? 'bad' : f.stuck ? 'stuck' : '' });
 }
