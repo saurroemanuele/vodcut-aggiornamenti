@@ -20,6 +20,9 @@ const WAIT = 20e3;               // oltre, la risposta si dà per persa e si rip
 const SB_FILES = new RegExp('^' + String(CFG.sb || 'https://jhoidpugjjvvkjccyrxg.supabase.co').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/');
 const THUMB = /^https:\/\/(i\.ytimg\.com|i[0-9]\.ytimg\.com|static-cdn\.jtvnw\.net|images\.kick\.com)\//;
 export const PLAT = { youtube: 'YouTube', twitch: 'Twitch', kick: 'Kick', drive: 'Drive' };
+// da dove si parte: YouTube si nomina solo quando sul sito funziona (tools/youtube.py)
+export const SOURCES = ['youtube', 'twitch', 'kick', 'drive'].filter((p) => p !== 'youtube' || CFG.yt);
+const BAD = CFG.yt ? 'cl.e.link' : 'cl.e.link0';
 export const PF_NAME = { tiktok: 'TikTok', reels: 'Reels', shorts: 'Shorts' };
 // loghi veri delle piattaforme, a una tinta (Simple Icons, CC0): niente tessere colorate
 const PLAT_D = {
@@ -83,14 +86,14 @@ export function readLink(raw) {
   if (!String(raw || '').trim()) return { url: '', err: '' };
   const n = normLink(raw);
   if (n.err) return { url: '', err: n.err };
-  return LINKS.some((rx) => rx.test(n.url)) ? { url: n.url, err: '' } : { url: '', err: 'cl.e.link' };
+  return LINKS.some((rx) => rx.test(n.url)) ? { url: n.url, err: '' } : { url: '', err: BAD };
 }
 
 // ------------------------------------------------------------ errori: sempre frasi nostre nella lingua della pagina, mai il testo del server
 // Prima i codici (errorCode di un lavoro, why e code di una risposta), poi le frasi in italiano del server di oggi
 const SRV = [
   [/YouTube.{0,60}in pausa/i, 'cl2.e.yt_pause'],
-  [/link non e' supportato|link non è supportato|^Incolla il link/i, 'cl.e.link'],
+  [/link non e' supportato|link non è supportato|^Incolla il link/i, BAD],
   [/ancora in corso|ancora in diretta/i, 'cl.e.live'],
   [/YouTube in questo momento/i, 'cl.e.youtube'],
   [/non e' pubblic|non è pubblic/i, 'cl.e.private'],
@@ -139,7 +142,7 @@ export function errMsg(e) {
   if (x) return x;
   const k = srvKey(e.data && typeof e.data.error === 'string' ? e.data.error : '');
   if (k) return t(BACK.includes(k) ? 'js.err' : k);
-  if (e.code === 'link') return t('cl.e.link');
+  if (e.code === 'link') return t(BAD);
   if (e.code === 'probe') return t('cl.e.read');
   return t('js.err');
 }

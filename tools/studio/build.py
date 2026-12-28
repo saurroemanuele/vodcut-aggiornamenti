@@ -28,6 +28,8 @@ import urllib.parse
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import youtube   # YouTube funziona sul sito? (tools/youtube.py)
 DOCS = ROOT / "docs"
 STUDIO = DOCS / "studio"
 PREVIEW = "--anteprima" in sys.argv
@@ -367,7 +369,7 @@ class Page:
 
     def config(self) -> str:
         cfg = {"sb": SB, "key": SB_KEY, "lang": self.lang, "path": path_of(self.lang), "links": self.links,
-               "langs": {l: path_of(l) for l in LANGS}, "langNames": LANG_NAMES}
+               "langs": {l: path_of(l) for l in LANGS}, "langNames": LANG_NAMES, "yt": youtube.SITO}
         if PROVA:
             cfg["prova"] = True
         return json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/")

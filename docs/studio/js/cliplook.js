@@ -26,16 +26,19 @@ export const FONTS = {
   Fredoka: [[700, 'fredoka-700']],
 };
 export const fam = (name) => (FONTS[name] ? 'NF ' + name : name);
-const waits = new Map(), ready = new Set();
+const waits = new Map(), ready = new Set(), AGAIN = [600, 2000, 5000, 12000];
+// un carattere che non arriva si richiede ancora: con un tentativo solo le anteprime restavano senza scritte finché la pagina non si ridisegnava
+function load(name, w, file, n = 0) {
+  const x = new FontFace(fam(name), `url(${FONT_DIR}${file}.woff2) format("woff2")`, { weight: String(w) });
+  return x.load().then(() => document.fonts.add(x), (e) => {
+    if (n >= AGAIN.length) throw e;
+    return new Promise((ok) => setTimeout(ok, AGAIN[n])).then(() => load(name, w, file, n + 1));
+  });
+}
 export function font(name) {
   const f = FONTS[name];
   if (!f) return Promise.resolve(true);
-  if (!waits.has(name)) {
-    waits.set(name, Promise.all(f.map(([w, file]) => {
-      const x = new FontFace(fam(name), `url(${FONT_DIR}${file}.woff2) format("woff2")`, { weight: String(w) });
-      return x.load().then(() => document.fonts.add(x));
-    })).then(() => { ready.add(name); return true; }, () => { waits.delete(name); return false; }));
-  }
+  if (!waits.has(name)) waits.set(name, Promise.all(f.map(([w, file]) => load(name, w, file))).then(() => { ready.add(name); return true; }, () => { waits.delete(name); return false; }));
   return waits.get(name);
 }
 export const fontOk = (name) => !FONTS[name] || ready.has(name);
@@ -112,6 +115,9 @@ export function hookStyle(u) {
   if (own.hlColor) delete s.hlColors;
   return s;
 }
+
+// i caratteri di tutti i template insieme: pesano un terzo di una clip, ma chiesti mentre i video scaricano restano in coda dietro di loro
+export const fonts = () => Promise.all([...new Set(TPL.flatMap((id) => { const l = lookOf(id); return [hookStyle(l.hook).font, l.subs.font]; }))].map(font));
 
 /* ---------------------------------------------------------------- testo del titolo: a capo e parola colorata come fa il motore */
 export function hookContent(txt) {
@@ -425,6 +431,7 @@ export function chunks(words, mode) {
 }
 
 /* ---------------------------------------------------------------- anteprima viva in un riquadro 9:16 trasparente (sotto ci va il video o la copertina) */
+const LATE = 0.8;       // quanto si aspetta un carattere prima di scrivere con quello del dispositivo (secondi)
 const T_HOOK = 2.4, WORD = 0.34, PAUSE = 0.5;      // titolo, poi i sottotitoli al ritmo del parlato; tutte le anteprime vanno insieme
 // o.still = ferma; o.both = titolo e sottotitoli insieme, uno sopra l'altro: nelle schede da scegliere lo stile si capisce a ogni istante.
 // Senza, si va come nel video: i sottotitoli aspettano che il titolo se ne vada
@@ -436,7 +443,12 @@ const ro = typeof ResizeObserver === 'function' ? new ResizeObserver((es) => { f
 function run() { if (!raf && !document.hidden && [...VIEWS].some((v) => v.seen && v.live())) raf = requestAnimationFrame(tick); }
 function tick(now) {
   raf = 0;
-  for (const v of VIEWS) if (v.seen) { if (!v.cv.isConnected) v.stop(); else if (v.live()) v.frame(now / 1000); }
+  for (const v of VIEWS) {
+    if (!v.seen) continue;
+    if (!v.cv.isConnected) v.stop();
+    // un riquadro che non si riesce a disegnare non ferma tutti gli altri
+    else if (v.live()) try { v.frame(now / 1000); } catch (e) { v.bad = (v.bad || 0) + 1; if (v.bad > 5) v.stop(); }
+  }
   run();
 }
 document.addEventListener('visibilitychange', run);
@@ -496,7 +508,8 @@ export function view(cv, get, o = {}) {
       if (!W || !H) return;
       if (!D) { D = get() || {}; const l = shown(D.look, D.kind); D.l = l; font(l.subs.font).then(v.dirty); font(hookStyle(l.hook).font).then(v.dirty); if (l.badge && l.badge.on) { logoOk(l.badge); font('Inter').then(v.dirty); } }
       const l = D.l, s = l.subs, st = hookStyle(l.hook), gaming = D.kind === 'gaming';
-      if (!fontOk(s.font) || !fontOk(st.font)) return;
+      // un carattere in ritardo non lascia il riquadro senza scritte: dopo un attimo si usa quello del dispositivo, e quando arriva il suo si ridisegna
+      if (!fontOk(s.font) || !fontOk(st.font)) { D.from = D.from || now; if (now - D.from < LATE) return; }
       const hasH = l.hook.on !== false && !!(D.hook || D.title), hasS = s.on !== false, cs = chunks(D.words || [], s.words);
       const still = o.still || RM(), both = still || (o.both && hasH), talk = hasS ? (D.words || []).length * WORD : 1.6;
       const cyc = (both ? talk * 2 : (hasH ? T_HOOK : 0) + talk) + PAUSE;      // insieme: due giri di parole per ogni entrata del titolo

@@ -3,7 +3,8 @@
 // Ogni riquadro ha un <canvas data-cpv="fonte:id">: la fonte (source) dice cosa disegnare. Si disegnano solo quelli in vista.
 import { t, $$ } from './core.js';
 import { esc, ic } from './ui.js';
-import { view, shown, font, hookStyle, drawText, drawSubs, tile, fitTile } from './cliplook.js';
+import { apSet } from './kit.js';
+import { view, shown, font, fonts, hookStyle, drawText, drawSubs, tile, fitTile } from './cliplook.js';
 import * as K from './clip-core.js';
 
 const { C } = K;
@@ -89,7 +90,12 @@ const bigWords = (s) => K.cutTitle(s).split(/\s+/).filter((w) => w.length > 4).s
 const img = (src, cls = '') => `<img class="cp-i ${cls}" src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
 // una clip nostra: gira da sola quando si vede (data-ap, kit.js). Sotto c'è la sua copertina, e il video le compare sopra (in fondo al file) solo quando
 // ha qualcosa da far vedere: il riquadro non è mai vuoto, e con «meno movimento» resta la copertina
-export const film = (n) => `<img class="cp-i" src="${DIR}${n}.jpg" alt="" decoding="async"><video class="cp-i" src="${DIR}${n}.mp4" muted loop playsinline data-ap preload="none" tabindex="-1" aria-hidden="true"></video>`;
+export const film = (n) => `<img class="cp-i" src="${DIR}${n}.jpg" alt="" decoding="async"><video class="cp-i" src="${DIR}${n}.mp4" muted loop playsinline ${go ? 'data-ap' : 'data-apw'} preload="none" tabindex="-1" aria-hidden="true"></video>`;
+// prima le scritte, poi i video: finché i caratteri dei template non ci sono (al massimo un secondo e mezzo) sotto le scritte c'è la copertina e i video
+// (data-apw) aspettano. ready() si chiama anche dalla Home, a pagina ferma (clip.js): chi arriva da lì trova già tutto
+let go = false, wait = null;
+export const ready = () => wait || (wait = Promise.race([fonts(), new Promise((ok) => setTimeout(ok, 1500))]).then(() => { go = true; }));
+const start = () => $$('video[data-apw]').forEach((v) => { v.removeAttribute('data-apw'); apSet(v, true); });
 // le nostre copertine in fila, senza scritte: lo sfondo di un riquadro che non ha una copertina sua
 export const strip = () => `<span class="cp-jp" aria-hidden="true">${['p1', 'g1', 'p3', 'g4', 'p5', 'p9', 'g2', 'p4', 'p7'].map((x) => `<img src="${DIR}${x}.jpg" alt="" decoding="async">`).join('')}</span>`;
 // quello che sta sotto: le nostre clip sono già verticali; la copertina di un video si ritaglia (webcam e gioco: due ritagli della stessa)
@@ -152,6 +158,7 @@ const getOf = (key) => { const at = key.indexOf(':'), f = GET[key.slice(0, at)];
 export function mount(root) {
   sweep();
   if (!root) return;
+  ready().then(start);
   $$('canvas[data-cps]', root).forEach(write);
   $$('canvas[data-cpv]', root).forEach((cv) => { if (!LIVE.has(cv)) LIVE.set(cv, view(cv, () => getOf(cv.dataset.cpv), { still: cv.dataset.how === 'still', both: !cv.dataset.how })); });
 }

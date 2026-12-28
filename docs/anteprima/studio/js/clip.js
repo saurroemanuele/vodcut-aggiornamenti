@@ -2,7 +2,7 @@
 // (avanzamento e clip pronte), clip-una.js (una clip e le sue modifiche) e clip-stili.js (i miei stili); i dati in clip-core.js.
 // Indirizzi: #clip · #clip/<lavoro> · #clip/<lavoro>/<clip> · #clip/stili · #clip/stili/<stile>.
 // Una pagina è { head, left, foot, right, bar, mount, update, … }: il pannello a sinistra cambia contenuto, mai misura né posto.
-import { t, $, $$, eur, nfmt, toast } from './core.js';
+import { t, $, $$, eur, nfmt, toast, saveData } from './core.js';
 import { esc, ic, RM, phone } from './ui.js';
 import { signedIn } from './session.js';
 import { D, offerForPlan, offPrice, planOf, salePlans, levelFor } from './data.js';
@@ -139,6 +139,10 @@ export function init(api) {
   document.addEventListener('paste', (e) => { if (e.target.id === 'cl') setTimeout(() => K.onLink(e.target.value, true), 0); });
   drop();
   addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (C.open && $('#tpr')) { if (small !== phone()) redraw(); else fit(); } }, 60); });
+  // chi entra dalla Home e poi apre il Clipping trova le scritte dei template già pronte: i loro caratteri si scaricano a pagina ferma
+  const calm = () => (window.requestIdleCallback ? requestIdleCallback(W.ready, { timeout: 5000 }) : setTimeout(W.ready, 2500));
+  if (saveData()) return;
+  if (document.readyState === 'complete') calm(); else addEventListener('load', calm, { once: true });
 }
 let rsz = 0;
 // accesso o uscita: niente lavori o saldo di un altro account
@@ -159,7 +163,7 @@ function srcHtml() {
   const btn = C.estErr && C.estWhy === 'again' ? ['cp-reread', 'cl2.again'] : paste ? ['cl-paste', 'cl.paste'] : null;
   const say = C.estErr ? `<p class="cp-ve" role="alert"><span>${esc(C.estErr)}</span></p>`
     : C.lost && file ? `<p class="cp-ve soft"><span>${esc(t('cl2.lost', { f: C.lost }))}</span></p>` : '';
-  const logos = `<span class="cp-vl" role="img" aria-label="${esc(t('s.cl.src'))}">${['youtube', 'twitch', 'kick', 'drive'].map((p) => K.platLogo(p, file ? 17 : 21)).join('')}</span>`;
+  const logos = `<span class="cp-vl" role="img" aria-label="${esc(t(K.SOURCES.includes('youtube') ? 's.cl.src' : 's.cl.src0'))}">${K.SOURCES.map((p) => K.platLogo(p, file ? 17 : 21)).join('')}</span>`;
   return `<div class="cp-vb"><div class="cp-lnk"><span aria-hidden="true">${ic('link', 17)}</span><input id="cl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="${esc(t('cl.link'))}" aria-invalid="${!!C.estErr}" placeholder="${esc(t('cl2.ph'))}" value="${esc(C.raw)}">${btn ? `<button type="button" class="btn" data-act="${btn[0]}">${esc(t(btn[1]))}</button>` : ''}</div>
     <div class="cp-vm">${file ? `<button type="button" class="cp-vf" data-act="cp-file" aria-label="${esc(t('cl2.file.aria'))}" ${known() ? '' : 'disabled'}><i>${ic('upload', 16, 1.9)}</i><span>${esc(t('cl2.file.pick'))}</span></button>` : ''}${say || logos}</div></div>`;
 }
