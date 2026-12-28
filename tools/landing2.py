@@ -15,6 +15,7 @@ import shutil
 import sys
 
 import consenso
+import youtube
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
@@ -90,6 +91,13 @@ FAQ = {   # (domanda, risposta) oppure (domanda, risposta, True) = risposta con 
            ("How do I open the app the first time?", "Windows: if a warning shows up, click More info and then Run anyway. "
             "Mac: drag NoonFrame to Applications and, the first time only, paste this in Terminal", True)],
 }
+# per ora i link di YouTube vanno solo nell'app (youtube.py)
+YT = ("Una live di Twitch, YouTube o Kick, oppure un video dal computer. Non devi scaricare niente a mano.",
+      "Una live di Twitch, Kick o YouTube (per ora solo nell'app), oppure un video dal computer. Non devi scaricare niente a mano.")
+if not youtube.SITO:
+    EN[YT[1]] = "A Twitch, Kick or YouTube stream (YouTube only in the desktop app for now), or a video from your computer. No manual downloads."
+    FAQ["it"][1] = (FAQ["it"][1][0], "Twitch, Kick e YouTube. I link di YouTube per ora funzionano solo nell'app per computer. Puoi anche caricare un video che hai già sul computer.")
+    FAQ["en"][1] = (FAQ["en"][1][0], "Twitch, Kick and YouTube. For now, YouTube links only work in the desktop app. You can also upload a video you already have on your computer.")
 FAQ_B = {"it": ["Windows:", "Ulteriori informazioni", "Esegui comunque", "Mac:"], "en": ["Windows:", "More info", "Run anyway", "Mac:"]}
 # miniature: sfumature al posto degli screenshot di altri creator
 TH = ["linear-gradient(160deg,#6CB2FF,#1F3FA8 70%)", "linear-gradient(160deg,#C7A2FF,#5B2BB5 70%)", "linear-gradient(160deg,#5BEAAE,#0E6E5A 70%)"]
@@ -157,6 +165,10 @@ def build(lang):
                     ">Tieni le clip che ti piacciono e scaricale, pronte per TikTok, Shorts e Reels.<")):
         assert m.count(a_) == 1, a_
         m = m.replace(a_, b_)
+
+    if not youtube.SITO:
+        assert m.count(">" + YT[0] + "<") == 1
+        m = m.replace(YT[0], YT[1])
 
     # liste
     names = CLIPS[lang]

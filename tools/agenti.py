@@ -8,6 +8,7 @@ import html
 from pathlib import Path
 
 import consenso
+import youtube
 
 ROOT = Path(__file__).resolve().parent.parent / "docs"
 MCP_URL = "https://jhoidpugjjvvkjccyrxg.supabase.co/functions/v1/mcp"
@@ -40,7 +41,7 @@ T = {
         "canH": "Può", "cantH": "Non può",
         "can": [
             "Vedere il tuo piano e i crediti",
-            "Leggere un link di Twitch, Kick, YouTube o Google Drive e dirti quanto costa",
+            "Leggere un link di Twitch, Kick" + (", YouTube" if youtube.SITO else "") + " o Google Drive e dirti quanto costa",
             "Creare le clip, seguirle e mostrarti titoli e video",
             "Modificare una clip: impaginazione, titolo, sottotitoli, inizio e fine",
         ],
@@ -91,7 +92,7 @@ T = {
         "canH": "It can", "cantH": "It can't",
         "can": [
             "See your plan and credits",
-            "Read a Twitch, Kick, YouTube or Google Drive link and tell you the cost",
+            "Read a Twitch, Kick" + (", YouTube" if youtube.SITO else "") + " or Google Drive link and tell you the cost",
             "Make the clips, follow them and show you titles and videos",
             "Edit a clip: layout, title, subtitles, start and end",
         ],

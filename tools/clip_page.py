@@ -6,6 +6,7 @@ import json
 import os
 
 import consenso
+import youtube
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -794,6 +795,7 @@ nf-logo:not(:defined) { display: inline-block; flex: none; width: 26px; height: 
 .vh { margin: 6px 0 22px; }
 .vh h2 { margin: 0; font-size: 26px; letter-spacing: -.03em; }
 .vh p { margin: 6px 0 0; font-size: 14px; color: var(--fg-2); max-width: 64ch; }
+.vh .yt-no { color: var(--fg); }
 /* profilo in alto a destra: anello dei crediti, menu al passaggio del mouse (al tocco sul telefono) */
 .who { position: relative; display: inline-flex; }
 .avbtn { position: relative; width: 42px; height: 42px; background: linear-gradient(140deg, #4C8DFF, #1E6BFF); box-shadow: none; }
@@ -1357,7 +1359,7 @@ function setHint(t, err) {
   h.classList.toggle('err', !!err);
   if (i < 0) { h.textContent = t; return; }
   const a = document.createElement('a');
-  a.href = mobile ? './#scarica-m' : '{dl}'; a.textContent = w;
+  a.href = innerWidth < 640 ? './#scarica-m' : '{dl}'; a.textContent = w;      // la home stretta non ha il pulsante per scaricare
   a.onclick = (ev) => { step('yt_app'); if (mobile && S && me().email) { ev.preventDefault(); mailPc(a); } };
   h.replaceChildren(t.slice(0, i), a, t.slice(i + w.length));
   step('yt_block');
@@ -1898,8 +1900,8 @@ async function peek(url) {
   } catch (e) {
     if (peekFor !== url) return;
     peekFor = null;
-    // se la lettura non riesce si entra comunque: la stima vera la fa la pagina dopo l'accesso
-    if (e.code === 'rate' || e.code === 'down' || e.code === 'off') { once.set('nf.pending', url); setHint(L.loginFirst); setTimeout(login, 900); }
+    // se la lettura non riesce si entra comunque: la stima vera la fa la pagina dopo l'accesso. Troppe prove con YouTube: entrare non serve
+    if ((e.code === 'rate' && !/youtu\.?be/i.test(url)) || e.code === 'down' || e.code === 'off') { once.set('nf.pending', url); setHint(L.loginFirst); setTimeout(login, 900); }
     else setHint(e.message, true);
   } finally { b.disabled = false; }
 }
@@ -2206,7 +2208,7 @@ function paintPlans() {
   const perks = (x) => (LANG === 'en' ? x.perks_en : x.perks) || [];
   const hero = (cr, cls, label) => { const h = liveHrs(cr); return '<div class="' + cls + '"><b>' + esc(h || nfmt(cr)) + '</b><span>' + esc(h ? label : B.credits) + '</span></div>'; };
   const b = Number(bal) || 0, frac = Math.max(0, Math.min(1, mine && mine.monthly ? b / mine.monthly : b / Math.max(b, perHour)));
-  let h = '<div class="pl ' + (mine ? tone(plans, mine) : '') + '"><div class="vh"><h2>' + esc(V.plansT) + '</h2><p>' + esc(V.plansD.replace('{n}', nfmt(perHour))) + '</p></div>';
+  let h = '<div class="pl ' + (mine ? tone(plans, mine) : '') + '"><div class="vh"><h2>' + esc(V.plansT) + '</h2><p>' + esc(V.plansD.replace('{n}', nfmt(perHour))) + '</p>' + (V.ytNo ? '<p class="yt-no">' + esc(V.ytNo) + '</p>' : '') + '</div>';
   if (PS.note) h += '<div class="bmsg' + (PS.note.err ? ' err' : '') + '" role="status"><span>' + esc(PS.note.t) + '</span>' + (PS.note.portal ? '<button class="btn btn-ghost btn-sm" type="button" data-portal>' + esc(B.manage) + '</button>' : '') + '</div>';
   // sconto su piu' piani: niente riquadro in cima, lo dice l'intestazione degli abbonamenti e i prezzi sono nelle schede
   // (se il link di un'email chiede un'offerta precisa, si mostra quella)
@@ -2730,6 +2732,7 @@ async function estimate(url) {
     }
     $('estno').onclick = () => { box.classList.add('hide'); $('hero').classList.remove('step2'); estFor = null; setHint(costNote()); $('url').select(); };
   } catch (e) {
+    if (estFor === url) estFor = null;      // lo stesso link incollato di nuovo si rilegge: l'errore non deve sparire
     if (e.message !== 'auth') setHint(e.message, true);
   } finally { b.disabled = false; }
 }
@@ -2780,7 +2783,7 @@ $('url').addEventListener('input', (ev) => {
   if (job && /^[0-9a-f-]{36}$/i.test(job)) { poll(job); return; }
   await loadHist();
   if (PAID === false) await catalog().catch(() => null);
-  setHint(costNote());
+  if (!estFor && !$('hint').classList.contains('err')) setHint(costNote());      // un link incollato mentre la pagina finiva di caricarsi ha già la sua risposta
   if (pending || lk) $('ask').requestSubmit();
 })();
 </script>
@@ -2898,7 +2901,7 @@ SRV_EN = {
     "Questo video è troppo pesante, oppure è una live ancora in corso: in quel caso riprova quando è finita": "This video is too big, or it's a stream that is still live: if so, try again once it's over",
     "In questo momento non riusciamo a leggere i video di YouTube. Riprova tra qualche minuto": "We can't read YouTube videos right now. Try again in a few minutes",
     "YouTube è molto lento in questo momento. Riprova tra qualche minuto": "YouTube is very slow right now. Try again in a few minutes",
-    "YouTube in questo momento è in pausa: intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive": "YouTube links don't work on the website for now. Use the free desktop app, or a Google Drive link.",
+    "YouTube in questo momento è in pausa: intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive": "YouTube is paused right now: meanwhile you can use a Twitch, Kick or Google Drive link",
     "YouTube in questo momento è in pausa: riprova domani. Intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive": "YouTube is paused right now: try again tomorrow. Meanwhile you can use a Twitch, Kick or Google Drive link",
     "Accedi per vedere quanto costa questo video": "Sign in to see what this video costs",
     "Hai raggiunto il limite di video per oggi: riprova domani": "You've reached today's video limit: try again tomorrow",
@@ -2916,7 +2919,7 @@ SRV_EN = {
     "Google Drive ha bloccato i download di questo file per qualche ora perché è stato scaricato troppe volte. Riprova più tardi, oppure caricalo qui come file": "Google Drive has blocked downloads of this file for a few hours because it was downloaded too many times. Try again later, or upload it as a file from NoonFrame Studio",
     "Non riesco a leggere quanto dura questo video di Google Drive: prova con un file MP4": "I can't read how long this Google Drive video is: try an MP4 file",
     "Questo file di Google Drive è troppo grande per le clip dal web: prova con una versione più leggera": "This Google Drive file is too big for web clips: try a lighter version",
-    "YouTube in questo momento non ci lascia leggere questo video. Riprova tra qualche minuto": "YouTube links don't work on the website for now. Use the free desktop app, or a Google Drive link.",
+    "YouTube in questo momento non ci lascia leggere questo video. Riprova tra qualche minuto": "YouTube won't let us read this video right now. Try again in a few minutes",
     "Durata del video non valida": "Invalid video length",
     "Questa modifica non è ancora disponibile: riprova tra poco": "This edit isn't available yet: try again shortly",
     "Non sono riuscito a cambiare tutte le clip: riprova": "I couldn't change all the clips: please try again",
@@ -2950,18 +2953,34 @@ SRV_EN = {
 }
 
 
-# in italiano: le frasi del server che su questa pagina cambiano (qui non si caricano file). Se cambi «app gratis per computer» cambia anche appW
+# in italiano: le frasi del server che su questa pagina cambiano (qui non si caricano file)
 SRV_QUI = {
-    # finché non c'è Vid Kraken i link di YouTube dal sito non vanno (webclip_yt_plan): riprovare non serve, l'app e Google Drive sì
-    "YouTube in questo momento non ci lascia leggere questo video. Riprova tra qualche minuto": "Per ora i link di YouTube non funzionano sul sito. Usa l'app gratis per computer, oppure un link di Google Drive.",
     "YouTube mostra questo video solo a chi ha confermato l'età, quindi non possiamo leggerlo. Se è tuo, caricalo qui come file": "YouTube mostra questo video solo a chi ha confermato l'età, quindi non possiamo leggerlo. Se è tuo, caricalo come file da NoonFrame Studio.",
     "Questo video è solo per gli abbonati del canale. Se è tuo, caricalo qui come file": "Questo video è solo per gli abbonati del canale. Se è tuo, caricalo come file da NoonFrame Studio.",
     "Questo video si vede solo in alcuni Paesi e da qui non riusciamo a leggerlo. Se è tuo, caricalo qui come file": "Questo video si vede solo in alcuni Paesi e da qui non riusciamo a leggerlo. Se è tuo, caricalo come file da NoonFrame Studio.",
-    "YouTube in questo momento è in pausa: intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive": "Per ora i link di YouTube non funzionano sul sito. Usa l'app gratis per computer, oppure un link di Google Drive.",
+    "YouTube in questo momento è in pausa: intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive": "YouTube in questo momento è in pausa: intanto puoi usare un link di Twitch, Kick o Google Drive.",
     "YouTube in questo momento è in pausa: riprova domani. Intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive": "YouTube in questo momento è in pausa: riprova domani. Intanto puoi usare un link di Twitch, Kick o Google Drive.",
     "Per ora le clip si fanno con video fino a 6 ore: se è più lungo, carica un file con solo il pezzo che ti serve": "Per ora le clip si fanno con video fino a 6 ore: se è più lungo, carica un file con solo il pezzo che ti serve da NoonFrame Studio.",
     "Google Drive ha bloccato i download di questo file per qualche ora perché è stato scaricato troppe volte. Riprova più tardi, oppure caricalo qui come file": "Google Drive ha bloccato i download di questo file per qualche ora perché è stato scaricato troppe volte. Riprova più tardi, oppure caricalo come file da NoonFrame Studio.",
 }
+
+# ---- finché i link di YouTube non funzionano sul sito (youtube.py): tutte le frasi che cambiano, in un posto solo
+if not youtube.SITO:
+    # riprovare non serve, l'app e Google Drive sì. Le parole di appW nella frase diventano un link: se le cambi, cambia anche appW
+    NO_IT = "Per ora i link di YouTube non funzionano sul sito. Usa l'app gratis per computer, oppure un link di Google Drive."
+    NO_EN = "YouTube links don't work on the website for now. Use the free desktop app, or a Google Drive link."
+    for k in ("YouTube in questo momento è in pausa: intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive",
+              "YouTube in questo momento non ci lascia leggere questo video. Riprova tra qualche minuto",
+              "YouTube in questo momento non ci lascia leggere questo video. Riprova tra qualche minuto, oppure usa l'app NoonFrame sul computer"):
+        assert k in SRV_EN, k
+        SRV_QUI[k], SRV_EN[k] = NO_IT, NO_EN
+    # chi sceglie un piano prima di incollare il link deve saperlo prima di pagare
+    JS["it"]["v2"]["ytNo"] = "Per ora i link di YouTube vanno solo nell'app."
+    JS["en"]["v2"]["ytNo"] = "For now, YouTube links only work in the app."
+    JS["it"]["badLink"] = "Questo link non va bene: usa un video di Google Drive, twitch.tv/videos/… o kick.com/canale/videos/… (YouTube per ora solo dall'app)."
+    JS["en"]["badLink"] = "This link won't work: use a Google Drive video, twitch.tv/videos/… or kick.com/channel/videos/… (YouTube only in the desktop app for now)."
+    T["it"]["desc"] = "Incolla il link di una live di Twitch o Kick, o di un video su Google Drive: l'AI trova i momenti migliori e ti dà clip verticali pronte per TikTok, Reels e Shorts."
+    T["en"]["desc"] = "Paste a Twitch or Kick stream link, or a Google Drive video: AI finds the best moments and gives you vertical clips ready for TikTok, Reels and Shorts."
 
 
 def build():
