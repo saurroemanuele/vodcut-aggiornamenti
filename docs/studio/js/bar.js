@@ -1,6 +1,4 @@
-// NoonFrame Studio · barra delle impostazioni come Pollo AI (25 dic 2026, Emanuele: «fai le stesse impostazioni della barra video
-// come Pollo AI… stra belle e fluide le loro animazioni, tipo la barra della durata in secondi… come aumenta il numero e diminuisce»,
-// «che puoi anche diminuire e ingrandire la barra»). Qui dentro:
+// NoonFrame Studio · barra delle impostazioni (25 dic 2026): animazioni brevi e fluide, numeri che salgono e scendono. Qui dentro:
 // - il riepilogo «16:9 · 5 s · 720p» della barra della Home, che apre un pannello di vetro con Formato a tessere, Durata a cursore
 //   (scatta solo sui valori del modello), Qualità a segmenti, gli interruttori del modello e «Risultati» 1 o 2 (Video e Immagini);
 // - gli stessi Formato e Durata nella colonna delle pagine Video e Immagini;
@@ -9,7 +7,7 @@
 // - «Altre impostazioni» con «Pubblico» e «Proteggi la copia» (contratto «condivisi»: public.studio_share_get, spento = niente).
 // tools.js chiama solo sumBtn, moreBtn, grip, colCtl, runsCol: tutto il resto sta qui.
 import { t, $, $$, on, CFG } from './core.js';
-import { esc, ic, RM, phone, onEmptyTap } from './ui.js';
+import { esc, ic, RM, phone, onEmptyTap, backShuts, stepIn, stepOut } from './ui.js';
 import { pub } from './session.js';
 import * as W from './work.js';
 import { seg as segHtml, glideAll } from './kit.js';
@@ -24,9 +22,12 @@ const LOCK = '<svg class="i" width="13" height="13" viewBox="0 0 24 24" fill="no
 const pOf = (tool, k) => W.paramList(tool).find((p) => p.k === k && !p.bool);
 const lab = (k) => API.pLab(k) || k;
 const val = (tool, k, v) => API.vLab(tool, k, v);
-const choosable = (p) => !!p && p.values.length > 1;
-const bools = (tool) => W.paramList(tool).filter((p) => p.bool && API.pLab(p.k));
+// posto e misura dei comandi non dipendono dal modello scelto (W.frame): some = almeno un modello dello strumento lascia scegliere
+const some = (p) => !!p && (p.n > 1 || p.all.length > 1);
+const bools = (tool) => W.frame(tool).filter((p) => p.bool && API.pLab(p.k));
 const tri = (s) => String(s).split(':').map(Number);
+export const offWhy = (p) => (p.only ? t('s.only', { model: p.only.name }) : t('s.off'));
+const offTxt = (p) => (p.off ? `<span class="off-t">${esc(offWhy(p))}</span>` : '');
 
 // ------------------------------------------------------------ avvio
 export function init(api) {
@@ -35,6 +36,7 @@ export function init(api) {
   restoreH();
   document.addEventListener('click', onClick);
   onEmptyTap((x) => { if (OPEN && POP && !POP.contains(x) && !x.closest('[data-bar]')) close(false); });
+  backShuts([() => !!OPEN, () => close(true)]);
   document.addEventListener('keydown', onKey, true);
   document.addEventListener('pointerdown', onDown);
   document.addEventListener('dblclick', (e) => { if (e.target.closest && e.target.closest('.bgrip')) resetH(true); });
@@ -56,7 +58,7 @@ export function init(api) {
   onMut();
 }
 
-// «Pubblico» e «Proteggi la copia»: solo se il server li accende (default_public deciso da lui, oggi acceso: Emanuele, 25 dic)
+// «Pubblico» e «Proteggi la copia»: solo se il server li accende (default_public lo decide il pannello admin)
 async function loadShare() {
   const r = await pub('studio_share_get', {});
   const x = Array.isArray(r) ? r[0] : r;
@@ -87,32 +89,34 @@ function piece(tool, k, txt, vals) {
     RL[key] = { from: prev, to: txt, dir: ia >= 0 && ib >= 0 ? Math.sign(ib - ia) || 1 : 1, t: nowMs() };
   }
   const r = RL[key];
-  if (!r || r.to !== txt || nowMs() - r.t > ROLL_MS) return `<span class="rl num" data-roll="${esc(key)}">${esc(txt)}</span>`;
+  if (!r || r.to !== txt || nowMs() - r.t > ROLL_MS) return `<span class="rl num" data-k="${esc(k)}" data-roll="${esc(key)}">${esc(txt)}</span>`;
   ROLLQ = true;
-  return `<span class="rl num" data-roll="${esc(key)}" data-from="${esc(r.from)}" data-dir="${r.dir}" data-rt="${r.t}">${esc(txt)}</span>`;
+  return `<span class="rl num" data-k="${esc(k)}" data-roll="${esc(key)}" data-from="${esc(r.from)}" data-dir="${r.dir}" data-rt="${r.t}">${esc(txt)}</span>`;
 }
 export function sumBtn(tool) {
-  const P = W.params(tool), ps = KEYS.map((k) => pOf(tool, k)).filter(Boolean);
+  const P = W.params(tool), fr = W.model(tool) ? W.frame(tool) : [], ps = KEYS.map((k) => fr.find((p) => p.k === k && !p.bool)).filter(Boolean);
   if (!ps.length && !W.runsOn(tool)) return '';
   const bits = [], words = [];
   let shape = '';
   for (const p of ps) {
-    const txt = val(tool, p.k, P[p.k]);
+    // quello che il modello decide da solo resta al suo posto: «Auto»
+    const txt = p.off ? t('s.auto') : val(tool, p.k, P[p.k]);
     words.push(txt);
     if (p.k === 'aspect_ratio') {
-      const s = arShape(P[p.k], 12), key = tool + ':ar', prev = LAST[key];
+      const s = p.off ? '' : arShape(P[p.k], 12), key = tool + ':ar', prev = LAST[key];
       LAST[key] = s;
       if (s && prev && (prev.w !== s.w || prev.h !== s.h) && !RM()) RL[key] = { from: prev, to: s, t: nowMs() };
       const r = RL[key], mv = s && r && r.to === s && nowMs() - r.t < ROLL_MS;
       if (mv) ROLLQ = true;
-      if (s) shape = `<span class="bs-ar" style="width:${s.w}px;height:${s.h}px"${mv ? ` data-arfrom="${r.from.w},${r.from.h}" data-rt="${r.t}"` : ''}></span>`;
+      shape = `<span class="bs-w">${s ? `<span class="bs-ar" style="width:${s.w}px;height:${s.h}px"${mv ? ` data-arfrom="${r.from.w},${r.from.h}" data-rt="${r.t}"` : ''}></span>` : ''}</span>`;
     }
     bits.push(piece(tool, p.k, txt, p.values.map((v) => val(tool, p.k, v))));
   }
   const n = W.runs(tool);
   if (n === 2) { bits.push(piece(tool, 'runs', '2')); words.push(t('rs.n2')); } else LAST[tool + ':runs'] = '';
-  const live = ps.some(choosable) || W.runsOn(tool) || bools(tool).length;
-  const inner = shape + bits.join('<i class="bs-sep" aria-hidden="true"></i>');
+  const live = ps.some(some) || W.runsOn(tool) || bools(tool).length;
+  // il posto del «2» c'è sempre: scegliendo due risultati non si sposta niente
+  const inner = shape + bits.join('<i class="bs-sep" aria-hidden="true"></i>') + (W.runsOn(tool) && n !== 2 ? '<span class="bs-2" aria-hidden="true"></span>' : '');
   const aria = esc(t('s.bar.sum', { v: words.join(', ') }));
   if (!live) return `<span class="dd one bsum" aria-label="${aria}">${inner}</span>`;
   const open = !!(OPEN && OPEN.mode === 'sum' && OPEN.tool === tool);
@@ -125,14 +129,30 @@ export function moreBtn(tool) {
 }
 
 // ------------------------------------------------------------ pezzi comuni a pannello e colonna
+// Formato: sempre le tessere di tutti i modelli; una misura che il modello scelto non fa resta al suo posto, spenta
 function tiles(tool, p, cur) {
-  return `<div class="bp-ar" role="radiogroup" aria-label="${esc(lab(p.k))}" data-btool="${esc(tool)}">${p.values.map((v) => {
-    const s = arShape(v, 18), on = String(v) === String(cur);
-    return `<button type="button" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" data-bar-ar="${esc(v)}"><span class="bs-ar" style="width:${s.w}px;height:${s.h}px"></span><span class="num">${esc(val(tool, p.k, v))}</span></button>`;
+  const has = p.values.map(String), all = p.all && p.all.length ? p.all : has;
+  return `<div class="bp-ar" role="radiogroup" aria-label="${esc(lab(p.k))}" data-btool="${esc(tool)}" style="--n:${all.length}">${all.map((v) => {
+    const s = arShape(v, 18), on = v === String(cur), no = !has.includes(v);
+    return `<button type="button" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" data-bar-ar="${esc(v)}"${no ? ` disabled title="${esc(t('s.off'))}"` : ''}><span class="bs-ar" style="width:${s.w}px;height:${s.h}px"></span><span class="num">${esc(val(tool, p.k, v))}</span></button>`;
   }).join('')}</div>`;
+}
+// Qualità: tessere tutte uguali, tante colonne quante ne ha al massimo un modello, anche quando ce n'è una sola
+function quals(tool, p, cur) {
+  const vs = p.values.length ? p.values.map(String) : [''], n = Math.max(vs.length, p.n || 0, 1);
+  return `<div class="bp-ar bp-q" role="radiogroup" aria-label="${esc(lab(p.k))}" data-btool="${esc(tool)}" style="--n:${n}">${vs.map((v) => {
+    const on = !v || v === String(cur);
+    return `<button type="button" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" data-bar-q="${esc(v)}"${v ? '' : ' disabled'}><span class="num">${esc(v ? val(tool, p.k, v) : t('s.auto'))}</span></button>`;
+  }).join('')}</div>`;
+}
+// interruttore: se il modello scelto non ce l'ha resta spento al suo posto e lo dice accanto al nome
+export function toggle(p, v) {
+  return `<button type="button" class="tgl" role="switch" data-tgl="${esc(p.k)}" aria-checked="${!p.off && !!v}"${p.off ? ' disabled' : ''}><span class="tgl-l">${esc(lab(p.k))}</span>${offTxt(p)}<span class="sw"></span></button>`;
 }
 function slider(tool, p, cur, id) {
   const vals = p.values, i = Math.max(0, vals.findIndex((v) => String(v) === String(cur))), n = vals.length;
+  // una durata sola, o decisa dal modello: stesso ingombro, linea ferma
+  if (n < 2) return `<div class="bp-h"><span class="bp-l">${esc(lab(p.k))}</span><b class="bp-v num">${esc(n ? val(tool, p.k, vals[0]) : t('s.auto'))}</b></div><div class="bsl one" aria-hidden="true"><span class="bsl-tr"></span></div><div class="bsl-lb num" aria-hidden="true"><span>&nbsp;</span></div>`;
   const ticks = vals.map((v, j) => `<i style="left:calc(${j / (n - 1)} * (100% - 18px) + 9px)"></i>`).join('');
   return `<div class="bp-h"><span class="bp-l" id="${id}">${esc(lab(p.k))}</span><b class="bp-v num" data-bsv="${esc(tool)}:${esc(p.k)}">${esc(val(tool, p.k, vals[i]))}</b></div>
     <div class="bsl" role="slider" tabindex="0" aria-labelledby="${id}" aria-valuemin="${esc(vals[0])}" aria-valuemax="${esc(vals[n - 1])}" aria-valuenow="${esc(vals[i])}" aria-valuetext="${esc(val(tool, p.k, vals[i]))}" data-bsl="${esc(tool)}:${esc(p.k)}" style="--p:${i / (n - 1)}">
@@ -145,11 +165,13 @@ function runsSeg(tool) {
   return `<div class="bp-h"><span class="bp-l">${esc(t('rs.l'))}</span></div>${s}${free ? '' : `<p class="bp-d">${esc(t('rs.busy'))}</p>`}`;
 }
 
-// colonna delle pagine Video e Immagini: Formato a tessere e Durata a cursore (la Qualità resta il selettore di sempre)
+// colonna delle pagine Video e Immagini: Formato e Qualità a tessere, Durata a cursore, sempre con le stesse misure
 export function colCtl(tool, p, P) {
-  if (!W.runsOn(tool) || p.bool || !choosable(p)) return '';
-  if (p.k === 'aspect_ratio') return `<div class="ps"><div class="pl">${esc(lab(p.k))}</div>${tiles(tool, p, P[p.k])}</div>`;
+  if (!W.runsOn(tool) || p.bool) return '';
+  const head = `<div class="pl">${esc(lab(p.k))}${p.k === 'aspect_ratio' ? offTxt(p) : ''}</div>`;
+  if (p.k === 'aspect_ratio') return `<div class="ps">${head}${tiles(tool, p, P[p.k])}</div>`;
   if (p.k === 'duration') return `<div class="ps bp-col">${slider(tool, p, P[p.k], 'bsl-c-' + tool)}</div>`;
+  if (p.k === 'resolution') return `<div class="ps">${head}${quals(tool, p, P[p.k])}</div>`;
   return '';
 }
 export function runsCol(tool) {
@@ -171,13 +193,13 @@ function pop() {
   return POP;
 }
 function sumPanel(tool) {
-  const P = W.params(tool), out = [];
-  const ar = pOf(tool, 'aspect_ratio'), du = pOf(tool, 'duration'), rs = pOf(tool, 'resolution');
-  if (choosable(ar)) out.push(`<div class="bp-s"><div class="bp-h"><span class="bp-l">${esc(lab('aspect_ratio'))}</span></div>${tiles(tool, ar, P.aspect_ratio)}</div>`);
-  if (choosable(du)) out.push(`<div class="bp-s">${slider(tool, du, P.duration, 'bsl-p')}</div>`);
-  if (choosable(rs)) out.push(`<div class="bp-s"><div class="bp-h"><span class="bp-l">${esc(lab('resolution'))}</span></div>${segHtml(`p:${tool}:resolution`, rs.values, P.resolution, rs.values.map((v) => esc(val(tool, 'resolution', v))))}</div>`);
+  const P = W.params(tool), out = [], fr = W.frame(tool), of = (k) => fr.find((p) => p.k === k && !p.bool && some(p));
+  const ar = of('aspect_ratio'), du = of('duration'), rs = of('resolution');
+  if (ar) out.push(`<div class="bp-s"><div class="bp-h"><span class="bp-l">${esc(lab('aspect_ratio'))}</span>${offTxt(ar)}</div>${tiles(tool, ar, P.aspect_ratio)}</div>`);
+  if (du) out.push(`<div class="bp-s">${slider(tool, du, P.duration, 'bsl-p')}</div>`);
+  if (rs) out.push(`<div class="bp-s"><div class="bp-h"><span class="bp-l">${esc(lab('resolution'))}</span></div>${quals(tool, rs, P.resolution)}</div>`);
   const bs = bools(tool);
-  if (bs.length) out.push(`<div class="bp-s bp-tg">${bs.map((p) => `<button type="button" class="tgl" role="switch" data-tgl="${esc(p.k)}" aria-checked="${!!P[p.k]}">${esc(lab(p.k))}<span class="sw"></span></button>`).join('')}</div>`);
+  if (bs.length) out.push(`<div class="bp-s bp-tg">${bs.map((p) => toggle(p, P[p.k])).join('')}</div>`);
   if (W.runsOn(tool)) out.push(`<div class="bp-s" id="bruns-p">${runsSeg(tool)}</div>`);
   // sul telefono l'icona di «Altre impostazioni» non ci sta accanto al riepilogo: Pubblico e Proteggi la copia stanno qui
   if (phone() && W.SH.on && API.isTool(tool)) out.push(`<div class="bp-more">${morePanel(tool)}</div>`);
@@ -228,6 +250,7 @@ function open(trig, mode, byKey) {
   p.hidden = false;
   place(trig);
   trig.setAttribute('aria-expanded', 'true');
+  stepIn();
   glideAll();
   if (!RM()) p.animate([{ opacity: 0, transform: `translateY(${p.dataset.up === '1' ? 6 : -6}px) scale(.98)` }, { opacity: 1, transform: 'none' }], { duration: 190, easing: EASE });
   const first = byKey ? p.querySelector('[aria-checked="true"][role="radio"], .bsl, button:not([disabled]), a') : null;
@@ -243,6 +266,7 @@ function close(refocus) {
   if (RM()) done();
   else p.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${p.dataset.up === '1' ? 4 : -4}px) scale(.98)` }], { duration: 120, easing: 'ease-in' }).onfinish = done;
   if (refocus) { const b = $(`[data-bar="${mode}"]`); if (b) b.focus({ preventScroll: true }); }
+  stepOut();
 }
 
 // ------------------------------------------------------------ scelte
@@ -258,7 +282,13 @@ function setVal(tool, k, v, from) {
   // stesso valore anche negli altri posti che lo mostrano (pannello aperto e colonna)
   for (const b of $$(`[data-bsv="${tool}:${k}"]`)) roll(b, val(tool, k, old), val(tool, k, nv), dir);
   for (const s of $$(`[data-bsl="${tool}:${k}"]`)) if (s !== from) putSlider(s, vals.indexOf(String(nv)), true);
-  if (k === 'aspect_ratio') $$(`.bp-ar[data-btool="${tool}"] [data-bar-ar]`).forEach((b) => { const on = b.dataset.barAr === String(nv); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+  const at = k === 'aspect_ratio' ? 'barAr' : k === 'resolution' ? 'barQ' : '';
+  if (at) for (const b of $$(`.bp-ar[data-btool="${tool}"] button`)) {
+    if (b.dataset[at] === undefined) continue;
+    const on = b.dataset[at] === String(nv);
+    b.setAttribute('aria-checked', String(on));
+    b.tabIndex = on ? 0 : -1;
+  }
 }
 function putSlider(s, i, glideTo) {
   const tool = s.dataset.bsl.split(':')[0], k = s.dataset.bsl.split(':')[1], p = pOf(tool, k);
@@ -310,14 +340,19 @@ function onClick(e) {
     else { if (OPEN) close(false); open(b, mode, e.detail === 0); }
     return;
   }
-  const a = tg.closest('[data-bar-ar]');
-  if (a) { const box = a.closest('[data-btool]'); if (box) setVal(box.dataset.btool, 'aspect_ratio', a.dataset.barAr); return; }
+  const a = tg.closest('[data-bar-ar], [data-bar-q]');
+  if (a) {
+    const box = a.closest('[data-btool]'), q = a.dataset.barQ;
+    if (box && !a.disabled) setVal(box.dataset.btool, q === undefined ? 'aspect_ratio' : 'resolution', q === undefined ? a.dataset.barAr : q);
+    return;
+  }
   const sh = tg.closest('[data-bsh]');
   if (sh && OPEN && !sh.disabled) {
     const s = W.share(OPEN.tool), k = sh.dataset.bsh === 'protect' ? 'protect' : 'public';
     s[k] = !s[k];
     sh.setAttribute('aria-checked', String(s[k]));
     W.saveSoon();
+    API.paintFoot(OPEN.tool);
     return;
   }
   const r = tg.closest('[data-seg^="rs:"] button[data-v]');
@@ -343,10 +378,10 @@ function onKey(e) {
     setVal(tool, k, p.values[j], s);
     return;
   }
-  const a = tg.closest && tg.closest('[data-bar-ar]');
+  const a = tg.closest && tg.closest('[data-bar-ar], [data-bar-q]');
   if (a && NAV.slice(0, 6).includes(e.key)) {
     e.preventDefault(); e.stopPropagation();
-    const list = $$('[data-bar-ar]', a.parentElement), i = list.indexOf(a);
+    const list = $$('button:not([disabled])', a.parentElement), i = list.indexOf(a);
     const j = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : (i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1) + list.length) % list.length;
     list[j].focus({ preventScroll: true });
     list[j].click();
@@ -461,12 +496,11 @@ function onMut() {
 }
 
 // ------------------------------------------------------------ maniglia nell'angolo in alto a destra: barra più larga o stretta, più alta o bassa
-// (Emanuele, 26 dic: «la vorrei dall'angolo in alto a destra, così che la posso anche rimpicciolire in orizzontale»)
-// La barra resta sempre al centro esatto della pagina (26 dic: «deve rimanere sempre al centro»), senza contare le icone a sinistra: si stringe
-// dai due lati e l'angolo segue il puntatore. In altezza cresce verso l'alto, perché il suo fondo è fermo in basso (dock.js)
-// Più stretta di così no (26 dic sera: «se comprimo al massimo il bottone in basso si bugga… dobbiamo bloccarlo prima»): modello, impostazioni,
-// avviso e Genera devono restare su una riga sola. Quanto serve si misura (NEED), perché cambia con lingua, modello e prezzo; se poi serve di più
-// (modello dal nome lungo, prezzo comparso) la barra si allarga da sola quanto basta e, appena può, torna alla misura scelta
+// La barra resta sempre al centro esatto della pagina, senza contare le icone a sinistra: si stringe dai due lati e l'angolo segue il
+// puntatore. In altezza cresce verso l'alto, perché il suo fondo è fermo in basso (dock.js)
+// Più stretta di così no: modello, impostazioni, avviso e Genera devono restare su una riga sola. Quanto serve si misura (NEED), perché
+// cambia con lingua, modello e prezzo; se poi serve di più (modello dal nome lungo, prezzo comparso) la barra si allarga da sola quanto
+// basta e, appena può, torna alla misura scelta
 const HK = 'nf.bar.h2', WK = 'nf.bar.w', MIN = 44, MINW = 460, AIR = 36;   // AIR = respiro tra comandi e Genera alla misura minima
 let H = 0, W0 = 0, NEED = MINW, rowRaf = 0;   // 0 = misura normale (altezza del testo, larghezza piena)
 const mid = (a, x, b) => Math.max(a, Math.min(b, x));
@@ -507,6 +541,7 @@ export function fitRow() {
   const c = $('.home-q .cmp');
   if (!c) return;
   c.classList.remove('sq1', 'sq2');
+  c.classList.toggle('bnat', !phone());   // bnat = misure naturali: quelle che contano per la larghezza minima
   if (phone() || folded()) return;
   const full = fullW(c);
   let n = needW(c);
@@ -514,6 +549,10 @@ export function fitRow() {
   if (n > full) { c.classList.add('sq2'); n = needW(c); }
   NEED = Math.min(full, n + AIR);
   if (W0) applyW(W0);
+  // quando c'è posto modello e impostazioni hanno un posto e una misura fissi: cambiando modello non si sposta niente
+  if (c.classList.contains('sq1')) return;
+  c.classList.remove('bnat');
+  if (needW(c) > (W0 ? Math.min(full, Math.max(W0, NEED)) : full)) c.classList.add('bnat');
 }
 // righe a riposo: una sul telefono e due sul computer; tre quando la barra si apre (due se la finestra è molto bassa)
 export function fitPr(ta) {

@@ -14,6 +14,8 @@ import re
 import shutil
 import sys
 
+import consenso
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "landing2.src.html")
@@ -204,6 +206,10 @@ def build(lang):
     foot = {"Privacy": T["privacy"], "Termini": T["terms"], "Contatti": "mailto:business@noonframe.com"}
     for k, href in foot.items():
         m = m.replace(f'<a href="#" style="color:var(--t3)">{k}</a>', f'<a href="{href}" style="color:var(--t3)">{k}</a>')
+    # «Cookie» dopo i Termini: riapre la finestra dei cookie (consenso.js); senza script porta all'informativa
+    dopo = f'<a href="{T["terms"]}" style="color:var(--t3)">Termini</a>'
+    assert m.count(dopo) == 1, "Termini in fondo alla pagina non trovato"
+    m = m.replace(dopo, f'{dopo}<a href="{T["privacy"]}#cookie" data-cookie title="{"Rivedi le tue scelte sui cookie" if lang == "it" else "Review your cookie choices"}" style="color:var(--t3)">{"Cookie" if lang == "it" else "Cookies"}</a>')
     other = "en" if lang == "it" else "it"
     m = m.replace('<span>© 2026</span>', f'<span>© 2026 NoonFrame</span><a href="{T["otherHref"]}" hreflang="{other}" data-lang="{other}" style="color:var(--t3)">{T["other"]}</a>')
     # le ancore della landing di prima: l'email con il link per il PC rimanda a #domande, i dati strutturati a #download
@@ -239,20 +245,42 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 .cmd code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font:500 12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink)}
 .cmd button{flex:none;padding:7px 12px;border:0;border-radius:999px;background:var(--ac);color:#fff;font:700 12px Manrope,sans-serif;cursor:pointer}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* la finestra dei cookie non arriva sopra «Crea le clip» (campo al centro, largo 560) */
+@media (min-width:1240px) and (max-width:1416px){:root{--nf-largo:calc(50vw - 308px)}}
+/* telefoni stretti: il suggerimento nel campo del link ci sta intero */
+@media (max-width:379px){#top>form{gap:6px!important;padding-left:14px!important}#top>form button{padding:0 13px!important}}
 """
+    # chi non resta qui parte subito, prima che la pagina si disegni e senza aspettare consenso.js
+    via = """(function(){
+if(window.top!==window.self)return;
+var q=new URLSearchParams(location.search),l=(navigator.language||'it').slice(0,2).toLowerCase(),c,w;
+function codice(k){var x=(q.get(k)||'').trim().toUpperCase();return /^[A-Z0-9]{3,20}$/.test(x)?x:''}
+function vai(u){window.NF_VIA=true;location.replace(u)}
+// link dei creator, ?via=CODICE: conta il clic (la funzione affiliate riceve solo il codice) e porta a Studio nella lingua di chi apre, col codice
+// nell'indirizzo. Sul dispositivo (nf.aff, 30 giorni) lo scrive consenso.js, solo col consenso. ?ref=CODICE resta su questa pagina.
+if(c=codice('via')){
+ if(location.hostname==='noonframe.com'&&%(CONTA)s)try{fetch(%(FN)s+'affiliate?n=1&c='+c,{keepalive:true,credentials:'omit'}).catch(function(){})}catch(e){}
+ vai((l==='it'?'':'/'+(/^(fr|de|pt|es)$/.test(l)?l:'en'))+'/studio/?ref='+c);return}
+// lingua: quella scelta l'ultima volta, se no quella del browser
+if(!%(LIVE)s)return;
+try{w=localStorage.getItem('nuvora.lang')}catch(e){}
+if((w||(l==='it'?'it':'en'))===%(ALTRA)s)vai(%(LA)s+((c=codice('ref'))?'?ref='+c:''));
+})();""" % {"CONTA": consenso.CONTA, "FN": '"' + FN + '"', "LIVE": "true" if LIVE else "false", "ALTRA": '"' + other + '"', "LA": '"' + T["otherHref"] + '"'}
     js = """
 (function(){
-var T=%(T)s, FN=%(FN)s, DL=%(DL)s, LIVE=%(LIVE)s, GOING=false;
+var T=%(T)s, FN=%(FN)s, DL=%(DL)s, LIVE=%(LIVE)s;
 // la pagina non si apre dentro altri siti (niente click rubati)
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=location.href}catch(e){}return}
-// lingua: quella scelta l'ultima volta, se no quella del browser (come la landing di prima)
+// la scelta sui cookie (consenso.js): senza il suo permesso non si conta niente
+var CK=window.NFConsenso;
+if(window.NF_VIA){if(CK)CK.ferma();return}   // sta già andando altrove (script in testa)
+function conta(){return !!(CK&&CK.puo('statistiche'))}
+function porta(u){return CK?CK.codice.porta(u):u}
+// chi cambia lingua dal link la ritrova la prossima volta
 document.querySelectorAll('[data-lang]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('nuvora.lang',a.getAttribute('data-lang'))}catch(e){}})});
-if(LIVE){var saved=null;try{saved=localStorage.getItem('nuvora.lang')}catch(e){}
- var want=saved||((navigator.language||'it').toLowerCase().indexOf('it')===0?'it':'en');
- if(want!==T.lang){var la=document.querySelector('[data-lang="'+want+'"]');if(la){GOING=true;location.replace(la.href)}}}
-// visite anonime per il pannello: niente cookie, niente dati personali, l'IP non si salva. Chi chiede di non essere tracciato non viene contato
+// visite anonime per il pannello: niente cookie, niente dati personali, l'IP non si salva. Chi le ha spente o chiede di non essere tracciato non viene contato
 var QS=new URLSearchParams(location.search);
-function hit(k,d){if(!LIVE||GOING||location.hostname!=='noonframe.com'||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;
+function hit(k,d){if(!LIVE||location.hostname!=='noonframe.com'||!conta())return;
  try{var b=JSON.stringify({k:k,d:d||'',p:location.pathname,l:T.lang,r:document.referrer,us:QS.get('utm_source')||QS.get('ref'),um:QS.get('utm_medium'),uc:QS.get('utm_campaign'),w:innerWidth});
  if(!(navigator.sendBeacon&&navigator.sendBeacon(FN+'site-hit',b)))fetch(FN+'site-hit',{method:'POST',body:b,keepalive:true,mode:'no-cors'})}catch(e){}}
 hit('view');
@@ -271,7 +299,7 @@ var bar=document.getElementById('scanbar'),lbl=document.getElementById('scanlbl'
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(function(){p=p>=100?18:Math.min(100,p+6);bar.style.width=p+'%%';lbl.textContent=p>=100?T.done:T.scan+' '+p+'%%'},500);
 else{bar.style.width='100%%';lbl.textContent=T.done}
 document.getElementById('clipform').addEventListener('submit',function(e){e.preventDefault();var v=document.getElementById('clipurl').value.trim();
- hit('dl','web');location.href=T.clip+(v?'?link='+encodeURIComponent(v):'')});
+ hit('dl','web');location.href=porta(T.clip+(v?'?link='+encodeURIComponent(v):''))});
 function openMail(){lp.classList.add('l-open');var el=document.getElementById('scarica-m');if(!el)return;
  scrollTo({top:el.getBoundingClientRect().top+scrollY-140,behavior:'smooth'});setTimeout(function(){var i=el.querySelector('.js-email');if(i)i.focus({preventScroll:true})},500)}
 document.getElementById('navcta').addEventListener('click',function(e){if(innerWidth<640){e.preventDefault();openMail()}});
@@ -332,14 +360,17 @@ document.querySelectorAll('.js-send').forEach(function(f){f.addEventListener('su
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jhoidpugjjvvkjccyrxg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
+<script>{via}</script>
 {robots}<title>{esc(T["title"])}</title>
 <meta name="description" content="{esc(T["desc"])}">
 <link rel="icon" href="/favicon.png">
 <script src="/noonframe-logo.js" defer></script>
+<link rel="preload" href="{consenso.src()}" as="script">
 {head}<style>{page_css}</style>
 </head>
 <body>
 {m}
+{consenso.tag(auto=True, attesa=False)}
 <script>{js}</script>
 </body>
 </html>

@@ -1,0 +1,690 @@
+/* NoonFrame Studio · paywall: pagina #piani e finestra dei piani (js/paywall.js). Si carica dopo pagine.css.
+   Gli stessi pezzi (periodo, crediti con la linea, i tre numeri, pulsante) in due forme: le schede affiancate sul computer (.py-g), la grafica col
+   foglio sul telefono e nella finestra (.py-1). Niente sfocature sui video: ai bordi la grafica si scioglie nel fondo con una maschera. */
+
+/* ---------------------------------------------------------------- pezzi comuni */
+/* una scritta che cambia: le più lunghe che ci possono finire stanno nella stessa cella, invisibili, e tengono il posto */
+.sl { display: inline-grid; align-items: baseline; max-width: 100%; white-space: nowrap; }
+.sl > * { grid-area: 1 / 1; min-width: 0; }
+.sl-g { visibility: hidden; pointer-events: none; user-select: none; }
+.sr[data-say] { position: fixed; top: 0; left: 0; }   /* in fondo alla pagina allungherebbe la finestra del browser */
+
+:is(.py, .py-win) { --sh: 40px; }
+/* Annuale / Mensile su una riga (--sh: quanto sono alti i due pulsanti), col vantaggio accanto alla parola. --w: quanto sono lunghe le scritte, in em; --a: la parte del primo */
+.py-sw { --p: 0; --a: .5; position: relative; isolation: isolate; display: grid; grid-template-columns: calc(var(--a) * 100%) minmax(0, 1fr); padding: 3px; border-radius: 15px; background: #0B0E15; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.py-sw .py-kn { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: calc(3px + (100% - 6px) * var(--a) * var(--p)); width: calc((100% - 6px) * (var(--a) + (1 - 2 * var(--a)) * var(--p))); border-radius: 12px; background: #1B2233; box-shadow: inset 0 0 0 1px rgba(140, 180, 255, .22); transition: left .22s var(--out), width .22s var(--out); }
+.py-sw button { position: relative; min-width: 0; height: var(--sh); padding: 0 8px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 14.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; color: #9AA6BA; transition: color .2s; }
+.py-sw button:hover, .py-sw button[aria-checked="true"] { color: #fff; }
+.py-sw small { font-size: 13.5px; font-weight: 600; line-height: 1.2; color: var(--accl); }
+
+/* i crediti: i numeri, ognuno sopra la sua tacca, e la linea con la maniglia. --k è il posto della tacca (0–1), --p quello della maniglia, --cw quanto è
+   largo il riquadro. I numeri sono grandi quanto dice il posto (--fs), ma mai più della loro parte: --fn sono i numeri e --fw quanto è largo il più lungo */
+.py-lv { --p: 0; min-width: 0; }
+.py-lb { display: block; font-size: 14px; line-height: 1.3; color: var(--mut); }
+.py-ns { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.py-ns > * { display: flex; align-items: center; min-width: 0; height: 40px; padding: 0; border-radius: 8px; white-space: nowrap; color: #9AA6BA; transition: color .2s; }
+.py-ns b { position: relative; left: calc(var(--k, 0) * 100%); transform: translateX(calc(var(--k, 0) * -100%)); font: 700 min(var(--fs, 34px), calc((var(--cw, 100cqw) - (var(--fn, var(--n)) - 1) * 16px) / var(--fn, var(--n)) / var(--fw, var(--w))))/1 var(--hg); letter-spacing: -.035em; }
+.py-ns > span, .py-ns button:hover, .py-ns [aria-checked="true"] { color: #fff; }
+.py-tk { position: relative; display: block; height: 22px; container-type: inline-size; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.py-tk.no { visibility: hidden; }
+.py-tk > i, .py-th { display: block; }
+.py-tk::after { content: ''; position: absolute; inset: -11px 0; }   /* 44 px: si prende anche con un dito grosso */
+.py-tk::before, .py-fi { content: ''; position: absolute; top: 9px; height: 4px; border-radius: 4px; }
+.py-tk::before { left: 0; right: 0; background: rgba(255, 255, 255, .15); }
+.py-fi { left: 0; right: 11px; background: linear-gradient(90deg, #2F6BFF, #6BA0FF); transform-origin: 0 50%; transform: scaleX(var(--p)); transition: transform .2s var(--out); }
+.py-no { position: absolute; top: 7px; left: calc(11px + (100% - 22px) * var(--k)); width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #8D9AB2; }
+.py-no.mio { top: 2px; width: 18px; height: 18px; margin-left: -9px; background: #24345A; color: #BFDBFF; }
+.py-no.mio .i { position: absolute; top: 50%; left: 50%; margin: -5.5px 0 0 -5.5px; }
+.py-tw { position: absolute; top: 0; left: 0; width: 22px; height: 22px; transform: translateX(calc(var(--p) * (100cqw - 22px))); transition: transform .2s var(--out); }
+.py-th { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, var(--acc2) 0 3.4px, #fff 4.2px); box-shadow: 0 2px 8px rgba(0, 0, 0, .5); transition: box-shadow .15s; }
+.py-lv.drag :is(.py-tw, .py-fi) { transition: none; }
+.py-lv.drag .py-tk { cursor: grabbing; }
+.py-lv.drag .py-th, :where(html:not(.nf-tch)) .py-lv:has(button:focus-visible) .py-th { box-shadow: 0 2px 8px rgba(0, 0, 0, .5), 0 0 0 5px rgba(61, 127, 255, .34); }
+
+/* quanti video, foto e ore di clip: tre numeri in colonna, divisi da una linea con la «o», perché sono alternative */
+.py-n { --f: .088; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.28fr) auto max-content; min-height: 46px; font-size: 13.5px; line-height: 1.2; color: var(--mut); }
+.py-n span { display: grid; align-content: center; gap: 5px; min-width: 0; white-space: nowrap; }
+.py-n b { font: 700 clamp(18px, calc(var(--cw) * var(--f)), 27px)/.9 var(--hg); letter-spacing: -.035em; color: #fff; }   /* ci sta anche «6.666» */
+:lang(de) .py-n { --f: .075; }   /* qui le parole prendono più posto */
+:is(:lang(fr), :lang(pt)) .py-n { --f: .078; }
+.py-n small { font-size: 1em; }
+.py-n i { display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; gap: 3px; margin: 0 13px 0 4px; font-style: normal; font-size: 13px; line-height: 1; }
+.py-n i::before, .py-n i::after { content: ''; width: 1px; background: rgba(255, 255, 255, .13); }
+/* il conto coi modelli, sul telefono e nella finestra: tre caselle divise da una linea con la «o». Le larghezze sono fisse: cambiando modello non si
+   sposta niente. Accanto a un nome lungo i secondi vanno a capo, cioè spariscono (nell'elenco si leggono sempre) */
+.py-cc { display: grid; grid-template-columns: minmax(0, 126fr) auto minmax(0, 132fr) auto 85fr; min-height: 60px; border-radius: 18px; background: #0B0E15; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.py-cc[hidden], .py-mo[hidden] { display: none; }
+.py-cc > i { display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; gap: 3px; width: 9px; font-style: normal; font-size: 12.5px; line-height: 1; color: var(--mut); }
+.py-cc > i::before, .py-cc > i::after { content: ''; width: 1px; background: rgba(255, 255, 255, .1); }
+.py-cb { min-width: 0; display: grid; align-content: center; gap: 5px; padding: 0 1px 0 10px; border-radius: 16px; text-align: left; white-space: nowrap; transition: background .15s; }
+.py-cb:first-child { padding-left: 14px; }
+.py-cb:last-child { min-width: max-content; padding-right: 8px; }
+.py-cn { height: 22px; font-size: 13.5px; line-height: 22px; color: #9AA6BA; }
+.py-cn b { font: 700 24px/22px var(--hg); letter-spacing: -.035em; color: #fff; }
+.py-cn small { font-size: 12.5px; }
+@media (min-width: 761px) { .py-cn small, .py-cc > i { font-size: 13px; } }
+.py-cm { min-width: 0; height: 17px; display: flex; align-items: center; font-size: clamp(12px, 3.6cqw, 13px); line-height: 17px; color: #9AA6BA; }
+.py-cm > span { min-width: 0; height: 17px; display: flex; flex-wrap: wrap; overflow: hidden; white-space: pre; }
+.py-cm b { max-width: 100%; font-weight: 500; }
+/* se il nome non ci sta si accorcia la marca, e la versione resta: «Seeda… 2.5 Flash» */
+:is(.py-cm, .py-mb) b { min-width: 0; display: flex; white-space: pre; }
+:is(.py-cm, .py-mb) b > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:is(.py-cm, .py-mb) b > span:first-child:not(:last-child) { flex-shrink: 1000; min-width: 1.7em; }
+button.py-cb .py-cm { color: var(--accl); }
+.py-cm .i { flex: none; margin-left: 2px; transition: transform .2s var(--out); }
+.py-cb[aria-expanded="true"] .py-cm .i { transform: rotate(180deg); }
+@media (hover: hover) { button.py-cb:not(:disabled):hover .py-cm { color: #fff; } }
+/* le ricariche di chi non ha un abbonamento: le ore, e accanto la strada per i video e le foto */
+.py-cc.solo { grid-template-columns: minmax(max-content, 85fr) auto minmax(0, 220fr); }
+.py-cc.solo > i { display: block; width: 1px; background: rgba(255, 255, 255, .1); }
+.py-cc.solo > i::before, .py-cc.solo > i::after { content: none; }
+.py-cc.solo > button .py-cn { overflow: hidden; text-overflow: ellipsis; color: var(--ink2); }
+.py-cc.solo > button { padding-left: 14px; }
+.py-cc.solo > button .i { margin-left: 5px; }
+/* gli stessi modelli sopra le schede del computer */
+/* se la riga è stretta va a capo «Calcola con», e la seconda riga non si vede: il posto resta ai nomi */
+.py-mo { flex: 1 1 380px; min-width: 0; height: 52px; margin: -3px; padding: 3px; display: flex; flex-flow: row-reverse wrap; align-content: flex-start; gap: 8px 12px; overflow: hidden; font-size: 14px; color: var(--mut); }
+.py-mo > span { order: 1; line-height: 46px; white-space: nowrap; }
+.py-mo > div { flex: 0 1 396px; min-width: 0; display: flex; gap: 8px; }
+.py-mo .dd { flex: 1 1 0; min-width: 0; height: 46px; padding: 0 12px 0 14px; border-radius: 14px; background: #0B0E15; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); font-size: 13.5px; }
+.py-mo .dd:not(:disabled):hover, .py-mo .dd[aria-expanded="true"] { background: #131926; box-shadow: inset 0 0 0 1px rgba(140, 180, 255, .3); }
+.py-mb { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; }
+.py-mb b { font-weight: 600; color: #fff; }
+.py-mb .wm { flex: none; width: 17px; height: 17px; color: var(--ink2); }
+/* l'elenco: a destra quanti se ne fanno coi crediti scelti */
+.pop.tall .opt { min-height: 46px; }
+.pop.tall .opt em, .pop.tall .opt[aria-selected="true"] em { font: 650 17px/1 var(--hg); letter-spacing: -.02em; color: #fff; }
+.pop.tall .opt .wm { width: 18px; height: 18px; }
+.pop.tall [role="listbox"] { padding-bottom: 16px; -webkit-mask: linear-gradient(0deg, transparent, #000 30px); mask: linear-gradient(0deg, transparent, #000 30px); }
+.py-tot b { font-weight: 650; color: #fff; }
+.py-ct { margin: 0; font-size: 14px; line-height: 1.45; color: var(--mut); text-wrap: pretty; }
+
+.btn.lg.py-go { height: 48px; padding: 0 10px; border-radius: 14px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+:is(.py, .py-win) .btn.busy { opacity: 1; cursor: progress; }
+:is(.py, .py-win) .btn.busy > * { opacity: .45; }
+/* il tuo piano, com'è adesso: niente da comprare, il posto del pulsante resta */
+.btn.py-go.still { opacity: 1; background: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); color: #9AA6BA; }
+.py-nt { margin: 0; font-size: 14px; line-height: 1.45; text-align: center; text-wrap: balance; color: var(--mut); }
+/* quanto si paga, in una riga: se è stretto si rimpicciolisce fino a 12 px, poi la seconda frase esce tutta intera (mai tagliata a metà) */
+.py-nn { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .3em; height: 1.45em; overflow: hidden; white-space: nowrap; }
+.py-nn b { font-weight: 650; color: var(--ink); }
+:is(.py-nt, .py-un, .py-ref, .py-lk) button { padding: 0 8px; border-radius: 8px; font-weight: 550; color: var(--ink2); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .25); text-underline-offset: 3px; transition: color .15s; }
+:is(.py-nt, .py-un, .py-ref, .py-lk) button:hover { color: #fff; text-decoration-color: currentColor; }
+
+/* il codice di un creator: il posto è alto uguale con la domanda, il campo o il codice preso, e l'errore non sposta niente */
+.py-ref { display: flex; justify-content: center; font-size: 14px; line-height: 1.4; color: var(--mut); }
+.py-rs { width: 100%; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+.py-rs p { margin: 0; }
+.py-rs p > span { display: inline-block; text-wrap: balance; }   /* se non ci stanno su una riga, una frase per riga */
+.py-rs .bad { min-width: 0; text-align: left; text-wrap: balance; }
+.py-rs > button { flex: none; height: 40px; }
+.py-rs form { display: flex; gap: 8px; width: min(100%, 340px); }
+.py-rs input { flex: 1; min-width: 0; height: 40px; padding: 0 13px; border: 0; border-radius: 10px; background: #0E1219; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); color: var(--ink); font-size: 14px; text-transform: uppercase; transition: box-shadow .15s ease; }
+.py-rs input:focus { outline: none; box-shadow: inset 0 0 0 1px var(--acc), 0 0 0 3px rgba(61, 127, 255, .2); }
+.py-rs input::placeholder { color: #8390A6; opacity: 1; text-transform: none; }
+@media (pointer: coarse) { .py-rs input { font-size: 16px; } }   /* sotto i 16 px iPhone e iPad ingrandiscono la pagina quando si scrive, anche girati */
+.py-rs .btn { flex: none; height: 40px; padding: 0 16px; font-weight: 600; text-decoration: none; }
+:is(.py, .py-win) .bad { margin: 0; color: #FF9A91; }
+
+/* pagamento non riuscito */
+.py-al { display: flex; align-items: center; gap: 14px; padding: 12px 12px 12px 18px; border-radius: 16px; background: #10141E; box-shadow: inset 0 0 0 1px rgba(255, 157, 146, .3); }
+.py-al > .i { flex: none; color: #FF9D92; }
+.py-al p { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.4; color: var(--ink2); }
+.py-al span { text-wrap: balance; }
+.py-al b { font: 650 17px/1.25 var(--hg); letter-spacing: -.02em; color: #fff; }
+.py-al .btn { flex: none; height: 44px; padding: 0 18px; border-radius: 12px; font-weight: 600; }
+
+/* «Consigliato» a pennello: qui il blu parte più scuro, perché la scritta è piccola e deve staccare (almeno 4,5 a 1). Si dipinge la prima volta che si
+   vede, poi resta com'è (.py-dry, js): cambiando piano o periodo niente si ridisegna */
+:is(.py, .py-win) .brl-p { background: linear-gradient(172deg, #2D67F6 0, #265BE2 50%, #1F4DCB 100%); }
+.py-dry .brl .brl-p { animation: none; -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; }
+.py-dry .brl .brl-t { animation: none; opacity: 1; }
+
+/* la grafica di un piano: sta al centro del suo riquadro, e ai bordi si scioglie nel fondo. Il riquadro non la taglia: su certi schermi il nero di un
+   video non è identico a quello della pagina, e un bordo netto si vedrebbe. La copertina è anche lo sfondo: c'è da prima del video */
+.py-cv { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: 50% 50% / cover no-repeat; -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(180deg, transparent, #000 14%, #000 82%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent) intersect, linear-gradient(180deg, transparent, #000 14%, #000 82%, transparent); }
+.py-cv > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.py-cv > video.on { opacity: 1; transition: opacity .3s linear; }
+/* le lastre di Pro e di Ultimate stanno un filo a destra nel loro quadro: si sposta, così restano al centro */
+.py-cv { --dx: 0%; }
+.py-cv[data-g="pro"] { --dx: -3.5%; }
+.py-cv[data-g="ultimate"] { --dx: -1.9%; }
+
+.py-0, .py-lo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 320px; padding: 30px; text-align: center; color: var(--mut); outline: none; }
+.py-0 h2 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+.py-lo p { margin: 0; }
+
+/* ---------------------------------------------------------------- computer: tre schede affiancate, ogni riga alla stessa altezza */
+.py-h h2 i, .py-tt > i, .py-tt > :first-child i { font-style: normal; color: var(--tblue); }
+@media (min-width: 761px) {
+  .py-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin: 0 0 16px; }
+  .py-top .py-sw { width: calc(var(--w) * 14.5px + 86px); max-width: 100%; }
+  .py-top > .py-al { flex: 1 0 100%; }
+}
+.py-say { flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink2); }
+.py-gw { container-type: inline-size; }
+/* --cw: quanto è largo dentro una scheda (--c le colonne, --gp gli stacchi). Prezzo e numeri si misurano su quella, così sono uguali in tutte */
+.py-g { --pad: 22px; --cw: calc((100cqw - var(--gp)) / var(--c) - 2 * var(--pad)); --fs: 26px; display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); grid-template-rows: repeat(7, auto); gap: 0 14px; }
+.py-c { position: relative; isolation: isolate; grid-row: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; align-content: start; min-width: 0; padding-bottom: 20px; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #07090E 30%, #0B0E15); box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
+.py-c > :not(.py-bd) { margin-left: var(--pad); margin-right: var(--pad); }
+.py-bd { --bh: clamp(116px, calc(100vh - 540px), 256px); position: relative; z-index: -1; height: var(--bh); }
+/* larga quanto la scheda, o poco di più: anche la fila di Ultimate si vede tutta. Se la striscia è bassa si ferma prima, così le lastre restano intere */
+.py-bd .py-cv { inset: 50% auto auto 50%; width: min(max(100%, var(--bh) * 16 / 9), 112%, var(--bh) * 2.42); aspect-ratio: 16 / 9; transform: translate(calc(var(--dx) - 50%), -50%); }
+/* «Consigliato» sta accanto al nome e può entrare nel margine della scheda; se non basta va sopra il nome */
+.py-nm { display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 4px 9px; }
+.py-nm h3 { margin: 0; font: 700 clamp(28px, 3cqw, 34px)/1 var(--hg); letter-spacing: -.02em; color: #fff; }
+.py-nm .brl { flex: none; height: 28px; margin: 3px calc(6px - var(--pad)) 0 0; padding: 0 21px 1px 12px; }
+.py-nm .brl-t { font-size: 13px; }
+.py-pr { display: flex; align-items: flex-end; gap: 10px; margin-top: 16px; margin-bottom: 0; }
+/* --pm: il prezzo più lungo, --pu: la scritta più lunga al suo fianco (il primo mese), in em. Insieme stanno sempre dentro la scheda */
+.py-pr .py-m { flex: none; font: 700 min(46px, calc((var(--cw) - 12px - var(--pu) * 14px) / var(--pm)))/.84 var(--hg); letter-spacing: -.05em; color: #fff; }
+.py-sd { min-width: 0; display: flex; flex-direction: column; font-size: 14px; line-height: 1.2; color: var(--ink2); }
+.py-sd s { color: #8E9AB0; text-decoration-thickness: 1px; }
+.py-sd .sl { min-height: 1.2em; }
+.py-c .py-tot { margin-top: 10px; margin-bottom: 0; font-size: 14px; line-height: 1.35; color: var(--mut); }
+.py-c .py-tot .sl { display: grid; align-items: start; white-space: normal; }
+.py-c .py-tot .sl > * { text-wrap: balance; }
+.py-c .py-lv { margin-top: 16px; }
+/* i numeri si prendono su 40 px, i primi 6 sotto la scritta «Crediti al mese»: la scheda non si allunga */
+.py-c .py-ns { margin-top: -6px; }
+.py-c .py-ns > * { height: 40px; padding-top: 6px; }
+.py-c .py-n { margin-top: 16px; }
+/* --gl: quanto è lunga la scritta più lunga dei pulsanti, in em. Se la scheda è stretta si stringono tutti e tre insieme, e non cambiano con la scelta */
+.py-c .btn.lg.py-go { width: auto; min-width: 0; margin-top: 20px; padding: 0 6px; font-size: min(15px, calc((var(--cw) - 20px) / var(--gl))); }
+.py-c .py-me { display: flex; align-items: center; gap: 7px; margin-top: 20px; margin-bottom: 0; min-height: 24px; font-size: 14px; font-weight: 600; color: #fff; }
+.py-me .i { color: var(--accl); }
+/* quello in evidenza: un filo di luce intorno, che parte dall'alto. Misure e fondo restano quelli degli altri */
+.py-c.rec::before { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: linear-gradient(180deg, #9CC3FF 0, rgba(61, 127, 255, .95) 26%, rgba(47, 107, 255, .5) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+/* tre schede in poco posto (tablet girato): un po' meno margine */
+@container (min-width: 800.1px) and (max-width: 940px) { .py-g { --pad: 16px; } }
+/* finestra stretta (tablet, telefono girato): il piano in evidenza sopra a tutta larghezza, col prezzo e i tre numeri da una parte, crediti e pulsante
+   dall'altra; gli altri due affiancati sotto */
+@container (max-width: 800px) {
+  .py-g { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; gap: 14px; }
+  .py-c { --cw: calc((100cqw - 14px) / 2 - 2 * var(--pad)); grid-row: auto; display: flex; flex-direction: column; align-content: normal; }
+  .py-c .py-go { align-self: stretch; }
+  .py-bd { --bh: clamp(100px, 22vh, 190px); }
+  .py-c.rec { --cw: calc((100cqw - 2 * var(--pad) - 32px) / 2); grid-column: 1 / -1; order: -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto 1fr; column-gap: 32px; }
+  .py-c.rec > .py-bd { grid-column: 1 / -1; }
+  .py-c.rec .py-cv { width: calc(var(--bh) * 2.2); }
+  .py-c.rec > :is(.py-nm, .py-pr, .py-tot, .py-n) { grid-column: 1; margin-right: 0; }
+  .py-c.rec > :is(.py-lv, .py-go, .py-me) { grid-column: 2; margin-left: 0; }
+  .py-c.rec > .py-nm { grid-row: 2; }
+  .py-c.rec > .py-pr { grid-row: 3; }
+  .py-c.rec > .py-tot { grid-row: 4; }
+  .py-c.rec > .py-n { grid-row: 5; }
+  .py-c.rec > .py-lv { grid-row: 2 / span 3; margin-top: 4px; }
+  .py-c.rec > :is(.py-go, .py-me) { grid-row: 5; align-self: end; }
+}
+/* telefono girato: la grafica resta una striscia, così prezzo, crediti e pulsante si vedono subito */
+@media (min-width: 761px) and (max-height: 480px) { @container (max-width: 800px) { .py-bd { --bh: 72px; } } }
+@supports not (grid-template-rows: subgrid) { .py-c { display: flex; flex-direction: column; } .py-c .py-go { margin-top: auto; } }
+.py-un { display: flex; align-items: flex-start; gap: 0 26px; margin-top: 12px; font-size: 14px; }
+.py-un > .py-say { padding: 10.2px 0; line-height: 1.4; }
+.py-un p { margin: 0; }
+.py-un .py-ct { line-height: 1.4; }
+.py-say p > span { display: inline-block; }   /* se non ci stanno su una riga, una frase per riga */
+.py-un > button { flex: none; height: 40px; margin: 0 -8px; }
+/* quello che dice .py-ref cambia col periodo e col codice: non conta per la larghezza, così niente si sposta */
+.py-rf { flex: none; display: grid; }
+.py-rf > * { grid-area: 1 / 1; }
+.py-rf > .sl-g { height: 0; padding-left: 2px; white-space: nowrap; }
+.py-rf > .py-ref { width: 0; min-width: 100%; }
+.py-rf .py-rs { justify-content: flex-end; text-align: right; }
+.py-rf .py-rs > button { margin: 0 -8px; }
+@media (max-width: 1000px) { .py-un:has(.py-rf) { display: grid; justify-items: start; } .py-rf .py-rs { justify-content: flex-start; text-align: left; } }
+
+/* ---------------------------------------------------------------- vetrina e foglio (telefono e finestra) */
+.py-1 { position: relative; display: flex; flex-direction: column; outline: none; }
+.py-s { position: relative; isolation: isolate; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; overflow: clip visible; }
+/* la nuova entra sopra la vecchia, che resta accesa finché non è coperta: a metà strada non si vede mai il fondo */
+.py-sl { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity 0s .25s; }
+.py-sl.on { z-index: 1; opacity: 1; transition: opacity .25s linear; }
+.py-sl .py-cv { z-index: 0; }
+.py-tt { position: relative; z-index: 2; margin: 0; color: #fff; }
+.py-tt[data-pn] { visibility: hidden; opacity: 0; transition: opacity .2s linear, visibility 0s .2s; }
+.py-tt[data-pn].on { visibility: visible; opacity: 1; transition: opacity .2s linear; }
+
+.py-f { position: relative; z-index: 2; flex: none; min-width: 0; display: flex; flex-direction: column; container-type: inline-size; }
+/* i piani: una riga per uno, tutte alte uguali, e il filo blu che scorre su quella scelta */
+.py-p { --p: 0; --rh: 56px; position: relative; isolation: isolate; display: grid; padding: 4px; border-radius: 20px; background: #0B0E15; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.py-p .py-kn { position: absolute; z-index: -1; top: 4px; left: 4px; right: 4px; height: calc((100% - 8px) / var(--n)); border-radius: 16px; background: #131A29; box-shadow: inset 0 0 0 1.5px var(--acc); transform: translateY(calc(var(--p) * (var(--n) - 1) * 100%)); transition: transform .24s var(--out); }
+.py-p > :not(.py-kn) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: center; column-gap: 10px; row-gap: 3px; min-height: var(--rh); padding: 0 14px 0 16px; border-radius: 16px; text-align: left; }
+/* «Consigliato» si vede solo se ci sta accanto al nome: se no andrebbe a capo, e lì è tagliato */
+.py-rn { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; height: 23px; overflow: hidden; overflow: visible clip; white-space: nowrap; }
+.py-rn b { font: 650 20px/23px var(--hg); letter-spacing: -.02em; color: #fff; }
+.py-rn .i { color: var(--accl); }
+.py-p .brl { flex: none; height: 23px; margin: 0 -12px 0 -2px; padding: 0 16px 1px 10px; }
+.py-p .brl-t { font-size: 12px; }
+.py-rc { font-size: 13.5px; line-height: 1.2; color: #9AA6BA; }
+.py-rp { grid-area: 1 / 2 / 3 / 3; align-self: center; font-size: 13.5px; line-height: 1; text-align: right; white-space: nowrap; color: #9AA6BA; }
+.py-rp b { font: 700 24px/1 var(--hg); letter-spacing: -.04em; color: #fff; }
+.py-rp small { margin-left: 1px; font-size: 1em; }
+em.py-rc { font-style: normal; font-weight: 600; color: var(--accl); }
+@media (max-width: 360px) { .py-cw { display: none; } }   /* «4.800 → 6.400»: accanto al prezzo la parola non ci sta */
+.py-rp s { margin-right: 4px; color: #8E9AB0; text-decoration-thickness: 1px; }
+/* i numeri dei tre piani stanno uno sopra l'altro: cambiando piano il posto è lo stesso. L'etichetta sta di fianco */
+.py-ls { --cw: calc(100cqw - 74px); display: grid; }
+.py-ls > .py-lv { grid-area: 1 / 1; display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: baseline; column-gap: 12px; visibility: hidden; opacity: 0; transition: opacity .2s linear, visibility 0s .2s; }
+.py-ls > :is(.py-lv.on, .py-lv:only-child) { visibility: inherit; opacity: 1; transition: opacity .2s linear; }
+.py-ls .py-lb { font-size: 13.5px; }
+.py-ls :is(.py-ns, .py-tk) { grid-column: 2; }
+/* ---------------------------------------------------------------- sotto: in ogni piano, confronto, ricariche, domande. Sezioni aperte, solo linee sottili */
+.py h2 { font: 700 30px/1.05 var(--hg); letter-spacing: -.02em; }
+.py :is(.py-e, .py-cmp, .py-k, .py-q) { margin-top: 72px; scroll-margin-top: 40px; }
+:is(.py-e, .py-cmp, .py-k, .py-q) > h2 { margin: 0 0 18px; }
+.py-lg { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; min-height: 24px; font: 600 15px/1.2 var(--hg); letter-spacing: -.015em; color: var(--ink2); }
+.py-lg span { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+/* il posto di quello che arriva dopo (i nomi e i prezzi dei modelli) c'è da subito, invisibile */
+.py-lg .gh, .py-cmp .gh > * { visibility: hidden; }
+.py-lg em { font-style: normal; font-weight: 500; color: var(--mut); white-space: nowrap; }
+.py-e { container-type: inline-size; }
+.py-e ul { list-style: none; margin: 22px 0 0; padding: 20px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); font-size: 15px; line-height: 1.4; color: var(--ink); }
+@container (min-width: 880px) { .py-e ul { grid-template-columns: repeat(4, auto); justify-content: space-between; } }
+.py-e li { display: flex; gap: 9px; text-wrap: balance; }
+.py-e li .i { flex: none; margin-top: 2px; color: var(--accl); }
+
+.py-cmp table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+.py-cmp :is(th, td) { padding: 0; text-align: left; font-weight: 400; vertical-align: middle; transition: color .2s; }
+.py-cmp tr > :first-child { width: 37%; }
+.py-cmp thead th { padding: 6px 16px 16px; color: #9AA6BA; }
+.py-cmp thead b { display: block; font: 700 22px/1.1 var(--hg); letter-spacing: -.02em; }
+.py-cmp thead span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.35; color: var(--mut); }
+.py-cmp thead i { font-style: normal; }
+@media (min-width: 761px) { .py-cmp { container-type: inline-size; } }
+@container (max-width: 800px) { .py-cmp thead i { display: block; } }   /* tablet: «al mese» sotto il prezzo in tutte e tre, non solo dove non ci sta */
+.py-cmp tbody tr { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09); }
+.py-cmp tbody th { padding: 15px 16px 15px 0; }
+.py-cmp tbody td { padding: 15px 16px; font: 650 23px/1.1 var(--hg); letter-spacing: -.035em; color: #8E9AB0; }
+.py-cmp .on, .py-cmp tbody td.on { color: #fff; }
+.py-cmp thead .on span { color: var(--ink2); }
+.py-rl { display: flex; align-items: center; gap: 11px; }
+.py-rl .wm { color: var(--mut); }
+.py-rl > span:last-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; }
+.py-rl b { font-weight: 600; font-size: 15px; line-height: 1.3; color: var(--ink); }
+.py-rl small { font-size: 13.5px; line-height: 1.35; color: var(--mut); }
+.py-cmp > .py-ct { margin-top: 14px; }
+
+.py-ks { margin: -8px 0 0; font-size: 15px; line-height: 1.45; color: var(--mut); }
+.py-k ul { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.py-k li { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: start; min-width: 0; padding: 2px 24px 0; }
+.py-k li:first-child { padding-left: 0; }
+@media (min-width: 761px) { .py-k li { grid-template-rows: auto 1fr auto; align-content: stretch; } }
+.py-k li + li { box-shadow: inset 1px 0 0 rgba(255, 255, 255, .1); }
+.py-k li p { margin: 0; font-size: 15px; line-height: 1; color: var(--ink2); }
+.py-k li p b { font: 700 42px/.9 var(--hg); letter-spacing: -.045em; color: #fff; }
+.py-kp { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin-top: 16px; font: 650 20px/1.2 var(--hg); letter-spacing: -.02em; color: #fff; }
+.py-kp s { font: 500 14px/1 'Geist', system-ui, sans-serif; letter-spacing: 0; color: #9AA6BA; text-decoration-thickness: 1px; }
+.py-k em { font: 600 14px/1 'Geist', system-ui, sans-serif; letter-spacing: 0; color: var(--accl); }
+.py-k .btn { margin-top: 18px; height: 44px; padding: 0 20px; border-radius: 12px; font-size: 14px; font-weight: 600; }
+
+.py-q > div { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+.py-q details { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .1); }
+.py-q summary { text-wrap: balance; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; padding: 10px 0; list-style: none; font: 600 17px/1.3 var(--hg); letter-spacing: -.02em; color: #fff; cursor: pointer; }
+.py-q summary::-webkit-details-marker { display: none; }
+.py-q summary .i { flex: none; color: var(--mut); transition: transform .2s var(--out); }
+.py-q details[open] summary .i { transform: rotate(45deg); }
+.py-q details p { margin: -2px 0 0; padding: 0 40px 20px 0; max-width: 74ch; font-size: 15px; line-height: 1.55; color: var(--ink2); text-wrap: pretty; }
+@media (min-width: 1000px) {
+  .py-q { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: 0 28px; align-items: start; }
+  .py-q h2 { margin-top: 12px; }
+}
+
+/* ---------------------------------------------------------------- telefono: pagina. La prima schermata basta per scegliere e comprare */
+@media (max-width: 760px) {
+  .py { --bar: 92px; }
+  .py-t { display: flex; flex-direction: column; margin: -18px -16px 0; }
+  .py-t > * { min-width: 0; }
+  .py-t .py-1 { min-height: calc(100vh - 56px - env(safe-area-inset-top) - var(--tabh) - var(--tbg) - var(--bar)); min-height: calc(100svh - 56px - env(safe-area-inset-top) - var(--tabh) - var(--tbg) - var(--bar)); }
+  .py-t .py-f { gap: 14px; padding: 0 16px 14px; }
+  /* il titolo a sinistra, la grafica a destra: le lastre finiscono in linea col foglio (--x) e, aperte, arrivano fino al titolo (--h); la fila di
+     Ultimate esce dallo schermo */
+  .py-t .py-s { min-height: 108px; background: linear-gradient(180deg, #07090E 72%, rgba(7, 9, 14, 0)); }
+  .py-s .py-cv { --x: 18.4%; --h: calc(46vw - 3px); inset: 50% 16px auto auto; height: min(128%, var(--h)); aspect-ratio: 16 / 9; transform: translate(var(--x), -50%); }
+  .py-s [data-g="starter"] { --x: 25.6%; }
+  .py-s [data-g="packs"] { --x: 25%; }
+  .py-s [data-g="ultimate"] { --x: 34%; }
+  .py-tt { padding: 0 16px 14px; }
+  .py h2.py-tt, .py-tt p { margin: 0; font: 700 clamp(26px, 7.8vw, 33px)/1.02 var(--hg); letter-spacing: -.02em; text-wrap: balance; }
+  /* due righe in ogni lingua: --tt è quanto è lungo il titolo, in em */
+  .py h2.py-tt { max-width: calc(max(6.8em, var(--tt) * .56em) + 32px); font-size: min(clamp(26px, 7.8vw, 33px), calc((59vw - 26px) / (var(--tt) * .485))); }   /* le lastre cominciano a tre quinti dello schermo */
+  .py-tt p { max-width: max(6.8em, var(--tt) * .56em); font-size: min(clamp(26px, 7.8vw, 33px), calc((100vw - var(--lc, 190px)) / (var(--tt) * .49))); }   /* qui le lastre lasciano il posto alla X */
+  :is(.py, .py-win) { --sh: 44px; }
+  .py-sw button { font-size: 15px; }
+  .py-p { --rh: 60px; }
+  .py-ns { --fs: min(27px, 7vw); }
+  .py-ns > * { height: 40px; }
+  /* il pulsante resta fermo sopra la barra delle pagine: una scheda staccata, come quella di Genera */
+  .py-bar { order: 9; position: sticky; z-index: 5; bottom: calc(var(--tabh) + var(--tbg)); height: var(--bar); margin: 0 var(--tbm); padding: 8px 8px 0; border-radius: 22px; background: #0D1017; transition: translate var(--tbe);
+    box-shadow: inset 0 0 0 1px rgba(150, 182, 240, .17), inset 0 1px 0 rgba(255, 255, 255, .05), var(--tbo), 0 2px 10px rgba(0, 0, 0, .3); }
+  html.nf-mini .py-bar { translate: 0 var(--tbd); }
+  body[data-r="piani"] .cv:has(.py-bar) { padding-bottom: calc(var(--tabh) + var(--tbg)); }   /* anche in fondo alla pagina resta dov’è */
+  .py :is(button, summary, input) { scroll-margin-bottom: calc(var(--bar) + var(--tabh) + var(--tbg) + 8px); }   /* col tasto Tab non si finisce dietro la barra */
+  .py-nn { font-size: clamp(12px, calc((100vw - 48px) / var(--nt)), 13.5px); }
+  .py-bar .py-nt { margin-top: 9px; }
+  :is(.py-nt, .py-lk) button { min-height: 44px; padding: 0 12px; }
+  .py:has(.py-bar .py-nt button) { --bar: 102px; }
+  .py-bar:has(.py-nt button) .py-nt { margin-top: 0; }
+  .py-rs { min-height: 44px; }   /* cresce solo coi codici lunghissimi, che vanno su tre righe */
+  .py-rs > button, .py-rs input, .py-rs .btn { height: 44px; }
+  .py-rs input { font-size: 16px; }
+  .py-al { padding: 13px 14px; }
+
+  /* sotto: tre righe chiuse che si aprono una alla volta */
+  /* comincia sotto la prima schermata: dietro il pulsante e la barra delle pagine, da fermi, non spunta niente */
+  .py-r { padding: calc(var(--bar) + var(--tbg) + var(--tabh) + 14px) 16px 18px; }
+  .py-r > .py-yo { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink2); }
+  .py-r > .py-yo > span { display: block; }
+  .py-r > .py-mg { text-align: left; margin: 0 0 20px -12px; }
+  .py .py-d { margin: 0; scroll-margin-top: calc(92px + env(safe-area-inset-top)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+  .py-d > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; list-style: none; cursor: pointer; }
+  .py-d > summary::-webkit-details-marker { display: none; }
+  .py-d > summary h2 { margin: 0; font-size: 19px; font-weight: 650; }
+  .py-d > summary .i { flex: none; color: var(--mut); transition: transform .2s var(--out); }
+  .py-d[open] > summary .i { transform: rotate(45deg); }
+  .py-d[open] { padding-bottom: 22px; }
+  .py-d h3 { margin: 26px 0 0; font: 650 17px/1.2 var(--hg); letter-spacing: -.02em; }
+  .py-d ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 11px; font-size: 14.5px; line-height: 1.4; color: var(--ink); }
+  .py-cmp li { display: flex; gap: 9px; }
+  .py-cmp li .i { flex: none; margin-top: 2px; color: var(--accl); }
+  .py-r > .py-ref { padding-top: 14px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+  /* confronto: la voce sta sopra e i valori sotto, così le colonne ci stanno senza scorrere di lato */
+  .py-cmp table, .py-cmp tbody, .py-cmp thead { display: block; }
+  .py-cmp tr { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
+  .py-cmp tr > :first-child { grid-row: 1; grid-column: 1 / 4; width: auto; }
+  .py-cmp tr > :not(:first-child) { grid-row: 2; }
+  .py-cmp thead { position: sticky; top: calc(56px + env(safe-area-inset-top)); z-index: 3; margin: 0 -16px; padding: 0 16px; background: #07090E; box-shadow: 0 1px 0 rgba(255, 255, 255, .09); }
+  .py-cmp thead td { display: none; }
+  .py-cmp thead tr > * { grid-row: 1 !important; grid-column: auto !important; }
+  .py-cmp thead th { padding: 6px 8px 11px 0; }
+  .py-cmp thead b { font-size: 18px; }
+  .py-cmp thead span { margin-top: 2px; font-size: 13.5px; }
+  .py-cmp thead i { display: none; }
+  .py-cmp tbody th { padding: 13px 0 0; }
+  .py-cmp tbody td { padding: 5px 8px 13px 0; font-size: 21px; }
+  .py-rl { gap: 9px; }
+  .py-rl b { font-size: 14.5px; }
+  .py-rl small { font-size: 13px; }
+  /* ricariche: una riga per una, quantità a sinistra e pulsante a destra */
+  .py-ks { margin: 0; font-size: 14px; }
+  .py-k ul { display: block; margin-top: 10px; }
+  .py-k li, .py-k li:first-child { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 14px; min-height: 76px; padding: 12px 0; }
+  .py-k li + li { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+  .py-k li p { grid-row: 1; }
+  .py-k li p b { font-size: 30px; }
+  .py-kp { margin-top: 8px; font-size: 17px; }
+  .py-k .btn { grid-row: 1 / span 2; grid-column: 2; margin: 0; }
+  .py-q > div { box-shadow: none; }
+  .py-q details { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
+  .py-q details summary { min-height: 52px; font-size: 15.5px; }
+  .py-q details p { padding-right: 8px; font-size: 14.5px; }
+}
+/* schermo alto: il posto in più va alla grafica e alle righe, non resta vuoto sopra il pulsante */
+@media (max-width: 760px) and (min-height: 850px) {
+  .py-t .py-f { gap: 18px; }
+  .py { --sh: 46px; }
+  .py-t .py-p { --rh: 68px; }
+  /* di fianco al titolo finché il posto è poco, poi sopra: le lastre non finiscono mai dietro le parole */
+  .py-t .py-s .py-cv { top: max(82px, calc(50% - 40px)); height: max(var(--h), min(256px, calc((100% - 80px) * 1.4))); }
+}
+/* schermo basso (telefoni piccoli, o la barra del browser che prende posto): le righe si stringono, i tocchi restano da 44 */
+@media (max-width: 760px) and (max-height: 740px) {
+  .py { --bar: 88px; }
+  :is(.py, .py-win) { --sh: 38px; }
+  .py:has(.py-bar .py-nt button) { --bar: 99px; }
+  .py-t .py-f { gap: 9px; padding-bottom: 9px; }
+  .py-t .py-s { min-height: 64px; }
+  .py-t .py-tt { padding-bottom: 9px; }
+  .py-sw button::after { content: ''; position: absolute; inset: -4px 0; }
+  .py-p { --rh: 54px; }
+  .py-t .py-p { --rh: 50px; }
+  .py-cc { min-height: 54px; }
+  .py-ns > * { height: 36px; }
+  .py-tt { padding-bottom: 12px; }
+  .py-bar { padding: 7px 7px 0; }
+  .py-bar .py-nt { margin-top: 7px; }
+}
+@media (max-width: 760px) and (max-height: 656px) {
+  :is(.py, .py-win) { --sh: 37px; }
+  .py-t .py-p { --rh: 47px; }
+  .py-t .py-ns > * { height: 34px; }
+  .py-cc { min-height: 52px; }
+  .py h2.py-tt { font-size: min(clamp(26px, 7.8vw, 28px), calc((59vw - 26px) / (var(--tt) * .485))); }
+}
+/* il titolo su una riga e senza grafica: il posto serve al conto */
+@media (max-width: 760px) and (max-height: 636px) {
+  .py-t .py-s { min-height: 0; }
+  .py-t .py-sl { display: none; }
+  .py h2.py-tt { max-width: none; font-size: min(22px, calc((100vw - 32px) / var(--tt))); white-space: nowrap; }
+  .py-t .py-tt { padding-top: 7px; }
+}
+@media (max-width: 760px) and (max-height: 600px) {
+  .py { --bar: 80px; --sh: 36px; }
+  .py:has(.py-bar .py-nt button) { --bar: 60px; }
+  .py-t .py-f { gap: 5px; padding-bottom: 6px; }
+  .py-tt p { font-size: 22px; }
+  .py-tt { padding-bottom: 8px; }
+  .py-p { --rh: 46px; }
+  .py-t .py-p { --rh: 42px; }
+  .py-t .py-ns > * { height: 30px; }
+  .py-cc { min-height: 48px; }
+  .py-cb { gap: 3px; }
+  .py-cn, .py-cn b { height: 20px; line-height: 20px; }
+  .py-cn b { font-size: 21px; }
+  .py-p > :not(.py-kn) { row-gap: 1px; }
+  .py-rn b { font-size: 18px; }
+  .py-rp b { font-size: 21px; }
+  .py-bar { padding: 6px 6px 0; }
+  .py-bar .py-nt { margin-top: 5px; }
+  .py-bar .py-nt:has(button) { display: none; }
+}
+/* i telefoni più stretti: «6,666 photos» sta nella sua casella */
+@media (max-width: 340px) {
+  .py-cn b { font-size: 19px; }
+  .py-cn small { font-size: 12px; }
+}
+/* telefono girato: titolo e grafica su una riga, il pulsante con la sua scritta di fianco, e dove ci stanno i tre piani affiancati */
+@media (min-width: 480px) and (max-width: 760px) and (max-height: 480px) {
+  .py, .py:has(.py-bar .py-nt button) { --bar: 60px; }
+  .py h2.py-tt, .py-tt p { max-width: none; font-size: 24px; line-height: 1; }
+  .py-t .py-s { min-height: 44px; }
+  .py-bar, .py-win .py-ft > [data-pn] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 0 14px; }
+  .py-bar { padding: 0 8px; }
+  :is(.py-bar, .py-ft) .btn.lg.py-go { grid-area: 1 / 2; height: 44px; }
+  :is(.py-bar, .py-ft) .py-nt { grid-area: 1 / 1; margin: 0; text-align: left; }
+  .py-bar .py-nt { padding-left: 10px; }
+  :is(.py-bar, .py-ft) .py-nn { justify-content: flex-start; align-content: center; height: 2.9em; font-size: 13.5px; }   /* il posto è sempre di due righe: passando al mensile non si sposta */
+  .py-bar .py-nt:has(button) { display: block; }
+  .py-t .py-ls .py-tk { visibility: hidden; }   /* nella pagina la maniglia dei crediti finisce dietro il pulsante: si scelgono dai numeri */
+  .py-t .py-ns > * { position: relative; }
+  .py-t .py-ns > ::after { content: ''; position: absolute; inset: -7px 0; }
+  .py-cc { min-height: 50px; }
+}
+@media (min-width: 640px) and (max-width: 760px) and (max-height: 480px) {
+  .py-t .py-p { --rh: 52px; }
+  .py-p { --rh: 54px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .py-p .py-kn { right: auto; height: calc(100% - 8px); width: calc((100% - 8px) / var(--n)); transform: translateX(calc(var(--p) * (var(--n) - 1) * 100%)); }
+  .py-p > :not(.py-kn) { padding: 0 14px; column-gap: 6px; row-gap: 5px; }
+  .py-rc { white-space: nowrap; }
+  .py-rp { display: grid; justify-items: end; gap: 6px; font-size: 13px; }
+  .py-rp b { font-size: 21px; }
+  /* nelle ricariche il prezzo va sotto la quantità: di fianco, in qualche lingua, le due scritte si toccano */
+  .py-p[data-lv="pk"] { --rh: 60px; }
+  .py-p[data-lv="pk"] > :not(.py-kn) { grid-template: 23px 29px / auto minmax(0, 1fr); row-gap: 0; align-content: center; align-items: center; justify-items: start; }
+  .py-p[data-lv="pk"] .py-rp { display: contents; }
+  .py-p[data-lv="pk"] :is(s, .py-rc) { grid-column: 2; justify-self: end; margin: 0; text-align: right; white-space: normal; text-wrap: balance; }
+  .py-p[data-lv="pk"] s { grid-row: 1; }
+  .py-p[data-lv="pk"] .py-rc { grid-row: 2; line-height: 1.1; }
+  .py-p[data-lv="pk"] .py-rp b { grid-area: 2 / 1; }
+}
+@media (min-width: 341px) and (max-width: 385px) { .py-cc { grid-template-columns: minmax(0, 118fr) auto minmax(0, 136fr) auto 85fr; } }   /* «Nano Banana Pro» intero */
+@media (max-width: 360px) {
+  .py-sw button { padding: 0 3px; gap: 5px; font-size: 14px; }
+  .py-sw small { font-size: 12px; letter-spacing: -.01em; }
+  .py-p > :not(.py-kn) { padding: 0 11px 0 13px; column-gap: 8px; }
+  .py-p .brl { margin-right: -8px; }
+  .py-rp { font-size: 12.5px; }
+  .btn.lg.py-go { padding: 0 6px; font-size: 14px; }
+}
+
+/* ---------------------------------------------------------------- la finestra */
+#plans .pw.py-win { max-width: 960px; padding: 0; gap: 0; overflow: hidden; border-radius: 26px; }
+.py-win .pw-x { z-index: 6; width: 40px; height: 40px; }
+/* a sinistra la grafica col titolo e quanto ci fai, a destra la scelta. Sui tablet si stringe prima la vetrina: al foglio servono 470 px */
+.py-win .py-1 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(470px, 1.3fr); }
+.py-win .py-s { justify-content: stretch; background: #07090E; box-shadow: inset -1px 0 0 rgba(255, 255, 255, .06); }
+.py-win .py-f { gap: 16px; padding: 20px 28px 16px; }
+.py-tabs { display: flex; gap: 6px; margin: 0 36px 0 -8px; }
+.py-tabs button { height: 40px; padding: 0 8px; border-radius: 8px; font: 650 18px/1 var(--hg); letter-spacing: -.02em; color: #9AA6BA; transition: color .2s; }
+.py-tabs button:hover, .py-tabs button[aria-selected="true"] { color: #fff; }
+.py-st { margin: -8px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink2); text-wrap: pretty; }
+.py-st b { font-weight: 650; color: #fff; }
+.py-st .py-yo > span { display: inline-block; }   /* se non ci stanno su una riga, una frase per riga */
+/* abbonamenti e ricariche stanno nello stesso posto: la finestra è alta uguale da una parte e dall'altra, e linea e pulsante non si spostano */
+.py-sk { display: grid; }
+.py-sk > * { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; visibility: hidden; }
+.py-sk > .on { visibility: visible; }
+.py-ps { flex: 1; }
+.py-ps > * { gap: 16px; }
+/* le ricariche: la frase sta al posto del periodo e le righe al posto dei piani; sul computer prendono anche quello dei crediti */
+.py-ps > [data-pn="packs"] > .py-ks { display: flex; align-items: center; min-height: calc(var(--sh) + 6px); margin: 0; font-size: 15px; line-height: 1.35; color: var(--ink2); }
+.py-ps > [data-pn="packs"] > .py-p { flex: 1; grid-auto-rows: 1fr; }
+.py-ps > [data-pn="plans"] > .py-ls { margin-top: auto; }
+.py-ps > [data-pn="plans"]:not(:has(.py-ls)) > .py-p[role] { flex: 1; grid-auto-rows: 1fr; }   /* piani con un pacchetto solo: niente linea dei crediti, il suo posto va alle righe */
+.py-win .py-ns { --fs: 30px; }
+.py-win .py-nn { font-size: 13.5px; }
+.py-af > * { gap: 0; }
+.py-win .py-af .py-nt button { min-height: 40px; }
+.py-lk { margin: 0; display: flex; justify-content: center; }
+.py-lk button { display: inline-flex; align-items: center; gap: 6px; height: 40px; font-size: 14px; }
+.py-lk [data-pw="nudge"] { display: block; height: auto; min-height: 40px; line-height: 1.3; text-align: center; text-wrap: balance; }
+.py-lk [data-pw="nudge"] span { white-space: nowrap; }
+.py-lk [data-pw="nudge"] .i { display: inline-block; margin-left: 6px; vertical-align: -2.5px; }
+/* la conferma e i messaggi prendono il posto del foglio, schede comprese: le parole stanno in basso, sopra i pulsanti */
+.py-sp { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 28px; padding: inherit; padding-bottom: 26px; visibility: hidden; }
+.py-f.step > :not(.py-sp, .sr), .py-f.step .py-sk > .on { visibility: hidden; }
+.py-f.step .py-sp { visibility: visible; animation: fadeIn .2s ease-out; }
+.py-1:has(.py-f.step) .py-tt { visibility: hidden; }
+.py-sp .py-ft { display: flex; flex-direction: column; gap: 8px; }
+.py-cf { display: flex; flex-direction: column; gap: 14px; }
+.py-cf h3 { margin: 0; padding-right: 30px; font: 700 28px/1.08 var(--hg); letter-spacing: -.02em; text-wrap: balance; outline: none; }
+.py-cf p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink2); text-wrap: pretty; }
+.py-cf .bad { min-height: 1.55em; color: #FF9A91; }
+/* quanto si paga oggi: le parole accanto alla cifra, quando non ci stanno, vanno sotto tutte intere (sui telefoni «aujourd’hui» e il credito che resta).
+   Sotto i 342 px la cifra si riduce quel poco che serve agli importi sopra i mille euro */
+.py-du { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 11px; }
+.py-du b { font: 700 min(58px, 17vw)/.86 var(--hg); letter-spacing: -.05em; color: #fff; }
+.py-du span { font-size: 15px; line-height: 1.2; color: var(--mut); }
+@media (min-width: 761px) {
+  .py-win .py-s { padding: 26px; }
+  /* la grafica prende il posto che resta sopra il titolo, e non finisce mai sotto le parole */
+  .py-win .py-s { display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: end; }
+  .py-win .py-tt { grid-area: 2 / 1; }
+  .py-win .py-sl { grid-area: 1 / 1 / 2 / 2; container-type: size; }
+  .py-win .py-cv { --o: 152px; inset: 50% auto auto 50%; width: min(100cqw + var(--o), 120cqh * 16 / 9); aspect-ratio: 16 / 9; transform: translate(calc(var(--dx) - 50%), -50%); }
+  .py-win [data-g="ultimate"] { --o: 68px; }
+  .py-win .py-tt p:first-child { margin: 0; font: 700 clamp(32px, 3.4vw, 40px)/1.02 var(--hg); letter-spacing: -.02em; text-wrap: balance; }
+  .py-win .py-tt .py-cc { margin-top: 24px; }
+  .py-ps > :has(> .py-al) { justify-content: center; }   /* pagamento da sistemare: avviso e piano a metà fra le schede e il pulsante */
+  .py-af > * { flex-flow: row wrap; justify-content: center; gap: 0 14px; }
+  .py-af > * > .py-ref { flex: 0 0 100%; }
+}
+@media (min-width: 761px) and (max-height: 720px) {
+  #plans { padding-top: 10px; padding-bottom: 10px; }
+  .py-win .py-f { gap: 14px; padding: 12px 28px 10px; }
+  .py-ps > * { gap: 14px; }
+  .py-win .py-p { --rh: 54px; }
+  /* se la finestra è più alta dello schermo la grafica è alta quanto lui e lo segue mentre si scorre */
+  #plans .pw.py-win { overflow: clip; }
+  .py-win .py-s { position: sticky; top: -10px; max-height: 100vh; max-height: 100svh; }   /* −10 px: il bordo di #plans conta anche per l'aggancio */
+}
+/* telefono girato: la finestra scorre, il pulsante che paga resta in vista in fondo */
+@media (min-width: 761px) and (max-height: 500px) {
+  #plans { padding-top: 0; padding-bottom: 0; }
+  #plans .pw.py-win { align-self: flex-start; min-height: calc(100% - 20px); margin: 10px auto; }   /* il margine sta qui: il piede fermo arriva al bordo dello schermo e sotto non spunta niente */
+  .py-win #pw-body { flex: 1 0 auto; display: grid; }   /* anche nei passi corti la grafica arriva in fondo alla finestra */
+  .py-ps > [data-pn="packs"] > .py-p { flex: none; }
+  .py-win .py-s { top: 0; }
+  .py-win .py-ft { position: sticky; bottom: 0; z-index: 3; margin: 0 -28px; padding: 8px 28px; background: #0D1017; }
+}
+@media (max-width: 760px) {
+  #plans.modal { padding: 0; }
+  /* alta almeno quanto lo schermo, e di più se serve: allora scorre tutta (il fondo del foglio non resta mai tagliato). A tutto schermo entra
+     in dissolvenza: spostandosi uscirebbe dallo schermo di qualche pixel e per un attimo comparirebbe la barra di scorrimento */
+  #plans .pw.py-win { align-self: flex-start; max-width: none; min-height: 100%; margin: 0; overflow: visible; border-radius: 0; background: #07090E; box-shadow: none; animation-name: fadeIn; }
+  #plans .pw.py-win::after { display: none; }
+  .py-win #pw-body, .py-win .py-1 { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .py-win .py-s { display: grid; align-items: end; min-height: 116px; max-height: 260px; background: none; box-shadow: none; }
+  .py-win .py-tt { grid-area: 1 / 1; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; }
+  .py-win .py-cv { right: 58px; height: min(122%, 32vw); }   /* la chiusura sta nell'angolo: le si lascia il posto, e la fila di Ultimate si spegne prima */
+  .py-win [data-st="ultimate"] { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 122px), transparent calc(100% - 52px)); mask: linear-gradient(90deg, #000 calc(100% - 122px), transparent calc(100% - 52px)); }
+  .py-win .py-f { flex: 1 0 auto; gap: 12px; padding: 0 16px; }
+  .py-ps > * { gap: 12px; }
+  .py-ps > [data-pn="packs"] > .py-p { flex: none; }
+  .py-ps > [data-pn="packs"] > .py-cc { margin-top: auto; }   /* in fondo, dove sta anche sotto i piani */
+  .py-win .pw-x { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); width: 44px; height: 44px; border-radius: 50%; color: #fff; background: rgba(11, 14, 21, .86); }   /* ferma: la finestra è più alta dello schermo e scorre tutta */
+  .py-tabs { position: relative; z-index: 1; margin-right: 0; }
+  .py-tabs button { height: 44px; }
+  .py-win .py-ns { --fs: min(27px, 7vw); }
+  .py-win .py-ft { position: sticky; bottom: 0; z-index: 3; margin: 0 -16px; padding: 8px 16px calc(12px + env(safe-area-inset-bottom)); background: #07090E; }
+  .py-win .py-ft:has(.py-nt button) { padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+  .py-ft > :has(> .py-nt button) { gap: 0; }
+  .py-win .py-af { padding: 14px 0 20px; }
+  .py-win .py-ft [data-count] { font-size: 13px; }
+  .py-win .py-af :is(.py-nt, .py-lk) button { min-height: 44px; }
+}
+@media (max-width: 760px) and (min-height: 741px) { .py-win .py-tt p { --lc: 214px; } }   /* schermo alto: le lastre sono più grandi */
+@media (max-width: 760px) and (max-height: 740px) { .py-win .py-f, .py-ps > * { gap: 9px; } .py-win .py-s { min-height: 92px; } }
+@media (max-width: 760px) and (max-height: 600px) { .py-win .py-f, .py-ps > * { gap: 6px; } .py-win .py-s { min-height: 52px; } .py-win .py-ft { padding-top: 6px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .py-win:has(.py-st) .py-p { --rh: 43px; } }   /* c'è una riga in più: i piani le fanno posto */
+/* telefono girato: il piede arriva in fondo allo schermo (166 px: titolo, schede e piede) e sotto non spunta niente. Il posto in più va fra le righe */
+@media (min-width: 480px) and (max-width: 760px) and (max-height: 480px) {
+  .py-ps { min-height: calc(100vh - 166px); min-height: calc(100svh - 166px); }
+  .py-ps > [data-pn="plans"] > .py-p { margin-top: auto; }
+  .py-nf .py-ct { display: none; }
+}
+/* e la frase sul proprio abbonamento sta a destra delle schede: non toglie posto al resto */
+@media (min-width: 640px) and (max-width: 760px) and (max-height: 480px) {
+  .py-win .py-st { position: absolute; z-index: 1; top: 0; right: 16px; height: 44px; margin: 0; display: grid; align-content: center; justify-items: end; font-size: 13px; line-height: 1.35; text-align: right; white-space: nowrap; }
+  .py-st .py-yo > span { display: block; }
+  .py-st b + .py-yo { display: none; }
+  .py-win:has(.py-st) .py-p { --rh: 52px; }   /* qui non toglie posto: le righe tornano alte come senza */
+  .py-win .py-p[data-lv="pk"][data-lv] { --rh: 60px; }
+}
+/* nei passi, dove lo schermo è piccolo, il foglio non serve: la scena prende tutto lo spazio che resta e si vedono subito parole e pulsanti */
+@media (max-width: 760px), (max-height: 600px) {
+  .py-f.step { justify-content: flex-end; }
+  .py-f.step > :not(.py-sp, .sr) { display: none; }
+  .py-f.step .py-sp { position: static; gap: 14px; padding: 18px 0 0; }
+}
+@media (min-width: 761px) and (max-height: 600px) {
+  .py-win .py-1:has(.py-f.step) { min-height: 320px; }
+  .py-f.step .py-sp { gap: 20px; padding: 0 0 12px; }
+}
+/* tablet in piedi: accanto alla grafica le tre caselle sono strette e i nomi dei modelli non si leggevano. Qui stanno una sotto l'altra, col nome sotto al numero */
+@media (min-width: 761px) and (max-width: 920px) and (min-height: 501px) {
+  .py-win .py-tt .py-cc { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .py-win .py-tt .py-cc > i { display: none; }
+  .py-win .py-tt .py-cb { grid-template-columns: minmax(0, 1fr); align-content: center; row-gap: 3px; min-width: 0; min-height: 58px; padding: 0 12px; border-radius: 0; }
+  .py-win .py-tt .py-cb:first-child { border-radius: 16px 16px 0 0; }
+  .py-win .py-tt .py-cb:last-child { border-radius: 0 0 16px 16px; }
+  .py-win .py-tt .py-cb:not(:first-child) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09); }
+}
+/* le parole accanto alla grafica nei passi non ci sono: lei sta intera al centro del posto che resta, e ci arriva in dissolvenza */
+.py-1:has(.py-f.step) .py-sl.on { animation: fadeIn .25s; }
+@media (min-width: 761px) { .py-win .py-1:has(.py-f.step) .py-sl { grid-area: 1 / 1 / 3 / 2; } }
+@media (max-width: 760px) and (min-height: 481px) {
+  .py-win .py-1:has(.py-f.step) .py-s { flex: 1 1 0; max-height: none; }
+  .py-win .py-1:has(.py-f.step) .py-f { flex: none; }
+  .py-win .py-1:has(.py-f.step) .py-cv { --o: 120px; inset: 50% auto auto 50%; height: min(100%, calc((100vw + var(--o)) * 9 / 16)); transform: translate(calc(var(--dx) - 50%), -50%); }
+  .py-win .py-1:has(.py-f.step) [data-g="ultimate"] { --o: 36px; }
+  .py-win .py-1:has(.py-f.step) [data-st="ultimate"] { -webkit-mask: none; mask: none; }
+}
+@media (max-width: 760px) and (max-height: 480px) { .py-win .py-1:has(.py-f.step) .py-s { display: none; } }   /* telefono girato: per lei non c'è posto */
+
+/* la prima volta ogni cosa è già al suo posto, senza vederla scorrere */
+.py-raw :is(.py-kn, .py-tw, .py-fi, .py-lv, .py-sl, .py-tt, button) { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .py-kn, .py-tw, .py-fi, .py-sl, .py-tt, .py-ls > .py-lv, .py summary .i { transition: none !important; } }
+@media (forced-colors: active) { .py-th { outline: 2px solid ButtonText; } .py-kn { outline: 1px solid Highlight; } }

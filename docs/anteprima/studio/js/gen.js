@@ -126,16 +126,24 @@ const SAME = {
 };
 const CODES = ['auth', 'blocked', 'rate', 'soon', 'paused', 'busy', 'input_busy', 'provider', 'prompt_short', 'prompt_long',
   'video_short', 'video_long', 'video_small', 'video_big', 'video_shot', 'video_cuts', 'image_small', 'image_big', 'image_ratio',
-  'need_video', 'need_image', 'input_gone', 'in_type', 'in_size', 'model', 'cancel_late', 'bad_reason', 'moderation_down', 'gone',
-  'reload', 'upload_failed', 'up_big', 'declare_rights', 'declare_faces'];
+  'need_video', 'need_image', 'input_gone', 'in_type', 'in_size', 'model', 'cancel_late', 'bad_reason', 'moderation_down', 'studio_down', 'gone',
+  'reload', 'upload_failed', 'up_big', 'declare_rights', 'declare_faces',
+  // personaggi e ambientazione
+  'cast_many', 'scene_many', 'cast_name', 'cast_twice', 'cast_same', 'cast_photo', 'cast_photos', 'cast_unused', 'need_refs'];
 const MOD = ['minori', 'sesso', 'persone_reali', 'violenza', 'odio', 'autolesionismo', 'illegale', 'inganno', 'sicurezza'];
 export function errMsg(e) {
   if (!e) return t('js.err');
+  if (e.auth) return t('tr.e.auth');
   if (e.net || !navigator.onLine) return t('js.offline');
   const d = e.data || {};
   const c = SAME[e.code] || e.code || '';
   if (c === 'plan') return t('tr.e.plan', { plan: planName(d.minPlan) });
   if (c === 'credits') return t('tr.e.credits', { n: nfmt(d.credits) });
+  if (c === 'busy') return t('tr.e.busy', { max: Number(d.max) || 2 });
+  if (c === 'rate_day') {   // limite di 24 ore: fra quanto si libera un posto, «7 h 23 min» in tutte le lingue
+    const n = Math.ceil((d.wait > 0 ? d.wait * 1000 : Date.parse(d.at) - Date.now()) / 6e4), w = [n >= 60 ? `${Math.floor(n / 60)}\u00a0h` : '', n % 60 ? `${n % 60}\u00a0min` : ''].filter(Boolean).join('\u00a0');
+    return n > 0 && d.max ? t('tr.e.rate_day', { max: d.max, w }) : t('tr.e.rate_day0');
+  }
   if (c === 'price_changed') return t('tr.e.price_changed', { n: nfmt(d.credits) });
   // con until questo tentativo ha fatto partire la pausa: si dice subito
   if (c === 'prompt_blocked') return t('tr.mod.' + (MOD.includes(d.cat) ? d.cat : 'sicurezza')) + (d.until ? ' ' + t('tr.e.now_paused') : '');
@@ -143,7 +151,7 @@ export function errMsg(e) {
   if (c === 'video_fps') return d.min ? t('tr.e.fps_min', { n: d.min }) : t('tr.e.fps_max', { n: d.max });
   if (c === 'refs_count') return Number(d.min) > 0 ? t('tr.e.refs_count', { min: d.min, max: d.max }) : t('tr.e.refs_max', { max: d.max });
   if (c === 'in_big') return Number(d.max) > MAX.image ? t('tr.e.big_video') : t('tr.e.big_image');
-  if (CODES.includes(c)) return t('tr.e.' + c, { min: d.min, max: d.max });
+  if (CODES.includes(c)) return t('tr.e.' + c, { min: d.min, max: d.max, name: d.name || '' });
   return e.msg && LANG === 'it' ? e.msg : t('js.err');
 }
 
@@ -167,6 +175,7 @@ export function inputMsg(i) {
 // perché un lavoro non è riuscito (riga in più sotto "ti abbiamo restituito i crediti")
 export function failMsg(j) {
   const e = String((j && j.error) || '');
+  if ((j && j.status === 'cancelled') || e === 'cancelled') return t('tr.f.cancel');
   if (e === 'safety') return t('tr.f.safety');
   if (e === 'label_failed') return t('tr.f.label');
   // controllo del risultato e firma C2PA (gen dalla versione 21): i crediti tornano sempre
@@ -175,5 +184,7 @@ export function failMsg(j) {
   if (e === 'mark_failed') return t('tr.f.mark');
   if (e.startsWith('copy_')) return t('tr.f.copy');
   if (['timeout', 'expired', 'stuck'].includes(e)) return t('tr.f.slow');
-  return '';
+  if (e === 'provider_params') return t('tr.f.params');
+  if (['provider_down', 'provider_reply', 'provider_error', 'input_link'].includes(e)) return t('tr.f.provider');
+  return t('tr.f.other');
 }

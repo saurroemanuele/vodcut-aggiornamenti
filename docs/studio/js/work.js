@@ -2,10 +2,11 @@
 // caricamento dei file, partenza, lavori in corso, risultati e libreria. Ripreso da trasforma.js (13-17 dic), stesse regole:
 // il prezzo lo calcola sempre il server, i file vanno solo nel nostro storage, i crediti tornano se un lavoro non riesce.
 // La pagina (studio.js) ascolta l'evento 'work' e ridisegna solo il pezzo che è cambiato.
-import { t, $, el, nfmt, dfmt, toast, svg, ICON, CFG, emit, LANG } from './core.js';
-import { D, refresh, upPlan } from './data.js';
+import { t, $, el, nfmt, dfmt, dayHour, toast, svg, ICON, CFG, emit, LANG } from './core.js';
+import { D, refresh, allLevels } from './data.js';
 import { openModal, closeModal, openAuth, openPlans, confirmBox } from './modals.js';
 import * as G from './gen.js';
+import { sessionLost } from './session.js';
 import { askAfterGen } from './feedback.js';
 
 // strumento → modo di gen. models: null = tutti i modelli del server con quel modo (tolti quelli di Trasforma)
@@ -37,8 +38,8 @@ export const LOOK = {
 
 // ------------------------------------------------------------ stato
 export const V = {
-  models: null, mFor: '', mErr: null, mBusy: false, mOld: false,
-  open: [], failed: [], assets: [], more: false, lib: 'idle', libFor: '', libAt: 0, libTry: 0, pollT: 0, restored: {},
+  models: null, mFor: '', mErr: null, mBusy: false, mRun: 0, mOld: false, plan: '', moved: false,
+  open: [], failed: [], assets: [], more: false, lib: 'idle', libFor: '', libAt: 0, libTry: 0, jobsFor: '', pollT: 0, restored: {},
   pause: null, pzFor: '', pzT: 0,
 };
 const F = {};   // un modulo per strumento
@@ -52,7 +53,7 @@ export function form(id) {
 }
 const qOf = (id) => (Q[id] || (Q[id] = { q: null, key: '', err: null, busy: false, seq: 0, t: 0, goErr: null, sending: false }));
 
-// «Pubblico» e «Proteggi la copia» come Pollo AI (25 dic, contratto «condivisi»): bar.js legge public.studio_share_get e accende SH.on.
+// «Pubblico» e «Proteggi la copia» (contratto «condivisi»): bar.js legge public.studio_share_get e accende SH.on.
 // Spento (o lettura non riuscita): niente interruttori e niente `share` nel start. Con file caricati (Trasforma, personaggi,
 // ambientazione) il lavoro non può mai essere pubblico: lo dice l'interfaccia e il server lo forza comunque.
 export const SH = { on: false, def: false };
@@ -62,12 +63,12 @@ export function share(tool) {
   if (!f.share) f.share = { public: SH.def, protect: false };
   return f.share;
 }
-// «Risultati» come «Output Number» di Pollo AI, ma solo 1 o 2 (25 dic, Emanuele), solo Video e Immagini. Con 2 Genera fa due partenze
-// di fila con chiavi diverse. Il server tiene al massimo 2 lavori aperti per account (MAX_OPEN, errore «busy»): con un lavoro già
-// in corso il 2 si spegne e conta 1 (la scelta resta salvata e torna quando i lavori finiscono)
+// «Risultati»: 1 o 2, solo Video e Immagini. Con 2 Genera fa due partenze di fila con chiavi diverse. Quanti lavori possono stare aperti
+// insieme lo dice il server (campo max di jobs, 2 se manca; oltre risponde «busy»): se non c'è posto per due il 2 si spegne e conta 1
+// (la scelta resta salvata e torna quando i lavori finiscono)
 export const RUNS = ['crea', 'foto'];
 export const runsOn = (tool) => RUNS.includes(tool);
-export const runsFree = () => !V.open.length;
+export const runsFree = () => V.open.length + 2 <= (V.max || 2);
 export const runs = (tool) => (runsOn(tool) && form(tool).n === 2 && runsFree() ? 2 : 1);
 export function setRuns(tool, v) {
   if (!runsOn(tool)) return;
@@ -78,14 +79,23 @@ export function setRuns(tool, v) {
 
 // ------------------------------------------------------------ memoria: modulo (sessione) e lavori partiti (24 ore, per «Riprova»)
 const SS = 'nf.tr.form', LJ = 'nf.tr.jobs', HID = 'nf.tr.hide';
+// box è un nome: con la memoria del browser bloccata dà errore già scrivere localStorage, quindi si chiede qui dentro
 const store = {
-  get(s, k) { try { return JSON.parse(s.getItem(k) || 'null'); } catch (e) { return null; } },
-  set(s, k, v) { try { s.setItem(k, JSON.stringify(v)); } catch (e) { /* modalità privata: pazienza */ } },
+  get(box, k) { try { return JSON.parse(window[box].getItem(k) || 'null'); } catch (e) { return null; } },
+  set(box, k, v) { try { window[box].setItem(k, JSON.stringify(v)); } catch (e) { /* bloccata o piena: pazienza */ } },
 };
+// quello che è salvato vale solo per chi l'ha scritto. Quello scritto da ospite è di chi entra subito dopo nella stessa scheda: tornando da
+// Google si ritrova
+function savedForms() {
+  const x = store.get('sessionStorage', SS);
+  return x && x.f && typeof x.f === 'object' && (!x.u || x.u === (D.user ? D.user.id : '')) ? x.f : {};
+}
 function saveForms() {
-  const out = {};
+  const was = savedForms(), out = {};
   for (const id of IDS) {
     const f = F[id];
+    // uno strumento non ancora riaperto in questa visita: resta quello che c'era
+    if (was[id] && !V.restored[id] && !(f && f.prompt)) { out[id] = was[id]; continue; }
     if (!f) continue;
     const rid = (s) => (s && s.status === 'ready' && s.id ? s.id : null);
     const c = f.cast;
@@ -93,25 +103,30 @@ function saveForms() {
       cast: { chars: c.chars.map((x) => ({ name: x.name, main: !!x.main, imgs: x.imgs.map(rid).filter(Boolean) })), scene: c.scene.map(rid).filter(Boolean) },
       share: f.share || null, n: f.n === 2 ? 2 : 1 };
   }
-  store.set(sessionStorage, SS, { u: D.user ? D.user.id : '', f: out });
+  store.set('sessionStorage', SS, { u: D.user ? D.user.id : '', f: out });
 }
 let saveT = 0;
 export function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveForms, 400); }
 export function jobsRec() {
-  const r = store.get(localStorage, LJ);
+  const r = store.get('localStorage', LJ);
   const ok = r && typeof r === 'object' && !Array.isArray(r) ? r : {};
   const now = Date.now();
   for (const k of Object.keys(ok)) if (!ok[k] || now - Number(ok[k].at || 0) > 24 * 3600e3) delete ok[k];
   return ok;
 }
-export function hidden() { const h = store.get(localStorage, HID); return Array.isArray(h) ? h.slice(-50) : []; }
+export function hidden() { const h = store.get('localStorage', HID); return Array.isArray(h) ? h.slice(-50) : []; }
 
-// accesso o uscita: si riparte da zero (niente file o lavori di un altro account)
+// accesso o uscita: si riparte da zero (niente file o lavori di un altro account). Se la sessione è scaduta da sola chi scriveva è ancora qui:
+// il testo e le scelte restano sullo schermo, i file no
 export function reset() {
-  for (const id of IDS) if (F[id]) { slotsOf(F[id]).forEach(dropSlot); delete F[id]; }
+  const stay = sessionLost();
+  for (const id of IDS) if (F[id]) {
+    slotsOf(F[id]).forEach(dropSlot);
+    if (stay) Object.assign(F[id], { video: null, image: null, refs: [], rights: false, cast: { chars: [], scene: [] } }); else delete F[id];
+  }
   for (const id of Object.keys(Q)) delete Q[id];
-  clearTimeout(V.pollT);
-  Object.assign(V, { models: null, mFor: '', mErr: null, mOld: false, open: [], failed: [], assets: [], more: false, lib: 'idle', libFor: '', pollT: 0, restored: {}, pause: null, pzFor: '' });
+  clearTimeout(V.pollT); clearTimeout(saveT);
+  Object.assign(V, { models: null, mFor: '', mErr: null, mBusy: false, mRun: V.mRun + 1, mOld: false, plan: '', moved: false, open: [], failed: [], assets: [], more: false, lib: 'idle', libFor: '', jobsFor: '', pollT: 0, restored: {}, pause: null, pzFor: '' });
   G.forgetModels();
 }
 
@@ -120,12 +135,12 @@ export function reset() {
 // poi arriva l'elenco vero del server e prende il suo posto (prezzi e preventivo restano sempre quelli del server)
 const MK = 'nf.st.models';
 function oldModels(who) {
-  const c = store.get(localStorage, MK);
+  const c = store.get('localStorage', MK);
   const ok = c && c.v === 1 && c.who === who && c.lang === LANG && Date.now() - Number(c.at || 0) < 7 * 864e5;
   return ok && Array.isArray(c.list) && c.list.length ? c.list : null;
 }
 function keepModels(who, list) {
-  if (Array.isArray(list) && list.length) store.set(localStorage, MK, { v: 1, who, lang: LANG, at: Date.now(), list });
+  if (Array.isArray(list) && list.length) store.set('localStorage', MK, { v: 1, who, lang: LANG, at: Date.now(), list });
 }
 export function load(tool) {
   const who = D.user ? D.user.id : '';
@@ -136,13 +151,32 @@ export function load(tool) {
       if (c) note('models');
     }
     V.mBusy = true;
-    G.models().then((list) => { V.models = list; V.mFor = who; V.mErr = null; V.mOld = false; keepModels(who, list); })
-      .catch((e) => { V.mErr = e; })
-      .finally(() => { V.mBusy = false; if (tool && D.user) restoreForm(tool); note('models'); if (tool) requote(tool); });
-  } else if (tool && D.user && V.models) { restoreForm(tool); requote(tool); }
-  if (D.user && (V.libFor !== who || V.lib === 'err')) loadLib(true);
+    V.moved = V.moved && !!V.models;
+    const at = V.plan, run = V.mRun, old = () => run !== V.mRun;   // old: intanto si è usciti o entrati, questa risposta è di prima
+    G.models().then((list) => { if (old()) return; V.models = list; V.mFor = who; V.mErr = null; V.mOld = V.moved = !!at && at !== V.plan; if (!V.mOld) keepModels(who, list); })
+      .catch((e) => { if (!old()) V.mErr = e; })
+      .finally(() => { if (old()) return; V.mBusy = false; if (tool) restoreForm(tool); note('models'); if (V.moved && !V.mErr) load(tool); else if (tool) requote(tool); });
+  } else if (tool && V.models) { restoreForm(tool); requote(tool); }
+  // dopo un errore non si riprova a ogni ridisegno (la pagina chiamava il server di continuo e l'errore non si vedeva mai): solo dopo
+  // 20 secondi, oppure con «Riprova»
+  if (D.user && (V.libFor !== who || V.lib === 'err') && !(V.lib === 'err' && Date.now() - V.libBad < 20e3)) loadLib(true);
   if (D.user && V.pzFor !== who) { V.pzFor = who; G.guard().then((r) => setPause(r && r.pause)).catch(() => { V.pzFor = ''; }); }
 }
+
+// chi può usare un modello dipende dal piano, e l'elenco arriva una volta sola: se il piano cambia a pagina aperta (appena pagato, o finito) si
+// richiede. Finché non arriva vale il piano nuovo, così dopo il pagamento il pulsante è subito «Genera»
+const RANK = { starter: 1, pro: 2, ultimate: 3 };
+export function planMoved(tool) {
+  const p = D.user && D.acct ? D.acct.plan || 'free' : '', was = V.plan;
+  if (!p || p === was) return;
+  V.plan = p;
+  if (!was) return;   // la prima volta che si sa: l'elenco è stato chiesto con questo stesso piano
+  V.moved = V.mOld = true;
+  for (const id of Object.keys(Q)) invalidate(id);   // anche i preventivi dicono se il piano basta: quello di prima non vale più
+  G.forgetModels();
+  load(tool);
+}
+const shut = (x) => (V.moved ? (RANK[V.plan] || 0) < (RANK[x.minPlan] || 1) : !!x.locked);
 
 // ------------------------------------------------------------ modelli e regole del modello scelto
 export const mById = (id) => (V.models || []).find((m) => m.id === id) || null;
@@ -172,11 +206,18 @@ export function toolModels(tool) {
   const list = TOOLS[tool].models ? TOOLS[tool].models.map(mById) : (V.models || []).filter((m) => !TR_MODELS.includes(m.id));
   return list.filter((m) => usable(m, mode));
 }
-export function model(tool) {
-  const ms = toolModels(tool);
-  const f = form(tool);
-  return ms.find((m) => m.id === f.model) || ms[0] || null;
+// il modello scelto non sa fare questo modo (non accetta ancora le foto): il più vicino è dello stesso produttore, meglio se della stessa fascia
+function near(ms, id) {
+  const on = ms.filter((m) => m.ready && !m.soon), xs = on.length ? on : ms;   // uno in pausa solo se non c'è altro
+  const o = mById(id), mk = (m) => ((m.params || {}).info || {}).maker, same = o && mk(o) ? xs.filter((m) => mk(m) === mk(o)) : [];
+  return same.find((m) => m.tier === o.tier) || same[0] || xs[0] || null;
 }
+export function model(tool) {
+  const ms = toolModels(tool), id = form(tool).model;
+  return ms.find((m) => m.id === id) || near(ms, id);
+}
+// il modello scelto, quando al suo posto ce n'è un altro perché non accetta le foto che ci sono (null se va bene lui)
+export function swapped(tool) { const o = refMode(tool) ? mById(form(tool).model) : null, m = o && model(tool); return m && m.id !== o.id ? o : null; }
 export function spec(tool) { const m = model(tool); return (m && m.params && m.params[modeOf(tool)]) || {}; }
 export const inSpec = (tool) => spec(tool).input || {};
 export const refsSpec = (tool) => inSpec(tool).refs || null;
@@ -187,12 +228,50 @@ export function promptMax(tool) {
 }
 export function promptMin(tool) { return Number((spec(tool).prompt || {}).min || 0); }
 // parametri del modello: scelte (values) e interruttori (default vero/falso)
-export function paramList(tool) {
-  const sp = spec(tool), out = [];
+// sempre nello stesso ordine, qualunque sia quello del modello
+const ORDER = ['aspect_ratio', 'duration', 'resolution', 'orientation', 'voice', 'voice_b', 'instrumental', 'audio', 'keep_audio'];
+const rank = (p) => { const i = ORDER.indexOf(p.k); return i < 0 ? ORDER.length : i; };
+function listOf(sp) {
+  const out = [];
   for (const [k, s] of Object.entries(sp)) {
     if (RESERVED.has(k) || !s || typeof s !== 'object') continue;
     if (Array.isArray(s.values)) out.push({ k, values: s.values, def: s.default });
     else if (typeof s.default === 'boolean') out.push({ k, bool: true, def: s.default });
+  }
+  return out.sort((a, b) => rank(a) - rank(b));
+}
+export const paramList = (tool) => listOf(spec(tool));
+// ------------------------------------------------------------ il telaio dei comandi
+// La colonna mostra sempre le scelte di tutti i modelli
+// dello strumento, nello stesso posto e con la stessa misura; quello che il modello scelto non ha resta fermo e spento (off), non sparisce.
+// all = i valori di tutti i modelli (le tessere del Formato), n = quanti ne ha al massimo uno solo, only = l'unico modello che ce l'ha
+function family(tool) {
+  const ids = TOOLS[tool].models, base = TOOLS[tool].mode;
+  const ms = ids ? ids.map(mById) : (V.models || []).filter((m) => !TR_MODELS.includes(m.id));
+  const out = [];
+  for (const m of ms) for (const mode of [base, REFS[tool]]) if (mode && usable(m, mode)) out.push({ m, sp: m.params[mode] });
+  return out;
+}
+export function frame(tool) {
+  const own = paramList(tool), all = new Map();
+  for (const { m, sp } of family(tool)) for (const p of listOf(sp)) {
+    const o = all.get(p.k) || { k: p.k, bool: !!p.bool, lists: [], who: new Map() };
+    if (!p.bool) o.lists.push(p.values.map(String));
+    o.who.set(m.id, m);
+    all.set(p.k, o);
+  }
+  return [...all.values()].sort((a, b) => rank(a) - rank(b)).map((o) => {
+    const p = own.find((x) => x.k === o.k), ls = o.lists.sort((a, b) => b.length - a.length);
+    return { ...(p || { k: o.k, bool: o.bool, values: [], def: null }), off: !p, all: [...new Set(ls.flat())], n: ls.length ? ls[0].length : 0, only: o.who.size === 1 ? [...o.who.values()][0] : null };
+  });
+}
+// i file che chiede almeno un modello dello strumento (Trasforma): { video, image, refs }, col massimo più alto e i modelli che li vogliono
+export function frameIn(tool) {
+  const out = {};
+  for (const { m, sp } of family(tool)) for (const [k, v] of Object.entries(sp.input || {})) {
+    const o = out[k] || (out[k] = { max: 0, who: [] });
+    o.max = Math.max(o.max, Number((v || {}).max || 0));
+    if (!o.who.includes(m)) o.who.push(m);
   }
   return out;
 }
@@ -253,7 +332,7 @@ export function gate(tool) {
   const ms = toolModels(tool);
   if (!ms.length || ms.every((m) => m.soon)) return { kind: 'soon' };
   const m = model(tool);
-  if (m && m.locked) return { kind: 'locked', plan: m.minPlan || 'starter' };
+  if (m && shut(m)) return { kind: 'locked', plan: m.minPlan || 'starter' };
   if (m && !m.ready) return { kind: 'paused' };
   return { kind: 'ok' };
 }
@@ -278,6 +357,7 @@ export function setLook(k, v, own) {
   else { delete f.lookC[k]; if (v && LOOK[k] && LOOK[k][v]) f.look[k] = v; else delete f.look[k]; }
   saveSoon();
   requote('crea');   // le scelte di Aspetto allungano il testo: possono cambiare il prezzo del testo lungo
+  note('go', 'crea');
 }
 
 // ------------------------------------------------------------ preventivo
@@ -286,7 +366,8 @@ const byChars = (tool) => TOOLS[tool].mode === 'tts';
 // Si conta il testo che parte davvero (con Aspetto), pulito come lo pulisce il server, fino al limite del modello
 export const LONG_FREE = 2000, LONG_STEP = 1000;
 const BAD_CH = /[\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g;
-const tidyLen = (v) => String(v || '').replace(BAD_CH, ' ').replace(/ {2,}/g, ' ').trim().length;
+const tidy = (v) => String(v || '').replace(BAD_CH, ' ').replace(/ {2,}/g, ' ').trim();
+const tidyLen = (v) => tidy(v).length;
 export function longCr(tool) {
   if (!TOOLS[tool] || byChars(tool)) return 0;
   return Math.max(0, Math.ceil((Math.min(promptMax(tool), tidyLen(fullPrompt(tool))) - LONG_FREE) / LONG_STEP));
@@ -312,6 +393,7 @@ function inputsBody(tool) {
 }
 // cosa manca prima di poter chiedere il prezzo ('' = niente)
 export function missing(tool) {
+  if (BACK[tool]) return 'wait';
   const f = form(tool), sp = inSpec(tool);
   if (refMode(tool)) {
     const c = f.cast;
@@ -335,7 +417,7 @@ export function missing(tool) {
 const kChars = (tool) => (byChars(tool) ? Math.max(1, Math.ceil(form(tool).prompt.trim().length / 1000)) : 0);
 // con i personaggi conta anche chi è nominato nel testo (cambia quante foto vanno al modello), non ogni lettera scritta
 const qKey = (tool) => JSON.stringify([model(tool) && model(tool).id, modeOf(tool), params(tool), inputsBody(tool), kChars(tool), longCr(tool), refMode(tool) ? [...named(tool)].sort() : 0]);
-const goKey = (tool) => qKey(tool) + '|' + form(tool).prompt.trim();
+const goKey = (tool) => qKey(tool) + '|' + fullPrompt(tool) + '|' + (SH.on ? JSON.stringify(share(tool)) : '');
 export function requote(tool) {
   const s = qOf(tool);
   clearTimeout(s.t);
@@ -349,12 +431,15 @@ export function requote(tool) {
     try {
       const r = await G.quote({ model: m.id, mode: modeOf(tool), params: params(tool), inputs: inputsBody(tool), ...(byChars(tool) || refMode(tool) || longCr(tool) ? { prompt: fullPrompt(tool) } : {}) });
       if (my !== s.seq) return;
-      s.q = r; s.key = key; s.err = null;
+      s.q = r; s.key = key; s.err = null; s.bad = 0;
+      s.last = { m: m.id, cr: r.credits };
       if ('paused' in r) setPause(r.paused);
     } catch (e) {
       if (my !== s.seq) return;
       s.q = null; s.key = key; s.err = e;
       if (e.code === 'input_gone') dropGone(tool, key);
+      // rete o server giù: si richiede da solo dopo 6, 12 e 24 secondi, poi ogni 30. Se no «Genera» resterebbe spento
+      if (e.net || e.status >= 500) { s.bad = (s.bad || 0) + 1; s.t = setTimeout(() => requote(tool), Math.min(30e3, 3000 * 2 ** s.bad)); }
     }
     s.busy = false;
     note('go', tool);
@@ -384,48 +469,66 @@ export function needFaces(tool) {
 // ------------------------------------------------------------ pulsante Genera: cosa dice, quanto costa, cosa fa
 // testo oltre il limite: niente si taglia da solo, si dice quanto ne accetta il modello scelto
 function overMsg(tool) { return t('s.pr.over', { n: nfmt(promptMax(tool)) }); }
-// { need: frase al posto del riepilogo, cost, act, off, wait, err, more }
+// nella finestra dei piani il conto parte dal modello che si stava usando
+const countOn = (tool) => { const m = model(tool), k = { t2v: 'v', t2i: 'f' }[TOOLS[tool].mode]; return k && m ? { [k]: m.id } : null; };
+// a chi non ha un piano si propone il primo che basta per quello che sta creando. Il preventivo non lo riceve: vale il prezzo del listino
+function unlock(tool, min) {
+  const p = params(tool), row = (((model(tool) || {}).prices || {})[modeOf(tool)] || {})[p.resolution] || {}, need = (Number(row[p.duration]) || 0) * runs(tool);
+  const ls = allLevels().filter((l) => (RANK[l.plan.id] || 0) >= (RANK[min] || 1)), l = ls.find((x) => x.credits >= need) || ls[ls.length - 1], id = l ? l.plan.id : min || 'starter';
+  const say = (x) => t('tr.locked.cta', { plan: G.planName(x) });
+  return { label: say(id), wide: ls.map((x) => say(x.plan.id)).sort((a, b) => b.length - a.length)[0], act: () => openPlans({ tab: 'plans', pick: id, credits: l ? l.credits : 0, model: countOn(tool) }) };
+}
+// chi non è mai entrato crea l'account, chi ha la sessione scaduta rientra e riprende
+const signIn = (tool) => openAuth(sessionLost() ? 'login' : 'sign', '#' + tool);
+// { need: frase al posto del riepilogo, cost, dim: il prezzo è l'ultimo che si sapeva, act, off, wait, err, more,
+//   at: dove si sistema quello che manca (text, name, cast, files, rights), per portarci chi tocca il pulsante spento sul telefono }
 export function goState(tool) {
-  const g = gate(tool);
-  if (g.kind === 'guest') return { label: t('s.go.login'), act: () => openAuth('login', '#' + tool) };
-  if (g.kind === 'wait') return { need: t('tr.go.wait'), off: true, wait: true };
-  if (g.kind === 'err' || g.kind === 'paused') return { need: t('tr.go.paused'), off: true };
+  const g = gate(tool), n = runs(tool), s = qOf(tool);
+  // chi può generare vede sempre un prezzo accanto a «Genera», anche quando è spento: l'ultimo di quel modello, più chiaro, o un trattino finché non si
+  // sa. Così il pulsante non cambia mai misura. Senza l'elenco dei modelli lo dice il piano
+  const can = g.kind === 'ok' || g.kind === 'paused' || (!V.models && !!D.acct && !!RANK[D.acct.plan]), slot = can ? { hold: true, dim: true } : {};
+  const last = s.last && s.last.cr != null && s.last.m === (model(tool) || {}).id ? { cost: s.last.cr * n, dim: true } : slot;
+  if (g.kind === 'guest') return { label: t('s.go.login'), act: () => signIn(tool) };
+  if (g.kind === 'wait') return { need: t('tr.go.wait'), off: true, wait: true, ...slot };
+  if (g.kind === 'err') return { need: V.mErr.net ? t('js.offline') : t('tr.go.paused'), off: true, ...slot };
+  if (g.kind === 'paused') return { need: t('tr.go.paused'), off: true, ...slot };
   if (g.kind === 'soon') return { need: t('tr.go.soon'), off: true };
-  if (g.kind === 'locked') return { label: t('tr.locked.cta', { plan: G.planName(g.plan) }), act: () => openPlans({ tab: 'plans', pick: g.plan }) };
+  if (g.kind === 'locked') return unlock(tool, g.plan);
   const pz = pauseOn();
   if (pz) return { need: pzWhen(pz.until), label: t('s.go.why'), act: openPause };
-  const miss = missing(tool), s = qOf(tool);
+  const miss = missing(tool);
   const CAST_NEED = { cast_photo: 's.cast.need.photo', cast_name: 's.cast.need.name', cast_fix: 's.cast.need.fix', cast_img: 's.cast.need.img' };
-  if (miss) return { need: t(miss === 'wait' ? 'tr.go.need.wait' : CAST_NEED[miss] || 'tr.go.need.' + TOOLS[tool].k), off: true, hint: miss === 'wait' || CAST_NEED[miss] ? '' : 'f' };
-  if (s.sending) return { need: t('tr.go.sending'), off: true, wait: true };
+  if (miss) return { need: t(miss === 'wait' ? 'tr.go.need.wait' : CAST_NEED[miss] || 'tr.go.need.' + TOOLS[tool].k), off: true, hint: miss === 'wait' || CAST_NEED[miss] ? '' : 'f',
+    ...last,
+    at: miss === 'wait' ? '' : miss === 'cast_name' || miss === 'cast_fix' ? 'name' : CAST_NEED[miss] ? 'cast' : 'files' };
+  if (s.sending) return { need: t('tr.go.sending'), off: true, wait: true, ...last };
   const q = quoteNow(tool);
-  if (s.err && s.key === qKey(tool)) return { need: G.errMsg(s.err), off: true, err: true };
+  if (s.err && s.key === qKey(tool)) return { need: G.errMsg(s.err), off: true, err: true, ...slot };
   // mentre si ricalcola il prezzo resta quello di prima, più chiaro (stale): il pulsante non lampeggia e il numero poi conta fino al nuovo
-  const n = runs(tool);
-  if (s.busy || !q) return { need: t('tr.go.price'), off: true, wait: true, ...(s.q && s.q.credits != null ? { cost: s.q.credits * n, stale: true } : {}) };
-  if (q.soon) return { need: t('tr.go.soon'), off: true };
-  if (q.locked) return { label: t('tr.locked.cta', { plan: G.planName(q.minPlan) }), act: () => openPlans({ tab: 'plans', pick: q.minPlan || 'starter' }) };
-  if (!q.ready) return { need: t('tr.go.paused'), off: true };
+  if (s.busy || !q) return { need: t('tr.go.price'), off: true, wait: true, ...last, stale: last.cost != null };
+  if (q.soon) return { need: t('tr.go.soon'), off: true, ...slot };
+  if (q.locked && shut(q)) return unlock(tool, q.minPlan);
+  if (!q.ready) return { need: t('tr.go.paused'), off: true, ...slot };
   const goErr = s.goErr && s.goErr.key === goKey(tool) ? s.goErr.msg : '';
   // con 2 risultati il saldo deve bastare per tutti e due (il server controlla comunque ogni partenza)
   if (!q.enough || (n > 1 && Number(q.balance) < q.credits * n)) {
-    const up = upPlan();
-    return { cost: q.credits * n, need: t('tr.go.more', { n: nfmt(q.credits * n - q.balance) }), label: t('s.go.more'), act: () => openPlans(up ? { tab: 'plans', pick: up.id } : { tab: 'packs' }), more: true };
+    const need = q.credits * n - q.balance;
+    return { cost: q.credits * n, need: t('tr.go.more', { n: nfmt(need) }), label: t('cl.go.top'), act: () => openPlans({ need, model: countOn(tool) }), more: true };
   }
   const f = form(tool);
   if (isText(tool)) {
-    if (f.prompt.trim().length < 3) return { cost: q.credits * n, need: t('tr.go.prompt.' + TOOLS[tool].k), off: true, hint: 'p' };
-    if (f.prompt.length > promptMax(tool)) return { cost: q.credits * n, need: overMsg(tool), off: true };
+    if (f.prompt.trim().length < 3) return { cost: q.credits * n, need: t('tr.go.prompt.' + TOOLS[tool].k), off: true, hint: 'p', at: 'text' };
+    if (f.prompt.length > promptMax(tool)) return { cost: q.credits * n, need: overMsg(tool), off: true, at: 'text' };
     if (refMode(tool)) {
       // come il server: con dei personaggi almeno uno deve essere principale o nominato nel testo
-      if (f.cast.chars.length && !castUse(tool).some(Boolean)) return { cost: q.credits * n, need: t('s.cast.need.who'), off: true };
-      if (!f.rights) return { cost: q.credits * n, need: t('s.go.rights'), off: true };
+      if (f.cast.chars.length && !castUse(tool).some(Boolean)) return { cost: q.credits * n, need: t('s.cast.need.who'), off: true, at: 'text' };
+      if (!f.rights) return { cost: q.credits * n, need: t('s.go.rights'), off: true, at: 'rights' };
     }
     return { cost: q.credits * n, act: () => start(tool), err: goErr };
   }
-  if (promptMin(tool) > 0 && f.prompt.trim().length < Math.max(3, promptMin(tool))) return { cost: q.credits * n, need: t('tr.go.prompt'), off: true, hint: 'p' };
-  if (f.prompt.length > promptMax(tool)) return { cost: q.credits * n, need: overMsg(tool), off: true };
-  if (!f.rights) return { cost: q.credits * n, need: t('s.go.rights'), off: true };
+  if (promptMin(tool) > 0 && f.prompt.trim().length < Math.max(3, promptMin(tool))) return { cost: q.credits * n, need: t('tr.go.prompt'), off: true, hint: 'p', at: 'text' };
+  if (f.prompt.length > promptMax(tool)) return { cost: q.credits * n, need: overMsg(tool), off: true, at: 'text' };
+  if (!f.rights) return { cost: q.credits * n, need: t('s.go.rights'), off: true, at: 'rights' };
   return { cost: q.credits * n, act: () => start(tool), err: goErr };
 }
 
@@ -440,9 +543,9 @@ function changed(tool) {
   saveSoon();
 }
 export function canPick(tool) {
-  if (!D.user) { openAuth('login', '#' + tool); return false; }
+  if (!D.user) { signIn(tool); return false; }
   const g = gate(tool);
-  if (g.kind === 'locked') { openPlans({ tab: 'plans', pick: g.plan }); return false; }
+  if (g.kind === 'locked') { unlock(tool, g.plan).act(); return false; }
   if (g.kind !== 'ok' && g.kind !== 'paused') { toast(g.kind === 'soon' ? t('tr.go.soon') : t('js.err')); return false; }
   if (pauseOn()) { openPause(); return false; }
   return true;
@@ -635,7 +738,7 @@ export function sceneToChar(tool, s) {
 }
 // con i personaggi si usano solo i modelli che li sanno usare: se quello scelto non li usa, lo si dice una volta
 function castStarted(tool) {
-  const m = mById(form(tool).model), next = refModels(tool)[0];
+  const m = mById(form(tool).model), next = near(refModels(tool), form(tool).model);
   if (m && next && !usable(m, REFS[tool])) toast(t('s.cast.model', { old: m.name, new: next.name }));
 }
 // foto che non vanno bene per il modello scelto (misure del modello: lato minimo, forma)
@@ -679,9 +782,8 @@ async function recheck(tool, key) {
 function restoreForm(tool) {
   if (V.restored[tool]) return;
   V.restored[tool] = true;
-  const saved = store.get(sessionStorage, SS);
-  if (!saved || saved.u !== (D.user && D.user.id) || !saved.f || !saved.f[tool]) return;
-  const x = saved.f[tool], f = form(tool);
+  const x = savedForms()[tool], f = form(tool);
+  if (!x || typeof x !== 'object') return;
   if (typeof x.model === 'string' && !f.model) f.model = x.model;
   if (x.params && typeof x.params === 'object' && !Object.keys(f.params).length) f.params = x.params;
   if (x.look && typeof x.look === 'object') f.look = x.look;
@@ -689,11 +791,18 @@ function restoreForm(tool) {
   if (typeof x.prompt === 'string' && !f.prompt) f.prompt = x.prompt;
   if (x.share && typeof x.share === 'object' && !f.share) f.share = { public: x.share.public === true, protect: x.share.protect === true };
   if (x.n === 2 && runsOn(tool) && !f.n) f.n = 2;
-  note('form', tool);
   putBack(tool, { video: x.video, image: x.image, refs: x.refs, cast: x.cast });
+  note('form', tool);
 }
-// rimette nel modulo i file già caricati (solo quelli ancora pronti); restituisce quanti non ci sono più
+// rimette nel modulo i file già caricati (solo quelli ancora pronti); restituisce quanti non ci sono più. BACK: intanto non si può generare, se no
+// partirebbe (e si pagherebbe) un video senza i suoi personaggi. Si alza subito, prima di ridisegnare: chi chiama ridisegna dopo
+const BACK = {};
 async function putBack(tool, ins) {
+  const c = ins.cast || {}, some = !!(ins.video || ins.image || [ins.refs, c.chars, c.scene].some((a) => Array.isArray(a) && a.length));
+  if (some) BACK[tool] = (BACK[tool] || 0) + 1;
+  try { return await refill(tool, ins); } finally { if (some) BACK[tool]--; changed(tool); }
+}
+async function refill(tool, ins) {
   const f = form(tool);
   let gone = 0;
   const one = async (id, kind) => {
@@ -720,23 +829,88 @@ async function putBack(tool, ins) {
     for (const id of (Array.isArray(ic.scene) ? ic.scene : []).slice(0, CAST.scene)) { const s = await one(id, 'image'); if (s) scene.push(s); }
     if (!f.cast.chars.length && !f.cast.scene.length) { f.cast.chars = chars; f.cast.scene = scene; }
   }
-  changed(tool);
   return gone;
 }
 
 // ------------------------------------------------------------ partenza
+const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2, 10));
+// la rete è caduta mentre la richiesta era in viaggio, o ha risposto qualcun altro al posto di gen (i suoi codici sono tutti minuscoli): il lavoro
+// può essere partito lo stesso, coi crediti già presi
+const unsure = (e) => !!e && (!!e.net || (e.status >= 500 && (['http', 'internal'].includes(e.code) || !/^[a-z_]+$/.test(e.code || ''))));
+// si richiede con la stessa chiave: se era partito il server ridà quel lavoro, senza farlo pagare di nuovo
+async function launch(body) {
+  for (let i = 0; ; i++) {
+    try { return await G.start(body); } catch (e) { if (!unsure(e) || i > 1) throw e; }
+    await G.sleep(i ? 4000 : 1500);
+  }
+}
+// e se nemmeno così arriva una risposta si guarda nell'elenco del server, poi fra i risultati (nel frattempo può essere già finito).
+// had = i lavori e i risultati che c'erano prima; lib: la Libreria era già arrivata
+const seenNow = () => ({ ids: V.open.concat(V.failed, V.assets).map((x) => x.id), lib: !!D.user && V.libFor === D.user.id });
+async function seek(body, had) {
+  const same = (p) => Object.keys(body.params).every((k) => !p || p[k] == null || String(p[k]) === String(body.params[k]));
+  const mine = (x) => !had.ids.includes(x.id) && !(x.job && had.ids.includes(x.job)) && x.model === body.model && (!x.mode || x.mode === body.mode) && same(x.params) && tidy(x.prompt) === tidy(body.prompt);
+  const ok = await loadJobs(), j = V.open.find(mine);
+  if (j || !ok || !had.lib) return j || null;
+  await loadLib(true, true);
+  const a = V.assets.find((x) => x.job && mine(x));
+  return a ? { id: a.job, status: 'saving', model: a.model, mode: a.mode, params: a.params, credits: a.credits, prompt: a.prompt, created: a.created } : null;
+}
+// partenze rimaste senza risposta: { u, tool, gk, key, body, had, at }. gk = com'era il modulo: finché torna uguale, «Genera» usa la stessa chiave.
+// Vuoto per il secondo risultato, che non si rifà mai da solo. Si cercano per mezz'ora: subito dopo, quando torna la rete, tornando sulla scheda
+let LOST = [];
+function lose(tool, gk, body, had) {
+  LOST = LOST.filter((l) => l.key !== body.key).concat({ u: D.user ? D.user.id : '', tool, gk, key: body.key, body, had, at: Date.now() });
+  for (const ms of [8e3, 30e3, 12e4]) setTimeout(relook, ms);
+}
+async function relook() {
+  for (const l of LOST.slice()) {
+    const age = Date.now() - l.at;
+    if (!D.user || l.u !== D.user.id || age < 3e3 || age > 18e5 || qOf(l.tool).sending) continue;
+    const j = await seek(l.body, l.had), s = qOf(l.tool);
+    if (!j || !LOST.includes(l) || !D.user || l.u !== D.user.id) continue;
+    LOST = LOST.filter((x) => x !== l);
+    if (s.goErr && s.goErr.key === l.gk) s.goErr = null;
+    toast(t('rs.found'));   // al posto di «premi di nuovo Genera»
+    if (l.gk && goKey(l.tool) === l.gk) { started(l.tool, j, l.body); continue; }
+    // intanto nel modulo c'è altro: il lavoro compare nell'elenco, il modulo resta com'è
+    known(j.id);
+    refresh();
+    note('list');
+    note('go', l.tool);
+  }
+}
+// un lavoro che si sa già di chi è non può essere quello di un'altra partenza persa
+const known = (id) => { for (const l of LOST) l.had = { ...l.had, ids: l.had.ids.concat(id) }; };
+addEventListener('online', relook);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') relook(); });
+
 async function start(tool) {
   const f = form(tool), m = model(tool), s = qOf(tool), q = quoteNow(tool), text = isText(tool);
   if (!m || !q) return;
   s.sending = true;
   s.goErr = null;
+  saveForms();   // se la sessione è scaduta si rientra passando da Google: quello che c'è nel modulo si ritrova
   note('go', tool);
-  const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2, 10));
-  const key = newKey(), n = runs(tool);
+  // la partenza di prima è rimasta senza risposta ed è uguale a questa: stessa chiave, così non si paga due volte
+  const gk = goKey(tool), l0 = LOST.find((l) => l.gk === gk && l.tool === tool && D.user && l.u === D.user.id), key = l0 ? l0.key : newKey(), n = runs(tool), had = l0 ? l0.had : seenNow();
   const body = { model: m.id, mode: modeOf(tool), params: params(tool), inputs: inputsBody(tool), prompt: fullPrompt(tool), credits: q.credits, key };
   // una sola casella: «ho il diritto di usare questi file e chi si vede mi ha dato il permesso»
   if (!text || refMode(tool)) body.declare = { rights: true, faces: !!(needFaces(tool) && f.rights) };
   if (SH.on) { const sh = share(tool); body.share = { public: !!sh.public && !usesFiles(tool), protect: !!sh.protect }; }
+  const found = () => { LOST = LOST.filter((l) => l !== l0); };
+  // il secondo risultato: stesso lavoro con un'altra chiave (non è un doppione). Se il server lo rifiuta il primo resta partito: si dice perché e non si
+  // riprova da soli. Se la sua risposta si è persa può essere partito anche lui: compare da solo (relook)
+  const second = async (id) => {
+    if (n !== 2) return;
+    const b2 = { ...body, key: newKey() }, h2 = { ...had, ids: had.ids.concat(id) };
+    try { const r2 = await launch(b2); started(tool, r2.job, b2); } catch (e2) {
+      const lost = unsure(e2), j = lost ? await seek(b2, h2) : null;
+      if (j) { started(tool, j, b2); return; }
+      if (lost) lose(tool, '', b2, h2);
+      toast(lost ? t('rs.lost2') : t('rs.fail2', { e: G.errMsg(e2) }));
+    }
+  };
   const run = async () => {
     try {
       // il preventivo dice già quali regole mancano: si chiedono prima, senza una partenza rifiutata (il server controlla comunque)
@@ -747,41 +921,50 @@ async function start(tool) {
         q.missing = [];
         s.sending = true; note('go', tool);
       }
-      const r = await G.start(body);
+      let r = await launch(body);
+      // quella chiave era di un lavoro finito male, coi crediti già restituiti: si riparte da capo
+      if (r.again && r.job && ['failed', 'cancelled'].includes(r.job.status)) { body.key = newKey(); r = await launch(body); }
+      found();
       started(tool, r.job, body);
-      // il secondo risultato: stesso lavoro con un'altra chiave (non è un doppione). Se il server lo rifiuta il primo resta
-      // partito: si dice perché e non si riprova da soli
-      if (n === 2) {
-        const b2 = { ...body, key: newKey() };
-        try { const r2 = await G.start(b2); started(tool, r2.job, b2); } catch (e2) { toast(t('rs.fail2', { e: G.errMsg(e2) })); }
-      }
+      await second(r.job.id);
     } catch (e) {
-      const d = e.data || {};
+      const d = e.data || {}, lost = unsure(e), j = lost ? await seek(body, had) : null;
+      if (j) { found(); started(tool, j, body); await second(j.id); return; }
+      if (lost) lose(tool, gk, body, had); else if (!e.auth) found();   // un no del server vuol dire che con quella chiave non era partito niente
+      if (e.auth) { openAuth('login', '#' + tool); return; }   // la sessione è scaduta: il testo resta, si rientra e si riprende
       if (e.code === 'consent' && Array.isArray(d.missing) && d.missing.length) {
         s.sending = false; note('go', tool);
         if (await askConsent(d.missing)) { s.sending = true; note('go', tool); return run(); }
         return;
       }
-      if (e.code === 'price_changed' && d.credits) { s.q = { ...s.q, credits: Number(d.credits), enough: s.q.balance >= Number(d.credits) }; toast(G.errMsg(e)); return; }
-      if (e.code === 'credits') { s.q = null; requote(tool); const up = upPlan(); openPlans(up ? { tab: 'plans', pick: up.id } : { tab: 'packs' }); return; }
-      if (e.code === 'plan') { openPlans({ tab: 'plans', pick: d.minPlan || 'starter' }); return; }
+      if (e.code === 'price_changed' && d.credits) { s.q = { ...s.q, credits: Number(d.credits), enough: s.q.balance >= Number(d.credits) }; s.last = { m: m.id, cr: Number(d.credits) }; toast(G.errMsg(e)); return; }
+      if (e.code === 'credits') {   // il saldo è sceso nel frattempo: si rilegge, poi si apre su quello che basta
+        s.q = null; requote(tool);
+        await refresh();
+        openPlans({ need: Math.max(1, q.credits * n - (D.acct ? D.acct.balance : 0)), model: countOn(tool) });
+        return;
+      }
+      if (e.code === 'plan') { unlock(tool, d.minPlan).act(); return; }
       if (e.code === 'input_gone') { dropGone(tool, goKey(tool)); toast(G.errMsg(e)); return; }
       if (e.code === 'paused_user') { setPause({ until: d.until, asked: !!d.asked }); openPause(); return; }
       if (e.code === 'prompt_blocked' && d.until) setPause({ until: d.until, asked: false });
       if (e.code === 'declare_faces') { if (s.q) s.q = { ...s.q, faces: true }; f.rights = false; }
-      s.goErr = { key: goKey(tool), msg: G.errMsg(e) };
-      toast(G.errMsg(e));
+      if (e.code === 'busy') loadJobs();   // può essercene uno partito da un altro dispositivo: quando finisce lo si sa
+      const msg = lost ? t('tr.e.lost') : G.errMsg(e);
+      s.goErr = { key: goKey(tool), msg, code: e.code || '' };
+      toast(msg);
     }
   };
-  try { await run(); } finally { s.sending = false; note('go', tool); }
+  try { await run(); } finally { s.sending = false; note('go', tool); relook(); }
 }
 function started(tool, job, body) {
+  known(job.id);
   // i file adesso sono del lavoro: il modulo si svuota (il testo resta), la casella si rispunta a ogni video.
   // Personaggi e ambientazione restano: le loro foto servono anche al prossimo video (fino a 24 ore dal caricamento)
   const rec = jobsRec();
   const f = form(tool);
   rec[job.id] = { tool, model: body.model, params: body.params, prompt: f.prompt.trim(), look: { ...f.look }, lookC: { ...f.lookC }, inputs: body.inputs, at: Date.now() };
-  store.set(localStorage, LJ, rec);
+  store.set('localStorage', LJ, rec);
   trSlots(f).forEach(dropSlot);
   f.video = null; f.image = null; f.refs = []; f.rights = false;
   qOf(tool).q = null;
@@ -846,7 +1029,7 @@ export async function loadLib(first, quiet) {
   if (!D.user || V.lib === 'busy') return;
   const who = D.user.id;
   V.lib = 'busy';
-  if (first && !quiet) note('list');
+  if (!quiet) note('list');
   try {
     const before = !first && V.assets.length ? V.assets[V.assets.length - 1].created : null;
     const r = await G.library({ act: 'list', ...(before ? { before } : {}) });
@@ -858,7 +1041,9 @@ export async function loadLib(first, quiet) {
     V.libFor = who;
     if (first) V.libAt = Date.now();
   } catch (e) {
-    V.lib = 'err';
+    if (!D.user || D.user.id !== who) return;
+    if (!first) { V.lib = 'ok'; if (!quiet) toast(t('tr.res.err')); }   // «Carica altri» non riuscito: quello che c'è resta e si può riprovare
+    else { V.lib = 'err'; V.libBad = Date.now(); }
   }
   note('list');
   if (first && !quiet) loadJobs();
@@ -875,7 +1060,7 @@ export async function freshLib(force) {
   V.libTry = Date.now();
   const had = V.assets.length;
   await loadLib(true, true);
-  for (let k = 0; k < 3 && V.lib === 'ok' && V.more && V.assets.length < had; k++) await loadLib(false);
+  for (let k = 0; k < 3 && V.lib === 'ok' && V.more && V.assets.length < had; k++) await loadLib(false, true);
 }
 document.addEventListener('error', (e) => {
   const x = e.target;
@@ -885,13 +1070,29 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 setInterval(() => { if (document.visibilityState === 'visible') freshLib(false); }, 5 * 60e3);
 async function loadJobs() {
   if (!D.user) return;
+  const who = D.user.id, seen = () => { if (D.user && D.user.id === who) V.jobsFor = who; };   // jobsFor: l'elenco dei lavori è completo (vedi ghost in stage.js)
+  const late = setTimeout(() => { seen(); note('list'); }, 1500);   // se tardano, intanto si vede la Libreria
+  let ok = false;
   try {
-    const r = await G.jobs();
-    V.open = Array.isArray(r.open) ? r.open : [];
-    V.failed = Array.isArray(r.recent) ? r.recent : [];
+    const r = await G.jobs(), open = Array.isArray(r.open) ? r.open : [];
+    if (!D.user || D.user.id !== who) { clearTimeout(late); return; }
+    // uno che era in corso e nell'elenco non c'è più è finito: resta finché il giro dei 4 secondi non dice com'è andata, se no nessuno avvisa
+    const ended = V.open.filter((x) => !open.some((y) => y.id === x.id));
+    V.open = open.concat(ended);
+    V.max = Number(r.max) || 2;
+    V.failed = (Array.isArray(r.recent) ? r.recent : []).filter((x) => !ended.some((y) => y.id === x.id));
+    ok = true;
   } catch (e) { /* resta quello che c'era */ }
+  clearTimeout(late);
+  seen();
   note('list');
   poll();
+  return ok;
+}
+// un lavoro è finito e c'è di nuovo posto: «al massimo N insieme» non vale più
+function freed() {
+  for (const s of Object.values(Q)) if (s.goErr && s.goErr.code === 'busy') s.goErr = null;
+  note('go');
 }
 // ogni 4 secondi, finché c'è un lavoro in corso (anche fuori dalla pagina dello strumento: l'avviso arriva nella campanella)
 function poll() {
@@ -902,13 +1103,14 @@ function poll() {
     V.pollT = 0;
     if (document.visibilityState === 'visible' && D.user) {
       let any = false;
+      const was = V.open.length;
       for (const j of V.open.slice()) {
         let r;
         try { r = await G.status(j.id); } catch (e) { if (e.code === 'job') { V.open = V.open.filter((x) => x.id !== j.id); any = true; } continue; }
         const nj = { ...j, ...(r.job || {}) };
         if (nj.status === 'done') {
           V.open = V.open.filter((x) => x.id !== j.id);
-          if (r.asset) V.assets = [r.asset, ...V.assets.filter((a) => a.id !== r.asset.id)];
+          if (r.asset) V.assets = [{ job: j.id, ...r.asset }, ...V.assets.filter((a) => a.id !== r.asset.id)];
           emit('done', { job: nj, asset: r.asset || null });
           askAfterGen(nj.id || j.id);
           any = true;
@@ -924,6 +1126,7 @@ function poll() {
         }
       }
       if (any) note('list');
+      if (V.open.length < was) freed();
     }
     poll();
   }, 4000);
@@ -947,14 +1150,26 @@ export async function cancelJob(id, b) {
     if (r.job) V.failed = [r.job, ...V.failed.filter((x) => x.id !== id)];
     toast(t('tr.job.cancelled'));
     refresh();
+    freed();
   } catch (e) { toast(G.errMsg(e)); if (b) b.disabled = false; }
   note('list');
 }
 export function hideFailed(id) {
   const h = hidden();
   if (!h.includes(id)) h.push(id);
-  store.set(localStorage, HID, h);
+  store.set('localStorage', HID, h);
   note('list');
+}
+// «Rifai»: il modulo torna com'era per quel lavoro (raw = il risultato in Libreria). Nel browser da cui è partito si sa tutto per 24 ore: testo e Aspetto
+// separati, e le foto dei personaggi, che si rimettono se ci sono ancora. Altrimenti lo si dice: senza le loro foto uscirebbe un'altra persona
+export async function remake(tool, raw) {
+  const f = form(tool), rec = jobsRec()[raw.job] || {}, ins = rec.inputs || {}, refs = Array.isArray(ins.chars) || Array.isArray(ins.scene);
+  slotsOf(f).forEach(dropSlot);
+  Object.assign(f, { model: raw.model || f.model, params: { ...(raw.params || {}) }, prompt: String(rec.prompt || raw.prompt || f.prompt), look: rec.look || {}, lookC: rec.lookC || {}, cast: { chars: [], scene: [] } });
+  V.restored[tool] = true;
+  const back = refs ? putBack(tool, { cast: ins }) : 0;
+  changed(tool);
+  if (refs ? await back : raw.share && raw.share.locked) toast(t('s.cast.again'));
 }
 // «Riprova con gli stessi file»: i file di un lavoro non riuscito restano pronti fino a 24 ore
 export async function restoreJob(id, go) {
@@ -964,11 +1179,10 @@ export async function restoreJob(id, go) {
   slotsOf(f).forEach(dropSlot);
   Object.assign(f, { model: rec.model || '', params: rec.params || {}, prompt: rec.prompt || '', look: rec.look || {}, lookC: rec.lookC || {}, video: null, image: null, refs: [], rights: false, cast: { chars: [], scene: [] } });
   V.restored[rec.tool] = true;
-  go(rec.tool);
   // con i personaggi i file del lavoro sono { chars, scene }
-  const ins = rec.inputs || {};
-  const gone = await putBack(rec.tool, Array.isArray(ins.chars) || Array.isArray(ins.scene) ? { cast: ins } : ins);
-  if (gone) toast(t('tr.e.input_gone'));
+  const ins = rec.inputs || {}, back = putBack(rec.tool, Array.isArray(ins.chars) || Array.isArray(ins.scene) ? { cast: ins } : ins);
+  go(rec.tool);
+  if (await back) toast(t('tr.e.input_gone'));
   saveForms();
 }
 
@@ -992,7 +1206,7 @@ function pzWhen(iso) {
   const diff = Math.round((day(at) - day(now)) / 864e5);
   if (diff <= 0) return t('tr.go.pz0', { time });
   if (diff === 1) return t('tr.go.pz1', { time });
-  return t('tr.go.pzd', { date: dfmt(iso, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) });
+  return t('tr.go.pzd', { date: dayHour(iso) });
 }
 export function openPause() {
   const m = openModal('trm');

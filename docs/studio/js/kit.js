@@ -9,20 +9,26 @@ import { failMsg } from './gen.js';
 // ------------------------------------------------------------ rotte e strumenti
 export const WK = ['crea', 'foto', 'voce', 'musica', 'sfx'];
 export const MODES = ['crea', 'foto', 'voce', 'musica', 'sfx', 'clip', 'muovi', 'sostituisci', 'modifica'];
-export const ROUTES = ['home', ...MODES, 'libreria', 'trend', 'mcp', 'account', 'piani', 'assistenza'];
+export const ROUTES = ['home', ...MODES, 'libreria', 'trend', 'mcp', 'creator', 'account', 'piani', 'assistenza'];
 export const TITLE_K = {
   home: 'nav.home', crea: 'nav.video', foto: 'tr.t2i.short', voce: 'tr.tts.short', musica: 'tr.music.short', sfx: 's.sfx', clip: 's.clip',
-  muovi: 'tr.motion.short', sostituisci: 'tr.recast.short', modifica: 'tr.v2v.short', libreria: 'nav.library', trend: 'tr.trend.t', mcp: 'nav.mcp',
+  muovi: 'tr.motion.short', sostituisci: 'tr.recast.short', modifica: 'tr.v2v.short', libreria: 'nav.library', trend: 'tr.trend.t', mcp: 'nav.mcp', creator: 'cr.title',
   account: 's.account', piani: 'foot.plans', assistenza: 'pop.help',
 };
 export const title = (r) => t(TITLE_K[r] || 'nav.home');
-// nomi più chiari nella barra a sinistra e in cima alla pagina dello strumento (24 dic notte, Emanuele: «mettere dei copy migliori alle diciture»)
+// nomi chiari nella barra a sinistra e in cima alla pagina dello strumento
 const NAV_K = { foto: 'nav.images', muovi: 'sb.muovi', sostituisci: 'sb.sost', modifica: 'sb.mod' };
 export const navTitle = (r) => (NAV_K[r] ? t(NAV_K[r]) : title(r));
 // la riga sotto il titolo di ogni strumento
 export const LINE_K = { crea: 'tr.t2v.h', foto: 's.line.foto', voce: 's.line.voce', musica: 's.line.musica', sfx: 's.line.sfx', clip: 'cl.hero', muovi: 'tr.motion.h', sostituisci: 'tr.recast.h', modifica: 'tr.v2v.h' };
 // icona di ogni strumento nel set del prototipo
-export const TOOL_IC = { crea: 'crea', foto: 'foto', voce: 'voce', musica: 'musica', sfx: 'sfx', clip: 'clip', muovi: 'muovi', sostituisci: 'sostituisci', modifica: 'modifica' };
+export const TOOL_IC = { crea: 'crea', foto: 'foto', voce: 'voce', musica: 'musica', sfx: 'sfx', clip: 's-clip', muovi: 'muovi', sostituisci: 'sostituisci', modifica: 'modifica' };
+// le icone della barra a sinistra
+export const NAV_IC = { crea: 's-video', foto: 's-img', voce: 's-voce', musica: 's-music', sfx: 's-sfx', clip: 's-clip', muovi: 's-muovi', sostituisci: 's-sost', modifica: 's-mod' };
+// Libreria, Trend, Account e finestre chiamano e disegnano ogni strumento come la barra a sinistra; Home e pagine degli strumenti restano coi nomi corti
+const asNav = () => S.r !== 'home' && !MODES.includes(S.r);
+export const nameOf = (r) => (asNav() ? navTitle(r) : title(r));
+export const toolIc = (r) => (asNav() ? NAV_IC : TOOL_IC)[r];
 
 // ------------------------------------------------------------ stato della pagina
 export const S = {
@@ -61,17 +67,18 @@ export function seg(name, opts, cur, labels, cls = '') {
 }
 export const dd = (key, label, extra = '', cls = '') => `<button type="button" class="dd ${cls}" data-dd="${esc(key)}" aria-haspopup="listbox" aria-expanded="false">${extra}${label}${ic('chev', 13, 2)}</button>`;
 
-// onda finta ma sempre uguale per lo stesso lavoro (i file audio non hanno una copertina)
-export function wave(seed) {
-  let x = (hashNum(seed) + 3) * 7919, out = '';
-  for (let i = 0; i < 30; i++) { x = (x * 9301 + 49297) % 233280; const env = Math.pow(Math.sin(((i + .5) / 30) * Math.PI), .55); out += `<i style="height:${Math.round(14 + (x / 233280) * 86 * env)}%"></i>`; }
-  return `<span class="au-w">${out}</span>`;
+// onda finta ma sempre uguale per lo stesso lavoro (i file audio non hanno una copertina). n: con più barre la sagoma resta quella, più fitta
+export function wave(seed, n = 30) {
+  let x = (hashNum(seed) + 3) * 7919, h = [];
+  for (let i = 0; i < 30; i++) { x = (x * 9301 + 49297) % 233280; const env = Math.pow(Math.sin(((i + .5) / 30) * Math.PI), .55); h.push(Math.round(14 + (x / 233280) * 86 * env)); }
+  if (n !== 30) h = Array.from({ length: n }, (_, i) => { const p = (i / (n - 1)) * 29, a = Math.floor(p), v = h[a] + ((h[a + 1] || h[a]) - h[a]) * (p - a); return Math.round(Math.max(8, v * (.62 + .38 * Math.abs(Math.sin(i * 1.9))))); });
+  return `<span class="au-w">${h.map((v) => `<i style="height:${v}%"></i>`).join('')}</span>`;
 }
 function hashNum(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 100003; return h; }
 
-// pulsante Genera con il costo accanto. 25 dic, Emanuele («stra belle e fluide… come aumenta il numero e diminuisce», come Pollo AI):
-// quando il prezzo cambia il numero conta fino al nuovo valore (circa 320 ms, rallenta alla fine) invece di saltare.
-// Mentre il prezzo si ricalcola (stale) resta quello di prima, più chiaro, e il pulsante tiene l'aspetto che aveva (ma non si preme).
+// pulsante Genera con il costo accanto. Quando il prezzo cambia il numero conta fino al nuovo valore (circa 320 ms, rallenta alla fine)
+// invece di saltare. Mentre il prezzo si ricalcola (stale) resta quello di prima, più chiaro, e il pulsante tiene l'aspetto che aveva
+// (ma non si preme).
 const LC = {}, LD = {}, LL = {}, CN = {}, CNT_MS = 320;
 const isNum = (s) => /^[\d.,\s\u00a0\u202f]+$/.test(String(s)) && /\d/.test(String(s));
 const numOf = (s) => +String(s).replace(/\D/g, '');
@@ -89,7 +96,8 @@ function cntTick() {
   }
   if (more) cntRaf = requestAnimationFrame(cntTick);
 }
-export function goBtn(act, label, cost, dis, aria, unit, stale) {
+// dim: il prezzo è l'ultimo che si sapeva e il pulsante è spento davvero. wide: la scritta più lunga che può avere, gli tiene la larghezza
+export function goBtn(act, label, cost, dis, aria, unit, stale, dim, wide) {
   const key = S.r + act, has = cost != null && cost !== '', now = performance.now();
   const prev = LC[key];
   if (has && prev !== undefined && prev !== cost && isNum(prev) && isNum(cost) && !RM()) {
@@ -103,8 +111,8 @@ export function goBtn(act, label, cost, dis, aria, unit, stale) {
   if (!stale) { LD[key] = !!dis; LL[key] = [label, aria]; }
   const keep = stale && was === false;
   if (keep && LL[key]) [label, aria] = LL[key];
-  // 25 dic, Emanuele: al posto della parola «crediti» l'icona dei crediti (la stessa di ricariche e aiuto); resta scritto solo un «all'ora»
-  return `<span class="gw${stale ? ' st' : ''}">${has ? `<span class="gcost num" aria-hidden="true">${ic('coin', 16, 1.6)}<b${c ? ` data-cnt="${esc(key)}"` : ''}>${esc(c ? nfmt(cntAt(c, now)) : cost)}</b>${unit ? `<small>${esc(unit)}</small>` : ''}</span>` : ''}<button type="button" class="go${keep ? ' stale' : ''}" data-act="${esc(act)}" ${dis ? 'disabled' : ''} aria-label="${esc(aria || label)}" title="${dis ? '' : 'Ctrl + Enter'}"><span class="gl">${esc(label)}</span>${ic('arrow', 15, 2.1)}</button></span>`;
+  // al posto della parola «crediti» l'icona dei crediti (la stessa di ricariche e aiuto); resta scritto solo un «all'ora»
+  return `<span class="gw${stale || dim ? ' st' : ''}">${has ? `<span class="gcost num" aria-hidden="true">${ic('coin', 16, 1.6)}<b${c ? ` data-cnt="${esc(key)}"` : ''}>${esc(c ? nfmt(cntAt(c, now)) : cost)}</b>${unit ? `<small>${esc(unit)}</small>` : ''}</span>` : ''}<button type="button" class="go${keep ? ' stale' : ''}" data-act="${esc(act)}" ${dis ? 'disabled' : ''} aria-label="${esc(aria || label)}" title="${dis ? '' : 'Ctrl + Enter'}"><span class="gl"${wide ? ` data-w="${esc(wide)}"` : ''}>${esc(label)}</span>${ic('arrow', 15, 2.1)}</button></span>`;
 }
 
 // ------------------------------------------------------------ crediti: quelli del piano rimasti, quelli in tutto, l'anello intorno alla foto
@@ -151,26 +159,26 @@ export function items() {
   const name = (x) => { const m = mById(x.model); return m ? m.name : ''; };
   for (const j of V.open) {
     const tool = toolOfItem(j);
-    out.push({ id: 'j:' + j.id, src: 'job', raw: j, tool, kind: kindOf(j), state: 'run', title: shortTitle(j.prompt) || title(tool), model: name(j), created: j.created, credits: j.credits });
+    out.push({ id: 'j:' + j.id, src: 'job', raw: j, tool, kind: kindOf(j), state: 'run', title: shortTitle(j.prompt) || nameOf(tool), model: name(j), created: j.created, credits: j.credits });
   }
   for (const a of V.assets) {
     const tool = toolOfItem(a);
     const dur = a.duration ? secs(Number(a.duration)) : a.width && a.height ? a.width + '×' + a.height : '';
-    out.push({ id: 'a:' + a.id, src: 'asset', raw: a, tool, kind: kindOf(a), state: 'ok', title: shortTitle(a.prompt) || title(tool), model: name(a), created: a.created, credits: a.credits, dur, url: a.url });
+    out.push({ id: 'a:' + a.id, src: 'asset', raw: a, tool, kind: kindOf(a), state: 'ok', title: shortTitle(a.prompt) || nameOf(tool), model: name(a), created: a.created, credits: a.credits, dur, url: a.url });
   }
   const rec = V.failed.length ? jobsRec() : {};
   for (const j of V.failed) {
     if (hid.includes(j.id) || j.status === 'done') continue;
     const tool = toolOfItem(j), r = rec[j.id];
     // il server toglie il testo ai lavori non riusciti: il titolo viene dal testo salvato in questo browser (24 ore), poi dal modello
-    out.push({ id: 'f:' + j.id, src: 'failed', raw: j, tool, kind: kindOf(j), state: 'bad', title: shortTitle(j.prompt || (r && r.prompt)) || name(j) || title(tool), model: name(j), created: j.finished || j.created, credits: j.credits });
+    out.push({ id: 'f:' + j.id, src: 'failed', raw: j, tool, kind: kindOf(j), state: 'bad', title: shortTitle(j.prompt || (r && r.prompt)) || name(j) || nameOf(tool), model: name(j), created: j.finished || j.created, credits: j.credits });
   }
   for (const c of CLIP_SRC()) out.push(c);
   return out.sort((x, y) => (Date.parse(y.created || '') || 0) - (Date.parse(x.created || '') || 0));
 }
 // filtri della Libreria
 export const FILTERS = ['tutti', 'video', 'foto', 'audio', 'trasforma', 'clip'];
-export const FILTER_K = { tutti: 's.f.all', video: 'nav.video', foto: 'tr.t2i.short', audio: 'nav.audio', trasforma: 'tr.title', clip: 'nav.clip' };
+export const FILTER_K = { tutti: 's.f.all', video: 'nav.video', foto: 'nav.images', audio: 'nav.audio', trasforma: 'tr.title', clip: 's.clip' };
 export function inFilter(w, f) {
   if (f === 'tutti') return true;
   if (f === 'clip') return w.kind === 'clip';
@@ -179,13 +187,12 @@ export function inFilter(w, f) {
   return KIND_F[w.kind] === f;
 }
 // formato vero di un lavoro (larghezza / altezza): misure del file, poi il formato chiesto, poi quello di base del tipo.
-// Le copertine del clipping sono clip verticali 9:16; l'audio resta largo.
+// I progetti del clipping (le clip in fila) e l'audio restano larghi.
 const AR_RE = /^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/;
 export function arOf(w) {
   const r = w.raw || {};
   let a = 0;
-  if (w.src === 'clip') a = w.poster ? 9 / 16 : 16 / 9;
-  else if (w.kind === 'audio') a = 16 / 9;
+  if (w.src === 'clip' || w.kind === 'audio') a = 16 / 9;
   else {
     if (Number(r.width) > 0 && Number(r.height) > 0) a = Number(r.width) / Number(r.height);
     else { const m = AR_RE.exec(String((r.params || {}).aspect_ratio || '')); if (m && Number(m[2]) > 0) a = Number(m[1]) / Number(m[2]); }
@@ -193,20 +200,22 @@ export function arOf(w) {
   }
   return Math.max(0.5, Math.min(2.4, a));
 }
+export { AR_RE };   // «9:16» → 9 e 16: lo legge anche Trend per il formato delle schede (pages.js)
 const arAttr = (w) => { const a = arOf(w).toFixed(4); return `style="--ar:${a}" data-ar="${a}"`; };
 // da quanto è partito: «35 s», «4 min» (si aggiorna da solo, vedi sotto)
-const since = (iso) => { const ms = Date.parse(iso || ''); return ms ? secs(Math.max(1, (Date.now() - ms) / 1000)) : ''; };
+export const since = (iso) => { const ms = Date.parse(iso || ''); return ms ? secs(Math.max(1, (Date.now() - ms) / 1000)) : ''; };
 
 // anteprima di un lavoro: video (primo fotogramma), foto, onda per l'audio, copertina del clipping
 export function thumb(w, s = 16, big) {
-  if (w.kind === 'audio') return `<span class="au" aria-hidden="true">${wave(w.id)}<span class="au-k">${ic(TOOL_IC[w.tool] || 'voce', s)}</span></span>`;
+  if (w.kind === 'audio') return `<span class="au" aria-hidden="true">${wave(w.id)}<span class="au-k">${ic(toolIc(w.tool) || 'voce', s)}</span></span>`;
   if (w.poster) return `<img src="${esc(w.poster)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
   if (w.cover) return w.cover;
-  if (w.state !== 'ok' || !w.url) return `<span class="th0" aria-hidden="true"><span class="th0-i">${ic(TOOL_IC[w.tool] || 'crea', big ? 20 : 17, 1.6)}</span></span>`;
+  if (w.state !== 'ok' || !w.url) return `<span class="th0" aria-hidden="true"><span class="th0-i">${ic(toolIc(w.tool) || 'crea', big ? 20 : 17, 1.6)}</span></span>`;
   if (w.kind === 'image') return `<img src="${esc(w.url)}" alt="" loading="lazy">`;
   return `<video src="${esc(w.url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>`;
 }
 export function stateTxt(w) {
+  if (w.st) return w.st;
   if (w.state === 'run') return t('cl.st.run');
   if (w.state === 'bad') return w.raw && w.raw.status === 'cancelled' ? t('cl.st.cancel') : t('cl.st.failed');
   return '';
@@ -222,13 +231,11 @@ function failCard(w) {
     <b>${esc(w.title)}</b><small>${esc(sub)}</small></button><button type="button" class="wc-del" data-act="${w.src === 'clip' ? 'cl-del' : 'w-hide'}" data-id="${esc(j.id)}" aria-label="${del}" title="${del}">${ic('trash', 14, 1.7)}<span>${del}</span></button></div>`;
 }
 // lavoro in corso: anteprima del formato chiesto, giro sottile, stato e tempo passato; sotto una riga che scorre
-// (o che si riempie, quando il server dice a che punto è: clipping)
 export function runMedia(w) {
   const j = w.raw || {};
   const q = j.status === 'queued' || j.status === 'new';
-  const pct = w.src === 'clip' && !q && Number(j.progress) > 0 ? Math.max(3, Math.min(100, Math.round(Number(j.progress) * 100))) : 0;
   const tm = since(w.created);
-  return `<span class="wc-g"><span class="wc-sp" aria-hidden="true"></span><span class="wc-gs">${esc(q ? t('tr.job.queued') : t('cl.st.run'))}${pct ? ` · <span class="num">${pct}%</span>` : ''}</span>${tm ? `<span class="wc-gt num" data-since="${esc(w.created)}">${esc(tm)}</span>` : ''}</span><i class="wc-bar ${pct ? 'det' : ''}" ${pct ? `style="--p:${pct}%"` : ''} aria-hidden="true"></i>`;
+  return `<span class="wc-g"><span class="wc-sp" aria-hidden="true"></span><span class="wc-gs">${esc(q ? t('tr.job.queued') : t('cl.st.run'))}</span>${tm ? `<span class="wc-gt num" data-since="${esc(w.created)}">${esc(tm)}</span>` : ''}</span><i class="wc-bar" aria-hidden="true"></i>`;
 }
 export function workCard(w) {
   const run = w.state === 'run', bad = w.state === 'bad';
@@ -244,31 +251,120 @@ export function workCard(w) {
 // prima che la pagina si disegni. Senza questo passo resta la griglia normale (stesso formato, tre colonne).
 const MAS_GAP = 16, MAS_TXT = 52;
 const masCols = (w) => Math.max(2, Math.min(6, Math.floor((w + MAS_GAP) / ((w < 560 ? 150 : 226) + MAS_GAP))));
-export function masonry(g, resized) {
+export function masonry(g, resized, list) {   // list: le schede nel nuovo ordine, quando l'elenco è cambiato (vedi paintLib in pages.js)
   const w = g.clientWidth;
   if (!w) return;
   const n = masCols(w);
   if (resized && g.dataset.cols === String(n)) return;
-  const cards = [...g.querySelectorAll('[data-ar]')].filter((c) => c.parentElement === g || c.parentElement.parentElement === g);
+  const cards = list || [...g.querySelectorAll('[data-ar]')].filter((c) => c.parentElement === g || c.parentElement.parentElement === g);
   cards.forEach((c, i) => { if (c.dataset.i == null) c.dataset.i = i; if (resized) c.classList.remove('new'); });
   cards.sort((a, b) => a.dataset.i - b.dataset.i);
-  const colW = (w - (n - 1) * MAS_GAP) / n, hs = new Array(n).fill(0);
+  const colW = (w - (n - 1) * MAS_GAP) / n, txt = g.dataset.txt ? Number(g.dataset.txt) : MAS_TXT, hs = new Array(n).fill(0);   // data-txt: quanto occupa il testo sotto l'anteprima (0 = è dentro)
   const cols = hs.map(() => el('div', { class: 'wg-col' }));
   for (const c of cards) {
     let k = 0;
     for (let i = 1; i < n; i++) if (hs[i] < hs[k] - 1) k = i;
     cols[k].append(c);
-    hs[k] += colW / (Number(c.dataset.ar) || 16 / 9) + MAS_TXT;
+    hs[k] += colW / (Number(c.dataset.ar) || 16 / 9) + txt;
   }
   g.replaceChildren(...cols);
   g.dataset.cols = String(n);
   g.classList.add('mas');
 }
+// Pochi lavori (meno di 6) sul computer: con le colonne restava nera mezza pagina. Qui righe piene, ognuna alta uguale, coi formati veri: si
+// provano tutte le divisioni in righe e si tiene quella con le altezze più vicine a quella giusta. Se per riempire la riga le schede
+// diventerebbero enormi (una sola, o due verticali su uno schermo grande) accanto ci vanno gli strumenti, che altrimenti stanno sotto.
+const FEW_FLEX = 1.25;   // audio, lavori non riusciti e progetti senza copertina (data-ar 0) non hanno un formato da rispettare: in una riga con altri sono larghi così
+function fewPlan(cards, W, box) {
+  const big = W < 760 ? 230 : W < 1000 ? 270 : 320, win = Math.max(300, innerHeight - 106), room = W < 760 ? 240 : W < 1000 ? 280 : 330;
+  const A = cards.map((c) => (c.matches('.lc-au, .wcw, [data-ar="0"]') ? 0 : Number(c.dataset.ar) || 16 / 9)), n = A.length;
+  const rowOf = (i, j, side) => {
+    const r = A.slice(i, j), m = j - i, bad = cards.slice(i, j).some((c) => c.matches('.wcw'));
+    if (r.every((a) => !a)) { const w = (W - (m - 1) * MAS_GAP) / m; return side ? null : { n: m, h: bad ? 214 : 176, cost: w < 200 ? 9 : 0.6 * Math.abs(Math.log(w / 380)) }; }
+    const s = r.reduce((x, a) => x + (a || FEW_FLEX), 0), tall = s / m < 0.85, H = big * (tall ? 1.5 : 1);
+    const h = side ? Math.min(600, win, (W - room - m * MAS_GAP) / s) : (W - (m - 1) * MAS_GAP) / s, k = h / H;
+    const ok = k >= 0.66 && !(bad && h < 200) && (side || (k <= (m === 1 ? 1.85 : tall ? 1.7 : 1.55) && h <= win));
+    if (side) return ok ? { n: m, h, side, cost: (W < 1000 ? 0.7 : 0.35) + 0.3 * Math.abs(Math.log(k)) } : null;
+    return { n: m, h: ok ? h : Math.max(H * 0.66, bad ? 200 : 0, Math.min(H * 1.6, win, h)), cost: (ok ? 0.06 : 9) + Math.abs(Math.log(k)) };
+  };
+  let best = null;
+  for (let b = 0; b < 1 << (n - 1); b++) {
+    const cut = [];
+    for (let i = 1, from = 0; i <= n; i++) if (i === n || (b >> (i - 1)) & 1) { cut.push([from, i]); from = i; }
+    const rows = cut.map(([i, j]) => rowOf(i, j)), last = box && W >= 520 ? rowOf(...cut[cut.length - 1], true) : null;
+    for (const o of last ? [rows, [...rows.slice(0, -1), last]] : [rows]) {
+      const c = o.reduce((x, r) => x + r.cost, 0);
+      if (!best || c < best.c) best = { c, o };
+    }
+  }
+  return best.o;
+}
+export function fewFit(g, list) {
+  const W = g.clientWidth;
+  if (!W) return;
+  const cards = list || [...g.querySelectorAll('[data-ar]')].sort((a, b) => a.dataset.i - b.dataset.i);
+  if (!cards.length) return;
+  cards.forEach((c, i) => { c.dataset.i = i; });
+  const box = g.querySelector('.lz-few'), src = g.querySelector('.lz-src'), more = g.querySelector('.lib-more'), plan = fewPlan(cards, W, !!box), sig = plan.map((r) => r.n + (r.side ? 's' : '')).join();
+  const same = !list && g.dataset.sig === sig;
+  g.dataset.sig = sig;
+  g.dataset.w = W + 'x' + innerHeight;
+  let at = 0;
+  const rows = plan.map((r, i) => {
+    const x = same ? g.children[i] : el('div', { class: 'wgf-r' + (r.side ? ' side' : '') });
+    x.style.setProperty('--h', Math.round(r.h) + 'px');
+    if (!same) x.append(...cards.slice(at, at += r.n), ...(r.side ? [box] : []));
+    return x;
+  });
+  const side = plan.some((r) => r.side);
+  if (src) src.hidden = !side;   // strumenti accanto: sotto ci va il resto, sennò la pagina finirebbe a metà
+  if (!same) g.replaceChildren(...rows, ...(more ? [more] : []), ...(box && !side ? [box] : []), ...(src ? [src] : []));
+  if (fewRO && !g.dataset.ro) { g.dataset.ro = '1'; fewRO.observe(g); }
+}
+// la colonna cambia larghezza anche senza che cambi la finestra (barra a sinistra stretta o larga)
+const fewRO = typeof ResizeObserver === 'function' ? new ResizeObserver((es) => {
+  for (const { target: g } of es) if (!g.isConnected) fewRO.unobserve(g); else if (g.dataset.w !== g.clientWidth + 'x' + innerHeight) fewFit(g);
+}) : null;
 function masScan(nd) {
   const list = nd.matches && nd.matches('.wg[data-mas]') ? [nd] : nd.querySelectorAll ? [...nd.querySelectorAll('.wg[data-mas]')] : [];
   for (const g of list) if (!g.dataset.cols) masonry(g, false);
+  const few = nd.matches && nd.matches('.wgf[data-few]') ? [nd] : nd.querySelectorAll ? [...nd.querySelectorAll('.wgf[data-few]')] : [];
+  for (const g of few) if (!g.dataset.sig) fewFit(g);
   const rows = nd.matches && nd.matches('.rb[data-row]') ? [nd] : nd.querySelectorAll ? [...nd.querySelectorAll('.rb[data-row]')] : [];
   for (const g of rows) rowFit(g);
+}
+
+// mette subito al loro posto le schede appena disegnate, senza aspettare l'osservatore qui sotto
+export const settle = (x) => { if (x) masScan(x); };
+// Ridisegnare un pezzo non deve spostare la pagina: per un attimo è più bassa e il browser accorcia lo scorrimento (sul computer scorre #bd,
+// sul telefono la finestra)
+export function keepY(fn) {
+  const sc = isPhone() ? document.scrollingElement : $('#bd'), y = sc ? sc.scrollTop : 0;
+  fn();
+  if (sc && sc.scrollTop !== y) sc.scrollTop = y;
+}
+// un pezzo di pagina dal suo HTML, ancora fermo: dentro un <template> foto e video non si scaricano finché non entrano nella pagina
+export function frag(h) { const x = document.createElement('template'); x.innerHTML = h.trim(); return x.content; }
+// Porta un pezzo di pagina al contenuto nuovo toccando solo quello che è cambiato: le anteprime già caricate non lampeggiano e un audio che
+// suona non si ferma. Un file firmato di nuovo (stesso indirizzo, altra firma) si cambia solo se serve: foto non ancora arrivate, video fermi
+const pathOf = (u) => String(u || '').replace(/[?#].*$/, '');
+export function morph(a, b) {
+  if (a.dataset && a.dataset.apl != null) {
+    const x = a.querySelector('audio'), y = b.querySelector('audio'), s = x && x.getAttribute('src'), u = y && y.getAttribute('src');
+    if (s && u && (s === u || (!x.paused && pathOf(s) === pathOf(u)))) return;
+  }
+  for (const { name, value } of [...b.attributes]) {
+    const was = a.getAttribute(name);
+    if (was === value || (name === 'src' && pathOf(was) === pathOf(value) && (a.tagName === 'IMG' ? a.complete && a.naturalWidth > 0 : a.paused === false))) continue;
+    a.setAttribute(name, value);
+  }
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && name !== 'data-i') a.removeAttribute(name);
+  morphIn(a, b);
+}
+export function morphIn(a, b) {   // solo quello che c'è dentro
+  const x = [...a.childNodes], y = [...b.childNodes];
+  if (x.length !== y.length || x.some((c, i) => c.nodeName !== y[i].nodeName)) { a.replaceChildren(...y); return; }
+  x.forEach((c, i) => { if (c.nodeType === 1) morph(c, y[i]); else if (c.data !== y[i].data) c.data = y[i].data; });
 }
 
 // Recenti della Home: una riga sola con la stessa altezza per tutti e ogni anteprima nel suo formato vero.
@@ -305,17 +401,30 @@ export function rowFit(g) {
   g.classList.toggle('full', full);
   g.style.setProperty('--rh', Math.round(full ? rowH(H, (w - (n - 1) * ROW_GAP) / sum) : H) + 'px');
 }
-// Video che girano sempre (24 dic, Emanuele: «tutti i video devono sempre andare»): ogni <video data-ap> parte da solo quando
-// si vede e si ferma quando esce dallo schermo, così la Home resta leggera anche con tante anteprime. Anche quelli con autoplay
-// (vid, trMedia, vtMedia) portano data-ap: prima giravano tutti insieme anche fuori dallo schermo e lo scorrimento andava a scatti. Con «meno movimento»
-// o «risparmio dati» resta fermo (parte passandoci sopra col mouse, come prima).
+// Video che girano sempre: ogni <video data-ap> parte da solo quando si vede e si ferma quando esce dallo schermo, così la Home resta
+// leggera anche con tante anteprime. Anche quelli con autoplay (vid, trMedia, vtMedia) portano data-ap: prima giravano tutti insieme anche
+// fuori dallo schermo e lo scorrimento andava a scatti. Con «meno movimento» o «risparmio dati» resta fermo (parte passandoci sopra col
+// mouse, come prima).
 const apList = (nd) => (nd.matches && nd.matches('video[data-ap]') ? [nd] : nd.querySelectorAll ? [...nd.querySelectorAll('video[data-ap]')] : []);
+let held = false;   // vedi apHold
+// Safari toglie la copertina appena si chiede di partire, e finché non ha il primo fotogramma il riquadro è nero (anche due secondi). Intanto la copertina fa
+// da sfondo, e quello che il video disegna sopra sta fuori dal riquadro
+const APPLE = /Apple/.test(navigator.vendor || '');
+function apCover(v) {
+  if (!APPLE || !v.poster || v.readyState > 1 || v.dataset.cov) return;
+  const c = getComputedStyle(v), show = () => { v.style.objectPosition = ''; }, at = () => { if (v.currentTime > 0) { show(); v.removeEventListener('timeupdate', at); } };
+  v.dataset.cov = '1';
+  v.style.background = `${c.objectPosition} / ${c.objectFit === 'contain' ? 'contain' : 'cover'} no-repeat url("${v.poster}")`;
+  v.style.objectPosition = '-9999px 0';
+  if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(show); else v.addEventListener('timeupdate', at);
+}
 function apPlay(v) {
-  if (RM() || saveData() || !v.paused) return;
+  if (RM() || saveData() || !v.paused || (held && !v.closest('.modal'))) return;
   v.muted = true;
   v.preload = 'auto';
+  apCover(v);
   const p = v.play();
-  if (p && p.catch) p.catch(() => {});
+  if (p && p.catch) p.catch(() => { if (v.dataset.cov) v.style.objectPosition = ''; });
 }
 const apIO = typeof IntersectionObserver === 'function'
   ? new IntersectionObserver((es) => {
@@ -326,7 +435,30 @@ const apIO = typeof IntersectionObserver === 'function'
     }
   }, { rootMargin: '160px 160px' })
   : null;
-function apScan(nd) { for (const v of apList(nd)) { if (apIO) apIO.observe(v); else apPlay(v); } }
+// un video tolto dalla pagina continuerebbe a scaricarsi, togliendo la rete a quelli della pagina nuova: si ferma lì. Se torna in pagina riprende il suo file
+const GONE = new WeakMap();
+function apDrop(v) { const s = v.getAttribute('src'); if (s) { GONE.set(v, s); v.removeAttribute('src'); v.load(); } }
+function apScan(nd) {
+  for (const v of apList(nd)) {
+    if (GONE.has(v)) { if (!v.getAttribute('src')) v.src = GONE.get(v); GONE.delete(v); }
+    if (apIO) apIO.observe(v); else apPlay(v);
+  }
+}
+// un video già a schermo comincia o smette di girare da solo (stage.js: dei tuoi lavori girano solo i primi)
+export function apSet(v, on) {
+  if (on === ('ap' in v.dataset)) return;
+  v.toggleAttribute('data-ap', on);
+  if (!on) { if (apIO) apIO.unobserve(v); v.pause(); } else if (apIO) apIO.observe(v); else apPlay(v);
+}
+// una finestra sopra la pagina (i piani): finché è aperta i video sotto stanno fermi, poi ripartono quelli a schermo
+export function apHold(on) {
+  if (on === held) return;
+  held = on;
+  for (const v of $$('video[data-ap]')) {
+    if (v.closest('.modal')) continue;
+    if (on) v.pause(); else if (apIO) { apIO.unobserve(v); apIO.observe(v); } else apPlay(v);
+  }
+}
 // [data-rv] (pennellata delle schede grandi della Home): si dipinge quando entra nello schermo, una volta sola; con «meno movimento» subito
 const rvList = (nd) => (nd.matches && nd.matches('[data-rv]') ? [nd] : nd.querySelectorAll ? [...nd.querySelectorAll('[data-rv]')] : []);
 const rvIO = typeof IntersectionObserver === 'function'
@@ -337,7 +469,7 @@ if (typeof MutationObserver === 'function') {
   new MutationObserver((ms) => {
     for (const m of ms) {
       for (const nd of m.removedNodes) if (nd.nodeType === 1) {
-        if (apIO) for (const v of apList(nd)) if (!v.isConnected) apIO.unobserve(v);
+        for (const v of apList(nd)) if (!v.isConnected) { if (apIO) apIO.unobserve(v); apDrop(v); }
         if (rvIO) for (const x of rvList(nd)) if (!x.isConnected) rvIO.unobserve(x);
       }
       for (const nd of m.addedNodes) if (nd.nodeType === 1) { masScan(nd); apScan(nd); rvScan(nd); }
@@ -349,10 +481,14 @@ addEventListener('resize', () => {
   cancelAnimationFrame(masT);
   masT = requestAnimationFrame(() => {
     $$('.wg[data-mas]').forEach((g) => masonry(g, true));
+    $$('.wgf[data-few]').forEach((g) => { if (g.dataset.w !== g.clientWidth + 'x' + innerHeight) fewFit(g); });
     $$('.rb[data-row]').forEach((g) => { if (String(g.clientWidth) !== g.dataset.w) rowFit(g); });
   });
 });
-// il tempo dei lavori in corso va avanti anche senza ridisegnare
-setInterval(() => { for (const e of $$('[data-since]')) e.textContent = since(e.dataset.since); }, 15000);
+// il tempo va avanti anche senza ridisegnare: da quanto è partito un lavoro (data-since) e quando è finito (data-when, stage.js)
+setInterval(() => {
+  for (const e of $$('[data-since]')) e.textContent = since(e.dataset.since);
+  for (const e of $$('[data-when]')) { const s = when(e.dataset.when); if (e.textContent !== s) e.textContent = s; }
+}, 15000);
 export const markSeen = (list) => { for (const w of list) S.seen[w.id] = 1; };
 export const isPhone = () => MQ.matches;

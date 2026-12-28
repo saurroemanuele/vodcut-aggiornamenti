@@ -1,24 +1,34 @@
 // NoonFrame Studio · guscio della proposta 36: barra in alto (come il pannello admin), barra laterale, menu dell'account,
 // notifiche dalla campanella, ricerca, tendine su misura, foglio del telefono, finestra dei trend e rotte (#home, #crea, #libreria…).
 // Le pagine stanno in pages.js, gli strumenti in tools.js, il clipping in clip.js. Niente dati inventati: tutto viene dal server.
-import { t, $, $$, nfmt, dfmt, CFG, SEARCH, on, emit, toast } from './core.js';
-import { esc, ic, DSC, MAC, RM, MQ, phone, viewY, avHtml, paintAvatars, onEmptyTap } from './ui.js';
-import { D, isPaid, upPlan, isTopPlan, planLabel } from './data.js';
+import { t, $, $$, nfmt, dfmt, CFG, SEARCH, on, emit, toast, saveData } from './core.js';
+import { esc, ic, DSC, MAC, RM, MQ, M, vid, phone, viewY, tabbed, avHtml, paintAvatars, onEmptyTap, legalHtml, isUp, backShuts, stepIn, stepOut, stepTo, stepFree, stepOff, goTo } from './ui.js';
+import { D, isPaid, upPlan, isTopPlan, myPeriod, planLabel } from './data.js';
 import { signedIn, logout } from './session.js';
 import { roof } from './dock.js';
 import { openAuth, openPlans, closeModal } from './modals.js';
+import { late, upLabel, plansDD } from './paywall.js';
 import { openPortal } from './account.js';
 import { openEdit } from './profile.js';
-import { S, WK, MODES, ROUTES, title, navTitle, TOOL_IC, glideAll, ringSvg, ringPct, accLabel, planLeft, planPer, credLeft, items, thumb, when, markSeen, FILTERS, stateTxt } from './kit.js';
+import { S, WK, MODES, ROUTES, title, navTitle, TOOL_IC, NAV_IC, keepY, settle, morphIn, frag, glideAll, ringSvg, ringPct, accLabel, planLeft, planPer, credLeft, items, thumb, when, markSeen, FILTERS, stateTxt, apHold } from './kit.js';
 import * as W from './work.js';
 import { TRANS } from './work.js';
 import { failMsg } from './gen.js';
 import * as P from './pages.js';
 import * as TL from './tools.js';
 import * as CL from './clip.js';
-import { canView, openView, initViewer, viewerSync } from './viewer.js';
+import { openApp, appClick, asApp, initApp } from './install.js';
+import { paintBar, barFull, initBar } from './tabbar.js';
+import * as CR from './creator.js';
+import { mountFoot } from './footer.js';
+import { canView, openView, closeView, initViewer, viewerSync } from './viewer.js';
 
 const DISCORD = () => CFG.links.discord;
+// Instagram e Discord: icone piccole in fondo alla barra a sinistra; sul telefono in fondo al foglio dell'account.
+// Chi non è entrato ha accanto anche la lingua: gli altri la trovano nel loro menu
+const langBtn = (n) => { const l = `${t('s.lang')}: ${(CFG.langNames || {})[CFG.lang] || CFG.lang}`; return `<button type="button" data-dd="lang" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(l)}" title="${esc(l)}">${ic('globe', n, 1.6)}</button>`; };
+const social = (n) => `<div class="soc">${[['Instagram', CFG.links.instagram, ic('s-ig', n + 1, 1.6)], ['Discord', DISCORD(), DSC(n - 1)]].map(([name, url, icon]) =>
+  `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="${name}" title="${name}">${icon}</a>`).join('')}${signedIn() ? '' : langBtn(n)}</div>`;
 const PLAN_ROUTES = { plans: 'piani' };
 // rotte di prima: i link vecchi (email, segnalibri) portano ancora nel posto giusto
 const OLD = { video: 'crea', suoni: 'sfx', audio: 'voce', trasforma: 'muovi', agenti: 'mcp', plans: 'piani', profilo: 'account' };
@@ -30,20 +40,22 @@ const ddSpec = (key) => { for (const f of DDS) { const s = f(key); if (s) return
 
 // ------------------------------------------------------------ barra laterale
 let sideKey = '';
-// niente «Recenti» in fondo alla barra (24 dic, Emanuele: «qui in basso toglierei la voce recenti»): i lavori stanno nella Libreria
-const okCount = () => (signedIn() ? items().filter((w) => w.state === 'ok').length : 0);
-const sideSig = () => [signedIn() ? 1 : 0, okCount(), P.hasTrends() ? 1 : 0].join(':');
+// niente «Recenti» in fondo alla barra: i lavori stanno nella Libreria. Il numero accanto è lo stesso di «Tutti» in Libreria e di «I tuoi
+// lavori» in Account, anche con quelli in corso e non riusciti. Si scrive quando l'elenco è arrivato: prima ce ne sarebbe solo una parte. Il
+// server ne manda pochi per volta: finché ce ne sono altri c'è un «+»
+const okCount = () => (signedIn() && D.user && W.V.libFor === D.user.id ? items().length : 0);
+const sideSig = () => [signedIn() ? 1 : 0, okCount(), W.V.more ? 1 : 0, P.hasTrends() ? 1 : 0].join(':');
 export function syncSide() {
   if (!$('#sb .sb-in') || sideKey !== sideSig()) { paintSide(); return; }
   navOn();
   $$('#sb .nv').forEach((a) => { if (a.getAttribute('href') === '#' + S.r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
-// Barra a sinistra come quella di Pollo AI (24 dic notte, Emanuele: «il logo di NoonFrame deve essere interno alla barra a sinistra… adattare
-// la barra a sinistra come quella di pollo ai… mettere dei copy migliori alle diciture»): pannello staccato dai bordi, logo in alto col pulsante
-// che la stringe, voci con le icone nostre, MCP e Community in fondo, sotto l'account con i crediti e la campanella (la barra in alto non c'è più).
-// Lo scheletro si disegna una volta, poi si ridisegnano solo le voci (.sb-in). L'account è tornato nella barra in alto (paintTop).
+// Barra a sinistra: pannello staccato dai bordi, logo in alto col pulsante che la stringe, voci con le icone nostre.
+// Lo scheletro si disegna una volta, poi si ridisegnano solo le voci (.sb-in). L'account sta nella barra in alto (paintTop).
 const SBC = 'nf.sbc';
-const SI = { crea: 's-video', foto: 's-img', voce: 's-voce', musica: 's-music', sfx: 's-sfx', clip: 's-clip', muovi: 's-muovi', sostituisci: 's-sost', modifica: 's-mod' };
+const SI = { crea: 's-video', foto: 's-img', clip: 's-clip', muovi: 's-muovi', sostituisci: 's-sost', modifica: 's-mod' };
+// Voce, Musica e SFX non hanno una voce loro: si scelgono da «Audio» nella barra della Home
+const MAKE = ['crea', 'foto'];
 const sbLabel = navTitle;
 const sbcOn = () => document.body.classList.contains('sbc');
 function sbxAttrs() { const l = t(sbcOn() ? 'nav.sb.expand' : 'nav.sb.collapse'); return `aria-label="${esc(l)}" title="${esc(l)}" aria-pressed="${sbcOn()}"`; }
@@ -54,9 +66,8 @@ function sbSkel() {
     <div class="sb-sc"><div class="sb-in"></div><i class="sb-sh up" aria-hidden="true"></i><i class="sb-sh dn" aria-hidden="true"></i><span class="sb-tk" aria-hidden="true"><i class="sb-th"></i></span></div>`;
   sideBar();
 }
-// Ombra dove c'è altro da scorrere e barra di scorrimento nostra (26 dic, Emanuele: «in basso ci vuole dell'ombra altrimenti non capisco che posso
-// scorrere»; «la barra che esce quando scorro… custom, fine, minimal, elegante, sul grigio scuro»). Quella del browser è nascosta (studio.css):
-// questa sta sopra le voci senza togliere spazio, esce mentre si scorre o entrando col mouse, e si può trascinare
+// Ombra dove c'è altro da scorrere e barra di scorrimento nostra, fine e grigio scuro. Quella del browser è nascosta (studio.css): questa
+// sta sopra le voci senza togliere spazio, esce mentre si scorre o entrando col mouse, e si può trascinare
 let sbT = 0;
 function sideMark() {
   const c = $('#sb .sb-sc'), b = $('#sb .sb-in'), th = $('#sb .sb-th');
@@ -92,18 +103,25 @@ function sideBar() {
   });
   if (window.ResizeObserver) new ResizeObserver(sideMark).observe(b);
 }
+// Voci, ordine e spazi della barra a sinistra (26 dic): un passo solo di 34 px per tutto, titoletti compresi; la Libreria dopo la lineetta; in
+// fondo l'app per il telefono, il programma Creator e le icone di Instagram e Discord. Numero e targhetta «Presto» stanno sulla stessa colonna a
+// destra
 export function paintSide() {
   sbSkel();
-  const r = S.r, box = $('#sb .sb-in'), keep = box.scrollTop;
-  const nv = (key, icon, label, cls, extra = '') => `<a class="nv ${cls} ${r === key ? 'on' : ''}" href="#${key}" title="${esc(label)}" ${r === key ? 'aria-current="page"' : ''}>${ic(icon, 19, 1.6)}<span class="t">${esc(label)}</span>${extra}</a>`;
-  const tl = (m) => nv(m, SI[m], sbLabel(m), 'tl');
-  const n = okCount();
-  box.innerHTML = `<nav aria-label="Studio">${nv('home', 's-home', t('nav.home'), 'main')}${nv('libreria', 's-lib', t('nav.library'), 'main', n ? `<span class="n num">${nfmt(n)}</span>` : '')}${P.hasTrends() ? nv('trend', 's-trend', t('tr.trend.t'), 'main') : ''}
-        <button type="button" class="nv main soon" data-act="soon" title="${esc(t('nav.agent') + ' · ' + t('nav.soon'))}">${ic('s-agent', 19, 1.6)}<span class="t">${esc(t('nav.agent'))}</span><span class="n">${esc(t('nav.soon'))}</span></button></nav>
-      <nav aria-label="${esc(t('sb.g.new'))}" class="sb-grp"><div class="sb-t">${esc(t('sb.g.new'))}</div>${WK.map(tl).join('')}</nav>
-      <nav aria-label="${esc(t('sb.g.video'))}" class="sb-grp"><div class="sb-t">${esc(t('sb.g.video'))}</div>${tl('clip')}${TRANS.map(tl).join('')}</nav>
-      <nav aria-label="${esc(t('s.g.more'))}" class="sb-end">${nv('mcp', 's-mcp', 'MCP', 'tl')}
-        <a class="nv tl" href="${esc(DISCORD())}" target="_blank" rel="noopener" title="${esc(t('news.discord.title'))}">${DSC(19)}<span class="t">${esc(t('news.discord.chip'))}</span>${ic('ext', 14, 1.9).replace('class="i"', 'class="i x"')}</a></nav>`;
+  const r = S.r, box = $('#sb .sb-in'), keep = box.scrollTop, n = okCount();
+  const cur = (key) => (r === key ? 'aria-current="page"' : '');
+  const row = (icon, label, extra = '') => `${ic(icon, 18, 1.6)}<span class="t">${esc(label)}</span>${extra}`;
+  const nv = (key, icon, label, extra) => `<a class="nv ${r === key ? 'on' : ''}" href="#${key}" title="${esc(label)}" ${cur(key)}>${row(icon, label, extra)}</a>`;
+  const tl = (m) => nv(m, SI[m], sbLabel(m));
+  const grp = (name, html) => `<nav aria-label="${esc(name)}"><div class="sb-t" aria-hidden="true">${esc(name)}</div>${html}</nav>`;
+  const agent = `<button type="button" class="nv soon" data-act="soon" title="${esc(t('nav.agent') + ' · ' + t('nav.soon'))}">${row('s-agent', t('nav.agent'), `<span class="sb-tag">${esc(t('nav.soon'))}</span>`)}</button>`;
+  const app = asApp() ? '' : `<button type="button" class="nv" data-act="app" aria-haspopup="dialog" title="${esc(t('app.t'))}">${row('s-app', t('nav.app'))}</button>`;
+  const crt = ROUTES.includes('creator') ? CR.sideCard(r) : '';
+  box.innerHTML = `<nav aria-label="Studio">${nv('home', 's-home', t('nav.home'))}${P.hasTrends() ? nv('trend', 's-trend', t('tr.trend.t')) : ''}</nav>
+      ${grp(t('sb.g.new'), MAKE.map(tl).join('') + agent + nv('mcp', 's-mcp', 'MCP'))}
+      ${grp(t('sb.g.video'), tl('clip') + TRANS.map(tl).join(''))}
+      <nav aria-label="${esc(t('nav.library'))}" class="sb-lib">${nv('libreria', 's-lib', t('nav.library'), n ? `<span class="n num">${nfmt(n)}${W.V.more ? '+' : ''}</span>` : '')}</nav>
+      <nav aria-label="${esc(t('s.g.more'))}" class="sb-end">${app}${crt}${social(18)}</nav>`;
   sideKey = sideSig();
   box.scrollTop = keep;
   sideMark();
@@ -117,12 +135,20 @@ function setSbc(on) {
   sideMark();
   glideAll();
 }
-function navOn() { $$('#sb .nv').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + S.r)); glideAll(); }
+// anche la targhetta Creator; chi usa un lettore di schermo sente su quale pagina si trova
+function navOn() {
+  $$('#sb .nv, #sb .sb-cr').forEach((a) => {
+    const on = a.getAttribute('href') === '#' + S.r;
+    a.classList.toggle('on', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  glideAll();
+}
 
 // ------------------------------------------------------------ menu dell'account (si apre passandoci sopra col mouse, un clic lo tiene aperto)
-const LONG = { day: 'numeric', month: 'long' };
-function accHtml() {
-  const u = D.user || {}, a = D.acct, per = planPer(), pl = planLeft(), up = upPlan();
+const LONG = { day: 'numeric', month: 'long', year: 'numeric' };
+function accHtml(sheet) {   // sheet: il foglio del telefono, dove Discord sta già fra le icone in fondo
+  const u = D.user || {}, a = D.acct, per = planPer(), pl = planLeft(), bad = late(), up = bad ? null : upPlan();
   const pct = per ? Math.max(0, Math.min(100, Math.round(100 * pl / per))) : 0;
   const sub = per ? (a && a.nextGrant ? t('tab.renew', { d: dfmt(a.nextGrant, LONG) }) : '') : t('acc.free_s');
   const langs = Object.keys(CFG.langs || {}).map((l) => `<button type="button" data-act="setlang" data-l="${esc(l)}" aria-checked="${l === CFG.lang}">${esc((CFG.langNames || {})[l] || l)}${l === CFG.lang ? ic('check', 14, 2) : ''}</button>`).join('');
@@ -131,14 +157,14 @@ function accHtml() {
     <div class="acw-c">
       <div class="acw-ct"><span>${esc(isPaid() ? t('pop.plan', { p: planLabel() }) : t('pop.free'))}</span><a class="acw-n num" href="#piani">${a ? `<b>${nfmt(credLeft())}</b>${esc(t('s.cr'))}` : '<b>…</b>'}</a></div>
       ${per ? `<div class="acw-bar" role="img" aria-label="${esc(t('pop.tip_bar', { n: nfmt(pl), m: nfmt(per) }))}"><i style="width:${pct}%"></i></div>` : ''}
-      ${sub ? `<p class="acw-s">${esc(sub)}</p>` : ''}
-      <div class="acw-bt"><a class="acw-b" href="#piani" data-act="topup">${esc(t('s.go.more'))}</a>${up ? `<a class="acw-b pri" href="#piani" data-act="up">${esc(t('nav.up', { p: up.name }))}</a>` : ''}</div>
+      ${bad ? `<p class="acw-s bad">${esc(t('pl.fail'))}</p>` : sub ? `<p class="acw-s">${esc(sub)}</p>` : ''}
+      <div class="acw-bt">${bad ? `<button type="button" class="acw-b pri" data-act="card">${esc(t('pl.card'))}</button>` : `<a class="acw-b" href="#piani" data-act="topup">${esc(t('s.go.more'))}</a>`}${up ? `<a class="acw-b pri num" href="#piani" data-act="up">${esc(upLabel(up, true))}</a>` : ''}</div>
     </div>
-    <div class="acw-l"><a href="#account">${ic('user', 16)}${esc(t('s.account'))}</a>${isPaid() ? `<button type="button" data-act="portal">${ic('card', 16)}${esc(t('acc.manage'))}</button>` : ''}<a href="#mcp">${ic('mcp', 16)}MCP</a></div>
-    <div class="acw-l"><a href="${esc(CFG.links.help)}">${ic('help', 16)}${esc(t('pop.help'))}</a><a href="${esc(DISCORD())}" target="_blank" rel="noopener">${DSC(16)}${esc(t('news.discord.chip'))}${ext}</a>
+    <div class="acw-l"><a href="#account">${ic('user', 16)}${esc(t('s.account'))}</a>${isPaid() ? `<button type="button" data-act="portal">${ic('card', 16)}${esc(t('acc.manage'))}</button>` : ''}<a href="#mcp">${ic('s-mcp', 16)}MCP</a>${asApp() ? '' : `<button type="button" data-act="app">${ic('s-app', 16)}${esc(t('app.menu'))}</button>`}</div>
+    <div class="acw-l"><a href="${esc(CFG.links.help)}">${ic('help', 16)}${esc(t('pop.help'))}</a>${sheet ? '' : `<a href="${esc(DISCORD())}" target="_blank" rel="noopener">${DSC(16)}${esc(t('news.discord.chip'))}${ext}</a>`}
       <button type="button" data-act="lang" aria-expanded="false">${ic('globe', 16)}${esc(t('s.lang'))}<em>${esc((CFG.langNames || {})[CFG.lang] || '')}${ic('chev', 13, 2)}</em></button>
       <div class="acw-lang"><div>${langs}</div></div></div>
-    <div class="acw-l"><button type="button" data-act="logout">${ic('logout', 16)}${esc(t('acc.logout'))}</button></div>`;
+    <div class="acw-l"><button type="button" data-act="logout">${ic('logout', 16)}${esc(t('acc.logout'))}</button></div>${legalHtml()}`;
 }
 let accT = 0, accHover = false;
 function openAcc(btn, focus = true) {
@@ -181,8 +207,7 @@ function hoverOpen() {
 function hoverClose() { clearTimeout(accT); if (accHover) accT = setTimeout(() => closeAcc(false), 220); }
 
 // ------------------------------------------------------------ barra in alto
-// Barra in alto di nuovo (24 dic notte, Emanuele: «vorrei la navbar anche in alto, con Inizia gratis… metti un po' di spazio sopra»): solo a
-// destra della barra a sinistra, senza sfondo, senza ricerca e senza logo (il logo resta nella barra a sinistra). Campanella e foto con
+// Solo a destra della barra a sinistra, senza sfondo, senza ricerca e senza logo (il logo sta nella barra a sinistra). Campanella e foto con
 // l'anello dei crediti; chi non è entrato vede Accedi e Inizia gratis.
 export function paintTop() {
   sbSkel();
@@ -199,6 +224,37 @@ export function paintRing() {
   const p = ringPct();
   $$('.cr-a').forEach((c) => { c.style.strokeDashoffset = (100 - p).toFixed(2); c.classList.toggle('z', p <= 0); });
   $$('#meb, .mt-a').forEach((b) => b.setAttribute('aria-label', accLabel()));
+}
+
+// ------------------------------------------------------------ quello che scorre si scioglie prima della testata (.hf, studio.css)
+// Due strisce. La seconda serve sul telefono sotto quello che resta fermo più in basso (filtri, elenco dell'assistenza, piani a confronto): la prima si
+// ritira mentre lui arriva, e torna a sciogliere anche lui quando la sua parte di pagina finisce ed esce in alto
+let hfs = [], hfk = '';
+function melt() {
+  const ph = phone(), k = (v, n = 24) => Math.max(0, Math.min(1, v / n));
+  let a = Math.max(k(ph ? scrollY : $('#bd').scrollTop), ph ? .41 : .13), b = 0, y = 0, on = false;   // il minimo sono i 14 e 8 px vuoti in cima alla pagina
+  const e = ph ? $('.lbar .tabs, .hc-nav, .py-cmp thead', $('#cv')) : null;
+  if (e && !e.closest('details:not([open])')) {   // dentro una riga chiusa ha ancora le sue misure, ma non si vede
+    const r = e.getBoundingClientRect(), top = parseFloat(getComputedStyle(e).top) || 0, out = k(top - r.top);
+    y = Math.round(r.bottom);   // non un pixel prima: coprirebbe metà della riga blu sotto la voce scelta
+    b = k(top - e.closest('table, .hc-w, .cv').getBoundingClientRect().top) * (1 - out);
+    a = out || Math.min(a, k(r.top - top, hfs[0].offsetHeight));
+    on = r.top - top < 24;
+  }
+  const s = [a, b, b && y, on].join();
+  if (s === hfk) return;
+  hfk = s;
+  hfs[0].style.transform = `scaleY(${a})`;
+  hfs[1].style.transform = `translateY(${y}px) scaleY(${b})`;
+  document.documentElement.classList.toggle('nf-stk', on);
+}
+function initMelt() {
+  hfs = ['hf', 'hf hf2'].map((c) => { const i = document.createElement('i'); i.className = c; i.setAttribute('aria-hidden', 'true'); return i; });
+  $('#bd').after(...hfs);
+  $('#bd').addEventListener('scroll', melt, { passive: true });
+  addEventListener('scroll', melt, { passive: true });
+  addEventListener('resize', melt);
+  addEventListener('toggle', melt, true);
 }
 
 // ------------------------------------------------------------ notifiche: i tuoi lavori finiti, dalla campanella (restano 7 giorni su questo dispositivo)
@@ -230,7 +286,7 @@ function paintBell() {
 }
 function ntfHtml() {
   const n = unread();
-  const row = (x, i) => `<button type="button" class="ntf-i ${x.u ? 'u' : ''}" data-ntf="${i}"><span class="ntf-m ${x.bad ? 'bad' : ''}">${ic(x.i || 'crea', 18)}</span><span class="ntf-t"><b>${x.u ? `<span class="sr">${esc(t('s.ntf.unread'))} </span>` : ''}${esc(x.t)}</b><small>${esc(x.s || '')}${x.s ? ' · ' : ''}${esc(when(x.w))}</small></span><i class="ntf-u" aria-hidden="true"></i></button>`;
+  const row = (x, i) => `<button type="button" class="ntf-i ${x.u ? 'u' : ''}" data-ntf="${i}"><span class="ntf-m ${x.bad ? 'bad' : ''}">${ic(x.i || 'crea', 18)}</span><span class="ntf-t"><b>${x.u ? `<span class="sr">${esc(t('s.ntf.unread'))} </span>` : ''}${esc(x.t)}</b><small>${x.s ? `<span>${esc(x.s)}</span>` : ''}<span class="ntf-w">${esc(when(x.w))}</span></small></span><i class="ntf-u" aria-hidden="true"></i></button>`;
   return `<div class="ntf-h"><b>${esc(t('nav.notifications'))}${n ? `<span>${esc(n === 1 ? t('s.ntf.new1') : t('s.ntf.newN', { n }))}</span>` : ''}</b>${n ? `<button type="button" class="ntf-all" data-act="ntf-read">${esc(t('s.ntf.read'))}</button>` : ''}</div>
     <div class="ntf-l">${NTF.length ? NTF.map(row).join('') : `<p class="ntf-0">${esc(t('s.ntf.none'))}</p>`}</div>`;
 }
@@ -243,6 +299,7 @@ function openNtf(btn, focus) {
   if (phone()) { p.style.top = ''; p.style.right = ''; p.style.bottom = ''; p.style.left = ''; }
   else besideSide(p, btn, 9);
   p.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
+  stepIn();
   if (focus) setTimeout(() => { const f = $('.ntf-i, .ntf-all', p); if (f) f.focus({ preventScroll: true }); }, 30);
 }
 function closeNtf(refocus) {
@@ -250,20 +307,22 @@ function closeNtf(refocus) {
   if (!p.classList.contains('open')) return;
   p.classList.remove('open');
   $$('.ntb').forEach((b) => b.setAttribute('aria-expanded', 'false'));
-  if (refocus && ntfFrom && ntfFrom.offsetParent) ntfFrom.focus();
+  if (refocus && ntfFrom && ntfFrom.offsetParent) ntfFrom.focus({ preventScroll: true });
+  stepOut();
 }
-// un lavoro scelto da una notifica, dalla ricerca o dai Recenti: un risultato pronto si apre a schermo intero dove sei,
-// il resto (in corso, non riuscito, clipping) nella Libreria
+// un lavoro scelto da una notifica, dalla ricerca o dai Recenti: un risultato pronto si apre a schermo intero dove sei, un video del Clipping
+// nella sua pagina, il resto (in corso, non riuscito) nella Libreria
 export function openWork(id, from) {
   if (canView(id)) { openView(id, viewIds(), from); return; }
+  if (id.startsWith('c:')) { go('clip/' + id.slice(2)); return; }   // un video del Clipping ha la sua pagina
   S.lib.sel = id;
-  if (location.hash === '#libreria') render(false); else location.hash = '#libreria';
+  if (location.hash === '#libreria') render(false); else go('libreria');
 }
 // i risultati da scorrere nel visualizzatore: quelli della Libreria (filtro scelto), dello strumento aperto, o tutti
 const okAsset = (w) => w.src === 'asset' && w.state === 'ok' && w.url;
 function viewIds(x) {
   if (S.r === 'libreria' && !(x && x.closest && x.closest('#sb'))) return P.libIds();
-  if (WK.includes(S.r) && x && x.closest && x.closest('#tpw')) return items().filter((w) => w.tool === S.r && okAsset(w)).map((w) => w.id);
+  if ((WK.includes(S.r) || TRANS.includes(S.r)) && x && x.closest && x.closest('#tpw')) return items().filter((w) => w.tool === S.r && okAsset(w)).map((w) => w.id);
   return items().filter(okAsset).map((w) => w.id);
 }
 function ntfGo(i) {
@@ -343,46 +402,52 @@ function paintHead() {
     ? `<button type="button" class="mt-b ntb" data-act="ntf" aria-label="${esc(t('nav.notifications'))}" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntf">${ic('bell', 21)}<i class="hb-dot" aria-hidden="true"></i></button><button type="button" class="mt-a" data-act="accsheet" aria-haspopup="dialog" aria-label="${esc(accLabel())}">${ringSvg()}${avHtml(D.user)}</button>`
     : `<button type="button" class="hb-go" data-act="login">${esc(t('nav.login'))}</button>`;
   $('#mt').innerHTML = `<a class="mk" href="#home" aria-label="${esc(t('nav.home'))}"><nf-logo class="nf-logo" size="28" effect="clip"></nf-logo></a>
-    ${tool ? `<button type="button" class="mt-t" data-act="tools" aria-haspopup="dialog">${esc(navTitle(r))}${ic('chev', 16, 2)}</button>` : r === 'home' ? `<h1 class="sr">${esc(t('home.hello'))}</h1>` : `<span class="sr">${esc(title(r))}</span>`}
-    <span class="sp"></span>${me}`;
+    ${tool ? `<button type="button" class="mt-t" data-act="tools" aria-haspopup="dialog"><span>${esc(navTitle(r))}</span>${ic('chev', 16, 2)}</button>` : r === 'home' ? `<h1 class="sr">${esc(t('home.hello'))}</h1>` : `<span class="sr">${esc(title(r))}</span>`}
+    ${CR.navLink(r)}${me}`;
   paintAvatars(D.user, $('#mt'));
-  const it = (href, icon, label, cur) => `<a href="${href}" ${cur ? 'aria-current="page"' : ''}>${ic(icon, 22)}${esc(label)}</a>`;
-  $('#tb').innerHTML = it('#home', 'home', t('nav.home'), r === 'home')
-    + (P.hasTrends() ? it('#trend', 'trend', t('tr.trend.t'), r === 'trend') : it('#mcp', 'mcp', 'MCP', r === 'mcp'))
-    + `<button type="button" data-act="tools" aria-haspopup="dialog" ${tool ? 'aria-current="page"' : ''}><span class="pl2">${ic('plus', 17, 2.2)}</span>${esc(t('tr.go.crea'))}</button>`
-    + it('#libreria', 'lib', t('nav.library'), r === 'libreria')
-    + it('#account', 'user', t('s.account'), r === 'account' || r === 'piani' || r === 'assistenza' || (r === 'mcp' && P.hasTrends()));
+  paintBar(P.trendsHint());
 }
 
 // ------------------------------------------------------------ centro e pannello a destra
 function paintCenter(enter) {
   const r = S.r, cv = $('#cv');
-  const wide = r === 'home' || r === 'libreria' || r === 'piani' || r === 'trend' || r === 'mcp', tp = MODES.includes(r);
+  const wide = r === 'home' || r === 'libreria' || r === 'piani' || r === 'trend' || r === 'mcp' || r === 'creator', tp = MODES.includes(r);
   cv.className = 'cv' + (tp ? ' tp' : wide ? ' wide' : '') + (enter && !RM() ? ' enter' : '');
   $('#ph').classList.toggle('wide', wide);
-  if (r === 'clip') { cv.innerHTML = CL.clipC(); CL.showClip(); }
+  // prima di disegnare: chi misura lo spazio (le griglie del Clipping) trova già i margini e le colonne di questa pagina
+  document.body.classList.toggle('tool', tp);
+  if (r !== 'libreria') document.body.classList.add('np');
+  if (r === 'clip') { cv.innerHTML = CL.clipC(); mountFoot(); CL.showClip(); }
   else {
     CL.hideClip();
-    cv.innerHTML = r === 'home' ? P.homeC() : r === 'trend' ? P.trendC() : r === 'mcp' ? P.mcpC() : tp ? TL.toolC(r) : r === 'libreria' ? P.libC() : r === 'account' ? P.accountC() : r === 'assistenza' ? P.helpC() : P.plansC();
+    cv.innerHTML = r === 'home' ? P.homeC() : r === 'trend' ? P.trendC() : r === 'mcp' ? P.mcpC() : r === 'creator' ? CR.creatorC() : tp ? TL.toolC(r) : r === 'libreria' ? P.libC() : r === 'account' ? P.accountC() : r === 'assistenza' ? P.helpC() : P.plansC();
+    mountFoot();   // il piede torna subito al suo posto, prima che qualcuno misuri: con la pagina più corta lo scorrimento salterebbe in su
   }
   paintAvatars(D.user, cv);
   P.afterPaint(r);
   TL.afterPaint(r);
+  CR.afterPaint(r);
 }
+let propsOf = '';   // il lavoro che si vede nel riquadro: se è lo stesso si aggiorna solo quello che è cambiato (l'ascolto di una voce va avanti)
 export function paintProps(enter) {
   const spec = S.r === 'libreria' ? P.libProps() : null, b = $('#pnlb'), keep = b.scrollTop;
   document.body.classList.toggle('np', !spec);
   document.body.classList.toggle('tool', MODES.includes(S.r));
   $('#pnlh').textContent = spec ? spec.t : '';
   b.className = 'pnl-b' + (enter && !RM() ? ' enter' : '');
-  if (!spec || phone()) { b.innerHTML = ''; $('#pnlf').innerHTML = ''; glideAll(); return; }
-  b.innerHTML = spec.b; b.scrollTop = keep; $('#pnlf').innerHTML = '';
+  if (!spec || phone()) { b.innerHTML = ''; propsOf = ''; $('#pnlf').innerHTML = ''; glideAll(); return; }
+  if (!enter && spec.id && spec.id === propsOf) morphIn(b, frag(spec.b));
+  else { b.innerHTML = spec.b; b.scrollTop = spec.id === propsOf ? keep : 0; }
+  propsOf = spec.id || '';
+  $('#pnlf').innerHTML = '';
   glideAll();
 }
 // solo il pezzo che serve: chi chiama sa cosa è cambiato
 export function repaint(part) {
-  if (part === 'side') { paintSide(); glideAll(); return; }
+  if (part === 'side') { paintSide(); paintBar(P.trendsHint()); glideAll(); return; }
   if (part === 'center') { paintCenter(false); paintProps(false); glideAll(); return; }
+  // Libreria: cambiano solo le schede cambiate. Se cambia il tipo di pagina si ridisegna, ma senza spostare quello che si sta guardando
+  if (part === 'lib') { paintProps(false); if (!P.paintLib()) keepY(() => { paintCenter(false); settle($('#cv')); }); glideAll(); return; }
   if (part === 'all') { render(false); }
 }
 
@@ -402,10 +467,12 @@ function openDD(btn) {
     return pre + `<button type="button" class="opt ${o.cls || ''}" role="option" data-ov="${esc(o.v)}" data-og="${esc(o.g || '')}" data-q="${esc(norm(`${o.l} ${o.g || ''}`))}" aria-selected="${String(o.v) === cur}" ${o.off ? 'aria-disabled="true"' : ''}>${o.lg || ''}${o.ico ? `<span class="oi">${ic(o.ico, 15)}</span>` : ''}<span class="ol"><b title="${esc(o.l)}">${esc(o.l)}</b>${o.s ? `<small>${esc(o.s)}</small>` : ''}</span>${o.r ? `<em class="num">${esc(o.r)}</em>` : ''}<span class="oc">${ic('check', 15, 2.2)}</span></button>`;
   }).join('');
   const srch = sp.search && list.length > 8 ? `<div class="pop-s">${ic('search', 15)}<input id="pops" type="search" placeholder="${esc(t('s.pop.search', { n: list.length }))}" aria-label="${esc(t('s.pop.search.a'))}" autocomplete="off" spellcheck="false"></div>` : '';
-  const cols = sp.unit ? `<div class="pop-cols" aria-hidden="true"><span>${esc(sp.t)}</span><span>${esc(sp.unit)}</span></div>` : '';
-  pop.innerHTML = `<div class="pop-t">${esc(sp.t)}</div>${srch}${cols}<div role="listbox" aria-label="${esc(sp.unit ? `${sp.t}, ${sp.unit}` : sp.t)}">${rows}</div>${srch ? `<p class="pop-0" hidden>${esc(t('s.pop.none'))}</p>` : ''}`;
+  const cols = sp.unit || sp.head ? `<div class="pop-cols" aria-hidden="true"><span>${esc(sp.t)}</span>${sp.unit ? `<span>${esc(sp.unit)}</span>` : ''}</div>` : '';
+  pop.innerHTML = `${sp.end ? '' : `<div class="pop-t">${esc(sp.t)}</div>`}${srch}${cols}<div role="listbox" aria-label="${esc(sp.unit ? `${sp.t}, ${sp.unit}` : sp.t)}">${rows}</div>${srch ? `<p class="pop-0" hidden>${esc(t('s.pop.none'))}</p>` : ''}`;
   pop.style.height = '';
   pop.classList.toggle('wide', !!sp.wide);
+  pop.classList.toggle('end', !!sp.end);      // il menu di un pulsante «⋯»: allineato al suo bordo destro
+  pop.classList.toggle('tall', !!sp.tall);    // righe alte, col numero a destra in vista
   const r = btn.getBoundingClientRect();
   pop.classList.remove('open', 'up');
   // larga quanto il campo che l'ha aperta e allineata ai suoi bordi; i campi piccoli (le pillole della Home) la aprono un po' più larga
@@ -419,6 +486,13 @@ function openDD(btn) {
   btn.setAttribute('aria-expanded', 'true');
   const ctx = btn.closest('[data-ctx]');
   ddOpen = { btn, key, ctx: ctx ? ctx.dataset.ctx : '' };
+  // telefono: un velo (#ddv) sotto la tendina. Toccando fuori si chiude e basta, senza premere anche quello che c'è lì sotto
+  if (phone()) {
+    const v = document.createElement('button');
+    v.type = 'button'; v.id = 'ddv'; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true');
+    document.body.append(v);
+    stepIn();
+  }
   const lb = $('[role="listbox"]', pop), sel = $('.opt[aria-selected="true"]', pop) || $('.opt', pop);
   if (sel) { lb.scrollTop = Math.max(0, sel.offsetTop - lb.offsetTop - (lb.clientHeight - sel.offsetHeight) / 2); sel.focus({ preventScroll: true }); }
 }
@@ -430,8 +504,9 @@ function putDD(btn) {
   const own = pop.offsetHeight, h = Math.max(own, kept), end = roof(btn, h, 6), dn = v.bottom - r.bottom - 14, over = end - v.top - 8, up = h > dn && over > dn, room = up ? over : dn;
   if (own > room) lb.style.maxHeight = Math.max(96, lb.offsetHeight - (own - room)) + 'px';
   if (kept) pop.style.height = Math.min(kept, room) + 'px';
-  pop.style.left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8)) + 'px';
-  pop.style.top = Math.max(v.top + 8, up ? end - pop.offsetHeight : r.bottom + 6) + 'px';
+  const w = pop.offsetWidth, flush = pop.classList.contains('end') || r.left + w > innerWidth - 8;   // vicino al bordo dello schermo si allinea al lato destro del pulsante
+  pop.style.left = Math.max(8, Math.min(flush ? r.right - w : r.left, innerWidth - w - 8)) + 'px';
+  pop.style.top = Math.max(v.top + 8, Math.min(up ? end - pop.offsetHeight : r.bottom + 6, v.bottom - pop.offsetHeight - 8)) + 'px';
   ddY = r.top;
   pop.classList.toggle('up', up);
 }
@@ -449,6 +524,8 @@ export function closeDD(refocus) {
   ddOpen.btn.setAttribute('aria-expanded', 'false');
   if (refocus && document.contains(ddOpen.btn)) ddOpen.btn.focus({ preventScroll: true });
   ddOpen = null;
+  const v = $('#ddv'); if (v) v.remove();
+  stepOut();
 }
 function pickDD(v) {
   const o = ddOpen;
@@ -463,26 +540,69 @@ function pickDD(v) {
 export function refocus(sel) { const x = $(sel); if (x) x.focus({ preventScroll: true }); }
 
 // ------------------------------------------------------------ foglio del telefono
-let sheetFrom = null;
-export function openSheet(head, html, from) {
-  const sh = $('#sheet');
-  sh.innerHTML = `<div class="sheet-h"><span id="shh">${esc(head)}</span><button type="button" class="sheet-x" data-act="sheet-x" aria-label="${esc(t('a11y.close'))}">${ic('x', 15, 2)}</button></div>${html}`;
+let sheetFrom = null, sheetGone = null;      // sheetGone: cosa fare quando il foglio si chiude, da qualunque parte
+export function openSheet(head, html, from, gone) {
+  const sh = $('#sheet'), was = sheetGone; sheetGone = gone || null;
+  if (was) was();   // con la tastiera si può aprire un foglio da un altro: quello di prima mette via le sue cose
+  sh.innerHTML = `<div class="sheet-h"><span id="shh">${esc(head)}</span><button type="button" class="sheet-x" data-act="sheet-x" aria-label="${esc(t('a11y.close'))}">${ic('x', 20, 1.8)}</button></div>${html}`;
   sh.setAttribute('aria-labelledby', 'shh');
   paintAvatars(D.user, sh);
   document.body.classList.add('sh-open'); sheetFrom = from || null;
-  setTimeout(() => { const f = $('a, button:not(.sheet-x)', sh) || $('.sheet-x', sh); f && f.focus({ preventScroll: true }); }, 40);
+  stepIn();
+  barFull();
+  // il fuoco va sulla prima voce solo se si arriva dalla tastiera; col dito o da un link va al foglio: niente cerchio intorno a una voce (Safari lo mostrerebbe)
+  const keys = !!from && tabbed(from);
+  setTimeout(() => { const f = (keys && ($('a, button:not(.sheet-x)', sh) || $('.sheet-x', sh))) || sh; f.focus({ preventScroll: true }); }, 40);
 }
 export function closeSheet(refocusIt) {
   if (!document.body.classList.contains('sh-open')) return;
   document.body.classList.remove('sh-open');
   $$('#sheet video').forEach((v) => v.pause());
-  if (refocusIt && sheetFrom && document.contains(sheetFrom)) sheetFrom.focus();
+  if (refocusIt && sheetFrom && document.contains(sheetFrom)) sheetFrom.focus({ preventScroll: true });
+  const g = sheetGone; sheetGone = null; if (g) g();
+  stepOut();
 }
+// il foglio segue il dito tirato giù dalla testa (maniglia e titolo); lasciato in basso, o con un colpo veloce, si chiude
+function sheetPull(sh) {
+  let id = null, y0 = 0, t = 0, dy = 0, v = 0;
+  sh.addEventListener('pointerdown', (e) => {
+    if (id != null || e.pointerType === 'mouse' || !e.target.closest('.sheet-h') || e.target.closest('button')) return;
+    id = e.pointerId; y0 = e.clientY; t = e.timeStamp; dy = v = 0; sh.style.transition = 'none';
+  });
+  sh.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== id) return;
+    const y = Math.max(0, e.clientY - y0), ms = e.timeStamp - t;
+    if (ms > 0) { v += ((y - dy) / ms - v) * .6; t = e.timeStamp; }
+    dy = y; sh.style.transform = `translateY(${y}px)`;
+  });
+  const end = (e) => {
+    if (e.pointerId !== id) return;
+    id = null; sh.style.transition = sh.style.transform = '';
+    if (e.type === 'pointerup' && (dy > 110 || (dy > 24 && v > .35 && e.timeStamp - t < 80))) closeSheet(true);
+  };
+  sh.addEventListener('pointerup', end); sh.addEventListener('pointercancel', end);
+}
+// «Crea»: si sceglie guardando i risultati, senza icone. I filmati (media/cr-*) sono leggeri e fatti apposta: girano solo a foglio aperto, e intanto quelli
+// della pagina stanno fermi; alla chiusura si lasciano andare. Con «meno movimento» o «risparmio dati» resta la copertina
+const MK = [['clip', 'clip'], ['crea', 'video'], ['foto', 'foto'], ['muovi', 'muovi'], ['sostituisci', 'sost'], ['modifica', 'mod']];
 function toolsSheet(from) {
-  const row = (m) => `<a class="tr-r" href="#${m}" ${S.r === m ? 'aria-current="page"' : ''}><span class="tr-i">${ic(TOOL_IC[m], 21)}</span><span><b>${esc(navTitle(m))}</b><small>${esc(TL.lineOf(m))}</small></span></a>`;
-  openSheet(t('tr.go.crea'), `<div class="tr-g">${esc(t('s.g.tools'))}</div>${[...WK, 'clip'].map(row).join('')}<div class="tr-g">${esc(t('tr.title'))}</div>${TRANS.map(row).join('')}
-    <button type="button" class="tr-r soon" data-act="soon"><span class="tr-i">${ic('s-agent', 21, 1.6)}</span><span><b>${esc(t('nav.agent'))}</b><small>${esc(t('nav.soon'))}</small></span></button>`, from);
+  const here = (m) => (S.r === m ? ' aria-current="page"' : '');
+  let vv = [], n = 0, go = 0;
+  openSheet(t('tr.go.crea'), `<div class="mkg">${MK.map(([m, f]) => `<a class="cmk" href="#${m}"${here(m)}><img src="${M}cr-${f}.jpg" alt="" decoding="sync">${f === 'foto' ? '' : vid('cr-' + f)}<b>${esc(navTitle(m)).replace(' ', '<br>')}</b></a>`).join('')}</div>
+    <div class="mkl"><a href="#mcp"${here('mcp')}>MCP</a><button type="button" data-act="soon">${esc(t('nav.agent'))}<span class="sb-tag">${esc(t('nav.soon'))}</span></button></div>`, from, () => {
+    clearTimeout(go); apHold(false);
+    setTimeout(() => vv.forEach((v) => { v.removeAttribute('src'); v.load(); }), 400);   // a foglio sceso, così la copertina non lampeggia
+  });
+  if (RM() || saveData()) return;
+  apHold(true);
+  vv = $$('#sheet .cmk video');
+  // partono a foglio arrivato e uno dopo l'altro: accenderne cinque insieme mentre sale lo farebbe scattare. La copertina è il loro primo fotogramma
+  // e sta anche sotto, come immagine: Safari per un attimo, e a volte più a lungo, toglie quella del filmato prima di averlo disegnato
+  const next = () => { const v = vv[n++]; if (!v) return; v.muted = true; v.play().catch(() => {}); go = setTimeout(next, 90); };
+  go = setTimeout(next, 400);
 }
+// le copertine si prendono a pagina ferma, con calma: alla prima apertura ci sono già
+const warmSheet = () => { if (phone() && !saveData()) MK.forEach(([, f]) => { const i = new Image(); i.fetchPriority = 'low'; i.src = `${M}cr-${f}.jpg`; }); };
 
 // ------------------------------------------------------------ finestra (anteprima di un trend)
 let winFrom = null;
@@ -493,6 +613,7 @@ export function openWin(html, from, focusSel) {
   S.win = true; if (!was) winFrom = from || document.activeElement;
   w.classList.add('open'); w.setAttribute('aria-hidden', 'false');
   document.body.classList.add('win-open');
+  stepIn();
   setTimeout(() => { const b = focusSel && $(focusSel); if (b && !phone()) b.focus({ preventScroll: true }); else $('#win .win-p').focus({ preventScroll: true }); }, 40);
 }
 export function closeWin(refocusIt) {
@@ -502,6 +623,7 @@ export function closeWin(refocusIt) {
   $$('#win video').forEach((v) => v.pause());
   document.body.classList.remove('win-open');
   if (refocusIt && winFrom && document.contains(winFrom) && winFrom.offsetParent) winFrom.focus({ preventScroll: true });
+  stepOut();
 }
 
 // ------------------------------------------------------------ rotte
@@ -516,9 +638,18 @@ function parse() {
 }
 export function go(r, replace) {
   const h = '#' + r;
+  if (replace && stepOff(() => go(r, true))) return;
   if (location.hash === h) render();
-  else if (replace) { history.replaceState(null, '', location.pathname + location.search + h); render(); }
-  else location.hash = h;
+  else if (replace) { history.replaceState(null, '', location.pathname + location.search + h); if (!clipStep()) render(); }
+  // da qualcosa di aperto sopra la pagina (il lettore, la barra della Home) la pagina nuova prende il posto del suo passo: «indietro» e «avanti» tornano giusti
+  else stepFree(() => { if (!stepTo(h)) location.hash = h; });
+}
+// da una pagina all'altra del Clipping (#clip, #clip/<lavoro>, #clip/stili…) il guscio resta fermo: cambia solo quello che c'è dentro
+function clipStep() {
+  if (S.r !== 'clip' || parse() !== 'clip' || !CL.route()) return false;
+  barFull();
+  closeAcc(false); closeDD(false); closeSheet(false); closeNtf(false); closeSearch(false);
+  return true;
 }
 export function render(scroll = true) {
   const raw = location.hash.replace(/^#/, '').split('/')[0];
@@ -527,11 +658,14 @@ export function render(scroll = true) {
   document.body.dataset.r = S.r;
   document.title = S.r === 'home' ? 'NoonFrame Studio' : `${navTitle(S.r)} · NoonFrame Studio`;
   closeAcc(false); closeDD(false); closeSheet(false); closeWin(false); closeNtf(false); closeSearch(false);
+  barFull();
   syncSide(); paintHead(); paintBell(); paintCenter(true); paintProps(true);
   glideAll();
   if (scroll) { $('#bd').scrollTop = 0; if (phone()) window.scrollTo(0, 0); }
+  melt();
   // il link della finestra dei piani (#plans, anche dopo l'accesso): la pagina dei piani con la finestra aperta
   if (PLAN_ROUTES[raw] && signedIn()) setTimeout(() => openPlans(), 60);
+  if (raw === 'app') setTimeout(() => openApp(), 60);   // noonframe.com/app, inquadrato dal computer
   if (S.focusTa) {
     S.focusTa = false;
     const ta = $('#wpr');
@@ -549,15 +683,16 @@ export function onData() {
   if ($('#acw').classList.contains('open')) { $('#acw').innerHTML = accHtml(); paintAvatars(D.user, $('#acw')); }
   if (!S.win && (S.r === 'account' || S.r === 'piani' || S.r === 'home' || S.r === 'mcp')) { P.refreshPage(S.r); }
   // l'account è arrivato dopo il disegno della pagina: Libreria e lavori si chiedono adesso, senza aspettare un altro clic
-  if (D.user && (S.r === 'home' || S.r === 'libreria') && W.V.libFor !== D.user.id && W.V.lib !== 'busy') W.load(null);
+  if (D.user && (S.r === 'home' || S.r === 'libreria' || S.r === 'account') && W.V.libFor !== D.user.id && W.V.lib !== 'busy') W.load(null);
   TL.onData(S.r);
   glideAll();
 }
 export function onWorkList() {
   syncSide();
   viewerSync();
-  if (S.r === 'libreria' && !S.win) { paintCenter(false); paintProps(false); glideAll(); }
+  if (S.r === 'libreria' && !S.win) repaint('lib');
   else if (S.r === 'home') P.paintRecent();
+  else if (S.r === 'account') P.refreshPage('account');
   else if (MODES.includes(S.r) && S.r !== 'clip') TL.paintWorks(S.r);
   markSeen(items());
 }
@@ -569,12 +704,14 @@ function act(a, x, d, e) {
     case 'signup': openAuth('sign', location.hash || ''); return true;
     case 'logout': closeAcc(false); closeSheet(false); logout(); go('home'); return true;
     case 'portal': closeAcc(false); openPortal(x); return true;
+    case 'card': closeAcc(false); openPortal(x, 'sub_card'); return true;
     case 'pedit': openEdit(); return true;
-    case 'topup': e.preventDefault(); closeAcc(false); closeSheet(false); if (!signedIn()) openAuth('sign', '#piani'); else openPlans({ tab: 'packs', pack: d.pick }); return true;
+    case 'topup': e.preventDefault(); closeAcc(true); closeSheet(false); openPlans({ tab: 'packs', pack: d.pick }); return true;
     case 'up': {
-      e.preventDefault(); closeAcc(false); closeSheet(false);
+      e.preventDefault(); closeAcc(true); closeSheet(false);
+      // chi preme un pulsante con un prezzo al mese lo ritrova uguale (data-per); con un abbonamento si parla nel suo periodo
       const up = upPlan();
-      openPlans(up ? { tab: 'plans', pick: d.pick || up.id } : isTopPlan() ? { tab: 'packs' } : null);
+      openPlans(up ? { tab: 'plans', pick: up.id, credits: up.monthly, per: d.per || myPeriod() } : isTopPlan() ? { tab: 'packs' } : null);
       return true;
     }
     case 'plans': e.preventDefault(); closeAcc(false); closeSheet(false); openPlans(d.pick ? { tab: d.tab || 'plans', pick: d.pick } : d.tab ? { tab: d.tab, pack: d.pack } : null); return true;
@@ -583,15 +720,17 @@ function act(a, x, d, e) {
     case 'ntf-read': NTF.forEach((n) => { n.u = 0; }); ntfSave(); paintBell(); $('#ntf').innerHTML = ntfHtml(); return true;
     case 'win-x': closeWin(true); return true;
     case 'tools': toolsSheet(x); return true;
-    case 'accsheet': openSheet(t('s.account'), `<div class="acw-in">${accHtml()}</div>`, x); return true;
+    case 'accsheet': openSheet(t('s.account'), `<div class="acw-in">${accHtml(true)}</div>${social(22)}`, x); return true;
     case 'lang': { const l = $('.acw-lang', x.closest('#acw, .acw-in')), o = !l.classList.contains('open'); l.classList.toggle('open', o); x.setAttribute('aria-expanded', String(o)); return true; }
     case 'setlang': {
       const to = (CFG.langs || {})[d.l];
-      if (to && d.l !== CFG.lang) location.href = to + location.search + location.hash;
+      if (to && d.l !== CFG.lang) goTo(to + location.search + location.hash);
       return true;
     }
     case 'sheet-x': closeSheet(true); return true;
     case 'soon': toast(t('js.soon')); return true;
+    case 'app': closeAcc(false); closeSheet(false); openApp(x); return true;
+    case 'app-go': case 'app-copy': appClick(a); return true;
     default: return false;
   }
 }
@@ -605,7 +744,7 @@ function shutOut(x) {
 function onClick(e) {
   shutOut(e.target);
   if (e.target.closest('#hbs')) { const q = $('#q'); if (document.activeElement !== q) q.focus(); if (!$('#sres').classList.contains('open')) openSearch(); return; }
-  if (e.target.closest('.modal')) return;
+  if (e.target.closest('.modal')) { const b = e.target.closest('[data-dd]'); if (b) openDD(b); return; }   // nelle finestre qui passano solo le tendine
   const x = e.target.closest('button, a');
   if (!x || x.disabled) return;
   if (x.id === 'meb') {
@@ -614,8 +753,14 @@ function onClick(e) {
     else closeAcc(false);
     return;
   }
-  if (x.closest('#acw') && x.tagName === 'A') closeAcc(false);
+  if (x.closest('#acw') && x.tagName === 'A') closeAcc(!!x.dataset.act);   // apre una finestra: chiudendola il fuoco torna alla foto
   if (x.closest('#sheet') && x.tagName === 'A') closeSheet(false);
+  // la voce della pagina in cui si è già (barra, marchio, piede, «Crea») riporta in cima
+  if (x.matches('a[aria-current="page"], .mk, .sb-br') && x.getAttribute('href') === (location.hash || '#home') && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+    e.preventDefault();
+    (phone() ? window : $('#bd')).scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' });
+    return;
+  }
   const d = x.dataset;
   if (d.ntf != null) { ntfGo(+d.ntf); return; }
   if (d.sri != null) { srGo(+d.sri); return; }
@@ -637,12 +782,15 @@ function onClick(e) {
       openView(d.sel, viewIds(x), x);
       return;
     }
+    if (d.sel.startsWith('c:')) { openWork(d.sel); return; }
     S.lib.sel = d.sel;
     if (S.r !== 'libreria') { location.hash = '#libreria'; return; }
     $$('[data-sel]').forEach((b) => b.classList.toggle(b.classList.contains('rc') ? 'on' : 'cur', b.dataset.sel === S.lib.sel));
     paintProps();
     if (phone()) { const p = P.libProps(); if (p) openSheet(p.t, `<div class="prm">${p.b}</div>`, x); }
+    return;
   }
+  if (x.matches('#sheet a[href^="#"]') && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey && stepTo(x.getAttribute('href'))) e.preventDefault();
 }
 function onKey(e) {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key || '').toLowerCase() === 'k' && !phone()) {
@@ -716,6 +864,8 @@ export function initStudio() {
   document.addEventListener('input', onInput);
   document.addEventListener('change', (e) => { TL.change(e.target) || CL.change(e.target); });
   $('#scrim').addEventListener('click', () => closeSheet(true));
+  $('#sheet').addEventListener('touchstart', () => {}, { passive: true });   // come nella barra in basso: senza, Safari non accende :active
+  sheetPull($('#sheet'));
   $('#win .win-bg').addEventListener('click', () => closeWin(true));
   document.addEventListener('scroll', (e) => {
     // la pagina scorre via da sotto la tendina: si chiude. Dalla barra della Home, che resta ferma, no: se la barra si sposta la segue
@@ -736,28 +886,39 @@ export function initStudio() {
     if (to && to.closest && to.closest('#meb, #acw')) return;
     hoverClose();
   });
-  addEventListener('hashchange', () => { closeModal(); render(); });
+  addEventListener('hashchange', () => { closeModal(); if (!clipStep()) render(); });
   MQ.addEventListener('change', () => render(false));
-  // nei browser dentro le app Android la tastiera accorcia la finestra: una tendina della barra della Home si sposta con lei e resta aperta
+  addEventListener('popstate', () => { if (!phone()) closeDD(false); });
+  // cosa chiude «indietro» sul telefono, da quello che sta più in alto (ui.js)
+  backShuts([() => !!ddOpen, () => closeDD(true)], ...['trm', 'auth', 'getapp', 'pedit', 'crv'].map((id) => [() => isUp(id), () => closeModal(id)]), [() => isUp('mv'), closeView],
+    [() => S.win, () => closeWin(true)], [() => $('#ntf').classList.contains('open'), () => closeNtf(false)], [() => document.body.classList.contains('sh-open'), () => closeSheet(true)]);
+  // nei browser dentro le app Android la tastiera accorcia la finestra: una tendina della barra della Home o dei piani si sposta con lei e resta aperta
   let winW = innerWidth;
   addEventListener('resize', () => {
-    if (ddOpen && innerWidth === winW && ddOpen.btn.closest('.home-q')) placeDD(); else closeDD(false);
+    if (ddOpen && innerWidth === winW && ddOpen.btn.closest('.home-q, .py-cc')) placeDD(); else closeDD(false);
     winW = innerWidth;
     closeSearch(false); closeNtf(false); glideAll();
   });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(glideAll);
   P.init({ regDD, render, go, openWin, closeWin, openSheet, repaint, refocus, notify, openWork });
   TL.init({ regDD, render, go, repaint, refocus, notify, placeDD });
-  CL.init({ regDD, go, refocus, notify, openWork });
+  CL.init({ regDD, go, refocus, notify, openWork, openSheet, closeSheet });
+  regDD(plansDD);
+  initApp(openSheet, closeSheet);
+  initBar();
+  initMelt();
+  setTimeout(warmSheet, 3000);
+  on('app', () => { sideKey = ''; syncSide(); });
+  CR.init();
   initViewer({ again: P.again });
   on('work', (e) => { if (!e) return; if (e.part === 'list') onWorkList(); else if (e.part === 'models') { P.onModels(); syncSide(); } });
   on('done', ({ job, asset }) => {
     const tool = W.toolOfItem(asset || job || {}), kind = W.kindOf(asset || job || {});
-    notify({ key: 'd:' + (job && job.id), t: t(kind === 'image' ? 'tr.done.image' : kind === 'audio' ? 'tr.done.audio' : 'tr.done'), s: title(tool), i: TOOL_IC[tool], sel: asset ? 'a:' + asset.id : '' });
+    notify({ key: 'd:' + (job && job.id), t: t(kind === 'image' ? 'tr.done.image' : kind === 'audio' ? 'tr.done.audio' : 'tr.done'), s: navTitle(tool), i: NAV_IC[tool], sel: asset ? 'a:' + asset.id : '' });
   });
   on('failed', ({ job }) => {
     const tool = W.toolOfItem(job || {});
-    notify({ key: 'f:' + (job && job.id), t: t(job && job.status === 'cancelled' ? 'tr.job.cancelled' : 'tr.job.failed'), s: job && job.status !== 'cancelled' ? failMsg(job) : title(tool), i: TOOL_IC[tool], bad: 1, sel: 'f:' + (job && job.id) });
+    notify({ key: 'f:' + (job && job.id), t: t(job && job.status === 'cancelled' ? 'tr.job.cancelled' : 'tr.job.failed'), s: job && job.status !== 'cancelled' ? failMsg(job) : navTitle(tool), i: NAV_IC[tool], bad: 1, sel: 'f:' + (job && job.id) });
   });
   render(false);
 }

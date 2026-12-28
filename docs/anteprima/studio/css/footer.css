@@ -1,0 +1,66 @@
+/* NoonFrame Studio · piede uguale in tutte le pagine (js/footer.js).
+   Sta in fondo a quello che scorre; se la pagina è corta scende comunque in basso (sticky), senza toccare i pezzi della pagina */
+.ft { container: ft / inline-size; --air: clamp(72px, 5.75vw, 110px); position: sticky; top: 100%; margin-top: var(--air); font-size: 15px; line-height: 20px; color: var(--ink2); }
+/* lo spazio in fondo alla pagina adesso è suo. Negli strumenti sta nella colonna di destra, con gli stessi margini dei riquadri */
+#cv { min-height: 100%; padding-bottom: 0; }
+#cv.tp { display: grid; grid-template-columns: minmax(0, 1fr); }
+body.tool .tp-r { padding-bottom: 0; }
+@media (min-width: 761px) {
+  #cv > .tpg { grid-template-rows: 1fr auto; }
+  .tpg > .ft { grid-column: 2; box-sizing: content-box; width: calc(100% - 16px - var(--hbr)); max-width: 1480px; margin-left: auto; margin-right: auto; padding-left: 28px; padding-right: calc(var(--hbr) - 12px); }
+  body[data-cpw] .tpg > .ft { width: calc(100% + 2px - var(--hbr)); max-width: none; padding-left: 10px; }
+  body[data-r="home"] .ft { order: 8; position: relative; top: 0; margin-top: auto; padding-top: var(--air); padding-bottom: 0; }
+  body[data-r="home"] .home-q { margin-top: 0; }
+}
+@media (min-width: 761px) and (max-width: 1200px) { .tpg > .ft { width: calc(100% - 44px); padding-left: 22px; padding-right: 22px; } }
+#cv:has(.py-0 > .spin, .pg0.wt) > .ft { visibility: hidden; }   /* piani e account in arrivo: la pagina è ancora vuota, il piede comparirebbe a metà schermo per poi saltare giù */
+
+.ft a, .ft-l { color: inherit; text-decoration: none; transition: color .15s ease-out; }
+.ft a:hover, .ft-l:hover, .ft-l[aria-expanded="true"], .ft [aria-current] { color: var(--ink); }
+.ft a:focus-visible, .ft-l:focus-visible { outline: 2px solid var(--tblue); outline-offset: 2px; border-radius: 6px; }
+.ft-t { position: relative; }
+.ft-i { display: flex; flex-wrap: wrap; column-gap: 24px; }
+.ft-i a { padding: 8px 0; white-space: nowrap; }
+.ft-e { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; margin-top: 16px; font-size: 13px; color: var(--mut); }
+.ft-lg { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.ft-lg a { padding: 8px 0; white-space: nowrap; }
+.ft-x { position: absolute; top: 0; right: -8px; display: flex; align-items: center; }
+.ft-s { display: flex; color: var(--mut); }
+.ft-s a, .ft-l { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; }
+.ft-l { font-size: 14px; color: var(--mut); }
+/* il nome a puntini: la misura la decide js/footer.js, larga quanto la colonna */
+.ft-w { margin: 40px 0 44px; user-select: none; -webkit-user-select: none; }
+.ft-w canvas { display: block; }
+/* accanto al pannello di uno strumento, con lo schermo piccolo, social e lingua non ci stanno di fianco ai link */
+@container ft (max-width: 499px) { .ft-x { position: static; flex: 0 0 100%; margin: 6px 0 0 -8px; } }
+/* nella Home l’aria sotto c’è già: è quella della barra */
+@media (min-width: 761px) { body[data-r="home"] .ft-w { margin-bottom: 8px; } }
+
+@media (max-width: 760px) {
+  .ft { --air: clamp(48px, 14vw, 64px); font-size: 16px; }
+  #cv { min-height: calc(100vh - 56px); min-height: calc(100dvh - 56px - env(safe-area-inset-top)); padding-bottom: calc(var(--tabh) + 14px); }
+  body[data-r="home"] #cv { padding-bottom: calc(var(--tabh) + var(--nf-dock, 158px) + 14px); }
+  body.tool #cv { padding-bottom: calc(var(--tabh) + var(--mact, 0px) + 14px); }
+  body[data-cp="one"]:not([data-cpw]) #cv { padding-bottom: calc(var(--tbb) + var(--mact, 0px) + 6px); }   /* una clip: la barra delle sezioni non c'è, la scheda sta al suo posto */
+  body[data-cp="job"] .tp-l { padding-bottom: 0; }
+  body.tool .tp-l:has(.sk-w) ~ .ft { visibility: hidden; }   /* alla primissima apertura, come la colonna sopra (strumenti.css) */
+  body:is(.cp-ed, [data-cp="stile"]) .ft { display: none; }  /* col foglio delle modifiche aperto, e nell'editor a tutto schermo, sotto non c'è una pagina */
+  .tpg > .ft { margin-left: 16px; margin-right: 16px; }
+  .ft-t { font-size: 16px; }
+  .ft-i.tl { display: none; }
+  .ft-i { column-gap: 24px; }
+  .ft-i a { display: flex; align-items: center; height: 44px; padding: 0; }
+  .ft-e { justify-content: space-between; column-gap: 0; margin-top: 4px; }
+  .ft-s a, .ft-l { height: 44px; padding: 0 10px; }
+  .ft-x { position: static; flex: none; margin: 0 -8px 0 -10px; }
+  .ft-c { order: 1; }
+  .ft-lg { order: 2; flex: 0 0 100%; }
+  @container ft (max-width: 479px) { .ft-lg { justify-content: space-between; column-gap: 12px; } }
+  @container ft (max-width: 345px) { .ft-lg { justify-content: flex-start; column-gap: 14px; } }
+  @container ft (max-width: 300px) { .ft-lg { column-gap: 24px; } }
+  .ft-lg a { display: flex; align-items: center; height: 40px; padding: 0; }
+  .ft-w { margin: 26px 0 6px; }   /* sotto c'è già l'aria della capsula */
+}
+/* telefono in piedi: quattro link in due colonne pari */
+@media (max-width: 520px) { .ft-i { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 44px; } }
+@media (forced-colors: active) { .ft [aria-current] { text-decoration: underline; } }

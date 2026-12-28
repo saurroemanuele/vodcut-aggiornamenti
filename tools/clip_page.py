@@ -5,6 +5,8 @@ import hashlib
 import json
 import os
 
+import consenso
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 T = {
@@ -92,11 +94,11 @@ JS = {
         "editT": "Vuoi ritoccarle e spendere meno?", "editD": "Con NoonFrame sul computer cambi sottotitoli, tagli, zoom e grafica di ogni clip. E le clip costano molto meno: trascrizione e montaggio li fa gratis il tuo PC.",
         "editDesk": "Scarica NoonFrame", "editMob": "Mandami il link per il PC", "editSent": "Fatto: ti abbiamo mandato il link via email, aprilo dal computer.",
         "noCredits": "Hai finito i crediti: ricarica per continuare.",
-        "cg": {"viral": "su 100 di viralità", "pfh": "Dove funziona meglio", "pfnote": "Stima dell'AI su cosa piace di solito su ogni piattaforma: provala dove ha il punteggio più alto.", "dur": "Durata", "inLive": "Nel video", "hook": "Scritta d'apertura", "edit": "Modifica", "extend": "Allunga", "extendTip": "Aggiungi il contesto prima o il finale dopo, prendendolo dal video", "dl": "Scarica", "prev": "Clip precedente", "next": "Clip successiva", "close": "Chiudi", "since": "da {t}", "open": "Apri la clip", "noEdit": "Le modifiche dal sito valgono per 7 giorni dalla creazione"},
-        "cv": {"lockT": "{f} clip gratis, le altre {n} ti aspettano", "lockD": "Le clip gratis hanno il watermark NoonFrame. Sblocca tutte le {t} clip, senza watermark, con un piano o una ricarica.", "lockGo": "Sblocca tutte le clip", "lockCard": "Sblocca", "lockAria": "Clip bloccata: sbloccala", "nxT": "La tua prossima live", "nxD": "Ti restano {b} crediti, circa {m} di video. Un altro video come questo ne usa {c}.", "nxLow": "Ti restano {b} crediti: non bastano per un altro video come questo, che ne usa {c}.", "nxPlan": "Con {p} hai {n} crediti ogni mese, circa {h} di video, e le clip dal web sempre attive, per {e} al mese.", "nxGo": "Vedi i piani", "left": "Restano {n} posti", "leftOne": "Resta 1 solo posto", "offGoPlan": "Abbonati a {p} al mese", "offGoFirst": "Abbonati: {p} il primo mese", "trialOut": "Stiamo ricevendo più richieste di quante i server gratuiti riescano a gestire: le prove gratis sono in pausa mentre aggiungiamo nuovi server. Con un abbonamento hai il pass prioritario e le clip partono subito, senza limiti giornalieri.", "peekOut": "Stiamo ricevendo più richieste di quante i server gratuiti riescano a gestire: le prove gratis sono in pausa mentre aggiungiamo nuovi server. Con un abbonamento hai il pass prioritario e le clip partono subito, senza limiti giornalieri.", "pwPrem": "Le clip online sono per i Premium", "pwDisc": "Sconto sul primo mese su tutti i piani", "pwFirst": "il primo mese", "pwMo": "al mese", "pwVal": "Con {p} fai circa {h} di video in clip ogni mese, senza watermark, in priorità.", "pwH": "{n} ore", "pwH1": "1 ora", "pwTrial": "Prova {p} a {e} il primo mese", "pwTrialN": "Prova {p} a {e} al mese", "pwThen": "Poi {e}/mese, disdici quando vuoi", "pwThenN": "Per {n} mesi, poi {e}/mese, disdici quando vuoi", "pwSub": "Abbonati a {p} · {e}/mese", "pwAny": "Disdici quando vuoi", "pwPack": "Oppure sblocca solo questo video · {e}", "pwAll": "Vedi tutti gli abbonamenti", "pwPcLink": "Mandami il link per il PC", "pwDlFree": "Scarica NoonFrame gratis", "pwSent": "Link inviato a {e}", "peekPw": "Le clip online sono riservate ai Premium: accedi per sbloccarle, oppure falle gratis con NoonFrame sul computer.", "trialLong": "La prova gratis vale per video fino a 1 ora: scegli un video più corto. Con un abbonamento usi video fino a 6 ore, sempre attivi.", "free": "Gratis con i crediti di benvenuto", "peekCost": "Userà {c} crediti", "peekFree": "Appena entri hai 120 crediti gratis: questo video ne usa {c}.", "peekPaid": "Il primo video gratis vale fino a 30 minuti e questo dura di più: prova con un video più corto, oppure entra e ricarica. Con un abbonamento usi video fino a 6 ore, sempre attivi.", "peekGo": "Crea le clip gratis", "peekGoPaid": "Accedi e continua", "peekLogin": "Ti serve solo l'accesso con Google: poi le clip partono subito.", "proofW": "{n} clip create questa settimana", "proofT": "{n} clip create finora", "mail": "Ti mandiamo un'email a {e} appena sono pronte: puoi chiudere la pagina.", "tipsT": "Mentre aspetti", "tips": ["Pubblica per prime le clip con il punteggio più alto.", "Meglio 1 o 2 clip al giorno per una settimana che 10 tutte insieme.", "Rispondi ai commenti nella prima ora: le piattaforme lo premiano."], "dcT": "Entra nella community su Discord", "dcD": "Altri creator condividono le clip che funzionano: consigli, aiuto e novità in anteprima.", "dcGo": "Entra su Discord", "offEnds": "Scade tra {t}", "offGo": "Prendi l'offerta · {p}", "offCr": "{c} crediti a {p}", "offAll": "Vedi tutti i piani", "saved": "Circa {h} di lavoro risparmiato", "savedD": "Il tempo per guardare il video, trovare i momenti e montare {n} clip a mano.", "upT": "Ti piacciono? Falle ogni settimana", "upD": "Con {p} hai {c} crediti al mese, circa {h} di video, e le clip dal web sempre attive. Disdici quando vuoi.", "upGo": "Vedi i piani", "upNo": "Non ora", "refT": "Invita un amico", "refD": "Quando un amico che inviti crea le sue prime clip, ricevete {c} crediti a testa.", "refCopy": "Copia link", "refCopied": "Link copiato", "refShare": "Condividi", "refStat": "Invitati: {n} · Premi ricevuti: {r}", "refMax": "Vale per {m} amici al massimo.", "refShareT": "Prova NoonFrame: clip virali dai tuoi video con l'AI. Con questo link riceviamo 60 crediti in più a testa.", "refOk": "Invito registrato: quando crei le tue prime clip ricevete 60 crediti in più a testa."},
+        "cg": {"viral": "su 100 di viralità", "pfh": "Dove funziona meglio", "pfnote": "Stima dell'AI su cosa piace di solito su ogni piattaforma: provala dove ha il punteggio più alto.", "dur": "Durata", "inLive": "Nel video", "hook": "Scritta d'apertura", "edit": "Modifica", "extend": "Allunga", "extendTip": "Aggiungi il contesto prima o il finale dopo, prendendolo dal video", "dl": "Scarica", "prev": "Clip precedente", "next": "Clip successiva", "close": "Chiudi", "since": "da {t}", "open": "Apri la clip", "noEdit": "Le clip si modificano per 3 giorni da quando sono pronte"},
+        "cv": {"lockT": "{f} clip gratis, le altre {n} ti aspettano", "lockD": "Le clip gratis hanno il watermark NoonFrame. Sblocca tutte le {t} clip, senza watermark, con un piano o una ricarica.", "lockGo": "Sblocca tutte le clip", "lockCard": "Sblocca", "lockAria": "Clip bloccata: sbloccala", "nxT": "La tua prossima live", "nxD": "Ti restano {b} crediti, circa {m} di video. Un altro video come questo ne usa {c}.", "nxLow": "Ti restano {b} crediti: non bastano per un altro video come questo, che ne usa {c}.", "nxPlan": "Con {p} hai {n} crediti ogni mese, circa {h} di video, e le clip dal web sempre attive, per {e} al mese.", "nxGo": "Vedi i piani", "left": "Restano {n} posti", "leftOne": "Resta 1 solo posto", "offGoPlan": "Abbonati a {p} al mese", "offGoFirst": "Abbonati: {p} il primo mese", "trialOut": "Le clip online sono comprese nei piani. Con un abbonamento partono subito, senza watermark.", "peekOut": "Le clip online sono comprese nei piani. Con un abbonamento partono subito, senza watermark.", "pwPrem": "Le clip online sono per i Premium", "pwDisc": "Sconto sul primo mese su tutti i piani", "pwFirst": "il primo mese", "pwMo": "al mese", "pwVal": "Con {p} fai circa {h} di video in clip ogni mese, senza watermark.", "pwH": "{n} ore", "pwH1": "1 ora", "pwTrial": "Prova {p} a {e} il primo mese", "pwTrialN": "Prova {p} a {e} al mese", "pwThen": "Poi {e}/mese, disdici quando vuoi", "pwThenN": "Per {n} mesi, poi {e}/mese, disdici quando vuoi", "pwSub": "Abbonati a {p} · {e}/mese", "pwAny": "Disdici quando vuoi", "pwPack": "Oppure sblocca solo questo video · {e}", "pwAll": "Vedi tutti gli abbonamenti", "pwPcLink": "Mandami il link per il PC", "pwDlFree": "Scarica NoonFrame gratis", "pwSent": "Link inviato a {e}", "peekPw": "Le clip online sono riservate ai Premium: accedi per sbloccarle, oppure falle gratis con NoonFrame sul computer.", "trialLong": "La prova gratis vale per video fino a 1 ora: scegli un video più corto. Con un abbonamento usi video fino a 6 ore, sempre attivi.", "free": "Gratis con i crediti di benvenuto", "peekCost": "Userà {c} crediti", "peekFree": "Appena entri hai 120 crediti gratis: questo video ne usa {c}.", "peekPaid": "Il primo video gratis vale fino a 30 minuti e questo dura di più: prova con un video più corto, oppure entra e ricarica. Con un abbonamento usi video fino a 6 ore, sempre attivi.", "peekGo": "Crea le clip gratis", "peekGoPaid": "Accedi e continua", "peekLogin": "Ti serve solo l'accesso con Google: poi le clip partono subito.", "proofW": "{n} clip create questa settimana", "proofT": "{n} clip create finora", "mail": "Ti mandiamo un'email a {e} appena sono pronte: puoi chiudere la pagina.", "tipsT": "Mentre aspetti", "tips": ["Pubblica per prime le clip con il punteggio più alto.", "Meglio 1 o 2 clip al giorno per una settimana che 10 tutte insieme.", "Rispondi ai commenti nella prima ora: le piattaforme lo premiano."], "dcT": "Entra nella community su Discord", "dcD": "Altri creator condividono le clip che funzionano: consigli, aiuto e novità in anteprima.", "dcGo": "Entra su Discord", "offEnds": "Scade tra {t}", "offGo": "Prendi l'offerta · {p}", "offCr": "{c} crediti a {p}", "offAll": "Vedi tutti i piani", "saved": "Circa {h} di lavoro risparmiato", "savedD": "Il tempo per guardare il video, trovare i momenti e montare {n} clip a mano.", "upT": "Ti piacciono? Falle ogni settimana", "upD": "Con {p} hai {c} crediti al mese, circa {h} di video, e le clip dal web sempre attive. Disdici quando vuoi.", "upGo": "Vedi i piani", "upNo": "Non ora", "refT": "Invita un amico", "refD": "Quando un amico che inviti crea le sue prime clip, ricevete {c} crediti a testa.", "refCopy": "Copia link", "refCopied": "Link copiato", "refShare": "Condividi", "refStat": "Invitati: {n} · Premi ricevuti: {r}", "refMax": "Vale per {m} amici al massimo.", "refShareT": "Prova NoonFrame: clip virali dai tuoi video con l'AI. Con questo link riceviamo 60 crediti in più a testa.", "refOk": "Invito registrato: quando crei le tue prime clip ricevete 60 crediti in più a testa."},
         "pf": {"title": "Il tuo profilo", "since": "Su NoonFrame da {d}", "credits": "Crediti", "clips": "Clip create", "hours": "Video trasformato", "plan": "Piano", "free": "Gratis", "renews": "Si rinnova il {d}", "ends": "Attivo fino al {d}", "monthly": "{n} crediti al mese", "topup": "Ricarica crediti", "manage": "Gestisci abbonamento", "upgrade": "Scegli un piano", "reports": "Le tue segnalazioni", "noReports": "Non hai ancora mandato segnalazioni o idee.", "newFb": "Manda un feedback", "reply": "Risposta del team", "app": "Scarica l'app per computer", "appD": "Editor completo, grafica e clip direttamente sul tuo computer", "discord": "Entra nella community su Discord", "discordD": "Aiuto, consigli e anteprime delle novità", "logout": "Esci", "del": "Elimina account", "delT": "Eliminare l'account?", "delP": "Cancelliamo il tuo account, le clip, le segnalazioni e i crediti che ti restano. Non si può annullare.", "delCr": "Perdi {n} crediti.", "delSub": "Il tuo abbonamento lo chiudiamo subito: non ti addebitiamo più niente.", "delGo": "Elimina per sempre", "delNo": "Annulla", "delWait": "Elimino l'account…", "delOk": "Account eliminato. Grazie di aver provato NoonFrame.", "close": "Chiudi", "load": "Carico il profilo…", "st": {"nuova": "Ricevuta", "approvata": "Presa in carico", "in_lavorazione": "In lavorazione", "in_beta": "In prova", "fatta": "Risolta", "chiusa": "Chiusa", "rifiutata": "Chiusa"}, "kinds": {"bug": "Problema", "idea": "Idea"}, "inVer": "nella versione {v}"},
         "fb": {"btn": "Feedback", "title": "Aiutaci a migliorare NoonFrame", "lead": "Lo leggiamo tutti, davvero. Ti rispondiamo qui, nel tuo profilo, e per email.", "kinds": {"bug": ["Qualcosa non va", "Un errore, una clip sbagliata, un pulsante che non risponde"], "idea": ["Idea o modifica", "Una funzione che vorresti, qualcosa da cambiare o migliorare"]}, "ph": {"bug": "Cosa è successo? Cosa stavi facendo e cosa ti aspettavi?", "idea": "Cosa vorresti? Più dettagli ci dai, prima lo costruiamo"}, "shot": "Aggiungi uno screenshot", "shotOk": "Screenshot allegato", "shotRm": "Togli", "job": "Allega il lavoro che hai aperto", "send": "Manda", "sending": "Invio…", "ok": "Ricevuto, grazie!", "okD": "Trovi la tua segnalazione nel profilo: lì vedi a che punto è e le nostre risposte.", "see": "Vedi nel profilo", "again": "Mandane un'altra", "short": "Scrivi qualche parola in più.", "login": "Accedi con Google per mandarci un feedback: così possiamo risponderti."},
-        "buy": {"btn": "Ricarica", "t": "Crediti NoonFrame", "lead": "Sul sito un minuto di video usa 4 crediti; nell'app sul computer molti meno. Scegli come averli.", "have": "Hai {b}", "packs": "Ricarica", "manage": "Gestisci abbonamento", "planNow": "Piano {p}", "mine": "Il tuo piano", "change": "Passa a questo", "changed": "Piano cambiato: la differenza la calcola Stripe, i crediti arrivano in pochi secondi.", "hasSub": "Hai già un abbonamento: per cambiarlo o disdirlo apri la sua pagina.", "billedYear": "{p} all'anno, pagati una volta", "perMoN": "{n} crediti al mese", "once": "Pagamento singolo", "never": "I crediti non scadono", "best": "Conviene di più", "packsD": "Paghi una volta, i crediti non scadono.", "plans": "Abbonamento", "plansD": "Crediti nuovi ogni mese, disdici quando vuoi.", "month": "Mensile", "year": "Annuale", "save": "risparmi {p}%", "perMonth": "/mese", "perYear": "/anno", "credits": "crediti", "perMo": "crediti al mese", "go": "Compra", "sub": "Abbonati", "wait": "Apro il pagamento…", "ok": "Pagamento riuscito: i crediti arrivano in pochi secondi.", "ko": "Pagamento annullato: non ti è stato addebitato nulla.", "secure": "Pagamento sicuro con Stripe · carta, Apple Pay, Google Pay · codici sconto nella pagina di pagamento", "close": "Chiudi", "load": "Carico i prezzi…", "loadErr": "Prezzi non disponibili: riprova tra poco.", "minutes": "≈ {h} di video in clip", "popular": "Il più scelto", "guar": "Se le clip non ti piacciono, ti rimborsiamo il primo acquisto: scrivici entro 7 giorni."},
+        "buy": {"btn": "Ricarica", "t": "Crediti NoonFrame", "lead": "Sul sito un minuto di video usa 4 crediti; nell'app sul computer molti meno. Scegli come averli.", "have": "Hai {b}", "packs": "Ricarica", "manage": "Gestisci abbonamento", "planNow": "Piano {p}", "mine": "Il tuo piano", "change": "Passa a questo", "changed": "Piano cambiato: la differenza la calcola Stripe, i crediti arrivano in pochi secondi.", "hasSub": "Hai già un abbonamento: per cambiarlo o disdirlo apri la sua pagina.", "billedYear": "{p} all'anno, pagati una volta", "perMoN": "{n} crediti al mese", "once": "Pagamento singolo", "never": "I crediti non scadono", "best": "Conviene di più", "packsD": "Paghi una volta, i crediti non scadono.", "plans": "Abbonamento", "plansD": "Crediti nuovi ogni mese, disdici quando vuoi.", "month": "Mensile", "year": "Annuale", "save": "risparmi {p}%", "perMonth": "/mese", "perYear": "/anno", "credits": "crediti", "perMo": "crediti al mese", "go": "Compra", "sub": "Abbonati", "wait": "Apro il pagamento…", "ok": "Pagamento riuscito: i crediti arrivano in pochi secondi.", "ko": "Pagamento annullato: non ti è stato addebitato nulla.", "secure": "Pagamento sicuro con Stripe · carta, Apple Pay, Google Pay · codici sconto nella pagina di pagamento", "close": "Chiudi", "load": "Carico i prezzi…", "loadErr": "Prezzi non disponibili: riprova tra poco.", "minutes": "≈ {h} di video in clip", "popular": "Consigliato", "guar": "Se le clip non ti piacciono, ti rimborsiamo il primo acquisto: scrivici entro 7 giorni."},
         "costNote": "Incolla il link: poi scegli sottotitoli e titolo. Costo: {m} crediti per ogni minuto di video, hai {b} crediti.",
         "expire": "Le clip restano disponibili per 7 giorni.", "net": "Connessione assente: riprovo…", "err": "Qualcosa non ha funzionato: riprova tra poco.",
         "ed": {"edited": "Modificata", "btn": "Modifica", "t": "Modifica la clip", "lay": "Impaginazione", "lays": {"auto": ["Automatica", "Come l'ha scelta l'AI"], "split": ["Webcam + gioco", "Webcam sopra, gioco sotto"], "full": ["Tutto schermo", "Persona o gioco a tutto schermo"], "fit": ["Intero", "Sfondo sfocato sopra e sotto"]},
@@ -111,7 +113,7 @@ JS = {
         "hookT": "Titolo d'apertura", "hookOn": "Scritta grande nei primi secondi", "hookStyles": {"classico": "Classico", "verde": "Verde", "box": "Riquadro", "neon": "Neon", "pulito": "Pulito", "impatto": "Impatto"},
         "promptT": "Cosa cercare", "promptPh": "Facoltativo. Es. momenti divertenti, opinioni forti, consigli pratici", "subSample": "CHE DOVREBBE", "hookSample": "NON CI CREDO",
         "min": "min", "credUsed": "{n} crediti usati", "expired": "Le clip di questa live sono scadute (restano 7 giorni). Rifalle quando vuoi.",
-        "v2": {"peekPay": "Si sblocca da {p}, oppure gratis sul computer.", "sbOff": "Clip dal web con {p}, {e} il primo mese. Gratis sul computer.", "sbPlan": "Clip dal web con {p}, {e} al mese. Gratis sul computer.", "sbTry": "Prova {p} · {e}", "signin": "Accedi", "signup": "Registrati", "styleBtn": "Il mio stile", "styAuto": "Stile automatico", "styAutoC": "Automatico", "styNew": "Crea il tuo", "styPop": "Stile delle clip", "styManage": "Gestisci", "styFoot": "Momenti, tagli e zoom li sceglie sempre NoonFrame. Lo stile decide solo come appaiono le clip.", "styAutoD": "Ci pensa NoonFrame: sottotitoli gialli in stile Classico e titolo d'apertura. Va bene per quasi tutti i video.", "styNewBtn": "Crea il tuo stile", "styMineD": "Le modifiche si salvano da sole e valgono per le prossime clip, su questo dispositivo.", "styDel": "Elimina il mio stile", "webPrice": "Dal browser: da {p}, oppure con un piano · Gratis nell'app", "free": "Gratis", "hrs": "≈ {n} ore", "hr1": "≈ 1 ora", "mins": "≈ {n} min", "ofLive": "di live", "ofLiveMo": "di live al mese", "sbUp": "Passa a {p}", "sbTop": "Ricarica", "sbHrs": "{h} di live dal web", "recent": "Recenti", "nClips": "{n} clip", "newLink": "Nuovo link", "dlAll": "Scarica tutte", "sorted": "Ordinate per punteggio: quanto la clip può funzionare da sola", "expIn": "Scade tra {n} giorni", "expTom": "Scade domani", "expToday": "Scade oggi", "delIn": "Si cancella tra {n} giorni", "delTom": "Si cancella domani", "delToday": "Si cancella oggi", "projEmpty": "Qui trovi le live che trasformi in clip. Incolla il primo link dalla Home.", "projGo": "Vai alla Home", "projIn": "Accedi per vedere i tuoi progetti.", "stepDone": "fatto", "untitled": "Video senza titolo", "plansT": "Crediti e piani", "offTag": "Primo mese scontato", "offAllD": "Sconto sul primo mese su tutti i piani. Poi prezzo normale, disdici quando vuoi.", "plansD": "Sul web trovare le clip costa circa {n} crediti per ogni ora di live. Nell'app sul computer costa molto meno.", "meT": "Il tuo piano", "meFree": "Con un piano hai crediti nuovi ogni mese", "meNext": "Crediti nuovi ogni mese", "subsT": "Abbonamenti", "subsD": "Crediti nuovi ogni mese. Disdici quando vuoi.", "monthly": "Mensile", "yearly": "Annuale", "freeMo": "{n} mesi gratis", "crMo": "{n} crediti al mese", "billM": "Fatturato ogni mese", "billY": "{p} fatturati ogni anno", "firstMo": "il primo mese, poi {p}", "goTo": "Passa a {p}", "current": "Piano attuale", "popular": "Il più scelto", "mine": "Il tuo piano", "packsT": "Ricarica crediti", "packsD": "Una tantum, senza abbonamento. I crediti ricaricati non scadono.", "packCr": "{n} crediti · non scadono", "per100": "{p} ogni 100", "best": "Il migliore", "conv": "Conviene", "rule": "1 ora di live ≈ {n} crediti", "secure": "Pagamento sicuro con Stripe", "vat": "Prezzi IVA inclusa", "anytime": "Disdici quando vuoi", "manage": "Gestisci abbonamento", "perMo": "/mese", "pay": "Pagamento", "payFail": "Il pagamento non si è aperto", "payFailD": "Controlla la connessione e riprova: non ti abbiamo addebitato niente.", "close": "Chiudi", "payGot": "Pagamento ricevuto: i crediti arrivano tra qualche secondo", "planOn": "Piano attivo: {p}", "plusCr": "+{n} crediti", "paypalNo": "PayPal non è disponibile: paga con la carta", "payNo": "Pagamento non avviato: riprova"},
+        "v2": {"peekPay": "Si sblocca da {p}, oppure gratis sul computer.", "sbOff": "Clip dal web con {p}, {e} il primo mese. Gratis sul computer.", "sbPlan": "Clip dal web con {p}, {e} al mese. Gratis sul computer.", "sbTry": "Prova {p} · {e}", "signin": "Accedi", "signup": "Registrati", "styleBtn": "Il mio stile", "styAuto": "Stile automatico", "styAutoC": "Automatico", "styNew": "Crea il tuo", "styPop": "Stile delle clip", "styManage": "Gestisci", "styFoot": "Momenti, tagli e zoom li sceglie sempre NoonFrame. Lo stile decide solo come appaiono le clip.", "styAutoD": "Ci pensa NoonFrame: sottotitoli gialli in stile Classico e titolo d'apertura. Va bene per quasi tutti i video.", "styNewBtn": "Crea il tuo stile", "styMineD": "Le modifiche si salvano da sole e valgono per le prossime clip, su questo dispositivo.", "styDel": "Elimina il mio stile", "webPrice": "Dal browser: da {p}, oppure con un piano · Gratis nell'app", "free": "Gratis", "hrs": "≈ {n} ore", "hr1": "≈ 1 ora", "mins": "≈ {n} min", "ofLive": "di live", "ofLiveMo": "di live al mese", "sbUp": "Passa a {p}", "sbTop": "Ricarica", "sbHrs": "{h} di live dal web", "recent": "Recenti", "nClips": "{n} clip", "newLink": "Nuovo link", "dlAll": "Scarica tutte", "sorted": "Ordinate per punteggio: quanto la clip può funzionare da sola", "expIn": "Scade tra {n} giorni", "expTom": "Scade domani", "expToday": "Scade oggi", "delIn": "Si cancella tra {n} giorni", "delTom": "Si cancella domani", "delToday": "Si cancella oggi", "projEmpty": "Qui trovi le live che trasformi in clip. Incolla il primo link dalla Home.", "projGo": "Vai alla Home", "projIn": "Accedi per vedere i tuoi progetti.", "stepDone": "fatto", "upFile": "File caricato", "untitled": "Video senza titolo", "plansT": "Crediti e piani", "offTag": "Primo mese scontato", "offAllD": "Sconto sul primo mese su tutti i piani. Poi prezzo normale, disdici quando vuoi.", "plansD": "Sul web trovare le clip costa circa {n} crediti per ogni ora di live. Nell'app sul computer costa molto meno.", "meT": "Il tuo piano", "meFree": "Con un piano hai crediti nuovi ogni mese", "meNext": "Crediti nuovi ogni mese", "subsT": "Abbonamenti", "subsD": "Crediti nuovi ogni mese. Disdici quando vuoi.", "monthly": "Mensile", "yearly": "Annuale", "freeMo": "{n} mesi gratis", "crMo": "{n} crediti al mese", "billM": "Fatturato ogni mese", "billY": "{p} fatturati ogni anno", "firstMo": "il primo mese, poi {p}", "goTo": "Passa a {p}", "current": "Piano attuale", "popular": "Consigliato", "mine": "Il tuo piano", "packsT": "Ricarica crediti", "packsD": "Una tantum, senza abbonamento. I crediti ricaricati non scadono.", "packCr": "{n} crediti · non scadono", "per100": "{p} ogni 100", "best": "Il migliore", "conv": "Conviene", "rule": "1 ora di live ≈ {n} crediti", "secure": "Pagamento sicuro con Stripe", "vat": "Prezzi IVA inclusa", "anytime": "Disdici quando vuoi", "manage": "Gestisci abbonamento", "perMo": "/mese", "pay": "Pagamento", "payFail": "Il pagamento non si è aperto", "payFailD": "Controlla la connessione e riprova: non ti abbiamo addebitato niente.", "close": "Chiudi", "payGot": "Pagamento ricevuto: i crediti arrivano tra qualche secondo", "planOn": "Piano attivo: {p}", "plusCr": "+{n} crediti", "paypalNo": "PayPal non è disponibile: paga con la carta", "payNo": "Pagamento non avviato: riprova"},
     },
     "en": {
         "login": "Sign in with Google", "logout": "Sign out", "credits": "credits", "badLink": "This link won't work: use a YouTube or Google Drive video, twitch.tv/videos/… or kick.com/channel/videos/….", "gdFolder": "This is a Google Drive folder link: open the video and copy its link (Share → Copy link).", "twChan": "This is the channel link: on Twitch open the finished stream (in the Videos section) and copy the replay link, like twitch.tv/videos/….", "twClip": "This is a Twitch clip: we need the link to the whole stream, like twitch.tv/videos/….", "kickChan": "This is the channel link: on Kick open the finished stream among the channel's videos and copy its link, like kick.com/channel/videos/….", "kickClip": "This is a Kick clip: we need the link to the whole stream, like kick.com/channel/videos/….", "checking": "Reading the video…", "estT": "Will use {c} credits", "estHave": "You have {b}", "estGo": "Create clips", "estChange": "Change link", "estShort": "You don't have enough credits for this video.", "hours": "h",
@@ -127,11 +129,11 @@ JS = {
         "editT": "Want to tweak them and spend less?", "editD": "With NoonFrame on your computer you can change captions, cuts, zooms and graphics of every clip. And clips cost much less: your PC does transcription and editing for free.",
         "editDesk": "Download NoonFrame", "editMob": "Email me the PC link", "editSent": "Done: we emailed you the link, open it on your computer.",
         "noCredits": "You're out of credits: top up to continue.",
-        "cg": {"viral": "out of 100 virality", "pfh": "Where it works best", "pfnote": "AI estimate of what usually performs on each platform: post it where it scores highest.", "dur": "Length", "inLive": "In the video", "hook": "Opening title", "edit": "Edit", "extend": "Extend", "extendTip": "Add context before or the ending after, taken from the video", "dl": "Download", "prev": "Previous clip", "next": "Next clip", "close": "Close", "since": "at {t}", "open": "Open clip", "noEdit": "Edits from the site are available for 7 days after creation"},
-        "cv": {"lockT": "{f} free clips, {n} more waiting for you", "lockD": "Free clips carry the NoonFrame watermark. Unlock all {t} clips, without watermark, with a plan or a top-up.", "lockGo": "Unlock every clip", "lockCard": "Unlock", "lockAria": "Locked clip: unlock it", "nxT": "Your next stream", "nxD": "You have {b} credits left, about {m} of video. Another video like this one uses {c}.", "nxLow": "You have {b} credits left: not enough for another video like this one, which uses {c}.", "nxPlan": "With {p} you get {n} credits every month, about {h} of video, and web clips always on, for {e} a month.", "nxGo": "See plans", "left": "{n} spots left", "leftOne": "Only 1 spot left", "offGoPlan": "Subscribe for {p} a month", "offGoFirst": "Subscribe: {p} for the first month", "trialOut": "We're getting more requests than our free servers can handle: free trials are paused while we add new servers. With a subscription you get the priority pass and your clips start right away, with no daily limits.", "peekOut": "We're getting more requests than our free servers can handle: free trials are paused while we add new servers. With a subscription you get the priority pass and your clips start right away, with no daily limits.", "pwPrem": "Online clips are for Premium", "pwDisc": "First-month discount on every plan", "pwFirst": "first month", "pwMo": "a month", "pwVal": "With {p} you turn about {h} of video into clips every month, no watermark, with priority.", "pwH": "{n} hours", "pwH1": "1 hour", "pwTrial": "Try {p} for {e} the first month", "pwTrialN": "Try {p} for {e} a month", "pwThen": "Then {e}/month, cancel anytime", "pwThenN": "For {n} months, then {e}/month, cancel anytime", "pwSub": "Subscribe to {p} · {e}/month", "pwAny": "Cancel anytime", "pwPack": "Or unlock just this video · {e}", "pwAll": "See all plans", "pwPcLink": "Email me the link for my PC", "pwDlFree": "Download NoonFrame for free", "pwSent": "Link sent to {e}", "peekPw": "Online clips are reserved for Premium: sign in to unlock them, or make them for free with NoonFrame on your computer.", "trialLong": "The free trial covers videos up to 1 hour: pick a shorter video. With a subscription you can use videos up to 6 hours, always on.", "free": "Free with your welcome credits", "peekCost": "Will use {c} credits", "peekFree": "You get 120 free credits when you sign in: this video uses {c}.", "peekPaid": "The free first video covers up to 30 minutes and this one is longer: try a shorter video, or sign in and top up. With a subscription you can use videos up to 6 hours, always on.", "peekGo": "Create clips for free", "peekGoPaid": "Sign in and continue", "peekLogin": "Just sign in with Google: your clips start right after.", "proofW": "{n} clips made this week", "proofT": "{n} clips made so far", "mail": "We'll email {e} as soon as they're ready: you can close this page.", "tipsT": "While you wait", "tips": ["Post the clips with the highest score first.", "1 or 2 clips a day for a week beats 10 at once.", "Reply to comments in the first hour: platforms reward it."], "dcT": "Join the Discord community", "dcD": "Other creators share the clips that work: tips, help and early looks at new features.", "dcGo": "Join Discord", "offEnds": "Ends in {t}", "offGo": "Get the offer · {p}", "offCr": "{c} credits for {p}", "offAll": "See all plans", "saved": "About {h} of work saved", "savedD": "The time to watch the video, find the moments and edit {n} clips by hand.", "upT": "Like them? Make them every week", "upD": "With {p} you get {c} credits a month, about {h} of video, and web clips always on. Cancel anytime.", "upGo": "See plans", "upNo": "Not now", "refT": "Invite a friend", "refD": "When a friend you invite makes their first clips, you both get {c} credits.", "refCopy": "Copy link", "refCopied": "Link copied", "refShare": "Share", "refStat": "Invited: {n} · Rewards earned: {r}", "refMax": "Up to {m} friends.", "refShareT": "Try NoonFrame: viral clips from your videos with AI. With this link we both get 60 extra credits.", "refOk": "Invite saved: when you make your first clips you both get 60 extra credits."},
+        "cg": {"viral": "out of 100 virality", "pfh": "Where it works best", "pfnote": "AI estimate of what usually performs on each platform: post it where it scores highest.", "dur": "Length", "inLive": "In the video", "hook": "Opening title", "edit": "Edit", "extend": "Extend", "extendTip": "Add context before or the ending after, taken from the video", "dl": "Download", "prev": "Previous clip", "next": "Next clip", "close": "Close", "since": "at {t}", "open": "Open clip", "noEdit": "Clips can be edited for 3 days after they're ready"},
+        "cv": {"lockT": "{f} free clips, {n} more waiting for you", "lockD": "Free clips carry the NoonFrame watermark. Unlock all {t} clips, without watermark, with a plan or a top-up.", "lockGo": "Unlock every clip", "lockCard": "Unlock", "lockAria": "Locked clip: unlock it", "nxT": "Your next stream", "nxD": "You have {b} credits left, about {m} of video. Another video like this one uses {c}.", "nxLow": "You have {b} credits left: not enough for another video like this one, which uses {c}.", "nxPlan": "With {p} you get {n} credits every month, about {h} of video, and web clips always on, for {e} a month.", "nxGo": "See plans", "left": "{n} spots left", "leftOne": "Only 1 spot left", "offGoPlan": "Subscribe for {p} a month", "offGoFirst": "Subscribe: {p} for the first month", "trialOut": "Online clips are included in the plans. With a subscription they start right away, with no watermark.", "peekOut": "Online clips are included in the plans. With a subscription they start right away, with no watermark.", "pwPrem": "Online clips are for Premium", "pwDisc": "First-month discount on every plan", "pwFirst": "first month", "pwMo": "a month", "pwVal": "With {p} you turn about {h} of video into clips every month, no watermark.", "pwH": "{n} hours", "pwH1": "1 hour", "pwTrial": "Try {p} for {e} the first month", "pwTrialN": "Try {p} for {e} a month", "pwThen": "Then {e}/month, cancel anytime", "pwThenN": "For {n} months, then {e}/month, cancel anytime", "pwSub": "Subscribe to {p} · {e}/month", "pwAny": "Cancel anytime", "pwPack": "Or unlock just this video · {e}", "pwAll": "See all plans", "pwPcLink": "Email me the link for my PC", "pwDlFree": "Download NoonFrame for free", "pwSent": "Link sent to {e}", "peekPw": "Online clips are reserved for Premium: sign in to unlock them, or make them for free with NoonFrame on your computer.", "trialLong": "The free trial covers videos up to 1 hour: pick a shorter video. With a subscription you can use videos up to 6 hours, always on.", "free": "Free with your welcome credits", "peekCost": "Will use {c} credits", "peekFree": "You get 120 free credits when you sign in: this video uses {c}.", "peekPaid": "The free first video covers up to 30 minutes and this one is longer: try a shorter video, or sign in and top up. With a subscription you can use videos up to 6 hours, always on.", "peekGo": "Create clips for free", "peekGoPaid": "Sign in and continue", "peekLogin": "Just sign in with Google: your clips start right after.", "proofW": "{n} clips made this week", "proofT": "{n} clips made so far", "mail": "We'll email {e} as soon as they're ready: you can close this page.", "tipsT": "While you wait", "tips": ["Post the clips with the highest score first.", "1 or 2 clips a day for a week beats 10 at once.", "Reply to comments in the first hour: platforms reward it."], "dcT": "Join the Discord community", "dcD": "Other creators share the clips that work: tips, help and early looks at new features.", "dcGo": "Join Discord", "offEnds": "Ends in {t}", "offGo": "Get the offer · {p}", "offCr": "{c} credits for {p}", "offAll": "See all plans", "saved": "About {h} of work saved", "savedD": "The time to watch the video, find the moments and edit {n} clips by hand.", "upT": "Like them? Make them every week", "upD": "With {p} you get {c} credits a month, about {h} of video, and web clips always on. Cancel anytime.", "upGo": "See plans", "upNo": "Not now", "refT": "Invite a friend", "refD": "When a friend you invite makes their first clips, you both get {c} credits.", "refCopy": "Copy link", "refCopied": "Link copied", "refShare": "Share", "refStat": "Invited: {n} · Rewards earned: {r}", "refMax": "Up to {m} friends.", "refShareT": "Try NoonFrame: viral clips from your videos with AI. With this link we both get 60 extra credits.", "refOk": "Invite saved: when you make your first clips you both get 60 extra credits."},
         "pf": {"title": "Your profile", "since": "On NoonFrame since {d}", "credits": "Credits", "clips": "Clips made", "hours": "Video turned into clips", "plan": "Plan", "free": "Free", "renews": "Renews on {d}", "ends": "Active until {d}", "monthly": "{n} credits a month", "topup": "Top up credits", "manage": "Manage subscription", "upgrade": "Choose a plan", "reports": "Your feedback", "noReports": "You haven't sent any reports or ideas yet.", "newFb": "Send feedback", "reply": "Reply from the team", "app": "Get the desktop app", "appD": "Full editor, design and clips right on your computer", "discord": "Join the Discord community", "discordD": "Help, tips and early looks at new features", "logout": "Sign out", "del": "Delete account", "delT": "Delete your account?", "delP": "We delete your account, your clips, your feedback and any credits you have left. This can't be undone.", "delCr": "You lose {n} credits.", "delSub": "We cancel your subscription right away: you won't be charged again.", "delGo": "Delete forever", "delNo": "Cancel", "delWait": "Deleting your account…", "delOk": "Account deleted. Thanks for trying NoonFrame.", "close": "Close", "load": "Loading your profile…", "st": {"nuova": "Received", "approvata": "Accepted", "in_lavorazione": "In progress", "in_beta": "In testing", "fatta": "Fixed", "chiusa": "Closed", "rifiutata": "Closed"}, "kinds": {"bug": "Problem", "idea": "Idea"}, "inVer": "in version {v}"},
         "fb": {"btn": "Feedback", "title": "Help us make NoonFrame better", "lead": "We read every message. We'll reply here, in your profile, and by email.", "kinds": {"bug": ["Something's wrong", "An error, a wrong clip, a button that doesn't respond"], "idea": ["Idea or change", "A feature you'd like, something to change or improve"]}, "ph": {"bug": "What happened? What were you doing and what did you expect?", "idea": "What would you like? The more detail, the sooner we build it"}, "shot": "Add a screenshot", "shotOk": "Screenshot attached", "shotRm": "Remove", "job": "Attach the job you have open", "send": "Send", "sending": "Sending…", "ok": "Got it, thanks!", "okD": "You'll find it in your profile, with its status and our replies.", "see": "See in profile", "again": "Send another", "short": "Write a few more words.", "login": "Sign in with Google to send feedback, so we can reply to you."},
-        "buy": {"btn": "Top up", "t": "NoonFrame credits", "lead": "On the web one minute of video uses 4 credits; in the desktop app far fewer. Choose how to get them.", "have": "You have {b}", "packs": "Top-up", "manage": "Manage subscription", "planNow": "{p} plan", "mine": "Your plan", "change": "Switch to this", "changed": "Plan changed: Stripe works out the difference, credits arrive in a few seconds.", "hasSub": "You already have a subscription: open its page to change or cancel it.", "billedYear": "{p} a year, billed once", "perMoN": "{n} credits a month", "once": "One-time payment", "never": "Credits never expire", "best": "Best value", "packsD": "Pay once, credits never expire.", "plans": "Subscription", "plansD": "Fresh credits every month, cancel anytime.", "month": "Monthly", "year": "Yearly", "save": "save {p}%", "perMonth": "/mo", "perYear": "/yr", "credits": "credits", "perMo": "credits per month", "go": "Buy", "sub": "Subscribe", "wait": "Opening checkout…", "ok": "Payment complete: your credits arrive in a few seconds.", "ko": "Payment cancelled: you haven't been charged.", "secure": "Secure payment with Stripe · card, Apple Pay, Google Pay · discount codes on the payment page", "close": "Close", "load": "Loading prices…", "loadErr": "Prices unavailable: try again shortly.", "minutes": "≈ {h} of video into clips", "popular": "Most popular", "guar": "If you don't like the clips, we refund your first purchase: just write to us within 7 days."},
+        "buy": {"btn": "Top up", "t": "NoonFrame credits", "lead": "On the web one minute of video uses 4 credits; in the desktop app far fewer. Choose how to get them.", "have": "You have {b}", "packs": "Top-up", "manage": "Manage subscription", "planNow": "{p} plan", "mine": "Your plan", "change": "Switch to this", "changed": "Plan changed: Stripe works out the difference, credits arrive in a few seconds.", "hasSub": "You already have a subscription: open its page to change or cancel it.", "billedYear": "{p} a year, billed once", "perMoN": "{n} credits a month", "once": "One-time payment", "never": "Credits never expire", "best": "Best value", "packsD": "Pay once, credits never expire.", "plans": "Subscription", "plansD": "Fresh credits every month, cancel anytime.", "month": "Monthly", "year": "Yearly", "save": "save {p}%", "perMonth": "/mo", "perYear": "/yr", "credits": "credits", "perMo": "credits per month", "go": "Buy", "sub": "Subscribe", "wait": "Opening checkout…", "ok": "Payment complete: your credits arrive in a few seconds.", "ko": "Payment cancelled: you haven't been charged.", "secure": "Secure payment with Stripe · card, Apple Pay, Google Pay · discount codes on the payment page", "close": "Close", "load": "Loading prices…", "loadErr": "Prices unavailable: try again shortly.", "minutes": "≈ {h} of video into clips", "popular": "Recommended", "guar": "If you don't like the clips, we refund your first purchase: just write to us within 7 days."},
         "costNote": "Paste the link, then pick captions and title. Cost: {m} credits per minute of video, you have {b} credits.",
         "expire": "Clips stay available for 7 days.", "net": "No connection: retrying…", "err": "Something went wrong: try again shortly.",
         "ed": {"edited": "Edited", "btn": "Edit", "t": "Edit clip", "lay": "Layout", "lays": {"auto": ["Automatic", "As the AI picked it"], "split": ["Webcam + game", "Webcam on top, game below"], "full": ["Full screen", "Person or game full screen"], "fit": ["Whole video", "Blurred background above and below"]},
@@ -146,7 +148,7 @@ JS = {
         "hookT": "Opening title", "hookOn": "Big text in the first seconds", "hookStyles": {"classico": "Classic", "verde": "Green", "box": "Box", "neon": "Neon", "pulito": "Clean", "impatto": "Impact"},
         "promptT": "What to look for", "promptPh": "Optional. E.g. funny moments, strong opinions, practical tips", "subSample": "WHAT SHOULD", "hookSample": "I CAN'T BELIEVE IT",
         "min": "min", "credUsed": "{n} credits used", "expired": "The clips from this stream have expired (they stay for 7 days). You can make them again anytime.",
-        "v2": {"peekPay": "Unlock it from {p}, or free on your computer.", "sbOff": "Web clips with {p}, {e} for the first month. Free on your computer.", "sbPlan": "Web clips with {p}, {e} a month. Free on your computer.", "sbTry": "Try {p} · {e}", "signin": "Log in", "signup": "Sign up", "styleBtn": "My style", "styAuto": "Automatic style", "styAutoC": "Automatic", "styNew": "Create yours", "styPop": "Clip style", "styManage": "Manage", "styFoot": "NoonFrame always picks the moments, cuts and zooms. The style only decides how your clips look.", "styAutoD": "NoonFrame takes care of it: yellow Classic captions and an opening title. It works for almost every video.", "styNewBtn": "Create your style", "styMineD": "Changes save on their own and apply to your next clips on this device.", "styDel": "Delete my style", "webPrice": "In the browser: from {p}, or with a plan · Free in the app", "free": "Free", "hrs": "≈ {n} hours", "hr1": "≈ 1 hour", "mins": "≈ {n} min", "ofLive": "of streams", "ofLiveMo": "of streams a month", "sbUp": "Switch to {p}", "sbTop": "Top up", "sbHrs": "{h} of streams on the web", "recent": "Recent", "nClips": "{n} clips", "newLink": "New link", "dlAll": "Download all", "sorted": "Sorted by score: how well the clip can work on its own", "expIn": "Expires in {n} days", "expTom": "Expires tomorrow", "expToday": "Expires today", "delIn": "Deletes in {n} days", "delTom": "Deletes tomorrow", "delToday": "Deletes today", "projEmpty": "Streams you turn into clips show up here. Paste your first link on Home.", "projGo": "Go to Home", "projIn": "Sign in to see your projects.", "stepDone": "done", "untitled": "Untitled video", "plansT": "Credits and plans", "offTag": "First month off", "offAllD": "First-month discount on every plan. Then regular price, cancel anytime.", "plansD": "On the web, finding clips costs about {n} credits per hour of stream. In the desktop app it costs much less.", "meT": "Your plan", "meFree": "With a plan you get fresh credits every month", "meNext": "Fresh credits every month", "subsT": "Subscriptions", "subsD": "Fresh credits every month. Cancel anytime.", "monthly": "Monthly", "yearly": "Yearly", "freeMo": "{n} months free", "crMo": "{n} credits a month", "billM": "Billed monthly", "billY": "{p} billed yearly", "firstMo": "for the first month, then {p}", "goTo": "Switch to {p}", "current": "Current plan", "popular": "Most popular", "mine": "Your plan", "packsT": "Top up credits", "packsD": "One-time, no subscription. Top-up credits never expire.", "packCr": "{n} credits · never expire", "per100": "{p} per 100", "best": "Best value", "conv": "Good deal", "rule": "1 stream hour ≈ {n} credits", "secure": "Secure payment with Stripe", "vat": "Prices include VAT", "anytime": "Cancel anytime", "manage": "Manage subscription", "perMo": "/mo", "pay": "Payment", "payFail": "The payment didn't open", "payFailD": "Check your connection and try again: you haven't been charged.", "close": "Close", "payGot": "Payment received: your credits arrive in a few seconds", "planOn": "Plan active: {p}", "plusCr": "+{n} credits", "paypalNo": "PayPal isn't available: pay by card", "payNo": "Payment didn't start: try again"},
+        "v2": {"peekPay": "Unlock it from {p}, or free on your computer.", "sbOff": "Web clips with {p}, {e} for the first month. Free on your computer.", "sbPlan": "Web clips with {p}, {e} a month. Free on your computer.", "sbTry": "Try {p} · {e}", "signin": "Log in", "signup": "Sign up", "styleBtn": "My style", "styAuto": "Automatic style", "styAutoC": "Automatic", "styNew": "Create yours", "styPop": "Clip style", "styManage": "Manage", "styFoot": "NoonFrame always picks the moments, cuts and zooms. The style only decides how your clips look.", "styAutoD": "NoonFrame takes care of it: yellow Classic captions and an opening title. It works for almost every video.", "styNewBtn": "Create your style", "styMineD": "Changes save on their own and apply to your next clips on this device.", "styDel": "Delete my style", "webPrice": "In the browser: from {p}, or with a plan · Free in the app", "free": "Free", "hrs": "≈ {n} hours", "hr1": "≈ 1 hour", "mins": "≈ {n} min", "ofLive": "of streams", "ofLiveMo": "of streams a month", "sbUp": "Switch to {p}", "sbTop": "Top up", "sbHrs": "{h} of streams on the web", "recent": "Recent", "nClips": "{n} clips", "newLink": "New link", "dlAll": "Download all", "sorted": "Sorted by score: how well the clip can work on its own", "expIn": "Expires in {n} days", "expTom": "Expires tomorrow", "expToday": "Expires today", "delIn": "Deletes in {n} days", "delTom": "Deletes tomorrow", "delToday": "Deletes today", "projEmpty": "Streams you turn into clips show up here. Paste your first link on Home.", "projGo": "Go to Home", "projIn": "Sign in to see your projects.", "stepDone": "done", "upFile": "Uploaded file", "untitled": "Untitled video", "plansT": "Credits and plans", "offTag": "First month off", "offAllD": "First-month discount on every plan. Then regular price, cancel anytime.", "plansD": "On the web, finding clips costs about {n} credits per hour of stream. In the desktop app it costs much less.", "meT": "Your plan", "meFree": "With a plan you get fresh credits every month", "meNext": "Fresh credits every month", "subsT": "Subscriptions", "subsD": "Fresh credits every month. Cancel anytime.", "monthly": "Monthly", "yearly": "Yearly", "freeMo": "{n} months free", "crMo": "{n} credits a month", "billM": "Billed monthly", "billY": "{p} billed yearly", "firstMo": "for the first month, then {p}", "goTo": "Switch to {p}", "current": "Current plan", "popular": "Recommended", "mine": "Your plan", "packsT": "Top up credits", "packsD": "One-time, no subscription. Top-up credits never expire.", "packCr": "{n} credits · never expire", "per100": "{p} per 100", "best": "Best value", "conv": "Good deal", "rule": "1 stream hour ≈ {n} credits", "secure": "Secure payment with Stripe", "vat": "Prices include VAT", "anytime": "Cancel anytime", "manage": "Manage subscription", "perMo": "/mo", "pay": "Payment", "payFail": "The payment didn't open", "payFailD": "Check your connection and try again: you haven't been charged.", "close": "Close", "payGot": "Payment received: your credits arrive in a few seconds", "planOn": "Plan active: {p}", "plusCr": "+{n} credits", "paypalNo": "PayPal isn't available: pay by card", "payNo": "Payment didn't start: try again"},
     },
 }
 
@@ -166,6 +168,7 @@ PAGE = r"""<!doctype html>
 <meta name="theme-color" content="#050A1C">
 <link rel="icon" href="{root}favicon.png">
 <script src="/noonframe-logo.js" defer></script>
+<link rel="preload" href="{consensoSrc}" as="script">
 <style>
 @font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900; src: url({root}fonts/inter-latin-wght-normal.woff2) format("woff2"); }
 :root { --ink-0:#050A1C; --ink-1:#0A1430; --ink-2:#0F1C40; --blue:#1E6BFF; --blue-hi:#4C8DFF; --sky:#8CC2FF; --fg:#F2F6FF; --fg-2:#A6B4D4; --fg-3:#6C7DA6;
@@ -777,7 +780,7 @@ nf-logo:not(:defined) { display: inline-block; flex: none; width: 26px; height: 
 .sb-keep b svg { width: 15px; height: 15px; color: var(--fg-2); flex: none; }
 .sb-keep p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--fg-2); }
 .sb-keep .btn { width: 100%; margin-top: 6px; height: 36px; }
-.sb-legal { display: flex; align-items: center; gap: 12px; padding: 4px 6px 0; font-size: 12px; }
+.sb-legal { display: flex; align-items: center; gap: 9px; padding: 4px 6px 0; font-size: 11.5px; }
 .sb-legal a { color: var(--fg-3); text-decoration: none; }
 .sb-legal a:hover { color: var(--fg); }
 .sb-legal .langs { margin-left: auto; }
@@ -818,6 +821,8 @@ nf-logo:not(:defined) { display: inline-block; flex: none; width: 26px; height: 
 .seg2 button.on { background: var(--ink-2); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
 .pm-legal { display: flex; gap: 14px; padding: 8px 10px 4px; margin-top: 4px; border-top: 1px solid var(--line); font-size: 11.5px; }
 .pm-legal a { color: var(--fg-3); text-decoration: none; }
+/* Privacy, Termini e Cookie in fondo alla pagina: solo sul telefono, dove la barra laterale non c'è */
+.mn-legal { display: none; }
 /* Home: Clip veloci */
 .hero { padding: 36px 0 0; }
 .hero h1 { max-width: none; font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -.025em; background: none; color: var(--fg); -webkit-text-fill-color: currentColor; padding: 0; }
@@ -996,6 +1001,8 @@ a.jcard:hover .jthumb { transform: translateY(-2px); box-shadow: 0 14px 30px -12
 @media (max-width: 759px) {
   .app { display: block; padding: 0; }
   .sb { display: none; }
+  .mn-legal { display: flex; justify-content: center; gap: 4px; margin-top: 40px; font-size: 13px; }
+  .mn-legal a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--fg-3); text-decoration: none; }
   .top { left: 12px; right: 12px; top: calc(8px + env(safe-area-inset-top)); height: 54px; padding: 0 7px 0 14px; border-radius: 999px; background: var(--side); border: 1px solid var(--gline); backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4); }
   .tb-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; text-decoration: none; color: var(--fg); }
   .avbtn { width: 38px; height: 38px; }
@@ -1135,7 +1142,7 @@ a.jcard:hover .jthumb { transform: translateY(-2px); box-shadow: 0 14px 30px -12
   <span class="grow"></span>
   <div class="sb-cred hide" id="sbcred"></div>
   <div class="sb-keep"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>{keepT}</b><p>{keepD}</p><a class="btn btn-ghost btn-sm" href="{dl}">{appBtn}</a></div>
-  <div class="sb-legal"><a href="{privacy}">Privacy</a><a href="{terms}">{termsLabel}</a><span class="langs">{langsHtml}</span></div>
+  <div class="sb-legal"><a href="{privacy}">Privacy</a><a href="{terms}">{termsLabel}</a><a href="{privacy}#cookie" data-cookie title="{cookieTitle}">{cookieLabel}</a><span class="langs">{langsHtml}</span></div>
 </aside>
 
 <header class="top">
@@ -1155,7 +1162,7 @@ a.jcard:hover .jthumb { transform: translateY(-2px); box-shadow: 0 14px 30px -12
       <a role="menuitem" href="{dl}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M8.5 20h7M12 16v4"/></svg>{mApp}</a>
       <button type="button" role="menuitem" id="fbk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span id="fbkl"></span></button>
       <button type="button" role="menuitem" data-act="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 16l-4-4 4-4M6 12h10"/></svg>{mOut}</button>
-      <div class="pm-legal"><a href="{privacy}">Privacy</a><a href="{terms}">{termsLabel}</a></div>
+      <div class="pm-legal"><a href="{privacy}">Privacy</a><a href="{terms}">{termsLabel}</a><a href="{privacy}#cookie" data-cookie title="{cookieTitle}">{cookieLabel}</a></div>
     </div>
   </span>
 </header>
@@ -1189,6 +1196,7 @@ a.jcard:hover .jthumb { transform: translateY(-2px); box-shadow: 0 14px 30px -12
   <section class="view hide" id="v-projects"><div class="vh"><h2>{projT}</h2><p>{projD}</p></div><div id="plist"></div></section>
   <section class="view hide" id="v-style"><div class="vh"><h2>{styleT}</h2><p>{styleD}</p></div><div id="slist" class="scard"></div></section>
   <section class="view hide" id="v-plans"></section>
+  <div class="mn-legal"><a href="{privacy}">Privacy</a><a href="{terms}">{termsLabel}</a><a href="{privacy}#cookie" data-cookie title="{cookieTitle}">{cookieLabel}</a></div>
 </main>
 
 <nav class="tabbar" aria-label="{navLabel}">
@@ -1198,17 +1206,22 @@ a.jcard:hover .jthumb { transform: translateY(-2px); box-shadow: 0 14px 30px -12
 </nav>
 </div>
 
+{consenso}
 <script>
 // la pagina non si apre dentro altri siti (niente click rubati sul tasto che usa i crediti)
 if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location = window.location.href; } catch (e) {} }
 const L = {js};
 // messaggi del server (in italiano): sulla pagina inglese diventano inglesi; un errore italiano sconosciuto diventa quello generico
 function tx(s, fb) {
-  if (!s || !L.srv || !Object.keys(L.srv).length) return s;
+  if (!s) return s;
   const k = String(s).trim().replace(/[.\s]+$/, '').replace(/\u2019/g, "'");
+  if (L.qui && L.qui[k]) return L.qui[k];
+  if (!L.srv || !Object.keys(L.srv).length) return s;
   if (L.srv[k]) return L.srv[k];
   let m = k.match(/^Preparo le clip \((\d+)\/(\d+)\)$/); if (m) return 'Preparing the clips (' + m[1] + '/' + m[2] + ')';
-  m = k.match(/^Le clip si possono cambiare per (\d+) giorni/); if (m) return 'Clips can be changed for ' + m[1] + ' days: make the clips again, or use the NoonFrame desktop app';
+  m = k.match(/^Questo video dura pi\u00f9 di quanto sapevamo: il costo adesso \u00e8 di (\d+) crediti invece di (\d+)/); if (m) return 'This video is longer than we knew: it now costs ' + m[1] + ' credits instead of ' + m[2] + '. Check it and start again';
+  m = k.match(/^Questo video dura (\d+) minut[oi]: servono (\d+) crediti e ne hai (\d+)/); if (m) return 'This video is ' + m[1] + (m[1] === '1' ? ' minute' : ' minutes') + ' long: it needs ' + m[2] + ' credits and you have ' + m[3] + '. Top up and try again';
+  m = k.match(/^Le clip si possono cambiare per (\d+) giorni/); if (m) return 'Clips can be changed for ' + m[1] + ' days: make the clips again';
   if (/^Pagamento non avviato/.test(k)) return L.srv['Pagamento non avviato: riprova'];
   return /\b(non|riprova|sono|della|delle|questo|questa|ancora|ricarica|crediti|di|da|del|gli|una|uno|clip non)\b|[\u00e0\u00e8\u00e9\u00ec\u00f2\u00f9]|[a-z]' /i.test(k) ? (fb == null ? L.err : fb) : s;
 }
@@ -1302,19 +1315,21 @@ async function token() {
     return S.at;
   } catch (e) { S = null; store.set('nf.sess', null); return null; }
 }
+// i parametri da ritrovare dopo: quelli che ci sono, più il codice del creator quando non è salvato
+const backQ = (altrove) => { try { return new URL(window.NFConsenso ? NFConsenso.codice.porta(location.href, altrove) : location.href).search; } catch (e) { return location.search; } };
 const HOME = 'https://noonframe.com/{canon}';     // l'indirizzo esatto autorizzato per il ritorno da Google (noonframe.com/clip senza .html non lo e')
 const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|LinkedInApp|\bLine\//i.test(navigator.userAgent || '');
 function login() {
   if (IN_APP) {
     // dentro Instagram, TikTok & co. Google blocca l'accesso: si apre la pagina nel browser vero
-    const here = HOME + location.search;
+    const here = HOME + backQ(true);   // là il codice salvato qui non c'è
     if (/Android/i.test(navigator.userAgent || '')) { location.href = 'intent://' + here.replace(/^https:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(here) + ';end'; }
     try { navigator.clipboard.writeText(here).catch(() => {}); } catch (e) {}
     setHint(L.inApp, true);
     return;
   }
   step('clip_login');
-  try { localStorage.setItem('nf.login', String(Date.now())); localStorage.setItem('nf.back', location.search || ''); } catch (e) {}
+  try { localStorage.setItem('nf.login', String(Date.now())); localStorage.setItem('nf.back', backQ()); } catch (e) {}
   location.href = SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(HOME);
 }
 function logout() { S = null; store.set('nf.sess', null); location.href = location.pathname; }
@@ -1500,15 +1515,15 @@ function renderRun(j) {
   el.classList.remove('hide');
   $('done').classList.add('hide');
   if (j.status === 'failed' || j.status === 'cancelled') {
-    el.innerHTML = '<h2>' + esc(j.status === 'cancelled' ? L.cancel : L.failed) + '</h2><p class="src">' + esc(j.title || j.url) + '</p>'
-      + '<p class="msg-err">' + esc(j.status === 'cancelled' ? L.cancelled : tx(j.error) || L.err) + '</p>'
+    el.innerHTML = '<h2>' + esc(j.status === 'cancelled' ? L.cancel : L.failed) + '</h2><p class="src">' + esc(j.title || srcOf(j)) + '</p>'
+      + '<p class="msg-err">' + esc(j.status === 'cancelled' ? L.cancelled : tx(j.errorCode === 'ours' && !j.refunded ? 'Qualcosa non ha funzionato da parte nostra: riprova tra poco.' : j.error) || L.err) + '</p>'
       + '<div class="row"><button class="btn btn-primary" id="retry" type="button">' + esc(L.retry) + '</button></div>';
-    $('retry').onclick = () => { $('url').value = j.url; showAsk(); $('url').focus(); };
+    $('retry').onclick = () => { $('url').value = isUp(j) ? '' : j.url; showAsk(); $('url').focus(); };
     return;
   }
   const p = Math.round((j.progress || 0) * 100), si = stageIdx[j.stage] ?? 0;
   el.innerHTML = '<div class="rh">' + (j.thumbnail ? '<img src="' + esc(j.thumbnail) + '" alt="" referrerpolicy="no-referrer">' : '')
-    + '<div><small>' + esc(pfName(j)) + '</small><h2>' + esc(j.title || L.working) + '</h2><p class="src">' + esc(j.title ? L.working : j.url) + '</p></div></div>'
+    + '<div><small>' + esc(pfName(j)) + '</small><h2>' + esc(j.title || L.working) + '</h2><p class="src">' + esc(j.title ? L.working : srcOf(j)) + '</p></div></div>'
     + '<div class="steps2">' + L.steps.map((s, i) => '<div class="' + (i < si ? 'ok' : i === si ? 'on' : '') + '"><i></i><span>' + esc(s) + (i < si ? ' <em>' + esc(V.stepDone) + '</em>' : '') + '</span></div>').join('') + '</div>'
     + '<div class="stage"><span>' + esc(L.stages[j.stage] || tx(j.message, '') || L.stages.queued) + '</span><span>' + p + '%</span></div>'
     + (me().email ? '<p class="mailn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg><span>' + esc(L.cv.mail).replace('{e}', '<b>' + esc(me().email) + '</b>') + '</span></p>' : '<p class="leave">' + esc(L.leave) + '</p>')
@@ -1551,10 +1566,13 @@ const ICO = {
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
   tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' };
+// un video caricato da Studio non ha un link
+const isUp = (j) => j.platform === 'file' || /^file:/.test(String(j.url || ''));
+const srcOf = (j) => isUp(j) ? V.upFile : String(j.url || '');
 // piattaforma della live (dal server o dal link)
 function pfName(j) {
   const p = String(j.platform || '') || ((String(j.url || '').match(/twitch|kick|youtu|drive/i) || [''])[0]).toLowerCase();
-  return { twitch: 'Twitch', kick: 'Kick', youtube: 'YouTube', youtu: 'YouTube', drive: 'Google Drive' }[p] || '';
+  return { twitch: 'Twitch', kick: 'Kick', youtube: 'YouTube', youtu: 'YouTube', drive: 'Google Drive', file: V.upFile }[p] || '';
 }
 // quando si cancella un lavoro sul web: 7 giorni dalla fine (o dalla creazione)
 function expDays(j) {
@@ -1744,7 +1762,7 @@ async function poll(id, now) {
     const r = await call('status', { job: id });
     bal = r.balance; showSignedIn(bal);
     current = r.job;
-    if (current.status === 'done' && current.expired) { showAsk(); $('url').value = current.url; setHint(L.expired); loadHist(); return; }
+    if (current.status === 'done' && current.expired) { showAsk(); $('url').value = isUp(current) ? '' : current.url; setHint(L.expired); loadHist(); return; }
     if (current.status === 'done') {
       $('hero').classList.add('hide');
       step('clip_done', current.id);
@@ -1798,9 +1816,11 @@ const eur = (v) => new Intl.NumberFormat(LANG === 'en' ? 'en-IE' : 'it-IT', { st
 const PUBFN = SB + '/functions/v1/webclip-pub';
 const HITFN = SB + '/functions/v1/site-hit';
 const CV = L.cv;
-// visite anonime per il pannello (niente cookie, niente dati personali); chi chiede di non essere tracciato non viene contato
+// visite anonime per il pannello (niente cookie, niente dati personali); chi le ha spente nella finestra dei cookie (consenso.js) o chiede di non
+// essere tracciato non viene contato, e nel browser non restano segni
+const counts = () => !!(window.NFConsenso && NFConsenso.puo('statistiche'));
 function hit(k, d) {
-  if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  if (!counts()) return;
   try {
     const q = new URLSearchParams(location.search);
     const b = JSON.stringify({ k, d: d || '', p: location.pathname, l: LANG, r: document.referrer, us: q.get('utm_source'), um: q.get('utm_medium'), uc: q.get('utm_campaign'), w: innerWidth });
@@ -1808,7 +1828,7 @@ function hit(k, d) {
   } catch (e) { /* le statistiche non devono mai rompere la pagina */ }
 }
 // un passo del percorso conta una volta per scheda (o per lavoro)
-function step(d, key) { const k = 'nf.step.' + d + (key ? '.' + key : ''); if (once.get(k)) return; once.set(k, '1'); hit('tab', d); }
+function step(d, key) { const k = 'nf.step.' + d + (key ? '.' + key : ''); if (!counts() || once.get(k)) return; once.set(k, '1'); hit('tab', d); }
 async function pub(op, body, auth) {
   const h = { apikey: KEY, 'Content-Type': 'application/json' };
   if (auth) { const t = await token(); if (!t) throw new Error('auth'); h.Authorization = 'Bearer ' + t; }
@@ -1954,20 +1974,23 @@ async function maybeUpsell() {
     setTimeout(() => { if (document.body.contains(d)) d.remove(); }, 30000);
   } catch (e) {}
 }
-// invito: ?ref=CODICE si ricorda (anche attraverso l'accesso con Google) e si registra dopo l'accesso
+// link dei creator: ?ref=CODICE lo tiene consenso.js, lo stesso per Studio e landing. Col consenso si ricorda 30 giorni (nf.aff) e l'indirizzo torna
+// pulito; senza, resta nell'indirizzo per questa visita e attraversa l'accesso con Google insieme agli altri parametri (login()). Dopo l'accesso si
+// passa una volta sola a public.aff_claim, che decide lui se vale. u = l'account per cui è già stato passato.
+// Gli inviti tra amici (nf.ref) sono sospesi: un loro codice qui non dà niente, aff_claim non lo conosce
+const AFF = window.NFConsenso && NFConsenso.codice;
+const uid = () => { try { return JSON.parse(atob(S.at.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { return ''; } };
 function keepRef() {
-  const q = new URLSearchParams(location.search), c = q.get('ref');
-  if (!c) return;
-  // inviti sospesi: il codice si toglie dall'indirizzo e non si salva
   store.set('nf.ref', null);
+  const q = new URLSearchParams(location.search);
+  if (!q.has('ref') || (AFF && AFF.leggi() && !AFF.salvato())) return;
   q.delete('ref'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
 }
 async function claimRef() {
-  const r = store.get('nf.ref');
-  if (!r || !r.c) return;
-  if (Date.now() - (r.at || 0) > 7 * 864e5) { store.set('nf.ref', null); return; }
-  try { const j = await rpc('web_ref_claim', { code: r.c }); store.set('nf.ref', null); if (j && j.ok) toast(CV.refOk); }
-  catch (e) { if (e.message !== L.net) store.set('nf.ref', null); }
+  const x = S && AFF ? AFF.leggi() : null, u = x ? uid() : '';
+  if (!u || x.u === u) return;
+  try { await rpc('aff_claim', { code: x.c }); } catch (e) { if (e.status !== 400) return; }   // senza rete si riprova la prossima volta
+  AFF.scrivi({ ...x, u });
 }
 function refBox(box) {
   rpc('web_ref').then((d) => {
@@ -1993,7 +2016,7 @@ async function rpc(fn, body) {
   catch (e) { throw new Error(L.net); }
   const j = await r.json().catch(() => ({}));
   if (r.status === 401) { S = null; store.set('nf.sess', null); showSignedOut(); throw new Error('auth'); }
-  if (!r.ok) throw new Error((j && j.message && !/^auth$/.test(j.message) ? tx(j.message) : L.err));
+  if (!r.ok) throw Object.assign(new Error(j && j.message && !/^auth$/.test(j.message) ? tx(j.message) : L.err), { status: r.status });
   return j;
 }
 const DISCORD = 'https://discord.gg/5cQvNEBfee';
@@ -2181,7 +2204,7 @@ function paintPlans() {
     h += '<div class="pl-grid">' + plans.map((p) => {
       const isMine = p.id === mineId && (!sub || (sub.period || 'month') === (yearly ? 'year' : 'month')), hl = !isMine && top && p.id === top.id;
       const y = yearly && p.price_year_eur, po = !yearly && !sub ? planOff(p.id) : null;
-      const price = y ? Math.round(p.price_year_eur / 12 * 100) / 100 : po ? po.price : p.price_eur;
+      const price = y ? Math.round(p.price_year_eur / 12 * 100 + 1e-6) / 100 : po ? po.price : p.price_eur;
       return '<div class="pl-card ' + tone(plans, p) + (isMine ? ' mine' : hl ? ' hl' : '') + '">'
         + '<div class="pl-top"><b class="pl-name">' + esc(p.name) + '</b>' + (isMine ? '<span class="pl-badge">' + esc(V.mine) + '</span>' : hl ? '<span class="pl-badge main">' + esc(V.popular) + '</span>' : '') + '</div>'
         + '<div>' + hero(p.monthly, 'pl-hrs', V.ofLiveMo) + (liveHrs(p.monthly) ? '<div class="pl-crl">' + esc(V.crMo.replace('{n}', nfmt(p.monthly))) + '</div>' : '') + '</div>'
@@ -2260,7 +2283,7 @@ async function payInPage(item, info, onCredited) {
   if (!/^cs_(live|test)_[A-Za-z0-9]+_secret_[A-Za-z0-9_%.~-]{8,512}$/.test(cs) || !/^pk_(live|test)_\w+$/.test(pk)) throw new Error(V.payNo);
   return paySheet(item, info, { cs, pk, test: !!r.test, mock: !!r.mock }, onCredited);
 }
-const PAY_PAGE = '{root}paga.html?v=7';
+const PAY_PAGE = '{root}paga.html?v=10';
 const hashOf = (o) => Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(String(v))).join('&');
 function paySheet(item, info, k, onCredited) {
   const base = { lang: LANG, theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', kind: info.kind || item.kind, name: info.name, det: info.det, price: info.price, full: info.full,
@@ -2309,12 +2332,17 @@ function paySheet(item, info, k, onCredited) {
       };
       setTimeout(tick, 1500);
     };
-    // PayPal porta su un'altra pagina: si apre in una finestra a parte e il foglio aspetta
+    // PayPal porta su un'altra pagina: si apre in una finestra a parte e il foglio aspetta. La finestra si apre subito, al tocco: dopo la risposta del
+    // server il browser la bloccherebbe
     async function openPaypal() {
+      const w = window.open('', 'nfpaypal' + Date.now(), 'width=520,height=760');
+      if (!w) { send('paypal_fail', { why: 'blocked' }); return; }
+      pwin = w;
       let p;
-      try { p = await payCall({ op: 'buy', item, lang: LANG, back: 'clip', ui: 'elements', method: 'paypal' }); } catch (e) { send('paypal_fail'); toast(e.message); return; }
-      if (!p.clientSecret) { toast(V.paypalNo); return; }
-      pwin = window.open(PAY_PAGE + '#' + hashOf({ ...base, cs: p.clientSecret, pk: p.pk, method: 'paypal' }), 'nfpaypal', 'width=520,height=760');
+      try { p = await payCall({ op: 'buy', item, lang: LANG, back: 'clip', ui: 'elements', method: 'paypal' }); } catch (e) { w.close(); send('paypal_fail'); toast(e.message); return; }
+      if (!p.clientSecret) { w.close(); send('paypal_fail'); return; }
+      if (w.closed) { send('paypal_fail', { why: 'closed' }); return; }
+      w.location.replace(PAY_PAGE + '#' + hashOf({ ...base, cs: p.clientSecret, pk: p.pk, method: 'paypal' }));
       paypalUsed = true; poll2();
     }
     const onMsg = (e) => {
@@ -2626,7 +2654,7 @@ async function bindPw(box, r) {
     bb.onclick = async () => {
       const po = planOff(plan.id);
       bb.disabled = true; const lab = bb.textContent; bb.textContent = L.buy.wait; step('pw_trial_click'); step('clip_buy');
-      once.set('nf.pwtrial', '1');   // l'abbonamento fatto da qui si conta anche se si torna da Stripe
+      if (counts()) once.set('nf.pwtrial', '1');   // l'abbonamento fatto da qui si conta anche se si torna da Stripe
       const url = estFor, det = V.crMo.replace('{n}', nfmt(plan.monthly));
       try {
         await payInPage(po ? { kind: 'offer', id: po.id, period: 'month' } : { kind: 'plan', id: plan.id, period: 'month' },
@@ -2723,6 +2751,7 @@ $('url').addEventListener('input', (ev) => {
   }
   if (paid || want) { qs.delete('pagamento'); qs.delete('compra'); history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '')); }
   showSignedIn(null);
+  claimRef();
   if (paid === 'ok') { step('clip_paid'); if (once.get('nf.pwtrial')) { once.set('nf.pwtrial', null); step('pw_trial_paid'); } toast(L.buy.ok); [4000, 10000, 25000].forEach((t) => setTimeout(loadHist, t)); }
   if (paid === 'annullato') toast(L.buy.ko);
   if (want) setTimeout(() => openBuy(want), 300);
@@ -2832,6 +2861,49 @@ SRV_EN = {
     "Non sono riuscito a trovare le clip in questo video. Riprova tra poco": "I couldn't find clips in this video. Try again shortly",
     "Scrivo i titoli": "Writing the titles",
     "Rifinisco le clip": "Polishing the clips",
+    # YouTube, video caricati e limiti (funzione webclip e server delle clip)
+    "Questo video è privato: rendilo pubblico o non in elenco su YouTube, poi riprova": "This video is private: make it public or unlisted on YouTube, then try again",
+    "YouTube mostra questo video solo a chi ha confermato l'età, quindi non possiamo leggerlo. Se è tuo, caricalo qui come file": "YouTube only shows this video to people who confirmed their age, so we can't read it. If it's yours, upload it as a file from NoonFrame Studio",
+    "Questo video è solo per gli abbonati del canale. Se è tuo, caricalo qui come file": "This video is for channel members only. If it's yours, upload it as a file from NoonFrame Studio",
+    "Questo video si compra o si noleggia su YouTube: non possiamo leggerlo": "This video has to be bought or rented on YouTube: we can't read it",
+    "Questo video deve ancora uscire: riprova quando è pubblico": "This video hasn't been released yet: try again once it's public",
+    "Questo video si vede solo in alcuni Paesi e da qui non riusciamo a leggerlo. Se è tuo, caricalo qui come file": "This video is only available in some countries and we can't read it from here. If it's yours, upload it as a file from NoonFrame Studio",
+    "YouTube sta ancora preparando questo video: riprova tra un po'": "YouTube is still processing this video: try again in a while",
+    "Non trovo questo video su YouTube: controlla il link": "I can't find this video on YouTube: check the link",
+    "Questo video è protetto e non si può usare": "This video is protected and can't be used",
+    "La live è ancora in corso: riprova quando è finita": "The stream is still live: try again once it's over",
+    "Questo video è musica protetta: non possiamo usarlo": "This video is copyrighted music: we can't use it",
+    "Chi ha pubblicato questo video ha chiesto di non farlo scaricare": "The owner of this video asked not to let it be downloaded",
+    "Questo video non ha una qualità che possiamo usare": "This video has no quality we can use",
+    "Questo video è troppo pesante, oppure è una live ancora in corso: in quel caso riprova quando è finita": "This video is too big, or it's a stream that is still live: if so, try again once it's over",
+    "In questo momento non riusciamo a leggere i video di YouTube. Riprova tra qualche minuto": "We can't read YouTube videos right now. Try again in a few minutes",
+    "YouTube è molto lento in questo momento. Riprova tra qualche minuto": "YouTube is very slow right now. Try again in a few minutes",
+    "YouTube in questo momento è in pausa: intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive": "YouTube is paused right now: meanwhile you can use a Twitch, Kick or Google Drive link",
+    "YouTube in questo momento è in pausa: riprova domani. Intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive": "YouTube is paused right now: try again tomorrow. Meanwhile you can use a Twitch, Kick or Google Drive link",
+    "Accedi per vedere quanto costa questo video": "Sign in to see what this video costs",
+    "Hai raggiunto il limite di video per oggi: riprova domani": "You've reached today's video limit: try again tomorrow",
+    "Qualcosa non ha funzionato da parte nostra: riprova tra poco": "Something went wrong on our side: try again shortly",
+    "Per ora le clip si fanno con video fino a 6 ore: se è più lungo, carica un file con solo il pezzo che ti serve": "For now clips are made from videos up to 6 hours: if yours is longer, upload a file with just the part you need from NoonFrame Studio",
+    "Sto ancora salvando il progetto: riprova tra un minuto": "I'm still saving the project: try again in a minute",
+    "Questo file non c'è più sul nostro server: caricalo di nuovo": "This file is no longer on our server: upload it again",
+    "Il video e' ancora in lavorazione: annullalo prima di eliminarlo": "This video is still being processed: cancel it before deleting it",
+    "Non sono riuscito a eliminare le clip: riprova tra poco": "I couldn't delete the clips: try again shortly",
+    "Preparo il tuo video": "Getting your video ready",
+    "Riapro le clip": "Opening the clips",
+    "Cambio lo stile": "Changing the style",
+    "Le clip online si sbloccano con un piano o con una ricarica": "Online clips unlock with a plan or a top-up",
+    "Le clip online sono comprese nei piani. Con un abbonamento partono subito, senza watermark": "Online clips are included in every plan. With a subscription they start right away, with no watermark",
+    "Google Drive ha bloccato i download di questo file per qualche ora perché è stato scaricato troppe volte. Riprova più tardi, oppure caricalo qui come file": "Google Drive has blocked downloads of this file for a few hours because it was downloaded too many times. Try again later, or upload it as a file from NoonFrame Studio",
+    "Non riesco a leggere quanto dura questo video di Google Drive: prova con un file MP4": "I can't read how long this Google Drive video is: try an MP4 file",
+    "Questo file di Google Drive è troppo grande per le clip dal web: prova con una versione più leggera": "This Google Drive file is too big for web clips: try a lighter version",
+    "YouTube in questo momento non ci lascia leggere questo video. Riprova tra qualche minuto": "YouTube won't let us read this video right now. Try again in a few minutes",
+    "Durata del video non valida": "Invalid video length",
+    "Questa modifica non è ancora disponibile: riprova tra poco": "This edit isn't available yet: try again shortly",
+    "Non sono riuscito a cambiare tutte le clip: riprova": "I couldn't change all the clips: please try again",
+    "Questo stile non va bene: scegline un altro": "This style doesn't work: pick another one",
+    "Le parole di questa clip non ci sono": "This clip's words aren't available",
+    "Il testo di questa clip è cambiato nel frattempo: riaprila e riprova": "This clip's text has changed in the meantime: open it again and retry",
+    "I tuoi stili sono cambiati su un altro dispositivo": "Your styles changed on another device",
     # pagamenti e account
     "Accedi con un account per comprare": "Sign in to buy",
     "Pagamenti momentaneamente non disponibili: riprova tra poco": "Payments are temporarily unavailable: try again shortly",
@@ -2858,13 +2930,27 @@ SRV_EN = {
 }
 
 
+# in italiano: le frasi del server che su questa pagina cambiano (qui non si caricano file)
+SRV_QUI = {
+    "YouTube mostra questo video solo a chi ha confermato l'età, quindi non possiamo leggerlo. Se è tuo, caricalo qui come file": "YouTube mostra questo video solo a chi ha confermato l'età, quindi non possiamo leggerlo. Se è tuo, caricalo come file da NoonFrame Studio.",
+    "Questo video è solo per gli abbonati del canale. Se è tuo, caricalo qui come file": "Questo video è solo per gli abbonati del canale. Se è tuo, caricalo come file da NoonFrame Studio.",
+    "Questo video si vede solo in alcuni Paesi e da qui non riusciamo a leggerlo. Se è tuo, caricalo qui come file": "Questo video si vede solo in alcuni Paesi e da qui non riusciamo a leggerlo. Se è tuo, caricalo come file da NoonFrame Studio.",
+    "YouTube in questo momento è in pausa: intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive": "YouTube in questo momento è in pausa: intanto puoi usare un link di Twitch, Kick o Google Drive.",
+    "YouTube in questo momento è in pausa: riprova domani. Intanto puoi caricare il file, o usare un link di Twitch, Kick o Google Drive": "YouTube in questo momento è in pausa: riprova domani. Intanto puoi usare un link di Twitch, Kick o Google Drive.",
+    "Per ora le clip si fanno con video fino a 6 ore: se è più lungo, carica un file con solo il pezzo che ti serve": "Per ora le clip si fanno con video fino a 6 ore: se è più lungo, carica un file con solo il pezzo che ti serve da NoonFrame Studio.",
+    "Google Drive ha bloccato i download di questo file per qualche ora perché è stato scaricato troppe volte. Riprova più tardi, oppure caricalo qui come file": "Google Drive ha bloccato i download di questo file per qualche ora perché è stato scaricato troppe volte. Riprova più tardi, oppure caricalo come file da NoonFrame Studio.",
+}
+
+
 def build():
     for lg, t in T.items():
         root = "" if lg == "it" else "../"
         html = PAGE
-        html = html.replace("{js}", json.dumps(dict(JS[lg], srv=(SRV_EN if lg == "en" else {})), ensure_ascii=False))
+        html = html.replace("{consensoSrc}", consenso.src())
+        html = html.replace("{consenso}", consenso.tag(auto=True, attesa=False))   # prima dello script in pagina, che gli chiede che cosa può contare e salvare
+        html = html.replace("{js}", json.dumps(dict(JS[lg], srv=(SRV_EN if lg == "en" else {}), qui=(SRV_QUI if lg == "it" else {})), ensure_ascii=False))
         vals = dict(t, root=root, canon=("clip.html" if lg == "it" else "en/clip.html"), otherLang=("en" if lg == "it" else "it"),
-                    termsLabel=("Termini" if lg == "it" else "Terms"),
+                    termsLabel=("Termini" if lg == "it" else "Terms"), cookieLabel=("Cookie" if lg == "it" else "Cookies"), cookieTitle=("Rivedi le tue scelte sui cookie" if lg == "it" else "Review your cookie choices"),
                     langsHtml=('<a class="lang on" aria-current="true">IT</a><a class="lang" href="en/clip.html" lang="en">EN</a>' if lg == "it" else '<a class="lang" href="../clip.html" lang="it">IT</a><a class="lang on" aria-current="true">EN</a>'))
         for k, v in vals.items():
             html = html.replace("{" + k + "}", v)
@@ -2872,7 +2958,7 @@ def build():
         a = html.index("<script>") + len("<script>")
         b = html.index("</script>", a)
         digest = base64.b64encode(hashlib.sha256(html[a:b].encode("utf-8")).digest()).decode()
-        assert html.count("<script") == 2 and html.count('<script src="/noonframe-logo.js" defer></script>') == 1
+        assert html.count("<script") == 3 and html.count('<script src="/noonframe-logo.js" defer></script>') == 1 and html.count(consenso.tag(auto=True, attesa=False)) == 1
         assert "script-src 'self' 'unsafe-inline'" in html
         html = html.replace("script-src 'self' 'unsafe-inline'", "script-src 'self' 'sha256-" + digest + "'")
         out = os.path.join(ROOT, "docs", "clip.html" if lg == "it" else "en/clip.html")

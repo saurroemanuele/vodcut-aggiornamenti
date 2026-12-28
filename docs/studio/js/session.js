@@ -3,7 +3,7 @@
 // chi è già entrato da una di quelle pagine qui è già dentro, e viceversa.
 import { CFG, emit } from './core.js';
 
-const SB = CFG.sb, KEY = CFG.key;
+const SB = CFG.sb, KEY = CFG.key, CK = window.NFConsenso;   // la scelta sui cookie (docs/consenso.js)
 const SESS = 'nf.sess', ASKED = 'nf.login', ROUTE = 'nf.studio.route';
 
 const store = {
@@ -17,6 +17,10 @@ let S = valid(store.get(SESS));
 function valid(s) { return s && typeof s.at === 'string' && typeof s.rt === 'string' && Number(s.exp) > 0 ? s : null; }
 // nell'anteprima del pannello admin la sessione è solo in memoria: niente localStorage
 function save(s) { S = s; if (!PV) store.set(SESS, s); }
+// la sessione è finita da sola (scaduta, o chiusa da un altro dispositivo) e chi c'era è ancora qui: non è una persona nuova, deve solo rientrare
+let LOST = false;
+export const sessionLost = () => LOST && !S;
+function drop() { LOST = true; save(null); emit('session', null); }
 
 // ---- anteprima nel pannello admin (admin.saurroemanuele.com › Studio › Anteprima)
 // Solo quando questa pagina è la cornice diretta del pannello: il pannello manda il token di accesso del suo account Google
@@ -73,7 +77,7 @@ export function intake() {
     res = { err: true };
   }
   // via i token dall'indirizzo (e dalla cronologia), si torna dove eri
-  history.replaceState(null, '', location.pathname + location.search + (/^#[\w-]{1,30}$/.test(route) ? route : ''));
+  history.replaceState(null, '', location.pathname + location.search + (/^#[\w-]{1,30}(\/[\w-]{1,40}){0,2}$/.test(route) ? route : ''));
   return res;
 }
 
@@ -88,10 +92,11 @@ export function login(route) {
 }
 
 // indirizzo di ritorno da Google: la pagina, più il link del creator (?ref=nome) e la prova dell'onboarding (?onboarding=…), così
-// attraversano l'accesso senza salvare niente sul dispositivo. Solo valori controllati; il resto dell'indirizzo si perde come prima.
+// attraversano l'accesso senza salvare niente sul dispositivo. Il codice che non è né salvato né nell'indirizzo ce l'ha in memoria consenso.js.
+// Solo valori controllati; il resto dell'indirizzo si perde come prima.
 // Supabase accetta il ritorno perché è sullo stesso dominio del sito (Site URL https://noonframe.com), con o senza parametri.
 function backTo() {
-  const q = new URLSearchParams(location.search), keep = new URLSearchParams();
+  const q = new URL(CK ? CK.codice.porta(location.href) : location.href).searchParams, keep = new URLSearchParams();
   const ref = (q.get('ref') || '').trim().toLowerCase();
   if (/^[a-z0-9_]{1,24}$/.test(ref)) keep.set('ref', ref);
   const ob = (q.get('onboarding') || '').trim();
@@ -102,6 +107,7 @@ function backTo() {
 
 export async function logout() {
   const at = S && S.at;
+  LOST = false;
   save(null);
   emit('session', null);
   // anteprima: si esce solo qui (vista da visitatore), la sessione del pannello non si chiude mai da Studio
@@ -142,7 +148,7 @@ export function token() {
     // un'altra scheda può averlo già rinnovato: in quel caso il refresh vecchio non vale più, ma la sessione nuova sì
     const other = valid(store.get(SESS));
     if (other && other.rt !== rt) { S = other; return S.at; }
-    if (r.status >= 400 && r.status < 500) { save(null); emit('session', null); return null; }
+    if (r.status >= 400 && r.status < 500) { drop(); return null; }
     throw new Error('refresh');
   }).catch((e) => {
     // rete o server giù: la sessione resta, si riprova alla prossima chiamata
@@ -209,14 +215,17 @@ export async function rpc(name, body) {
 
 // ---- funzioni pubbliche del database (anche da ospite), per esempio studio_panels_get (le schede "Novità" scritte dal pannello admin).
 // Con l'accesso manda anche il token: la funzione sa chi è nel team (i pannelli "solo team"). Errori: null, e chi chiama tiene quello che ha.
-export async function pub(name, body) {
+export const pub = (name, body) => pubTry(name, body).catch(() => null);
+// la stessa chiamata per chi deve sapere cosa non è andato (il modulo dei creator): lancia {net} senza rete, {status, msg} con la
+// risposta del server (msg = il testo di raise exception)
+export async function pubTry(name, body) {
   const headers = { apikey: KEY, 'Content-Type': 'application/json' };
   try { const at = await token(); if (at) headers.Authorization = 'Bearer ' + at; } catch (e) { /* senza token: da ospite */ }
-  try {
-    const r = await fetch(SB + '/rest/v1/rpc/' + name, { method: 'POST', headers, body: JSON.stringify(body || {}) });
-    if (!r.ok) return null;
-    return await r.json();
-  } catch (e) { return null; }
+  let r;
+  try { r = await fetch(SB + '/rest/v1/rpc/' + name, { method: 'POST', headers, body: JSON.stringify(body || {}) }); } catch (e) { throw Object.assign(new Error('net'), { net: true }); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw Object.assign(new Error('rpc'), { status: r.status, msg: String((j && j.message) || '') });
+  return j;
 }
 
 // ---- chiamate alle funzioni di Supabase
@@ -235,8 +244,9 @@ export async function fn(name, body, opts) {
   } catch (e) {
     throw Object.assign(new Error('net'), { net: true });
   }
-  const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && o.auth) { save(null); emit('session', null); throw Object.assign(new Error('auth'), { auth: true }); }
+  // un «sì» arrivato a metà vale come nessuna risposta: chi ha chiamato rifà la stessa domanda (o guarda com'è andata) e non fa pagare due volte
+  const j = await r.json().catch(() => { if (r.ok) throw Object.assign(new Error('net'), { net: true, lost: true }); return {}; });
+  if (r.status === 401 && o.auth) { drop(); throw Object.assign(new Error('auth'), { auth: true }); }
   if (!r.ok || j.error) {
     const er = j.error;
     const code = (er && typeof er === 'object' ? er.code : null) || j.code || (typeof er === 'string' ? er : '') || 'http';
@@ -248,11 +258,11 @@ export async function fn(name, body, opts) {
 }
 
 // ---- statistiche anonime del percorso (le stesse della pagina clip): niente cookie, niente dati personali.
-// Chi chiede di non essere tracciato (Global Privacy Control, Do Not Track) non viene contato.
+// Non si conta chi le ha spente nella finestra dei cookie o chiede di non essere tracciato (lo sa consenso.js, che gira prima dei moduli; se
+// manca non si conta), né l'anteprima del pannello, né la versione di prova sul sottodominio di test. Chi lascia segni nf.step.* lo chiede qui.
+export const counts = () => !!CK && CK.puo('statistiche') && !FRAMED && !CFG.prova;
 export function hit(k, d) {
-  if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
-  if (FRAMED) return;   // l'anteprima del pannello non conta nelle statistiche
-  if (CFG.prova) return;   // nemmeno la versione di prova sul sottodominio di test
+  if (!counts()) return;
   try {
     const q = new URLSearchParams(location.search);
     const body = JSON.stringify({ k, d: d || '', p: location.pathname, l: CFG.lang || 'it', r: document.referrer,

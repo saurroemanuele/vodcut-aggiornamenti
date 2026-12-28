@@ -31,11 +31,13 @@ nf-logo:not(:defined) { display: inline-block; flex: none; width: 24px; height: 
 .pg-det { font-size: 12.5px; color: var(--t2); }
 .pg-rows { margin-top: 20px; display: flex; flex-direction: column; gap: 9px; padding-bottom: 14px; border-bottom: 1px solid var(--gline); }
 .pg-row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--t2); }
-.pg-row b { font-weight: 600; color: var(--tx); }
+.pg-row b { font-weight: 600; color: var(--tx); white-space: nowrap; }
 .pg-row.ok, .pg-row.ok b { color: var(--ok); }
 .pg-tot { display: flex; align-items: baseline; justify-content: space-between; margin-top: 14px; font-size: 14px; font-weight: 700; }
 .pg-tot b { font-size: 22px; font-weight: 800; }
+.pg-tot small, .pg-foot.tel { display: none; }   /* solo sul telefono */
 .pg-renew { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--t3); }
+.pg-renew b { display: block; margin-bottom: 2px; font-weight: 600; color: var(--t2); }   /* chi paga l'anno: i crediti arrivano ogni mese */
 .pg-link { align-self: flex-start; margin-top: 16px; padding: 0; border: 0; background: transparent; color: var(--ac); font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: left; }
 .pg-link:hover { text-decoration: underline; }
 .pg-code { display: flex; gap: 6px; margin-top: 10px; }
@@ -105,14 +107,92 @@ nf-logo:not(:defined) { display: inline-block; flex: none; width: 24px; height: 
 .pg-bank { width: min(380px, 100%); padding: 22px; border-radius: 18px; border: 1px solid var(--gline); background: var(--glass); display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .pg-state .linkish { margin-top: 6px; border: 0; background: transparent; color: var(--t2); font-size: 12.5px; text-decoration: underline; cursor: pointer; }
 
+/* telefono: il codice in un campo da 16 px (sotto, l'iPhone ingrandisce la pagina quando lo si tocca); un prezzo solo e' gia' il totale, con l'IVA accanto */
+@media (max-width: 720px), (max-height: 480px) {
+  .pg-code input, .pg-mock input { font-size: 16px; }
+  .pg-rows.una { display: none; }
+  .pg-rows.una + .pg-tot { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--gline); }
+  .pg-rows.una + .pg-tot small { display: block; margin-top: 1px; font-size: 12px; font-weight: 400; color: var(--t3); }
+}
 /* telefono o finestra stretta: una colonna */
-@media (max-width: 720px) {
-  .pg { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; overflow: auto; }   /* minmax: niente esce dai bordi su un telefono stretto */
-  .pg-l { border-right: 0; border-bottom: 1px solid var(--gline); padding: 18px 18px 16px; overflow: visible; min-height: auto; }   /* il riepilogo non si schiaccia sotto il modulo: scorre tutto il foglio */
-  .pg-brand { margin-bottom: 14px; }
-  .pg-grow, .pg-foot2 { display: none; }
-  .pg-r { min-height: auto; }
-  .pg-scroll { overflow: visible; }
-  .pg-f { position: sticky; bottom: 0; z-index: 1; background: var(--main); }   /* "Paga" sempre in vista mentre il foglio scorre */
+@media (max-width: 559px), (max-width: 720px) and (min-height: 481px) {
+  .pg { display: flex; flex-direction: column; overflow: auto; }
+  .pg > *, .pg-r > * { flex-shrink: 0; }
+  .pg-r { display: contents; }   /* cosi' «Paga» si ferma in fondo al foglio e resta in vista anche col riepilogo lungo */
+  /* il riepilogo non si schiaccia sotto il modulo: scorre tutto il foglio. Marchio e nome su una riga, niente prezzi doppi: PayPal e la carta si vedono
+     senza scorrere anche con le barre del browser aperte */
+  .pg-l { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 13px; align-content: start; border-right: 0; border-bottom: 1px solid var(--gline); padding: 16px 18px 6px; overflow: visible; min-height: auto; }
+  .pg-l > * { grid-column: 1 / -1; }
+  .pg-brand { grid-column: 1; grid-row: 1 / 4; align-self: center; margin: 0; }
+  .pg-brand > span { display: none; }   /* c'e' gia' nel nome qui accanto */
+  .pg-brand nf-logo { width: 34px; height: 34px; }
+  .pg-test { position: absolute; top: 60px; right: 16px; }
+  .pg-l > :is(.pg-name, .pg-kind, .pg-det) { grid-column: 2; padding-right: 52px; }
+  .pg-name { grid-row: 1; margin: 0; }
+  .pg-kind { grid-row: 2; }
+  .pg-det { grid-row: 3; }
+  .pg-link { margin-top: 10px; }
+  .pg-grow, .pg-foot2, .pg-l .pg-foot { display: none; }
+  .pg-foot.tel { display: flex; justify-content: center; margin-top: 16px; }
+  .pg-h { padding: 0; }
+  .pg-h h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* resta per chi ascolta la pagina */
+  .pg-x { position: absolute; top: 12px; right: 12px; }
+  .pg-scroll { flex: 1 0 auto; overflow: visible; padding: 14px 18px 16px; }
+  .pg-f input { scroll-margin-block: 200px -200px; }   /* la casella dei Termini è nel piede fermo: toccandola il foglio non deve scorrere */
+  .pg-f { padding-inline: 18px; position: sticky; bottom: 0; z-index: 1; background: var(--main); }   /* "Paga" sempre in vista mentre il foglio scorre */
+  .pg-state { position: fixed; }   /* qui scorre tutto il foglio: lo stato copre quello che si vede, anche «Paga» */
   body.top .pg { height: auto; }
 }
+/* pagina ingrandita al 200%: col piede fermo non resterebbe niente da toccare, allora «Paga» scorre col resto */
+@media (max-width: 559px) and (max-height: 400px) { .pg-f { position: static; } .pg-f input { scroll-margin-block: 0; } }
+/* telefono girato: due colonne anche in poco spazio, e a destra scorre tutto, «Paga» compreso (col piede fermo della carta non restava niente) */
+@media (min-width: 560px) and (max-height: 480px) {
+  .pg { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); }
+  .pg-l { padding: 14px 18px; }
+  .pg-brand { margin-bottom: 10px; }
+  .pg-tot { flex-wrap: wrap; column-gap: 12px; }
+  .pg-r { overflow: auto; scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; }
+  .pg-scroll { flex: none; overflow: visible; padding: 8px 18px 6px; }
+  .pg-f { padding-inline: 18px; }
+}
+
+/* aperto da Studio: i suoi caratteri e il suo blu, testi mai sotto i 13 px e comandi grandi abbastanza per un dito */
+@font-face { font-family: "Geist"; src: url(studio/fonts/geist.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Host Grotesk"; src: url(studio/fonts/host-grotesk.woff2) format("woff2"); font-weight: 300 800; font-display: swap; }
+:root[data-app="studio"] { --main: #0B0B0B; --side: #121212; --pop: #161616; --t2: #B8B8B8; --t3: #969696; --ac: #2F6BFF; }
+[data-app="studio"] body { font: 14px/1.45 "Geist", "Segoe UI", system-ui, sans-serif; }
+[data-app="studio"] :is(.pg-brand span, .pg-name, .pg-h h2, .pg-state h3, .pg-tot b) { font-family: "Host Grotesk", "Geist", sans-serif; font-weight: 700; letter-spacing: -.01em; }
+[data-app="studio"] :is(.pg-kind, .pg-det, .pg-row, .pg-err, .pg-state .linkish) { font-size: 14px; }
+[data-app="studio"] :is(.pg-foot, .pg-foot2, .pg-renew, .pg-or, .pg-f small, .pg-f .pg-terms, .pg-code-err, .pg-state .muted) { font-size: 13px; }
+[data-app="studio"] .pg-name { font-size: 23px; }
+[data-app="studio"] .pg-tot { font-size: 15px; font-weight: 600; }
+[data-app="studio"] .pg-tot b { font-size: 25px; }
+[data-app="studio"] .pg-h { padding-top: 16px; }
+[data-app="studio"] .pg-h h2 { font-size: 19px; }
+[data-app="studio"] .pg-x { width: 40px; height: 40px; }
+[data-app="studio"] .pg-link { min-height: 44px; margin-top: 4px; font-size: 14px; color: #8CC4FF; }
+[data-app="studio"] .pg-code { margin: 4px 0 6px; }
+[data-app="studio"] :is(.pg-code input, .pg-code button) { height: 44px; border-radius: 12px; }
+[data-app="studio"] .pg-paypal { height: 48px; border-radius: 14px; }
+[data-app="studio"] .pg-f { padding-top: 6px; }
+[data-app="studio"] .pg-f .pg-terms { align-items: center; min-height: 44px; margin: 0; }
+[data-app="studio"] .pg-terms input { width: 20px; height: 20px; margin: 0; color-scheme: dark; }   /* solo la casella: su tutta la pagina i riquadri di Stripe diventano bianchi */
+[data-app="studio"] .pg-pay { height: 52px; border-radius: 14px; font-size: 16px; font-weight: 650; }
+[data-app="studio"] .pg-copy { min-height: 44px; margin: 0; font-size: 13px; }
+[data-app="studio"] .pg-state p { font-size: 15px; text-wrap: balance; }
+[data-app="studio"] .pg-state h3:focus { outline: none; }
+[data-app="studio"] .pg-state .big { font-weight: 600; }
+[data-app="studio"] .pg-state .btn { height: 48px; border-radius: 14px; font-size: 15px; font-weight: 650; }
+[data-app="studio"] .pg-state .linkish { min-height: 44px; margin: 0; }
+[data-app="studio"] .pg-check { animation: pgin .2s ease-out both; }
+@keyframes pgin { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 720px), (max-height: 480px) {
+  [data-app="studio"] .pg-rows.una + .pg-tot small { font-size: 13px; }
+  [data-app="studio"] .pg-h { padding: 8px 12px 2px 18px; }
+  [data-app="studio"] .pg-x { width: 44px; height: 44px; }
+}
+@media (max-width: 559px), (max-width: 720px) and (min-height: 481px) {
+  [data-app="studio"] .pg-h { padding: 0; }
+  [data-app="studio"] .pg-link { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { [data-app="studio"] .pg-check { animation: none; } }

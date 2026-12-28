@@ -2,16 +2,18 @@
 // Ospite: listino pubblico (funzione pay, op catalog: solo piani e ricariche, niente offerte).
 // Con l'accesso: funzione ai, op catalog (saldo, piano e listino con le offerte valide per te).
 // Niente numeri inventati: se un dato non c'è, la pagina non lo mostra.
-import { LANG, emit, nfmt, xfmt } from './core.js';
+import { LANG, emit } from './core.js';
 import { fn, rpc, signedIn, user } from './session.js';
 
 export const D = {
   user: null,     // {id, email, name, avatar, username}: nome e foto del profilo NoonFrame se ci sono, altrimenti quelli di Google
   prof: null,     // profilo NoonFrame (app_profile): nome, nome utente, foto caricata
   acct: null,     // saldo e piano (solo con l'accesso)
-  plans: [],      // [{id, name, price, priceYear, monthly, tagline, perks}]
+  plans: [],      // [{id, name, price, priceYear, monthly, tagline, levels: [{credits, price, priceYear}], open}]
   packs: [],
-  offers: [],     // solo con l'accesso
+  offers: [],     // offerte e sconti del primo mese (anche per gli ospiti, se il listino pubblico li manda)
+  mine: null,     // il tuo abbonamento: {plan, credits, period, price, status, renewsAt, cancelAtEnd}; null se il listino non lo manda
+  clipHour: 0,    // crediti per un'ora di video nelle clip, se il listino lo manda (vedi clipHour)
   welcome: 0,     // crediti di benvenuto: solo se il listino pubblico li manda (oggi no)
   ready: false,   // prima risposta arrivata (o fallita)
   err: null,
@@ -23,17 +25,28 @@ const txt = (v) => (typeof v === 'string' ? v : '');
 // listino pubblico: italiano oppure inglese (le altre lingue arrivano solo dal listino con l'accesso)
 const pick = (it, en) => (LANG === 'it' ? it : (en != null && en !== '' ? en : it));
 
+// i pacchetti di crediti di un piano, dal più piccolo. Il listino di prima (senza «levels») ne ha uno solo: il piano com'è.
+function levelsOf(p, pub) {
+  const ls = arr(p.levels).map((x) => ({ credits: num(x.credits), price: num(pub ? x.price_eur : x.price), priceYear: num(pub ? x.price_year_eur : x.priceYear) }))
+    .filter((x) => x.credits > 0 && x.price > 0).sort((a, b) => a.credits - b.credits);
+  return ls.length ? ls : [{ credits: num(p.monthly), price: num(pub ? p.price_eur : p.price), priceYear: num(pub ? p.price_year_eur : p.priceYear) }];
+}
 function plansFromPublic(list) {
   return arr(list).map((p) => ({
     id: txt(p.id), name: txt(p.name), price: num(p.price_eur), priceYear: num(p.price_year_eur), monthly: num(p.monthly),
-    tagline: txt(pick(p.tagline, p.tagline_en)), perks: arr(pick(p.perks, p.perks_en)).filter((x) => typeof x === 'string'),
+    tagline: txt(Array.isArray(p.levels) ? p.tagline : pick(p.tagline, p.tagline_en)),   // il listino nuovo manda già i testi nella lingua chiesta
+    levels: levelsOf(p, true), open: num(p.open),
   })).filter((p) => p.id && p.price != null);
 }
 function plansFromCatalog(list) {
   return arr(list).map((p) => ({
     id: txt(p.id), name: txt(p.name), price: num(p.price), priceYear: num(p.priceYear), monthly: num(p.monthly),
-    tagline: txt(p.tagline), perks: arr(p.perks).filter((x) => typeof x === 'string'),
+    tagline: txt(p.tagline), levels: levelsOf(p, false), open: num(p.open),
   })).filter((p) => p.id && p.price != null);
+}
+function mineFrom(m) {
+  if (!m || typeof m !== 'object' || !txt(m.plan)) return null;
+  return { plan: txt(m.plan), credits: num(m.credits) || 0, period: m.period === 'year' ? 'year' : 'month', price: num(m.price), status: txt(m.status), renewsAt: m.renewsAt || '', cancelAtEnd: !!m.cancelAtEnd };
 }
 function packsFrom(list, pub) {
   return arr(list).map((p) => ({
@@ -103,7 +116,7 @@ export function loadProfile(force) {
 }
 export function forgetProfile() { clearTimeout(profT); profT = 0; profFails = 0; profP = null; profFor = ''; D.prof = null; }
 
-let seq = 0, tries = 0, retryT = 0;
+let seq = 0, tries = 0, retryT = 0, readAt = 0;
 export async function refresh() {
   const my = ++seq;
   syncUser();
@@ -120,21 +133,26 @@ export async function refresh() {
       D.plans = plansFromCatalog(c.plans);
       D.packs = packsFrom(c.packs, false);
       D.offers = offersFrom(c.offers);
+      D.mine = mineFrom(c.mine);
+      D.clipHour = num(c.clipPerHour) || 0;
     } else {
       D.acct = null;
       D.offers = [];
-      const j = await fn('pay', { op: 'catalog' });
+      D.mine = null;
+      const j = await fn('pay', { op: 'catalog', lang: LANG });
       if (my !== seq) return;
       D.plans = plansFromPublic(j.plans);
       D.packs = packsFrom(j.packs, true);
       D.welcome = num(j.welcome_credits) || 0;
       D.offers = offersFrom(j.offers);
+      D.clipHour = num(j.clip_per_hour) || 0;
     }
     D.err = null;
     tries = 0;
+    readAt = Date.now();
   } catch (e) {
     if (my !== seq) return;
-    if (e.auth) { D.user = null; D.acct = null; D.offers = []; }
+    if (e.auth) { D.user = null; D.acct = null; D.offers = []; D.mine = null; }
     D.err = e;
     // rete lenta o server che non risponde: altri tentativi da soli (3, 6, 12, 24 secondi), poi resta il tasto Riprova
     if (!e.auth && tries < 4) {
@@ -146,29 +164,37 @@ export async function refresh() {
   emit('data', D);
 }
 export const retrying = () => !!retryT;
-// tornando sulla pagina (altra scheda, telefono riacceso) si riprova subito se mancava qualcosa
-export function refreshIfMissing() {
-  if (D.err || (signedIn() && !D.acct)) { clearTimeout(retryT); retryT = 0; tries = 0; refresh(); }
-  else if (D.user && !(D.prof && D.prof.for === D.user.id)) loadProfile(true);
+// tornando sulla pagina (altra scheda, telefono riacceso) si riprova subito se mancava qualcosa. Con i prezzi davanti (look) si rilegge comunque, al
+// massimo una volta ogni 30 secondi: piano e saldo possono essere cambiati da un'altra scheda, dal telefono o dall'app
+export function refreshIfMissing(look) {
+  if (D.err || (signedIn() && !D.acct)) { clearTimeout(retryT); retryT = 0; tries = 0; refresh(); return; }
+  if (D.user && !(D.prof && D.prof.for === D.user.id)) loadProfile(true);
+  if (look && Date.now() - readAt > 30000) refresh();
 }
 
-// attesa dopo un pagamento: i crediti arrivano dal webhook di Stripe, di solito in pochi secondi
-export async function waitForChange(maxMs) {
-  const before = D.acct ? D.acct.balance + '|' + D.acct.plan : '';
+// attesa dopo un pagamento: i crediti arrivano dal webhook di Stripe, di solito in pochi secondi.
+// Si guarda anche il pacchetto e il periodo: passando dal mensile all'annuale il saldo non cambia.
+// until: quando si sa cosa deve arrivare (un cambio di piano) si aspetta quello, non il primo cambio qualsiasi
+const stamp = () => (D.acct ? D.acct.balance + '|' + subNow() : '');
+export async function waitForChange(maxMs, until) {
+  const before = stamp();
   const end = Date.now() + (maxMs || 300000);
-  let wait = 2000;
+  let wait = until ? 1000 : 2000;
   while (Date.now() < end) {
     await new Promise((r) => setTimeout(r, wait));
     wait = Math.min(8000, wait + 1000);
     await refresh();
-    const now = D.acct ? D.acct.balance + '|' + D.acct.plan : '';
-    if (now && now !== before) return true;
+    if (!D.user) return false;   // uscito, o sessione scaduta: non c'è più niente da aspettare
+    const now = stamp();
+    if (now && (until ? until() : now !== before)) return true;
   }
   return false;
 }
 
 // ---- cose calcolate per la pagina
 export const isPaid = () => !!(D.acct && D.acct.plan && D.acct.plan !== 'free');
+// l'abbonamento in una parola, per accorgersi quando cambia: piano, pacchetto e periodo ('' senza)
+export const subNow = () => (!isPaid() ? '' : D.mine && D.mine.plan === D.acct.plan ? [D.mine.plan, D.mine.credits, D.mine.period].join(':') : D.acct.plan);
 export const planOf = (id) => D.plans.find((p) => p.id === id) || null;
 export function planLabel() {
   if (!D.acct) return '';
@@ -176,18 +202,37 @@ export function planLabel() {
   return D.acct.planName || (planOf(D.acct.plan) || {}).name || D.acct.plan;
 }
 
-// piani in vendita (niente Gratis), dal più economico
-export const salePlans = () => D.plans.filter((p) => p.price > 0).sort((a, b) => a.price - b.price);
-// il piano da proporre: senza abbonamento Pro (il più scelto), con un abbonamento quello sopra il tuo.
-// null se hai già il più grande: allora si propongono le ricariche
+// quanto costa al mese pagando l'anno, arrotondato al centesimo come sul listino
+export const yearMonth = (y) => (y > 0 ? Math.round((y / 12) * 100 + 1e-6) / 100 : 0);
+// piani in vendita (niente Gratis), dal più economico. Conta il pacchetto più piccolo: per il tuo piano il listino manda in «price»
+// quello del pacchetto che hai, e un Pro con tanti crediti finirebbe dopo Ultimate
+export const salePlans = () => D.plans.filter((p) => p.price > 0).sort((a, b) => (a.levels[0].price || a.price) - (b.levels[0].price || b.price));
+// tutti i pacchetti di tutti i piani in fila, dal più piccolo: [{plan, credits, price, priceYear}]
+export const allLevels = () => salePlans().flatMap((p) => p.levels.map((l) => ({ ...l, plan: p })));
+// il pacchetto che hai (con un piano regalato o col listino di prima, quello del piano); null senza abbonamento
+export function myLevel() {
+  const p = isPaid() ? planOf(D.acct.plan) : null;
+  if (!p) return null;
+  const c = D.mine && D.mine.plan === p.id && D.mine.credits > 0 ? D.mine.credits : p.monthly;
+  return { ...(p.levels.find((l) => l.credits === c) || { ...p.levels[0], credits: c || p.levels[0].credits }), plan: p };
+}
+// il pacchetto subito sopra il tuo: più crediti dello stesso piano, poi il piano dopo
+export function nextLevel() {
+  const m = myLevel();
+  if (!m) return null;
+  const all = allLevels(), ids = salePlans().map((p) => p.id), at = ids.indexOf(m.plan.id);
+  return all.find((l) => l.credits > m.credits && ids.indexOf(l.plan.id) >= at) || null;
+}
+// il piano da proporre, già col pacchetto giusto (monthly, price e priceYear sono i suoi): senza abbonamento Pro (quello consigliato), con un
+// abbonamento il pacchetto subito sopra il tuo (same = lo stesso piano con più crediti). null se hai già il più grande: allora si propongono le ricariche
 export function upPlan() {
-  const list = salePlans();
-  if (!list.length) return null;
-  if (!isPaid()) return list.find((p) => p.id === 'pro') || list[0];
-  const mine = planOf(D.acct.plan);
-  return mine ? list.find((p) => p.price > mine.price) || null : null;
+  if (!isPaid()) { const list = salePlans(); return list.find((p) => p.id === 'pro') || list[0] || null; }
+  const n = nextLevel();
+  return n ? { ...n.plan, monthly: n.credits, price: n.price, priceYear: n.priceYear, same: n.plan.id === D.acct.plan } : null;
 }
 export const isTopPlan = () => isPaid() && !upPlan();
+// il periodo in cui parlare di prezzi a questa persona: il suo, se ha un abbonamento
+export const myPeriod = () => (D.mine ? D.mine.period : '');
 
 // la ricarica da proporre: un'offerta sulle ricariche se c'è, altrimenti quella in cui il credito costa meno.
 // id come nella finestra delle ricariche ('o:' offerta, 'p:' ricarica)
@@ -199,42 +244,28 @@ export function bestPack() {
   const k = ks.reduce((b, x) => (x.price / x.credits < b.price / b.credits ? x : b));
   return { id: 'p:' + k.id, credits: k.credits, price: k.price };
 }
-// cosa proporre a chi ha già un piano: il piano sopra il suo, con i crediti al mese di prima e di dopo,
-// oppure (col piano più grande) la ricarica che conviene di più
-export function upsell() {
-  if (!isPaid()) return null;
-  const up = upPlan();
-  if (up) {
-    const mine = planOf(D.acct.plan);
-    const from = (mine && mine.monthly) || 0, to = up.monthly || 0;
-    return { kind: 'plan', plan: up, from, to: to > from ? to : 0 };
-  }
-  const k = bestPack();
-  return k ? { kind: 'pack', ...k } : null;
-}
-// il numero grande della proposta: ×2,5 (o +800 se la differenza è piccola) per il piano, +900 per la ricarica
-export function upBig(u) {
-  if (!u) return '';
-  if (u.kind === 'pack') return '+' + nfmt(u.credits);
-  if (!u.to || !u.from) return '';
-  return u.to / u.from >= 1.5 ? xfmt(u.to / u.from) : '+' + nfmt(u.to - u.from);
-}
-
-// offerta da mostrare in alto: la più forte tra quelle sui piani (sconto in %).
-// Gli sconti sui piani valgono solo per chi non ha un abbonamento (il server rifiuta gli altri): agli abbonati niente.
-export function bestOffer() {
-  if (isPaid()) return null;
-  let best = null;
-  for (const o of D.offers) {
-    if (o.kind !== 'plan' || !o.fullPrice || !(o.price < o.fullPrice)) continue;
-    const pct = Math.round((1 - o.price / o.fullPrice) * 100);
-    if (pct < 1) continue;
-    if (!best || pct > best.pct) best = { ...o, pct };
-  }
-  return best;
-}
+// lo sconto di un piano, con la percentuale (pct) e se vale solo il primo mese (once: senza un numero di mesi, o con 1; 0 = per sempre).
+// Gli sconti sui piani valgono solo per chi non ha un abbonamento (il server rifiuta gli altri): agli abbonati niente
 export function offerForPlan(id) {
   if (isPaid()) return null;
   const o = D.offers.find((x) => x.kind === 'plan' && x.plan === id && x.fullPrice && x.price < x.fullPrice);
-  return o ? { ...o, pct: Math.round((1 - o.price / o.fullPrice) * 100) } : null;
+  return o ? { ...o, pct: Math.round((1 - o.price / o.fullPrice) * 100), once: o.months == null || o.months === 1 } : null;
 }
+// lo sconto vale anche sui pacchetti più grandi, con la stessa percentuale
+export const cents = (n) => Math.round(n * 100 + 1e-6);
+export const offPrice = (l, o) => Math.round((cents(l.price) * cents(o.price)) / cents(o.fullPrice)) / 100;
+// quello che si può dire di tutti gli sconti insieme: il più alto, se ce l'hanno tutti i piani (all), se è uguale su tutti (same) e se vale solo il primo
+// mese (once). null senza sconti
+export function offSum() {
+  const ps = salePlans(), os = ps.map((p) => offerForPlan(p.id)).filter((o) => o && o.pct > 0), top = Math.max(...os.map((o) => o.pct));
+  return os.length ? { pct: top, all: os.length === ps.length, same: os.length === ps.length && os.every((o) => o.pct === top), once: os.every((o) => o.once) } : null;
+}
+// il primo pacchetto che copre quei crediti, partendo dal piano più piccolo; null se non ne basta nessuno
+export const levelFor = (need) => allLevels().find((l) => l.credits >= need) || null;
+
+// crediti per un'ora di video nelle clip: quello che dice il server (funzione webclip, che risponde solo a chi è entrato, oppure il listino
+// quando lo manderà). Finché non arriva, per esempio a un ospite, vale il prezzo di oggi della pagina delle clip
+const CLIP_HOUR = 240;
+let clipFn = () => 0;
+export const setClipHour = (f) => { clipFn = f; };
+export const clipHour = () => Number(clipFn()) || D.clipHour || CLIP_HOUR;

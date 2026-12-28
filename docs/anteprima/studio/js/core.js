@@ -19,15 +19,18 @@ export function t(key, vars) {
 // c'è un testo con questa chiave? (per i testi facoltativi, come la frase sotto il nome di un modello)
 export const hasT = (key) => T[key] != null;
 
-export const nfmt = (n) => new Intl.NumberFormat(LOCALE).format(Math.round(Number(n) || 0));
-// quante volte tanto: ×2,5 (arrotondato per difetto, mai più di quello che è)
-export const xfmt = (r) => '×' + new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 }).format(Math.floor(r * 10) / 10);
-export const eur = (n) => new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'EUR' }).format(Number(n) || 0);
+// un solo modo di scrivere i numeri in tutto Studio: le migliaia si separano anche a quattro cifre (3.200), come nei prezzi.
+// Dove il browser non conosce «always» lo legge come «sì»: nessun errore, al massimo 3200 in spagnolo e portoghese
+const NF = new Intl.NumberFormat(LOCALE, { useGrouping: 'always' }), EF = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'EUR', useGrouping: 'always' });
+export const nfmt = (n) => NF.format(Math.round(Number(n) || 0));
+export const eur = (n) => EF.format(Number(n) || 0);
 export function dfmt(iso, opts) {
   const d = new Date(iso);
   if (!iso || isNaN(d)) return '';
   return new Intl.DateTimeFormat(LOCALE, opts || { day: 'numeric', month: 'long' }).format(d);
 }
+// giorno e ora come si dicono: «27 dicembre alle 5.01»
+export const dayHour = (x) => { const h = dfmt(x, { hour: 'numeric', minute: '2-digit' }); return t('cl2.when', { d: dfmt(x, { day: 'numeric', month: 'long' }), h: LANG === 'it' ? h.replace(/^0(?=\d)/, '').replace(':', '.') : h }); };
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -71,6 +74,10 @@ export function toast(msg, ms, o) {
   const parts = [b];
   if (x.text) { const s = document.createElement('small'); s.textContent = x.text; parts.push(s); }
   box.replaceChildren(...parts);
+  // nelle pagine degli strumenti sta sotto il risultato, non a metà finestra: lì copriva mezzo «Genera». Con i piani o un'altra finestra aperta torna al centro; una che si sta chiudendo (.out) non conta: molti avvisi partono proprio lì
+  const r = innerWidth > 760 && !document.querySelector('.modal:not([hidden]):not(.out), .win.open, .co-bg:not(.out)') && document.querySelector('.tp-r'), w = r ? r.getBoundingClientRect() : null;
+  box.style.left = w && w.width > 200 ? `${Math.round(w.left + w.width / 2)}px` : '';
+  box.style.maxWidth = w && w.width > 200 ? `${Math.min(480, Math.round(w.width - 24))}px` : '';
   box.classList.add('on');
   clearTimeout(toastT);
   toastT = setTimeout(() => box.classList.remove('on'), dur);

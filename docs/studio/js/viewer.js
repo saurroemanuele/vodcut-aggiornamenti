@@ -1,11 +1,11 @@
 // NoonFrame Studio · i tuoi risultati a schermo intero: foto, video (parte da solo) e audio, col formato vero.
 // A lato la frase, i dati e le azioni (Scarica, Rifai, Segnala, Elimina); frecce e tasti ← → per passare agli altri.
-import { t, $, nfmt, dfmt, toast } from './core.js';
-import { esc, ic, phone } from './ui.js';
+import { t, $, nfmt, dayHour, toast } from './core.js';
+import { esc, ic } from './ui.js';
 import { openModal, closeModal } from './modals.js';
-import { items, title, TOOL_IC, wave, arOf } from './kit.js';
+import { items, navTitle, NAV_IC, wave, arOf } from './kit.js';
 import * as W from './work.js';
-import { playerHtml, mountPlayer, playerKey } from './player.js';
+import { playerHtml, audioHtml, mountPlayer, playerKey } from './player.js';
 
 let LIST = [], CUR = '', FROM = null, AGAIN = () => {};
 const box = () => $('#mv-b');
@@ -13,6 +13,9 @@ const isOpen = () => { const m = $('#mv'); return !!m && !m.hidden; };
 const itemOf = (id) => items().find((x) => x.id === id) || null;
 // si apre solo un risultato pronto, con il file (foto, video, audio)
 export const canView = (id) => { const w = itemOf(id); return !!(w && w.src === 'asset' && w.state === 'ok' && w.url); };
+
+// in colonna un risultato si vede dal video, non da dove si era arrivati a leggere (chiusa la finestra non scorre: si rifà appena aperta)
+const inCima = () => { const m = $('#mv'); m.scrollTop = 0; m.classList.remove('mv-dn'); };
 
 export function initViewer(o) {
   AGAIN = o.again || AGAIN;
@@ -26,6 +29,8 @@ export function initViewer(o) {
     e.preventDefault();
     act(b.dataset.mv, b);
   });
+  // in colonna (telefono, tablet) scorre tutta la finestra: appena si scende la testata prende un fondo, altrimenti la frase le passa sotto e le scritte si coprono
+  m.addEventListener('scroll', () => m.classList.toggle('mv-dn', m.scrollTop > 12), { passive: true });
   // prima degli altri tasti della pagina, solo quando sopra non c'è un'altra finestra (Segnala, Elimina)
   document.addEventListener('keydown', (e) => {
     if (!isOpen() || $('.modal:not([hidden])') !== $('#mv')) return;
@@ -48,7 +53,7 @@ export function openView(id, list, from) {
   FROM = from || document.activeElement;
   CUR = id;
   paint();
-  if (!isOpen()) openModal('mv');
+  if (!isOpen()) { openModal('mv'); inCima(); }
   return true;
 }
 export function closeView() {
@@ -56,7 +61,7 @@ export function closeView() {
   if (document.fullscreenElement && box() && box().contains(document.fullscreenElement)) document.exitFullscreen().catch(() => {});
   closeModal('mv');
   const f = FROM;
-  setTimeout(() => { if (f && f.isConnected && f.focus) f.focus(); }, 170);
+  setTimeout(() => { if (f && f.isConnected && f.focus) f.focus({ preventScroll: true }); }, 170);
 }
 function step(d) {
   const i = LIST.indexOf(CUR) + d;
@@ -67,7 +72,7 @@ function step(d) {
 
 function media(w) {
   if (w.kind === 'image') return `<img src="${esc(w.url)}" alt="${esc(w.title)}" decoding="async">`;
-  if (w.kind === 'audio') return `<span class="mv-au">${wave(w.id)}<audio src="${esc(w.url)}" controls autoplay preload="auto"></audio></span>`;
+  if (w.kind === 'audio') return `<span class="mv-au">${audioHtml(w.url, wave(w.id, 84), { auto: true })}</span>`;
   return playerHtml(w.url);
 }
 function paint() {
@@ -78,18 +83,18 @@ function paint() {
   const size = raw.width && raw.height ? `${raw.width}×${raw.height}` : (raw.params && raw.params.aspect_ratio) || '';
   const rows = [
     ...(m ? [[t('s.model'), m.name]] : []),
-    [t('s.col.date'), dfmt(w.created, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })],
+    [t('s.col.date'), dayHour(w.created)],
     ...(w.kind !== 'image' && raw.duration ? [[t('s.size'), w.dur]] : []),
     ...(w.kind !== 'audio' && size ? [[t('s.dim'), size]] : []),
     ...(w.credits ? [[t('tab.credits'), nfmt(w.credits)]] : []),
   ];
   const prompt = String(raw.prompt || '').trim();
   const nav = (d, k, icn) => `<button type="button" class="mv-nav ${d}" data-mv="${d}" aria-label="${esc(t(k))}" ${(d === 'prev' ? i <= 0 : i >= n - 1) ? 'disabled' : ''}>${ic(icn, 20, 2)}</button>`;
-  b.innerHTML = `<div class="mv-stage"><div class="mv-bg" data-close></div>
-      <div class="mv-media ${w.kind === 'audio' ? 'au' : ''}" style="--ar:${arOf(w).toFixed(4)}">${media(w)}</div>
+  b.innerHTML = `<div class="mv-stage" style="--ar:${arOf(w).toFixed(4)}"><div class="mv-bg" data-close></div>
+      <div class="mv-media ${w.kind === 'audio' ? 'au' : ''}">${media(w)}</div>
       ${n > 1 ? nav('prev', 's.mv.prev', 'chevl') + nav('next', 's.mv.next', 'chevr') : ''}</div>
     <aside class="mv-side">
-      <div class="mv-top"><span class="mv-k">${ic(TOOL_IC[w.tool] || 'crea', 15)}${esc(title(w.tool))}${n > 1 ? `<span class="mv-n num">${i + 1} / ${n}</span>` : ''}</span><button type="button" class="mv-x" data-close aria-label="${esc(t('a11y.close'))}">${ic('x', 18, 2)}</button></div>
+      <div class="mv-top"><span class="mv-k">${ic(NAV_IC[w.tool] || 's-video', 15)}${esc(navTitle(w.tool))}${n > 1 ? `<span class="mv-n num">${i + 1} / ${n}</span>` : ''}</span><button type="button" class="mv-x" data-close aria-label="${esc(t('a11y.close'))}">${ic('x', 18, 2)}</button></div>
       <div class="mv-sc">
         ${prompt ? `<p class="mv-t" id="mv-t">${esc(prompt)}</p><button type="button" class="qb mv-cp" data-mv="copy">${ic('copy', 14)}${esc(t('s.copy'))}</button>` : `<p class="mv-t" id="mv-t">${esc(w.title)}</p>`}
         <dl class="mv-dl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
@@ -99,10 +104,15 @@ function paint() {
       ${w.kind === 'video' || w.kind === 'image' ? `<p class="mv-note">${ic('info', 13)}${esc(t('s.ai.mark'))}</p>` : ''}
     </aside>`;
   mountPlayer(b);
+  // frase più lunga del riquadro: sfuma in fondo finché non è letta tutta, e si scorre anche da tastiera
+  const tx = $('.mv-t', b);
+  const more = () => { const k = tx.scrollHeight - tx.clientHeight; tx.classList.toggle('more', k - tx.scrollTop > 4); if (k > 4) tx.tabIndex = 0; else tx.removeAttribute('tabindex'); };
+  tx.addEventListener('scroll', more, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(more).observe(tx); else more();
   // il video parte da solo; se il browser non lo lascia partire con l'audio, parte senza
   const v = $('video, audio', b);
   if (v && v.play) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
-  if (phone()) b.scrollTop = 0;
+  inCima();
 }
 
 async function act(k, b) {

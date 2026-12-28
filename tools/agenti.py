@@ -7,6 +7,8 @@ Uso: python3 tools/agenti.py
 import html
 from pathlib import Path
 
+import consenso
+
 ROOT = Path(__file__).resolve().parent.parent / "docs"
 MCP_URL = "https://jhoidpugjjvvkjccyrxg.supabase.co/functions/v1/mcp"
 
@@ -181,7 +183,9 @@ def page(lg: str) -> str:
     li = lambda items: "".join(f"<li>{e(x)}</li>" for x in items)
     how = "".join(f"<div><strong>{e(a)}</strong>{b}</div>" for a, b in t["s1"])
     faq = "".join(f"<details><summary>{e(q)}</summary><p>{a}</p></details>" for q, a in t["faq"])
-    foot = "".join(f'<a href="{href}">{e(name)}</a>' for href, name in t["foot"])
+    foot = [f'<a href="{href}">{e(name)}</a>' for href, name in t["foot"]]
+    foot.insert(2, f'<a href="privacy.html#cookie" data-cookie title="{"Rivedi le tue scelte sui cookie" if lg == "it" else "Review your cookie choices"}">{"Cookie" if lg == "it" else "Cookies"}</a>')   # riapre la finestra dei cookie
+    foot = "".join(foot)
     canon = "https://noonframe.com/" + t["file"]
     alt_it = "https://noonframe.com/agenti.html"
     alt_en = "https://noonframe.com/en/agents.html"
@@ -201,6 +205,7 @@ def page(lg: str) -> str:
 <meta property="og:url" content="{canon}">
 <link rel="icon" href="{r}favicon.png">
 <script src="/noonframe-logo.js" defer></script>
+{consenso.tag()}
 <style>{CSS.replace("{root}", r)}</style>
 <script src="{r}agenti.js" defer></script>
 </head>

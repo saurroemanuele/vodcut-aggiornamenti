@@ -1,565 +1,304 @@
-// NoonFrame Studio · Clipping (proposta 36). Incolli il link (YouTube, Twitch, Kick, Google Drive), scegli lo stile e il nostro server
-// trova i momenti migliori e monta le clip verticali 9:16. Usa la funzione webclip così com'è: estimate, start, status, cancel.
-// Le clip del clipping non si modificano (niente Modifica, niente Allunga): si guardano e si scaricano.
-// Chi non è entrato vede l'anteprima del video (webclip-pub, peek) e poi accede; chi non ha mai pagato vede il paywall al posto del pulsante.
-// Comandi a sinistra (link, cosa cercare, stile), a destra i tuoi video (avanzamento, clip pronte) e «Come escono».
-import { t, $, el, nfmt, eur, dfmt, toast, svg, CFG, on, emit } from './core.js';
-import { esc, ic, vid, RM, phone } from './ui.js';
-import { signedIn, fn, hit } from './session.js';
-import { D, offerForPlan, planOf, salePlans, refresh } from './data.js';
-import { openModal, closeModal, openAuth, openPlans, confirmBox } from './modals.js';
-import { S, seg as segHtml, dd, goBtn, glideAll, setClipSource, thumb } from './kit.js';
-import { shell } from './tools.js';
-import { playerHtml, mountPlayer, playerKey } from './player.js';
+// NoonFrame Studio · Clipping, l'ingresso e il primo passo: il video (link o file), il template, il formato. Il resto del percorso sta in clip-lavoro.js
+// (avanzamento e clip pronte), clip-una.js (una clip e le sue modifiche) e clip-stili.js (i miei stili); i dati in clip-core.js.
+// Indirizzi: #clip · #clip/<lavoro> · #clip/<lavoro>/<clip> · #clip/stili · #clip/stili/<stile>.
+// Una pagina è { head, left, foot, right, bar, mount, update, … }: il pannello a sinistra cambia contenuto, mai misura né posto.
+import { t, $, $$, eur, nfmt, toast } from './core.js';
+import { esc, ic, RM, phone } from './ui.js';
+import { signedIn } from './session.js';
+import { D, offerForPlan, offPrice, planOf, salePlans, levelFor } from './data.js';
+import { openAuth, openPlans } from './modals.js';
+import { S, dd, goBtn, glideAll, setClipSource, navTitle, when } from './kit.js';
 import * as P from './pages.js';
+import * as K from './clip-core.js';
+import * as W from './clip-parete.js';
+import * as X from './clip-esempio.js';
+import * as Z from './clip-pezzi.js';
+import * as J from './clip-lavoro.js';
+import * as U from './clip-una.js';
+import * as M from './clip-stili.js';
 
-const KEEP_DAYS = 7;
-const URL_TTL = 50 * 60e3;   // i link firmati delle clip valgono un'ora: dopo 50 minuti si chiedono di nuovo
-const ASK_MAX = 200;
-const DL_IC = 'M12 4.5v11M7.5 11l4.5 4.5 4.5-4.5M5 19.5h14';
-const LOCK_IC = 'M7.5 11V8a4.5 4.5 0 0 1 9 0v3M5.5 11h13v9.5h-13z';
-const PREV_IC = 'M14.5 6l-6 6 6 6';
-const NEXT_IC = 'M9.5 6l6 6-6 6';
-const put = (box, ...kids) => box.replaceChildren(...kids.flat().filter((k) => k != null && k !== false));
-const SB_FILES = new RegExp('^' + String(CFG.sb || 'https://jhoidpugjjvvkjccyrxg.supabase.co').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/');
-const THUMB = /^https:\/\/(i\.ytimg\.com|i[0-9]\.ytimg\.com|static-cdn\.jtvnw\.net|images\.kick\.com)\//;
-const PLAT = { youtube: 'YouTube', twitch: 'Twitch', kick: 'Kick', drive: 'Drive' };
-const PF_NAME = { tiktok: 'TikTok', reels: 'Reels', shorts: 'Shorts' };
-// loghi veri delle piattaforme, a una tinta (Simple Icons, CC0): niente tessere colorate
-const PLAT_D = {
-  youtube: 'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z',
-  twitch: 'M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z',
-  kick: 'M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z',
-  drive: 'M12.01 1.485c-2.082 0-3.754.02-3.743.047.01.02 1.708 3.001 3.774 6.62l3.76 6.574h3.76c2.081 0 3.753-.02 3.742-.047-.005-.02-1.708-3.001-3.775-6.62l-3.76-6.574zm-4.76 1.73a789.828 789.861 0 0 0-3.63 6.319L0 15.868l1.89 3.298 1.885 3.297 3.62-6.335 3.618-6.33-1.88-3.287C8.1 4.704 7.255 3.22 7.25 3.214zm2.259 12.653-.203.348c-.114.198-.96 1.672-1.88 3.287a423.93 423.948 0 0 1-1.698 2.97c-.01.026 3.24.042 7.222.042h7.244l1.796-3.157c.992-1.734 1.85-3.23 1.906-3.323l.104-.167h-7.249z',
-};
-const platLogo = (p, s = 16) => (PLAT_D[p] ? `<svg class="pl" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${PLAT_D[p]}"/></svg>` : ic('link', s));
-const STAGE = { queued: 0, start: 0, download: 0, prepare: 1, clips: 2, render: 3, upload: 3, done: 4 };
-const STEPS = ['dl', 'an', 'find', 'make', 'end'];
+const { C } = K, { put, API } = Z;
+let V = { v: 'home', id: '', n: 0 };
 
-// ------------------------------------------------------------ link: come lo sistemerebbe il browser, nella forma che vuole il server
-const LINKS = [/^https:\/\/(www\.|m\.)?twitch\.tv\/videos\/\d{5,14}(\?\S*)?$/, /^https:\/\/(www\.)?kick\.com\/[A-Za-z0-9_\-]{2,30}\/videos\/[0-9a-fA-F\-]{8,40}(\?\S*)?$/,
-  /^https:\/\/(www\.|m\.)?youtube\.com\/(watch\?v=|live\/)[\w\-]{11}([&?]\S*)?$/, /^https:\/\/youtu\.be\/[\w\-]{11}(\?\S*)?$/,
-  /^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_\-]{20,}\/view(\?resourcekey=[A-Za-z0-9_\-]{1,80})?$/];
-function normLink(raw) {
-  let s = String(raw || '').replace(/[​-‏⁠﻿]/g, '').trim().replace(/\\/g, '/');
-  const inText = s.match(/(?:^|[^A-Za-z])(h?t?tps?:?\/{1,3}[^\s<>"']+)/i);
-  if (inText) s = inText[1];
-  const sch = s.match(/^([A-Za-z]{3,7})(:?\/*|:)/);
-  if (sch && sch[2] && /^(https?|htps?|ttps?|htttps?|hhttps?|httsp|htpps|httpss|hhtps)$/i.test(sch[1])) s = 'https://' + s.slice(sch[0].length).replace(/^\/+/, '');
-  if (!/^https?:\/\//i.test(s) && /^(www\.|m\.)?(twitch\.tv|player\.twitch\.tv|clips\.twitch\.tv|kick\.com|youtube\.com|youtu\.be|drive\.google\.com)\//i.test(s)) s = 'https://' + s;
-  let u;
-  try { u = new URL(s.replace(/^http:/i, 'https:')); } catch (e) { return { url: String(raw || '').trim() }; }
-  const h = u.hostname.toLowerCase().replace(/^(www|m|mobile)\./, ''), p = u.pathname.replace(/\/+$/, '');
-  if (h === 'twitch.tv' || h === 'player.twitch.tv') {
-    const id = (p.match(/^\/(?:\w{2,30}\/)?(?:videos?|v)\/(\d{5,14})$/) || [])[1] || (h === 'player.twitch.tv' && ((u.searchParams.get('video') || '').replace(/^v/, '').match(/^\d{5,14}$/) || [])[0]);
-    if (id) return { url: 'https://www.twitch.tv/videos/' + id };
-    if (/\/clip\//.test(p)) return { err: 'cl.e.clip' };
-    if (h === 'twitch.tv' && /^\/\w{2,30}(\/(videos|about|schedule))?$/.test(p)) return { err: 'cl.e.channel' };
+// ------------------------------------------------------------ dove siamo
+const ID = /^[0-9a-f-]{36}$/i;
+function where() {
+  const [r, a = '', b = ''] = location.hash.replace(/^#/, '').split('/');
+  if (r !== 'clip') return V;
+  if (a === 'stili') return { v: b ? 'stile' : 'stili', id: b, n: 0 };
+  if (ID.test(a)) return { v: /^\d{1,3}$/.test(b) ? 'one' : 'job', id: a.toLowerCase(), n: Number(b) || 0 };
+  return { v: 'home', id: '', n: 0 };
+}
+const PAGES = { home: null, job: J.page, one: U.page, stili: M.page, stile: M.edit };
+const pageOf = () => PAGES[V.v];
+export const clipTitle = () => t('cl.title');
+
+// ------------------------------------------------------------ apertura, cambio di indirizzo, chiusura
+// una pagina `full` (l'editor dello stile) scrive da sé tutto il pannello
+const panel = (p) => (p.full ? p.left() : `<div class="tp-h">${p.head()}</div><div class="tp-s">${p.left()}</div><div class="tp-f" id="cf" data-ctx="cf">${p.foot()}</div>`);
+function enter() {
+  V = where();
+  document.body.dataset.cp = V.v;
+  if (pageOf().open) pageOf().open(V);
+}
+function leave() { const p = pageOf(); if (C.open && p.unmount) p.unmount(); }
+export function clipC() {
+  leave();
+  enter();
+  small = phone();
+  return `<div class="tpg"><section class="tp-l" data-ctx="tpl" aria-labelledby="tph">${panel(pageOf())}</section><section class="tp-r" id="tpr" aria-label="${esc(t('s.tp.r'))}">${pageOf().right()}</section></div>`;
+}
+export function showClip() { C.open = true; after(); }
+// tornando alla pagina da cui si era partiti (dall'editor, da una clip, dai miei stili) si ritrova il punto in cui si era; altrimenti si parte dall'alto.
+// Sul computer scorre #bd, sul telefono la finestra
+const POS = {}, placeOf = (v) => v.v + v.id + v.n;
+const goesBack = (a, b) => a.v === 'stile' || (a.v === 'one' && b.v === 'job' && a.id === b.id) || (a.v === 'stili' && b.v === 'home');
+// da una pagina del Clipping a un'altra il guscio resta fermo: cambia solo quello che c'è dentro
+export function route() {
+  const R = $('#tpr'), L = $('.tp-l'), bd = $('#bd');
+  if (!C.open || !R || !L) return false;
+  const was = V;
+  POS[placeOf(was)] = [bd.scrollTop, scrollY];
+  leave();
+  enter();
+  const p = pageOf(), at = (goesBack(was, V) && POS[placeOf(V)]) || [0, 0], same = p.same && p.same(was);
+  if (same) p.moved();
+  else {
+    L.innerHTML = panel(p);
+    R.innerHTML = p.right();
+    if (!RM()) for (const b of [$('.tp-s', L) || L.firstElementChild, R]) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
   }
-  if (h === 'clips.twitch.tv') return { err: 'cl.e.clip' };
-  if (h === 'kick.com') {
-    const m = p.match(/^\/([A-Za-z0-9_\-]{2,30})\/videos\/([0-9a-fA-F\-]{8,40})$/);
-    if (m) return { url: 'https://kick.com/' + m[1] + '/videos/' + m[2] };
-    if (/\/clips?\//.test(p) || u.searchParams.get('clip')) return { err: 'cl.e.clip' };
-    if (/^\/[A-Za-z0-9_\-]{2,30}(\/videos)?$/.test(p)) return { err: 'cl.e.channel' };
-  }
-  if (h === 'youtube.com' || h === 'music.youtube.com') {
-    const v = u.searchParams.get('v'), m = p.match(/^\/(?:live|shorts|embed)\/([\w\-]{11})$/);
-    const id = (v && /^[\w\-]{11}$/.test(v) ? v : null) || (m && m[1]);
-    if (id) return { url: 'https://www.youtube.com/watch?v=' + id };
-    if (/^\/(@[\w.\-]{2,40}|channel\/[\w\-]{10,40}|c\/[\w.\-]{2,40}|user\/[\w.\-]{2,40})(\/\w+)?$/.test(p)) return { err: 'cl.e.channel' };
-  }
-  if (h === 'youtu.be') { const m = p.match(/^\/([\w\-]{11})$/); if (m) return { url: 'https://www.youtube.com/watch?v=' + m[1] }; }
-  // Google Drive: il link del file condiviso con chiunque abbia il link, sempre nella forma /file/d/<id>/view
-  if (h === 'drive.google.com' || h === 'docs.google.com' || h === 'drive.usercontent.google.com') {
-    if (/^\/(a\/[^/]+\/)?drive\/(u\/\d+\/)?(mobile\/)?folders\//.test(p) || (/^\/(embedded)?folderview$/.test(p) && u.searchParams.get('id'))) return { err: 'cl.e.drive' };
-    const rk = /^[A-Za-z0-9_\-]{1,80}$/.test(u.searchParams.get('resourcekey') || '') ? u.searchParams.get('resourcekey') : '';
-    let id = (p.match(/^(?:\/a\/[^/]+)?\/file(?:\/u\/\d+)?\/d\/([A-Za-z0-9_\-]{20,})(?:\/|$)/) || [])[1] || '';
-    if (!id && /^\/(a\/[^/]+\/)?(open|uc|download)$/.test(p) && /^[A-Za-z0-9_\-]{20,}$/.test(u.searchParams.get('id') || '')) id = u.searchParams.get('id');
-    if (id) return { url: 'https://drive.google.com/file/d/' + id + '/view' + (rk ? '?resourcekey=' + rk : '') };
-  }
-  return { url: s };
+  after();
+  if (!same) bd.scrollTop = at[0];
+  if (phone()) scrollTo(0, at[1]);
+  if (p.arrived) p.arrived();
+  Z.land();
+  return true;
 }
-// il link buono, oppure la frase che dice cosa non va
-function readLink(raw) {
-  if (!String(raw || '').trim()) return { url: '', err: '' };
-  const n = normLink(raw);
-  if (n.err) return { url: '', err: n.err };
-  return LINKS.some((rx) => rx.test(n.url)) ? { url: n.url, err: '' } : { url: '', err: 'cl.e.link' };
+// lo schermo è passato da telefono a computer o viceversa (rotazione, finestra ristretta): qualche pezzo è diverso, si riscrive la pagina dov'è
+let small = false;
+function redraw() {
+  small = phone();
+  leave();
+  if (pageOf().open) pageOf().open(V);
+  $('.tp-l').innerHTML = panel(pageOf());
+  $('#tpr').innerHTML = pageOf().right();
+  after();
 }
-
-// ------------------------------------------------------------ messaggi del server (in italiano) → frase nella lingua della pagina
-// Le frasi del server delle clip parlano ancora di "live": qui diventano le nostre, che dicono "video".
-const SRV = [
-  [/link non e' supportato|link non è supportato/i, 'cl.e.link'],
-  [/ancora in corso|ancora in diretta/i, 'cl.e.live'],
-  [/YouTube in questo momento/i, 'cl.e.youtube'],
-  [/non e' pubblic|non è pubblic/i, 'cl.e.private'],
-  [/troppo grande/i, 'cl.e.drivebig'],
-  [/bloccato i download/i, 'cl.e.drivequota'],
-  [/Google Drive|non e' un video|non è un video|cartella/i, 'cl.e.drive'],
-  [/Non trovo/i, 'cl.e.notfound'],
-  [/troppo corto/i, 'cl.e.short'],
-  [/fino a 6 ore/i, 'cl.e.long'],
-  [/momenti abbastanza forti/i, 'cl.e.moments'],
-  [/Crediti non sufficienti|servono \d+ crediti/i, 'cl.e.nocredits'],
-  [/Qualcosa non ha funzionato da parte nostra|interrotto da parte nostra/i, 'cl.e.ours'],
-  [/server delle clip non risponde/i, 'cl.e.down'],
-  [/trovare le clip/i, 'cl.e.find'],
-  [/scaricare/i, 'cl.e.download'],
-  [/leggere/i, 'cl.e.read'],
-];
-function srvKey(msg) {
-  const s = String(msg || '');
-  for (const [rx, k] of SRV) if (rx.test(s)) return k;
-  return '';
+function after() {
+  const p = pageOf(), m = $('#mact');
+  if (m) m.cpHtml = null;                    // la barra in basso la scrivono anche gli altri strumenti
+  if (p.mount) p.mount();
+  W.mount($('#cv'));
+  glideAll();
+  K.wake();
+  paint();
 }
-const BY_CODE = { blocked: 'cl.e.blocked', paused: 'cl.e.paused', off: 'cl.e.paused', cap: 'cl.e.paused', limit: 'cl.e.limit', full: 'cl.e.full',
-  rate: 'cl.e.rate', down: 'cl.e.down', short: 'cl.e.short', long: 'cl.e.long', trial_long: 'cl.e.long', credits: 'cl.e.nocredits' };
-function errMsg(e) {
-  if (!e) return t('js.err');
-  if (e.net) return t(navigator.onLine ? 'js.err' : 'js.offline');
-  if (e.code === 'busy') return t(e.status === 409 ? 'cl.e.one' : 'cl.e.full');
-  if (BY_CODE[e.code]) return t(BY_CODE[e.code]);
-  const k = srvKey(e.data && typeof e.data.error === 'string' ? e.data.error : '');
-  if (k) return t(k);
-  if (e.code === 'link') return t('cl.e.link');
-  if (e.code === 'probe') return t('cl.e.read');
-  return t('js.err');
-}
-function jobErr(j) {
-  const k = srvKey(j.error) || srvKey(j.message);
-  return t(k || (j.refunded ? 'cl.e.ours' : 'js.err'));
+export function hideClip() {
+  if (S.r === 'libreria') K.covers();        // lì si vedono i fotogrammi di tutti i progetti
+  if (S.r === 'libreria' || S.r === 'home') K.relink();
+  if (!C.open) return;
+  leave();
+  C.open = false;
+  clearTimeout(C.estT);
+  W.stopAll();
+  K.schedule();
+  delete document.body.dataset.cp;
 }
 
-// ------------------------------------------------------------ numeri e date
-const num = (v) => (v == null || v === '' || isNaN(Number(v)) ? null : Number(v));
-function durTxt(sec) {
-  const tm = Math.max(1, Math.round((Number(sec) || 0) / 60));
-  if (tm < 60) return t('cl.m', { m: tm });
-  return tm % 60 ? t('cl.hm', { h: Math.floor(tm / 60), m: tm % 60 }) : t('cl.h', { h: tm / 60 });
+function paint() {
+  if (!C.open) { others(); return; }
+  if (!$('#tpr')) return;
+  const p = pageOf(), cf = $('#cf');
+  if (p.update) p.update();
+  if (cf) put(cf, p.foot());
+  put('#mact', !phone() || p.full ? '' : p.bar ? p.bar() : barOf(cf));
 }
-const mmss = (s) => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-const hms = (s) => { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(s / 3600); return (h ? h + ':' : '') + String(Math.floor(s / 60) % 60).padStart(h ? 2 : 1, '0') + ':' + String(s % 60).padStart(2, '0'); };
-const scoreTone = (v) => (v == null ? '' : v >= 90 ? 'a' : v >= 75 ? 'b' : v >= 60 ? 'c' : 'd');
-const endOf = (j) => { const b = Date.parse(j.finished_at || j.created_at || ''); return b ? b + KEEP_DAYS * 864e5 : 0; };
-function delTxt(j) {
-  const end = endOf(j);
-  if (!end) return '';
-  const d = Math.floor((end - Date.now()) / 864e5);
-  return d <= 0 ? t('cl.del.today') : d === 1 ? t('cl.del.tom') : t('cl.del.in', { n: d });
-}
-function bestPf(pf) {
-  if (!pf || typeof pf !== 'object') return null;
-  const e = Object.entries(pf).filter(([k, v]) => PF_NAME[k] && num(v) != null).sort((x, y) => y[1] - x[1]);
-  return e.length && e[0][1] - (e[1] ? e[1][1] : 0) >= 3 ? e[0][0] : null;   // quasi pari: nessuna piattaforma in evidenza (come nell'app)
+// telefono: il pulsante sta nella barra in basso, sempre con una riga sopra (quante clip, o perché non si può ancora), così la barra non cambia altezza.
+// Per chi non ha mai pagato c'è anche il motivo
+function barOf(cf) {
+  const g = cf && $('.gw', cf), b = g && $('.cp-pw > b', cf), m = g && ($('.cp-pwl', cf) || $('.meta', cf));
+  return g ? (b ? `<b class="cp-pwt">${b.innerHTML}</b>` : '') + (m ? m.outerHTML : '') + g.outerHTML : '';
 }
 
-// ------------------------------------------------------------ statistiche del percorso (una volta per scheda o per lavoro, come la pagina clip)
-function step(d, key) {
-  const k = 'nf.step.' + d + (key ? '.' + key : '');
-  try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) { /* modalità privata: si conta lo stesso */ }
-  hit('tab', d);
-}
-
-// ------------------------------------------------------------ stili: automatico oppure i tuoi (uno per pagina social), salvati su questo dispositivo
-const DEF = { mode: 'auto', subs: { style: 'classico', pos: 'auto', words: 'poche' }, hook: { on: true, style: 'classico' } };
-const ROWS = [
-  { id: 'kind', opts: ['auto', 'podcast', 'gaming', 'fit'], set: (o, v) => { o.mode = v; } },
-  { id: 'subs', opts: ['classico', 'verde', 'riquadro', 'pulito', 'impatto'], set: (o, v) => { o.subs.style = v; } },
-  { id: 'pos', opts: ['auto', 'centro', 'basso'], set: (o, v) => { o.subs.pos = v; } },
-  { id: 'words', opts: ['parola', 'poche', 'frase'], set: (o, v) => { o.subs.words = v; } },
-];
-const HOOKS = ['classico', 'verde', 'box', 'neon', 'pulito', 'impatto'];
-const MAX_STYLES = 8;
-const SK = 'nf.clipstyles';
-const store = {
-  get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* modalità privata: resta per questa visita */ } },
-};
-const oneOf = (v, list, d) => (list.includes(v) ? v : d);
-function cleanOpts(x) {
-  const o = x && typeof x === 'object' ? x : {}, s = o.subs && typeof o.subs === 'object' ? o.subs : {}, h = o.hook && typeof o.hook === 'object' ? o.hook : {};
-  return {
-    mode: oneOf(o.mode, ROWS[0].opts, DEF.mode),
-    subs: { style: oneOf(s.style, ROWS[1].opts, DEF.subs.style), pos: oneOf(s.pos, ROWS[2].opts, DEF.subs.pos), words: oneOf(s.words, ROWS[3].opts, DEF.subs.words) },
-    hook: { on: h.on !== false, style: oneOf(h.style, HOOKS, DEF.hook.style) },
-  };
-}
-const newId = () => Math.random().toString(36).slice(2, 10);
-function loadStyles() {
-  let s = store.get(SK);
-  if (!s || typeof s !== 'object' || !Array.isArray(s.list)) {
-    s = { list: [], cur: '', mode: 'auto' };
-    // lo stile salvato dalla pagina clip di prima diventa il primo dei tuoi
-    const old = store.get('nf.opts');
-    if (old && typeof old === 'object') {
-      const p = { id: newId(), name: '', o: cleanOpts(old) };
-      s.list.push(p);
-      s.cur = p.id;
-      s.mode = store.get('nf.sty') === 'auto' ? 'auto' : 'mine';
-    }
-  }
-  const list = s.list.filter((x) => x && typeof x === 'object').slice(0, MAX_STYLES)
-    .map((x) => ({ id: /^[a-z0-9]{1,20}$/.test(String(x.id)) ? String(x.id) : newId(), name: String(x.name || '').slice(0, 30), o: cleanOpts(x.o) }));
-  const cur = list.find((x) => x.id === s.cur) ? s.cur : list[0] ? list[0].id : '';
-  return { list, cur, mode: s.mode === 'mine' && list.length ? 'mine' : 'auto' };
-}
-let ST = null;
-const styles = () => ST || (ST = loadStyles());
-const curStyle = () => { const s = styles(); return s.list.find((x) => x.id === s.cur) || null; };
-const saveStyles = () => { const s = styles(); store.set(SK, { list: s.list, cur: s.cur, mode: s.mode }); };
-const styleName = (p) => p.name || t('cl.sty.n', { n: styles().list.indexOf(p) + 1 });
-const usedOpts = () => { const p = styles().mode === 'mine' ? curStyle() : null; return p ? p.o : DEF; };
-function runOpts() {
-  const o = usedOpts();
-  return { mode: o.mode, subs: { ...o.subs }, hook: { ...o.hook }, prompt: C.ask.trim().slice(0, ASK_MAX) };
-}
-
-// ------------------------------------------------------------ stato
-const C = {
-  raw: '', ask: '',
-  link: { url: '', err: '' },
-  est: null, estFor: '', estBusy: false, estErr: '', estSeq: 0, estT: 0,
-  jobs: [], jobsFor: '', jobsState: 'idle', paid: null, perHour: 0, balance: null,
-  sel: '', job: null, jobAt: 0, jobBusy: '', jobErr: false,
-  busy: false, goErr: '', cancelling: '', pollT: 0, acctSig: '',
-  vi: -1,   // clip aperta nel visore
-};
-let open = false, API = {};
-
-function cleanClip(c) {
-  if (!c || typeof c !== 'object') return null;
-  const pf = {};
-  if (c.pf && typeof c.pf === 'object') for (const k of Object.keys(PF_NAME)) if (num(c.pf[k]) != null) pf[k] = Math.max(0, Math.min(100, Math.round(num(c.pf[k]))));
-  return {
-    n: Math.max(0, Math.round(num(c.n) || 0)), name: String(c.name || ''), score: num(c.score) == null ? null : Math.max(0, Math.min(100, Math.round(num(c.score)))),
-    why: String(c.why || ''), hook: String(c.hook || ''), pf, dur: num(c.dur) || 0, a: num(c.a) || 0, b: num(c.b) || 0, locked: !!c.locked,
-    video: typeof c.video === 'string' && SB_FILES.test(c.video) ? c.video : '', poster: typeof c.poster === 'string' && SB_FILES.test(c.poster) ? c.poster : '',
-  };
-}
-function cleanJob(j) {
-  if (!j || typeof j !== 'object' || !/^[0-9a-f-]{36}$/i.test(String(j.id || ''))) return null;
-  const st = ['queued', 'running', 'done', 'failed', 'cancelled'].includes(j.status) ? j.status : 'failed';
-  return {
-    id: String(j.id), url: String(j.url || ''), platform: String(j.platform || ''), status: st, stage: String(j.stage || ''), progress: Math.max(0, Math.min(1, num(j.progress) || 0)),
-    message: String(j.message || ''), title: String(j.title || ''), duration: num(j.duration) || 0, credits: num(j.credits) || 0, refunded: !!j.refunded, error: String(j.error || ''),
-    clips: (Array.isArray(j.clips) ? j.clips : []).map(cleanClip).filter(Boolean), expired: !!j.expired, created_at: String(j.created_at || ''), finished_at: String(j.finished_at || ''),
-  };
-}
-const isRun = (j) => !!j && (j.status === 'queued' || j.status === 'running');
-const isOk = (j) => !!j && j.status === 'done' && !j.expired && j.clips.length > 0;
-const runJob = () => C.jobs.find(isRun) || null;
-const selJob = () => (C.job && C.job.id === C.sel ? C.job : C.jobs.find((j) => j.id === C.sel) || null);
-const balance = () => (C.balance != null ? C.balance : D.acct ? D.acct.balance : null);
-const sorted = (j) => j.clips.slice().sort((x, y) => (num(y.score) ?? -1) - (num(x.score) ?? -1) || x.a - y.a);
-const posterOf = (j) => (j.clips.find((c) => c.poster) || {}).poster || '';
-function putJob(j) {
-  const i = C.jobs.findIndex((x) => x.id === j.id);
-  if (i >= 0) C.jobs[i] = j; else C.jobs.unshift(j);
-}
-// l'elenco dei lavori è cambiato: barra laterale, Libreria e Recenti si ridisegnano (l'avanzamento in percentuale no)
-let listSig = '';
-function listChanged() {
-  const s = C.jobs.map((j) => j.id + j.status + j.clips.length + (j.expired ? 'x' : '') + (posterOf(j) ? 'p' : '')).join(',');
-  if (s !== listSig) { listSig = s; emit('work', { part: 'list' }); }
-}
-
-// ------------------------------------------------------------ i video del clipping nei tuoi lavori (Libreria, Recenti, ricerca)
-function itemOf(j) {
-  const pos = posterOf(j), bad = !isRun(j) && j.status !== 'done';
-  return { id: 'c:' + j.id, src: 'clip', raw: j, tool: 'clip', kind: 'clip', state: isRun(j) ? 'run' : j.status === 'done' ? 'ok' : 'bad',
-    title: j.title || t('cl.untitled'), model: PLAT[j.platform] || '', created: j.created_at, credits: j.refunded ? 0 : j.credits,
-    dur: j.duration ? durTxt(j.duration) : '', poster: pos, why: bad && j.status !== 'cancelled' ? jobErr(j) : '',
-    cover: !pos && j.status === 'done' ? coverHtml(j) : '' };
-}
-// clip già cancellate (dopo 7 giorni) o senza copertina: da dove viene il video e perché non c'è l'anteprima
-function coverHtml(j) {
-  return `<span class="th0 cv" aria-hidden="true"><span class="cv-l">${platLogo(j.platform, 22)}</span><span class="cv-t">${esc(stateOf(j))}</span></span>`;
-}
-// «Elimina» di un progetto: le clip si cancellano subito dal server (webclip, op remove), la riga sparisce dai tuoi lavori
-function askRemove(id) {
-  const j = C.jobs.find((x) => x.id === id);
-  if (!j || isRun(j)) return;
-  confirmBox({ title: t('cl.del.q'), text: t('cl.del.s'), ok: t('tr.del.ok'), danger: true, onOk: async () => {
-    try {
-      await fn('webclip', { op: 'remove', job: id }, { auth: true });
-      C.jobs = C.jobs.filter((x) => x.id !== id);
-      if (C.sel === id) { C.sel = ''; C.job = null; const nx = runJob() || C.jobs.find(isOk) || C.jobs[0]; if (nx) select(nx.id, true); }
-      if (S.lib.sel === 'c:' + id) S.lib.sel = '';
-      closeModal('trm');
-      toast(t('s.del.done'));
-      listChanged();
-      update();
-    } catch (e) { if (!e.auth) toast(errMsg(e)); throw e; }
-  } });
-}
-const delBtn = (j, cls = 'qb del') => isRun(j) ? '' : `<button type="button" class="${cls}" data-act="cl-del" data-id="${esc(j.id)}">${ic('trash', 14)}${esc(t('tr.del'))}</button>`;
-function stateOf(j) {
-  const n = j.clips.length;
-  if (isRun(j)) return t('cl.st.run') + ' · ' + Math.round(j.progress * 100) + '%';
-  if (j.status === 'done') return j.expired ? t('cl.st.gone') : n === 1 ? t('cl.n.clip1') : t('cl.n.clips', { n });
-  return j.status === 'cancelled' ? t('cl.st.cancel') : t('cl.st.failed');
-}
-// dettagli nella Libreria: copertina, dati e «Apri» che porta alle clip
-function details(w) {
-  const j = w.raw;
-  const media = w.poster ? `<img src="${esc(w.poster)}" alt="" loading="lazy">` : `<span class="dpv0">${thumb(w, 22, true)}</span>`;
-  const rows = [[t('s.tool'), t('s.clip')], ...(w.model ? [[t('s.src'), w.model]] : []), [t('s.col.date'), dfmt(w.created, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })],
-    ...(w.dur ? [[t('s.size'), w.dur]] : []), ...(w.credits ? [[t('tab.credits'), nfmt(w.credits)]] : []), [t('s.col.state'), stateOf(j)]];
-  const left = isOk(j) ? delTxt(j) : '';
-  return `<div class="ps"><div class="dpv cl-dpv">${media}</div><div class="dt">${esc(w.title)}</div>
-    <dl class="dl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
-    <div class="ps bcol"><button type="button" class="btn pri lg" data-act="cl-open" data-id="${esc(j.id)}">${ic('clip', 16)}${esc(t(isOk(j) ? 's.cl.see' : 's.lib.open'))}</button>${left ? `<p class="dnote">${esc(left)}</p>` : ''}${isRun(j) ? '' : `<div class="qa">${delBtn(j)}</div>`}</div>`;
-}
-
-// ------------------------------------------------------------ avvio, apertura e chiusura della pagina
+// ------------------------------------------------------------ avvio
 export function init(api) {
-  API = api;
-  api.regDD((k) => (k === 'chook' ? hookDD() : null));
+  Object.assign(API, api, { paint, retry, pending: U.pending });
+  api.regDD((k) => (k === 'cplang' ? langDD() : J.menu(k) || M.menu(k)));
   setClipSource(() => (signedIn() ? C.jobs.map(itemOf) : []));
   P.setClipRate(() => C.perHour);
   P.setClipDetails(details);
-  // Invio e incolla nel campo del link: si controlla subito
-  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'cl') { e.preventDefault(); onLink(e.target.value, true); } });
-  document.addEventListener('paste', (e) => { if (e.target.id === 'cl') setTimeout(() => onLink(e.target.value, true), 0); });
-  const v = $('#clv');
-  if (v) {
-    v.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-cv]');
-      if (!b || b.disabled) return;
-      e.preventDefault();
-      if (b.dataset.cv === 'prev') viewer(C.vi - 1);
-      else if (b.dataset.cv === 'next') viewer(C.vi + 1);
-      else if (b.dataset.cv === 'dl') download([Number(b.dataset.n)]);
-    });
-    document.addEventListener('keydown', (e) => {
-      if (v.hidden || e.target.closest('input, textarea')) return;
-      if (playerKey($('#clv-b'), e)) return;   // spazio, K, M, F e le frecce sulla barra del video
-      if (e.key === 'ArrowLeft') { e.preventDefault(); viewer(C.vi - 1); }
-      if (e.key === 'ArrowRight') { e.preventDefault(); viewer(C.vi + 1); }
-    });
-  }
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible') return;
-    if (runJob()) { clearTimeout(C.pollT); C.pollT = 0; pollRun(); }
-    if (open) freshUrls();
+  Object.assign(K.UI, { paint, all: () => S.r === 'libreria', notify: (n) => api.notify(n), edited: (id, n, bad) => { U.settled(id, n, bad); J.settled(id, n); const p = C.open && pageOf(); if (p && p.edited) p.edited(id, n, bad); } });
+  K.boot();
+  PAGES.home = home;
+  W.source('w', (id) => W.sceneOf(id, W.videoOwn()));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.id === 'cl') { e.preventDefault(); K.onLink(e.target.value, true); }
+    else if (C.open && pageOf().key) pageOf().key(e);
   });
-  on('data', onData);
+  document.addEventListener('paste', (e) => { if (e.target.id === 'cl') setTimeout(() => K.onLink(e.target.value, true), 0); });
+  drop();
+  addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (C.open && $('#tpr')) { if (small !== phone()) redraw(); else fit(); } }, 60); });
 }
-// dopo l'accesso i tuoi video si leggono subito (anche fuori dal clipping: servono a Libreria e Recenti);
-// dopo un pagamento (saldo o piano cambiati) si rileggono lavori, paywall e stima
-function onData() {
-  const who = D.user ? D.user.id : '';
-  if (who && C.jobsFor !== who) loadJobs();
-  const sig = D.acct ? D.acct.balance + '|' + D.acct.plan : '';
-  if (sig !== C.acctSig) {
-    const had = C.acctSig;
-    C.acctSig = sig;
-    if (had && who) { C.balance = null; loadJobs(); if (C.link.url) estimate(C.link.url, true); }
+let rsz = 0;
+// accesso o uscita: niente lavori o saldo di un altro account
+export function resetClip() { K.reset(); if (C.open) paint(); }
+
+// ------------------------------------------------------------ passo 1, a sinistra: il video
+const ytCover = (u) => { const m = u.match(/[?&]v=([\w-]{11})/); return m ? 'https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg' : ''; };
+function srcHtml() {
+  const f = C.file, e = C.est;
+  if (f) return fileHtml(f, e);
+  if (C.link.url && (e || C.estBusy)) {
+    const meta = e ? [K.PLAT[e.platform], e.channel, e.duration ? K.durTxt(e.duration) : ''].filter(Boolean).map(esc).join(' · ') : esc(t('cl.reading'));
+    return Z.videoBlock({ img: K.wide(e ? e.thumb : ytCover(C.link.url)), platform: e ? e.platform : platOf(C.link.url), title: e ? e.title || t('cl.untitled') : platName(C.link.url), meta, busy: !e, btn: swap('cl2.change') });
   }
-  if (open) paintFoot();
+  const paste = !!(navigator.clipboard && navigator.clipboard.readText), file = K.can('file') || !known();
+  // se può passare da solo il link va bene com'è: il pulsante del campo diventa «Riprova». Sotto: il file, che non cambia mai, e accanto i loghi
+  // oppure cosa non va
+  const btn = C.estErr && C.estWhy === 'again' ? ['cp-reread', 'cl2.again'] : paste ? ['cl-paste', 'cl.paste'] : null;
+  const say = C.estErr ? `<p class="cp-ve" role="alert"><span>${esc(C.estErr)}</span></p>`
+    : C.lost && file ? `<p class="cp-ve soft"><span>${esc(t('cl2.lost', { f: C.lost }))}</span></p>` : '';
+  const logos = `<span class="cp-vl" role="img" aria-label="${esc(t('s.cl.src'))}">${['youtube', 'twitch', 'kick', 'drive'].map((p) => K.platLogo(p, file ? 17 : 21)).join('')}</span>`;
+  return `<div class="cp-vb"><div class="cp-lnk"><span aria-hidden="true">${ic('link', 17)}</span><input id="cl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="${esc(t('cl.link'))}" aria-invalid="${!!C.estErr}" placeholder="${esc(t('cl2.ph'))}" value="${esc(C.raw)}">${btn ? `<button type="button" class="btn" data-act="${btn[0]}">${esc(t(btn[1]))}</button>` : ''}</div>
+    <div class="cp-vm">${file ? `<button type="button" class="cp-vf" data-act="cp-file" aria-label="${esc(t('cl2.file.aria'))}" ${known() ? '' : 'disabled'}><i>${ic('upload', 16, 1.9)}</i><span>${esc(t('cl2.file.pick'))}</span></button>` : ''}${say || logos}</div></div>`;
 }
-export function showClip() { open = true; rKey = ''; detKey = ''; footKey = ''; paintClip(); }
-export function hideClip() { open = false; clearTimeout(C.estT); schedule(); }
-export const clipTitle = () => t('cl.title');
-
-// accesso o uscita: niente lavori o saldo di un altro account (link e stili restano: sono di questo dispositivo)
-export function resetClip() {
-  clearTimeout(C.pollT);
-  Object.assign(C, { est: null, estFor: '', estErr: '', estBusy: false, jobs: [], jobsFor: '', jobsState: 'idle', paid: null, balance: null,
-    sel: '', job: null, jobAt: 0, jobBusy: '', jobErr: false, busy: false, goErr: '', cancelling: '', pollT: 0, acctSig: '', vi: -1 });
-  rKey = '';
-  listChanged();
-}
-
-export function paintClip() {
-  if (!open) return;
-  const who = D.user ? D.user.id : '';
-  if (who && (C.jobsFor !== who || C.jobsState === 'err')) loadJobs();
-  else if (who) { schedule(); freshUrls(); }
-  if (C.link.url && (C.estFor !== C.link.url || C.estErr) && !C.estBusy) estimate(C.link.url, true);
-  update();
-}
-function update() {
-  if (!open || !$('#cl')) return;
-  paintDet();
-  paintFoot();
-  paintRight();
+const swap = (k) => `<button type="button" class="cp-vx" data-act="cp-clear">${esc(t(k))}</button>`;
+const platOf = (u) => (/twitch/.test(u) ? 'twitch' : /kick/.test(u) ? 'kick' : /drive\.google/.test(u) ? 'drive' : 'youtube');
+const platName = (u) => ({ drive: 'Google Drive' }[platOf(u)] || K.PLAT[platOf(u)]);
+// il file: chi non è entrato (o non ha un piano) lo vede già in copertina, il caricamento parte dopo
+function fileHtml(f, e) {
+  const left = f.left == null ? '' : f.left < 60 ? t('cl2.left.s') : t('cl2.left', { m: Math.ceil(f.left / 60) });
+  const base = [e && e.duration ? K.durTxt(e.duration) : '', K.sizeTxt(f.size)].filter(Boolean).join(' · ');
+  const meta = f.state === 'err' ? f.err : f.state !== 'up' ? base
+    : f.stuck ? t('cl2.up.stuck') : f.phase === 'controllo' || f.p >= 1 ? t('cl2.up.check') : [Math.floor(f.p * 100) + '%', f.speed > 0 ? K.sizeTxt(f.speed) + '/s' : '', left].filter(Boolean).join(' · ');
+  const btn = (f.state === 'err' && f.again ? `<button type="button" class="cp-vx b2" data-act="cp-again">${esc(t('pay.retry'))}</button>` : '') + swap(f.state === 'up' ? 'cl.cancel' : 'cl2.change');
+  return Z.videoBlock({ img: f.img, platform: 'file', title: (e && e.title) || f.name, meta: esc(meta), btn, p: f.state === 'up' ? f.p : null, cls: f.state === 'err' ? 'bad' : f.stuck ? 'stuck' : '' });
 }
 
-// ------------------------------------------------------------ pagina: comandi a sinistra, i tuoi video e «Come escono» a destra
-export function clipC() {
-  rKey = ''; detKey = ''; footKey = '';
-  return shell('clip', leftHtml(), '', `<div id="clr"></div><div class="sh"><h2>${esc(t('s.cl.how'))}</h2></div><div class="vfr" id="vfr">${framesHtml()}</div>`);
+// ------------------------------------------------------------ passo 1, a sinistra: template, formato, lingua, cosa cercare
+function tplRow() {
+  const name = K.tplName(C.tpl);
+  return `<button type="button" class="cp-tr" data-act="cp-wall" aria-label="${esc(t('cl2.tpl.chg') + ', ' + name)}"><span class="cp-trm">${W.sample('w:' + C.tpl, W.sceneOf(C.tpl, W.videoOwn()))}</span><b>${esc(name)}</b>${ic('chevr', 18, 1.8)}</button>`;
 }
-function leftHtml() {
-  const canPaste = !!(navigator.clipboard && navigator.clipboard.readText);
-  return `<div class="ps"><div class="lnkb"><div class="lnk"><span class="lnk-i">${ic('link', 17)}</span><input id="cl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(t('cl.link'))}" aria-describedby="det" placeholder="${esc(t('s.cl.ph'))}" value="${esc(C.raw)}">${canPaste ? `<button type="button" class="btn" data-act="cl-paste">${esc(t('cl.paste'))}</button>` : ''}</div><div id="det" aria-live="polite"></div></div></div>
-    <div class="ps"><div class="pl"><label for="ca">${esc(t('cl.ask'))}</label><span>${esc(t('cl.opt'))}</span></div><div class="win-pr"><textarea id="ca" rows="2" maxlength="${ASK_MAX}" placeholder="${esc(t('cl.ask.ph'))}">${esc(C.ask)}</textarea></div></div>
-    <div id="cst">${styleHtml()}</div>`;
+// i comandi che dipendono dal server ci sono da subito, spenti finché non ha risposto: arrivando non spostano niente
+const known = () => C.capsState || C.caps.length;
+const styled = () => K.can('look') || !known();
+const custom = () => (styled() ? `<button type="button" class="cp-lk" data-act="cp-edit" ${known() ? '' : 'disabled'}>${esc(t('cl2.custom'))}</button>` : '');
+const guess = () => { const k = C.est && C.est.kind; return k ? t(k === 'gaming' ? 'cl2.kind.g' : 'cl2.kind.p') : ''; };
+const langDD = () => ({ t: t('cl2.lang'), list: () => K.LANGS.map((l) => ({ v: l || 'auto', l: Z.langName(l) })), cur: () => C.lang || 'auto',
+  set: (v) => { C.lang = v === 'auto' ? '' : v; K.saveChoice(); paint(); return '[data-dd="cplang"]'; } });
+const label = (k, extra = '') => `<div class="pl"><span class="cp-k">${esc(t(k))}</span>${extra}</div>`;
+function homeLeft() {
+  return `${phone() ? `<div id="cptop">${topHtml()}</div>` : ''}<div class="ps cp-p1">${label('cl2.video')}<div id="cpv">${srcHtml()}</div></div>
+    <div class="ps cp-p2" id="cpt">${phone() ? stripHtml() : label('cl2.tpl', `<span id="cptc">${custom()}</span>`) + `<div id="cptr">${tplRow()}</div>`}</div>
+    <div class="ps cp-p3">${label('cl2.fmt', `<span id="cpk">${esc(guess())}</span>`)}<div id="cpf">${Z.formats(['auto', 'podcast', 'gaming', 'fit'], C.mode, 'cp-mode')}</div></div>
+    <div class="ps cp-p4">${label('cl2.lang')}${dd('cplang', `<span class="v" id="cplv">${esc(Z.langName(C.lang))}</span>`, '', 'blk')}</div>
+    <div class="ps cp-p5"><div class="pl"><label for="ca">${esc(t('cl.ask'))}</label><span>${esc(t('cl.opt'))}</span></div><div class="win-pr"><textarea id="ca" rows="1" maxlength="${K.ASK_MAX}" placeholder="${esc(t('cl2.ask.ph'))}">${esc(C.ask)}</textarea></div></div>`;
 }
 
-// ------------------------------------------------------------ link e stima
-function onLink(v, now) {
-  C.raw = v;
-  clearTimeout(C.estT);
-  const l = readLink(v);
-  C.link = l;
-  C.goErr = '';
-  if (!l.url) {
-    C.est = null; C.estFor = ''; C.estBusy = false; C.estSeq++;
-    C.estErr = l.err ? t(l.err) : '';
-    // mentre scrivi l'errore aspetta un attimo (il link potrebbe non essere finito)
-    if (l.err && !now) { C.estErr = ''; C.estT = setTimeout(() => { if (C.link.err) { C.estErr = t(C.link.err); update(); } }, 900); }
-    update();
-    return;
-  }
-  const f = $('#cl');
-  if (f && now && f.value.trim() !== l.url) f.value = C.raw = l.url;
-  if (l.url === C.estFor && (C.est || C.estBusy)) { update(); return; }
-  C.estErr = '';
-  if (now) estimate(l.url);
-  else { C.estT = setTimeout(() => estimate(l.url), 500); update(); }
+// telefono: in cima i tuoi video in fila, oppure cosa fa la pagina. Restano anche col video scelto: sotto non si sposta niente
+const topHtml = () => (showJobs() ? jobsHtml() : `<h2 class="cp-hi d">${exTitle()}</h2>`);
+// col video riconosciuto, se la fila dei template non si vede tutta, la pagina scorre fino al video
+function toVideo() {
+  const a = $('.cp-p1'), b = $('.cp-strip'), m = $('#mact');
+  if (!a || !b || !m || b.getBoundingClientRect().bottom < m.getBoundingClientRect().top + 6) return;
+  scrollBy({ top: a.getBoundingClientRect().top - 72, behavior: RM() ? 'auto' : 'smooth' });
 }
-async function estimate(url, quiet) {
-  const my = ++C.estSeq;
-  C.estFor = url;
-  C.estBusy = true;
-  if (!quiet) C.est = null;
-  C.estErr = '';
-  update();
-  try {
-    const r = signedIn() ? await fn('webclip', { op: 'estimate', url }, { auth: true }) : await fn('webclip-pub', { op: 'peek', url });
-    if (my !== C.estSeq) return;
-    C.est = {
-      platform: String(r.platform || ''), title: String(r.title || ''), channel: String(r.channel || ''), duration: num(r.duration) || 0,
-      thumb: typeof r.thumbnail === 'string' && THUMB.test(r.thumbnail) ? r.thumbnail : '', cost: num(r.cost) || 0, enough: r.enough !== false,
-    };
-    if (num(r.perHour)) C.perHour = num(r.perHour);
-    if (signedIn()) {
-      if (num(r.balance) != null) C.balance = num(r.balance);
-      if (r.trialOut === true) C.paid = false;
-      else if (r.trialOut === false && C.paid === null) C.paid = true;
-    }
-    step('clip_paste');
-  } catch (e) {
-    if (my !== C.estSeq) return;
-    C.est = null;
-    if (e.auth) { C.estErr = ''; update(); return; }
-    if (e.code === 'trial_out') { C.paid = false; C.estErr = ''; }
-    else C.estErr = errMsg(e);
-  } finally {
-    if (my === C.estSeq) { C.estBusy = false; update(); }
-  }
+
+// ------------------------------------------------------------ passo 1, a destra: l'esempio, i tuoi video, la parete dei template
+const COUNT = 'nf.clip.n';      // quanti video c'erano l'ultima volta: mentre si leggono, il posto è già quello giusto
+const count = () => K.store.get(COUNT) ?? 3;
+const showJobs = () => signedIn() && (C.jobs.length > 0 || ((C.jobsState === 'load' || C.jobsState === 'idle') && count() > 0) || (C.jobsState === 'err' && !C.jobs.length));
+const homeMode = () => (C.est || (C.link.url && C.estBusy) || C.file ? 'est' : showJobs() ? 'jobs' : 'new');
+function homeRight() {
+  return `<div class="cp" id="cpr" data-m="${homeMode()}"><section class="cp-ex" id="cpx" aria-labelledby="cpxt">${exHtml()}</section>
+    ${phone() ? '' : `<section class="cp-js" id="cpj" aria-labelledby="cpjt">${showJobs() ? jobsHtml() : ''}</section>
+    <section class="hbox cp-w" id="cpw" aria-labelledby="cpwt"><div class="sh"><h2 id="cpwt">${esc(t('cl2.tpls'))}</h2><span id="cpwm">${mineLink()}</span></div><div class="cp-wall" id="cpwl">${wallHtml()}</div></section>`}</div>`;
 }
-function platBadge(p) {
-  const k = PLAT[p] ? p : 'other';
-  return `<span class="cl-pb" data-p="${k}" aria-hidden="true">${platLogo(p, 17)}</span>`;
+const mineLink = () => (!styled() ? '' : phone() ? custom() + mine() : mine());
+const mine = () => `<a${phone() ? ' class="cp-lk"' : ''}${known() ? ' href="#clip/stili"' : ' aria-disabled="true"'}>${esc(t('cl2.mine'))}</a>`;
+const exTitle = () => Z.duo(t('cl2.ex.t'));
+const exHtml = () => X.html(exTitle(), `<ol class="cp-st">${[1, 2, 3].map((n) => `<li><b class="num" aria-hidden="true">${n}</b><span>${esc(t('cl2.ex.' + n))}</span></li>`).join('')}</ol>`);
+function wallHtml() {
+  if (!known()) return '<span class="cp-tp"><span class="cp-sh sk"></span><span class="cp-nm"><span class="sk"></span></span></span>'.repeat(15);
+  return W.cards(W.allIds(), { src: 'w', own: W.videoOwn(), cur: C.tpl, custom: !phone() && K.can('look') });
 }
-function detHtml() {
-  if (C.estBusy && !C.est) return `<div class="det"><span class="cl-sp" aria-hidden="true"></span><span><small>${esc(t('cl.reading'))}</small></span></div>`;
-  let h = '';
-  if (C.est) {
-    const e = C.est, meta = [PLAT[e.platform] || '', e.channel, e.duration ? durTxt(e.duration) : ''].filter(Boolean).join(' · ');
-    h = `<div class="det ${C.estBusy ? 'wait' : ''}">${e.thumb ? `<img src="${esc(e.thumb)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : platBadge(e.platform)}<span><b>${esc(e.title || t('cl.untitled'))}</b>${meta ? `<small class="num">${esc(meta)}</small>` : ''}</span></div>`;
-  }
-  if (C.estErr) h += `<p class="det-e" role="alert">${ic('info', 14)}<span>${esc(C.estErr)}</span></p>`;
-  return h || `<div class="src">${esc(t('s.cl.src'))}</div>`;
-}
-let detKey = '';
-function paintDet() {
-  const box = $('#det');
+function stripHtml() { return `<div class="pl"><span class="cp-k">${esc(t('cl2.tpls'))}</span><span id="cpwm">${mineLink()}</span></div><div class="cp-strip" id="cpwl">${wallHtml()}</div>`; }
+// la parete si rifà solo quando cambiano le schede o l'immagine sotto: la scelta sposta solo il segno
+let wallKey = '';
+const wallSig = () => { const o = W.videoOwn(); return [known() ? 1 : 0, W.allIds().map((id) => { const s = K.mineOf(id); return id + (s ? K.styleName(s) + JSON.stringify(s.look) : ''); }).join(), o ? o.img + o.title + o.kind : '', C.mode, W.rowShift()].join('|'); };
+function paintWall() {
+  const box = $('#cpwl');
   if (!box) return;
-  const h = detHtml();
-  if (h !== detKey) { detKey = h; box.innerHTML = h; }
-  const f = $('#cl');
-  if (f) f.setAttribute('aria-invalid', C.estErr ? 'true' : 'false');
+  const k = wallSig();
+  if (k !== wallKey || !box.firstElementChild) {
+    wallKey = k;
+    const x = box.scrollLeft;
+    box.innerHTML = wallHtml();
+    box.scrollLeft = x;
+    fit();
+    W.mount($('#cv'));
+  } else W.mark(box, C.tpl);
+  put('#cpwm', mineLink());
+}
+// colonne della parete e dei tuoi video, secondo la larghezza vera
+function fit() {
+  const w = $('#cpwl');
+  if (w && w.classList.contains('cp-wall')) { const c = W.columns(w.clientWidth, M.fills() ? 0 : W.allIds().length); w.style.setProperty('--c', c); if (M.fill(w, c)) W.mount($('#cv')); }
+  const p = pageOf();
+  if (p.fit) p.fit();
 }
 
-// ------------------------------------------------------------ stile delle clip
-function styleHtml() {
-  const s = styles();
-  let h = `<div class="ps"><div class="pl">${esc(t('cl.sty.group'))}</div>${segHtml('cstyle', ['auto', 'mine'], s.mode, [esc(t('cl.sty.auto')), esc(t('cl.sty.mine'))])}${s.mode === 'auto' ? `<p class="hint">${esc(t('cl.sty.autoD'))}</p>` : ''}</div>`;
-  const p = s.mode === 'mine' ? curStyle() : null;
-  if (!p) return h;
-  const o = p.o;
-  h += `<div class="ps"><div class="cl-pres" role="group" aria-label="${esc(t('cl.sty.mine'))}">${s.list.map((x) => `<button type="button" class="cl-pre" data-cpre="${x.id}" aria-pressed="${x.id === s.cur}">${esc(styleName(x))}</button>`).join('')}${s.list.length < MAX_STYLES ? `<button type="button" class="cl-pre add" data-act="cl-pnew">${ic('plus', 13, 2.2)}${esc(t('cl.sty.new'))}</button>` : ''}</div>
-    <input id="cpn" class="cl-pn" type="text" maxlength="30" autocomplete="off" placeholder="${esc(t('cl.sty.name'))}" aria-label="${esc(t('cl.sty.name'))}" value="${esc(p.name)}"></div>`;
-  h += `<div class="ps"><div class="pl">${esc(t('cl.o.kind'))}</div>${segHtml('c:kind', ROWS[0].opts, o.mode, ROWS[0].opts.map((v) => esc(t('cl.k.' + v))))}</div>`;
-  h += `<div class="ps"><div class="pl">${esc(t('cl.o.subs'))}</div><div class="subs">${ROWS[1].opts.map((v) => `<button type="button" class="sub" data-csub="${v}" aria-pressed="${o.subs.style === v}"><i class="s-${v}"><span>Aa</span></i>${esc(t('cl.s.' + v))}</button>`).join('')}</div></div>`;
-  h += `<div class="ps"><div class="pl">${esc(t('cl.o.pos'))}</div>${segHtml('c:pos', ROWS[2].opts, o.subs.pos, ROWS[2].opts.map((v) => esc(t('cl.p.' + v))))}</div>`;
-  h += `<div class="ps"><div class="pl">${esc(t('cl.o.words'))}</div>${segHtml('c:words', ROWS[3].opts, o.subs.words, ROWS[3].opts.map((v) => esc(t('cl.w.' + v))))}</div>`;
-  h += `<div class="ps"><button type="button" class="tgl" role="switch" data-act="cl-hook" aria-checked="${o.hook.on}">${esc(t('cl.o.hook'))}<span class="sw"></span></button>${o.hook.on ? `<div class="cl-hk">${dd('chook', `<span class="v">${esc(t('cl.s.' + o.hook.style))}</span>`, '', 'blk')}</div>` : ''}</div>`;
-  h += `<div class="ps cl-sf"><small>${esc(t('cl.sty.foot'))}</small>${s.list.length > 1 ? `<button type="button" class="cl-del" data-act="cl-pdel">${ic('trash', 14)}${esc(t('cl.sty.del'))}</button>` : ''}</div>`;
-  return h;
+// i tuoi video: le copertine delle clip in fila, il titolo sopra il velo. La prima scheda si allarga quanto basta a chiudere la riga
+const maxJ = () => (phone() ? 6 : 3);      // sul computer una riga, così sotto si vedono i template
+// la faccia di un progetto, la stessa in tutte le pagine: le sue clip in fila (i fotogrammi puliti: col server di prima ci sono solo le copertine già
+// scritte e il velo è più scuro), altrimenti la copertina del video, altrimenti il logo di dove viene. s dice se è cambiata
+function face(j) {
+  const wait = K.isOk(j) && K.coming(j), pics = K.isOk(j) && !wait ? K.sorted(j).filter((c) => c.poster).slice(0, 9) : [], cov = pics.length || wait ? '' : K.noBars(K.coverOf(j));
+  if (pics.length) return { s: 'clip' + pics.length, h: `<span class="cp-jp${pics[0].base ? '' : ' tx'}">${pics.map((c) => `<img src="${esc(c.base || c.poster)}" alt="" loading="lazy" decoding="async">`).join('')}</span>` };
+  if (wait) return { s: 'wait', h: `<span class="cp-jp">${'<span class="sk"></span>'.repeat(5)}</span>` };
+  if (cov) return { s: cov, h: `<img class="cp-i" src="${esc(cov)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` };
+  return { s: 'logo', h: `<span class="cp-vb0" aria-hidden="true">${K.platLogo(j.platform, 34)}</span>` };
 }
-function paintStyle(focus) {
-  const box = $('#cst');
-  if (!box) return;
-  box.innerHTML = styleHtml();
-  glideAll();
-  if (focus) API.refocus(focus);
+const pctOf = (j) => Math.max(1, Math.round(j.progress * 100));
+function jobsHtml() {
+  const list = C.jobs.slice(0, maxJ()), n = list.length || Math.min(maxJ(), count() || 1);
+  const h = `<div class="sh"><h2 id="cpjt">${esc(t('cl.proj'))}</h2>${C.jobs.length > maxJ() ? `<a href="#libreria/clip">${esc(t('cl2.all'))}</a>` : ''}</div>`;
+  if (C.jobsState === 'err' && !C.jobs.length) return `${h}<div class="cp-no"><p>${esc(t('cl.proj.err'))}</p><button type="button" class="btn" data-act="cl-reload">${ic('retry', 15)}${esc(t('pay.retry'))}</button></div>`;
+  return `${h}<div class="cp-jg" data-n="${n}">${list.length ? list.map(jobCard).join('') : '<span class="cp-j sk"></span>'.repeat(n)}</div>`;
 }
-function hookDD() {
-  return { t: t('cl.o.hook'), list: () => HOOKS.map((v) => ({ v, l: t('cl.s.' + v) })), cur: () => usedOpts().hook.style,
-    set: (v) => { const p = curStyle(); if (!p || !HOOKS.includes(v)) return false; p.o.hook = { on: true, style: v }; saveStyles(); paintStyle(); return '[data-dd="chook"]'; } };
-}
-function addStyle() {
-  const s = styles();
-  if (s.list.length >= MAX_STYLES) return;
-  const base = curStyle();
-  const p = { id: newId(), name: '', o: cleanOpts(base ? base.o : DEF) };
-  s.list.push(p);
-  s.cur = p.id;
-  s.mode = 'mine';
-  saveStyles();
-  paintStyle('#cpn');
-  paintFrames();
-}
-// «Come escono»: quattro clip vere con i sottotitoli nello stile scelto
-const CAPS = ['s.cl.cap.1', 's.cl.cap.2', 's.cl.cap.3', 's.cl.cap.4'];
-const FRAMES = ['creator', 'hw-eroe', 'hw-samurai', 'n-discord'];
-function framesHtml() {
-  const o = usedOpts(), pos = o.subs.pos === 'auto' ? '' : 'p-' + o.subs.pos;
-  return FRAMES.map((m, i) => {
-    let c = t(CAPS[i]);
-    if (o.subs.words === 'parola') c = c.split(' ')[0];
-    return `<div class="vf">${vid(m, true)}<span class="cap s-${o.subs.style} ${pos}" aria-hidden="true"><span>${esc(c)}</span></span></div>`;
-  }).join('');
-}
-// solo le scritte cambiano: i video restano dove sono
-function paintFrames() {
-  const box = $('#vfr');
-  if (!box) return;
-  const o = usedOpts(), pos = o.subs.pos === 'auto' ? '' : 'p-' + o.subs.pos;
-  box.querySelectorAll('.cap').forEach((c, i) => {
-    c.className = `cap s-${o.subs.style} ${pos}`;
-    const s = c.firstElementChild, full = t(CAPS[i]);
-    if (s) s.textContent = o.subs.words === 'parola' ? full.split(' ')[0] : full;
-  });
+function jobCard(j) {
+  const run = K.isRun(j), ok = K.isOk(j);
+  const sub = run ? Z.phaseOf(j) : ok ? [Z.clipsN(j.clips.length), K.delTxt(j, true)].filter(Boolean).join(' · ') : Z.stateOf(j);
+  return `<a class="cp-j${ok || run ? '' : ' dim'}" href="#clip/${j.id}">${face(j).h}<span class="cp-jv" aria-hidden="true"></span><span class="cp-jt"><b class="d">${esc(j.title || t('cl.untitled'))}</b><small>${esc(sub)}</small></span>${run ? `<span class="cp-jr num" aria-hidden="true">${pctOf(j)}%</span><i class="cp-vp" style="--p:${pctOf(j)}%"></i>` : ''}</a>`;
 }
 
-// ------------------------------------------------------------ pulsante Crea le clip (o il paywall)
-function footHtml() {
+// ------------------------------------------------------------ il pulsante: quanto costa, quante clip, perché non si può ancora
+const WHY = { link: 'cl.go.check', file: 'cl2.f.fix', again: 'cl2.n.again' };
+const need = (k, v) => `<span class="meta need">${esc(t(k, v))}</span>`;
+function homeFoot() {
   if (signedIn() && C.paid === false) return paywallHtml();
-  const run = runJob(), bal = balance(), est = C.est, ph = C.perHour;
-  let label = t('cl.go'), act = 'cl-go', dis = false, cost = '', unit = null, aUnit = null, need = '', meta = t('s.cl.meta');
-  const hour = () => { if (ph) { cost = nfmt(ph); unit = t('s.per.hour'); aUnit = t('s.cr.hour'); } };
-  if (!signedIn()) { label = t('cl.go.login'); act = 'cl-login'; hour(); }
-  else if (C.busy) { dis = true; if (est) cost = nfmt(est.cost); }
-  else if (run) { label = t('cl.go.one'); dis = true; need = t('cl.n.one'); }
-  else if (!C.link.url) { dis = true; hour(); need = C.link.err ? t('cl.go.check') : t('cl.n.paste'); }
-  else if (C.estBusy && !est) { dis = true; need = t('cl.reading'); }
-  else if (!est) { dis = true; need = C.estErr ? t('cl.go.check') : t('cl.n.paste'); }
-  else if (!est.enough || (bal != null && bal < est.cost)) { label = t('cl.go.top'); act = 'cl-top'; cost = nfmt(est.cost); need = t('cl.n.short', { n: nfmt(est.cost), b: nfmt(bal || 0) }); }
-  else { cost = nfmt(est.cost); meta = [est.duration ? durTxt(est.duration) : '', t('s.cl.meta')].filter(Boolean).join(' · '); }
+  const run = K.runJob(), bal = K.balance(), est = C.est, ph = C.perHour, f = C.file;
+  let label = t('cl.go'), act = 'cl-go', dis = false, cost = '', unit = null, aUnit = null, left = '';
+  // il prezzo di questo video, o quanto costa un'ora finché il video non c'è: sta sempre nella riga sopra, a destra
+  if (est && est.cost) cost = nfmt(est.cost); else if (ph) { cost = nfmt(ph); unit = t('s.per.hour'); aUnit = t('s.cr.hour'); }
+  const n = est && est.duration ? K.howMany(est.duration, est.kind) : null, many = n ? t(n.sure ? 'cl2.n.about' : 'cl2.n.upto', { n: n.n }) : t('s.cl.meta');
+  if (!signedIn()) { label = t('cl.go.login'); act = 'cl-login'; left = `<span class="meta">${esc(many)}</span>`; }
+  else if (C.busy) { dis = true; left = `<span class="meta">${esc(many)}</span>`; }
+  else if (run) { dis = true; left = `<span class="meta cp-goj"><a class="cp-lk" href="#clip/${run.id}">${esc(t('cl.n.one'))}</a></span>`; }
+  else if (f && f.state !== 'ok' && !(f.state === 'err' && est && !est.enough)) { dis = true; left = need(f.state === 'err' ? 'cl2.f.fix' : 'cl2.up.wait'); }
+  else if (C.estBusy && !est) { dis = true; left = need('cl.reading'); }
+  else if (!est) { dis = true; left = need(WHY[C.estWhy] || 'cl2.n.video'); }
+  else if (!est.enough || (bal != null && bal < est.cost)) { label = t('cl.go.top'); act = 'cl-top'; left = need('cl.n.short', { b: nfmt(bal || 0) }); }
+  else left = `<span class="meta">${esc(many)}</span>`;
+  if (C.goErr) left = `<span class="meta need err" role="alert">${esc(C.goErr)}</span>`;
   const aria = cost ? `${label}, ${cost} ${aUnit || t('s.cr')}` : label;
-  const left = need ? `<span class="meta need">${esc(need)}</span>` : `<span class="meta"><span class="num">${esc(meta)}</span></span>`;
   let btn = goBtn(act, label, cost, dis, aria, unit);
   if (C.busy) btn = btn.replace('class="go"', 'class="go busy"');
-  return `${left}<span class="sp"></span>${btn}${C.goErr ? `<p class="tp-n err" role="alert">${ic('info', 13)}${esc(C.goErr)}</p>` : ''}`;
+  return left + btn;
 }
+const short = () => K.gap(C.est && C.est.cost);
 // la ricarica più piccola che basta per questo video (offerte comprese); id come nella finestra delle ricariche
 function packFor(cost) {
   const list = [
@@ -568,406 +307,188 @@ function packFor(cost) {
   ].filter((x) => !cost || x.credits >= cost).sort((a, b) => a.price - b.price);
   return list[0] || null;
 }
+// chi non ha mai pagato: le scelte restano in vista, cambia solo il piede. Il pulsante sta dov'era «Crea le clip» e dice tutto il prezzo, anche dopo il
+// primo mese; sotto, il solo video (quando si sa quanto costa) e gli altri piani
 function paywallHtml() {
-  step('pw_view');
-  const plan = planOf('starter') || salePlans()[0] || null;
-  const off = plan ? offerForPlan(plan.id) : null;
-  const pk = C.est ? packFor(C.est.cost) : null;
-  const main = plan
-    ? `<button type="button" class="btn pri lg blk" data-act="cl-pwtry" data-plan="${esc(plan.id)}">${esc(off ? t('cl.pw.try', { p: plan.name, e: eur(off.price) }) : t('cl.pw.sub', { p: plan.name, e: eur(plan.price) }))}</button>`
-    : `<button type="button" class="btn pri lg blk" data-act="cl-pwall">${esc(t('cl.pw.all'))}</button>`;
-  const fine = off ? t('cl.pw.then', { e: eur(off.fullPrice) }) : plan ? t('cl.pw.anytime') : '';
-  return `<div class="cl-pw"><div class="cl-pw-h"><span class="cl-pw-i" aria-hidden="true">${svg(LOCK_IC, 17, 2)}</span><b>${esc(t('cl.pw.t'))}</b></div>${off ? `<span class="cl-pw-off">${esc(t('cl.pw.off'))}</span>` : ''}${main}
-    ${pk ? `<button type="button" class="cl-pw-l" data-act="cl-pwpack" data-pick="${esc(pk.id)}">${esc(t('cl.pw.pack', { e: eur(pk.price) }))}</button>` : ''}
-    <div class="cl-pw-f">${fine ? `<small>${esc(fine)}</small>` : ''}${plan ? `<button type="button" class="cl-pw-l" data-act="cl-pwall">${esc(t('cl.pw.all'))}</button>` : ''}</div></div>`;
-}
-let footKey = '';
-function paintFoot() {
-  if (!open) return;
-  const cf = $('#cf');
-  if (!cf) return;
-  const pw = signedIn() && C.paid === false;
-  const h = footHtml();
-  if (h !== footKey) {
-    const had = document.activeElement && cf.contains(document.activeElement) ? document.activeElement.dataset.act : '';
-    footKey = h;
-    cf.innerHTML = h;
-    cf.classList.toggle('pw-on', pw);
-    if (had) { const b = cf.querySelector(`[data-act="${had}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); }
-  }
-  // sul telefono il pulsante sta nella barra in basso; col paywall la barra resta vuota (il paywall è nella pagina)
-  const m = $('#mact');
-  if (m) { const g = pw ? null : cf.querySelector('.gw'); m.innerHTML = g ? g.outerHTML : ''; }
+  K.step('pw_view');
+  // si propone il primo pacchetto che basta per questo video: chi paga deve poter creare subito le clip. Se non ne basta nessuno si guardano tutti
+  const miss = short(), base = planOf('starter') || salePlans()[0] || null, l = miss ? levelFor(miss) : base && { ...base.levels[0], plan: base };
+  const plan = l && l.plan, off = plan ? offerForPlan(plan.id) : null, now = plan ? eur(off ? offPrice(l, off) : l.price) : '', pk = C.est && C.est.cost ? packFor(miss) : null;
+  const label = !plan ? t('cl.pw.all') : off ? t('cl.pw.try', { p: plan.name, e: now }) : t('cl.pw.sub', { p: plan.name });
+  const fine = !plan ? t('cl.pw.anytime') : off && off.once ? t('cl.pw.then', { e: eur(l.price) }) : off && off.months > 1 ? t('pl.tot.offn', { n: off.months, p: eur(l.price) }) : t('cl.pw.month', { e: now });
+  return `<div class="cp-pw"><b>${Z.lock(15)}${esc(t('cl.pw.t'))}</b></div>
+    <span class="gw"><button type="button" class="go two" data-act="${plan ? 'cl-pwtry' : 'cl-pwall'}" data-plan="${esc(plan ? plan.id : '')}" data-cr="${plan ? l.credits : ''}"><span class="gl">${esc(label)}</span><small>${esc(fine)}</small></button></span>
+    <div class="cp-pwl">${pk ? `<button type="button" class="cp-lk" data-act="cl-pwpack" data-pick="${esc(pk.id)}">${esc(t('cl2.pw.pack', { e: eur(pk.price) }))}</button>` : ''}${plan ? `<button type="button" class="cp-lk" data-act="cl-pwall">${esc(t('cl.pw.all'))}</button>` : ''}</div>`;
 }
 
-// ------------------------------------------------------------ i tuoi video
-async function loadJobs() {
-  const who = D.user ? D.user.id : '';
-  if (!who) return;
-  C.jobsFor = who;
-  if (!C.jobs.length) C.jobsState = 'load';
-  update();
-  try {
-    const r = await fn('webclip', { op: 'status' }, { auth: true });
-    if (!D.user || D.user.id !== who) return;
-    C.jobs = (Array.isArray(r.jobs) ? r.jobs : []).map(cleanJob).filter(Boolean);
-    C.jobsState = 'ok';
-    if (typeof r.paid === 'boolean') { if (C.paid === false && r.paid) step('pw_trial_paid'); C.paid = r.paid; }
-    if (num(r.balance) != null) C.balance = num(r.balance);
-    if (num(r.perHour)) C.perHour = num(r.perHour);
-    // si apre il lavoro in corso, altrimenti quello scelto prima, altrimenti l'ultimo con le clip pronte (o il più recente)
-    const keep = C.jobs.find((j) => j.id === C.sel);
-    const pick = runJob() || keep || C.jobs.find(isOk) || C.jobs[0] || null;
-    const had = pick && C.job && C.job.id === pick.id ? C.job : null;
-    if (!pick) { C.sel = ''; C.job = null; }
-    else if (pick.id !== C.sel || !had || had.status !== pick.status) { if (had) C.job = null; select(pick.id, true); }
-  } catch (e) {
-    if (e.auth) return;
-    if (!D.user || D.user.id !== who) return;
-    C.jobsState = C.jobs.length ? 'ok' : 'err';
-  }
-  listChanged();
-  update();
-  schedule();
+const home = {
+  head: () => Z.head(navTitle('clip'), t('cl2.sub')),
+  left: homeLeft,
+  right: homeRight,
+  foot: homeFoot,
+  mount() {
+    wallKey = wallSig(); fit(); grow($('#ca'));
+    const s = $('.cp-strip'), b = s && s.querySelector('[aria-pressed="true"]');      // telefono: il template scelto è già in vista
+    if (b) s.scrollLeft = b.offsetLeft - s.offsetLeft - 16;
+    X.mount($('#cpx'));
+  },
+  unmount: X.stop,
+  // salvato uno stile, la sua scheda (che è quella scelta) è in vista nella parete
+  arrived() {
+    const b = M.justSaved() && !phone() && $('#cpwl .cp-tp[aria-pressed="true"]'), r = b && b.getBoundingClientRect();
+    if (r && (r.top < 126 || r.bottom > innerHeight)) $('#bd').scrollTop = wallTop();
+  },
+  update() {
+    const f = document.activeElement && document.activeElement.id === 'cl' ? document.activeElement : null;
+    // mentre si scrive nel campo si aggiorna solo quello che gli sta sotto
+    if (f && !C.link.url && !C.file) live(f); else put('#cpv', srcHtml());
+    put('#cptr', tplRow(), () => W.mount($('#cptr')));
+    put('#cptc', custom());
+    put('#cpk', esc(guess()));
+    put('#cpf', Z.formats(['auto', 'podcast', 'gaming', 'fit'], C.mode, 'cp-mode'));
+    put('#cplv', esc(Z.langName(C.lang)));
+    if (C.jobsState === 'ok') { const n = C.jobs.length; if (K.store.get(COUNT) !== n) K.store.set(COUNT, n); }
+    put('#cpj', showJobs() ? jobsHtml() : '');
+    put('#cptop', topHtml());
+    const r = $('#cpr'), m = homeMode();
+    if (r && r.dataset.m !== m) { r.dataset.m = m; if (m === 'est') { if (phone()) setTimeout(toVideo, 80); else $('#bd').scrollTop = 0; } if (!RM()) $$(':scope > section', r).forEach((x) => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' })); }
+    paintWall();
+  },
+};
+// il campo resta quello che stai usando: cambiano il suo pulsante e la riga sotto (errore, oppure file e loghi)
+function live(f) {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = srcHtml();
+  const x = f.parentNode.querySelector('.btn'), y = tmp.querySelector('.cp-lnk .btn');
+  if (x && y) { if (x.outerHTML !== y.outerHTML) x.replaceWith(y); } else if (y) f.after(y); else if (x) x.remove();
+  const a = $('#cpv .cp-vm'), b = tmp.querySelector('.cp-vm');
+  if (a && b) { if (a.innerHTML !== b.innerHTML) a.replaceWith(b); f.setAttribute('aria-invalid', String(!!C.estErr)); $('#cpv').cpHtml = null; }
 }
-function select(id, quiet) {
-  C.sel = id;
-  C.jobErr = false;
-  const j = C.jobs.find((x) => x.id === id);
-  if (!C.job || C.job.id !== id) C.job = null;
-  if (isOk(j)) loadJob(id);
-  if (!quiet) update();
-}
-async function loadJob(id) {
-  if (C.jobBusy === id) return;
-  C.jobBusy = id;
-  try {
-    const r = await fn('webclip', { op: 'status', job: id }, { auth: true });
-    const j = cleanJob(r.job);
-    if (j) {
-      putJob(j);
-      if (C.sel === id) { C.job = j; C.jobAt = Date.now(); C.jobErr = false; }
-    }
-    if (num(r.balance) != null) C.balance = num(r.balance);
-  } catch (e) {
-    if (!e.auth && C.sel === id) C.jobErr = true;
-  } finally {
-    C.jobBusy = '';
-    listChanged();
-    update();
-  }
-}
-// link firmati scaduti (pagina lasciata aperta): si chiedono di nuovo
-function freshUrls() {
-  const j = C.job;
-  if (j && j.status === 'done' && !j.expired && Date.now() - C.jobAt > URL_TTL) loadJob(j.id);
-}
-const fresh = () => !!C.job && Date.now() - C.jobAt < URL_TTL;
+function grow(x) { if (!x) return; x.style.height = 'auto'; x.style.height = Math.min(112, x.scrollHeight) + 'px'; }
 
-// un lavoro in corso si segue anche fuori dal clipping (più piano): così la campanella avvisa quando le clip sono pronte
-function schedule() {
-  clearTimeout(C.pollT);
-  C.pollT = 0;
-  if (!D.user || !runJob()) return;
-  C.pollT = setTimeout(pollRun, document.hidden || !open ? 15000 : 4000);
-}
-async function pollRun() {
-  C.pollT = 0;
-  const run = runJob();
-  if (!run || !D.user) return;
-  const who = D.user.id;
-  try {
-    const r = await fn('webclip', { op: 'status', job: run.id }, { auth: true });
-    if (!D.user || D.user.id !== who) return;
-    const j = cleanJob(r.job);
-    if (num(r.balance) != null) C.balance = num(r.balance);
-    if (j) {
-      putJob(j);
-      if (C.sel === j.id) { C.job = j; C.jobAt = Date.now(); }
-      if (!isRun(j)) {
-        const name = j.title || t('cl.untitled');
-        if (j.status === 'done') {
-          step('clip_done', j.id);
-          if (!open) C.sel = j.id;
-          API.notify({ key: 'c:' + j.id, t: t('cl.done.toast'), s: name, i: 'clip', go: 'clip' });   // l'avviso sta solo nella campanella
-        } else {
-          API.notify({ key: 'cf:' + j.id, t: t(j.status === 'cancelled' ? 'cl.st.cancel' : 'cl.failed'), s: name, i: 'clip', bad: 1, go: 'clip' });
-        }
-        refresh();   // crediti nella barra in alto (restituiti se non è andata)
-      }
-    }
-  } catch (e) {
-    if (e.auth) return;
-  }
-  listChanged();
-  update();
-  schedule();
+// ------------------------------------------------------------ scegliere un file, trascinarlo ovunque sulla pagina
+const pickInput = () => {
+  let x = $('#cpfi');
+  if (!x) { x = Object.assign(document.createElement('input'), { type: 'file', id: 'cpfi', accept: K.FILE_ACCEPT, hidden: true }); x.addEventListener('change', () => { K.takeFile(x.files[0]); x.value = ''; }); document.body.append(x); }
+  return x;
+};
+function drop() {
+  let depth = 0;
+  const files = (e) => C.open && e.dataTransfer && [...e.dataTransfer.types].includes('Files'), ours = () => V.v === 'home' && K.can('file');
+  const show = (on) => { const b = $('#cpv .cp-vb'); document.body.classList.toggle('cp-drag', on); if (b) b.dataset.drop = on ? t('cl2.drop') : ''; };
+  addEventListener('dragenter', (e) => { if (files(e) && ours()) { depth++; e.preventDefault(); show(true); } });
+  addEventListener('dragover', (e) => { if (files(e)) { e.preventDefault(); e.dataTransfer.dropEffect = ours() ? 'copy' : 'none'; } });
+  addEventListener('dragleave', (e) => { if (files(e) && ours() && --depth <= 0) { depth = 0; show(false); } });
+  addEventListener('drop', (e) => { if (!files(e)) return; e.preventDefault(); depth = 0; show(false); if (ours()) K.takeFile(e.dataTransfer.files[0]); });
 }
 
-// ------------------------------------------------------------ colonna di destra: i tuoi video, avanzamento, clip pronte, lavoro non riuscito
-let rKey = '';
-function paintRight() {
-  const box = $('#clr');
-  if (!box) return;
-  const j = selJob();
-  const key = [signedIn() ? 'u' : 'g', C.jobsState, C.jobs.map((x) => x.id + x.status + x.stage + Math.round(x.progress * 100) + x.clips.length + x.expired + x.refunded).join(','),
-    C.sel, j && C.job === j ? C.jobAt : 0, C.jobBusy === C.sel, C.jobErr, C.cancelling].join('|');
-  if (key === rKey) return;
-  rKey = key;
-  box.innerHTML = jobsHtml();
+// ------------------------------------------------------------ i video del clipping nei tuoi lavori (Libreria, Recenti, Account): portano a #clip/<lavoro>
+// old: le clip sono già state cancellate. Resta in Libreria, non nei Recenti
+function itemOf(j) {
+  const run = K.isRun(j), old = j.status === 'done' && !K.isOk(j), bad = !run && j.status !== 'done';
+  return { id: 'c:' + j.id, src: 'clip', raw: j, tool: 'clip', kind: 'clip', state: run ? 'run' : bad ? 'bad' : old ? 'old' : 'ok', st: old ? Z.stateOf(j) : '',
+    title: j.title || t('cl.untitled'), model: K.PLAT[j.platform] || '', created: j.created_at, credits: j.refunded ? 0 : j.credits,
+    dur: j.duration ? K.durTxt(j.duration) : '', why: bad && j.status !== 'cancelled' ? K.jobErr(j) : '', cover: faceBox(j), card: (where) => cardOf(j, where) };
 }
-function jobsHtml() {
-  if (!signedIn()) return '';
-  const head = (n) => `<div class="sh"><h2>${esc(t('cl.proj'))}${n ? `<span class="num">${nfmt(n)}</span>` : ''}</h2>${n ? `<span class="m">${esc(t('cl.proj.keep'))}</span>` : ''}</div>`;
-  if (C.jobsState === 'load' || C.jobsState === 'idle') return `${head(0)}<div class="cl-pjs">${'<span class="cl-pj sk"></span>'.repeat(2)}</div>`;
-  if (C.jobsState === 'err' && !C.jobs.length) return `${head(0)}<div class="cl-end"><p>${esc(t('cl.proj.err'))}</p><button type="button" class="btn" data-act="cl-reload">${ic('retry', 15)}${esc(t('pay.retry'))}</button></div>`;
-  if (!C.jobs.length) return '';
-  const j = selJob();
-  return `${head(C.jobs.length)}<div class="cl-pjs" role="group" aria-label="${esc(t('cl.proj'))}">${C.jobs.map(pjHtml).join('')}</div>${j ? `<div class="cl-main">${mainHtml(j)}</div>` : ''}`;
+const faceBox = (j) => { const f = face(j); return `<span class="cp-fa${K.isOk(j) || K.isRun(j) ? '' : ' old'}" data-cpj="${j.id}" data-s="${esc(f.s)}">${f.h}</span>`; };
+// la scheda: 'lc' nella Libreria, 'rb' nei Recenti e in Account. Titolo, quante clip e quando; mentre lavora la percentuale e la fase vere
+function cardOf(j, where) {
+  const id = 'c:' + j.id, run = K.isRun(j), name = j.title || t('cl.untitled'), sub = run ? Z.phaseOf(j) : `${Z.stateOf(j)} · ${when(j.created_at)}`;
+  const pct = run ? `<span class="cp-jr num" aria-hidden="true">${pctOf(j)}%</span>` : '', bar = run ? `<i class="cp-vp" style="--p:${pctOf(j)}%"></i>` : '';
+  // senza copertina (solo il logo) non c'è un formato da rispettare: data-ar 0, e nella Libreria non prende una riga intera (fewPlan in kit.js)
+  const ar = where === 'lc' && face(j).s === 'logo' ? 0 : 1.7778;
+  const txt = `<b>${esc(name)}</b><small>${esc(sub)}</small>`, at = `style="--ar:1.7778" data-ar="${ar}" data-sel="${id}"${run ? ` data-cprun="${j.id}"` : ''}`;
+  if (where === 'rb') return `<button type="button" class="rb-c clp" ${at} aria-label="${esc(name + ', ' + (run ? Z.stateOf(j) : sub))}">${faceBox(j)}${pct}<span class="rb-t">${txt}</span>${bar}</button>`;
+  const fresh = !S.seen[id] && Date.now() - (Date.parse(j.created_at || '') || 0) < 120000;
+  return `<button type="button" class="wc lc clp${S.lib.sel === id ? ' cur' : ''}${fresh ? ' new' : ''}" ${at}><span class="wc-m">${faceBox(j)}${bar}</span>${pct}<span class="lc-t">${txt}</span></button>`;
 }
-function pjHtml(j) {
-  const pos = posterOf(j), dot = isRun(j) ? 'run' : isOk(j) ? '' : 'bad';
-  return `<button type="button" class="cl-pj" data-cpj="${j.id}" aria-pressed="${j.id === C.sel}"><span class="cl-pjm">${pos ? `<img src="${esc(pos)}" alt="" loading="lazy">` : platBadge(j.platform)}</span><span class="cl-pjt"><b>${esc(j.title || t('cl.untitled'))}</b><small><span class="dot ${dot}"></span>${esc(stateOf(j))}</small></span></button>`;
+// fuori dal Clipping si tocca solo la scheda del progetto cambiato: i fotogrammi arrivati, la percentuale che va avanti
+function others() {
+  if (S.r === 'home') P.onClipRate();
+  for (const e of $$('[data-cpj]')) {
+    const j = K.jobOf(e.dataset.cpj), f = j && face(j), bad = f && $('img.no', e);
+    // stessa faccia, indirizzi nuovi: si rifà solo se quella di prima non si è caricata
+    if (f && (e.dataset.s !== f.s || (bad && !f.h.includes(esc(bad.getAttribute('src')))))) { e.dataset.s = f.s; e.innerHTML = f.h; }
+  }
+  for (const e of $$('[data-cprun]')) {
+    const j = K.jobOf(e.dataset.cprun), n = $('.cp-jr', e), b = $('.cp-vp', e), s = $('small', e);
+    if (!j || !K.isRun(j)) continue;
+    if (n) n.textContent = pctOf(j) + '%';
+    if (b) b.style.setProperty('--p', pctOf(j) + '%');
+    if (s) s.textContent = Z.phaseOf(j);
+  }
 }
-function mainHtml(j) {
-  if (isRun(j)) return progressHtml(j);
-  if (isOk(j)) return doneHtml(j);
-  return endedHtml(j);
-}
-function progressHtml(j) {
-  const si = j.status === 'queued' ? 0 : STAGE[j.stage] ?? 0;
-  const pct = Math.round(j.progress * 100);
-  const meta = [j.title, j.duration ? durTxt(j.duration) : ''].filter(Boolean).join(' · ');
-  const steps = STEPS.map((s, i) => {
-    const st = i < si ? 'done' : i === si ? 'now' : 'next';
-    const label = i === 0 && j.status === 'queued' ? t('cl.step.queue') : t('cl.step.' + s);
-    return `<li data-s="${st}" ${st === 'now' ? 'aria-current="step"' : ''}><span class="cl-si">${st === 'done' ? ic('check', 12, 2.6) : ''}</span><span class="cl-sl">${esc(label)}</span><span class="cl-sr num">${st === 'done' ? esc(t('cl.step.done')) : st === 'now' && pct ? pct + '%' : ''}</span></li>`;
-  }).join('');
-  return `<div class="cl-run"><div class="cl-run-h"><b>${esc(t('cl.run.t'))}</b><small>${esc(meta ? meta + '. ' + t('cl.run.mail') : t('cl.run.mail'))}</small></div>
-    <ol class="cl-steps">${steps}</ol>
-    <div class="cl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(t('cl.run.t'))}"><i style="width:${Math.max(3, pct)}%"></i></div>
-    <div class="cl-run-f"><button type="button" class="btn" data-act="cl-cancel" data-id="${j.id}" ${C.cancelling === j.id ? 'disabled' : ''}>${esc(t('cl.cancel'))}</button><small>${esc(t('cl.cancel.n'))}</small></div></div>`;
-}
-function endedHtml(j) {
-  let h = '';
-  if (j.status === 'cancelled') h = `<b>${esc(t('cl.st.cancel'))}</b>${j.refunded ? `<p>${esc(t('cl.refunded'))}</p>` : ''}`;
-  else if (j.status === 'done') h = `<b>${esc(t('cl.st.gone'))}</b><p>${esc(j.title || t('cl.untitled'))}</p>`;
-  else h = `<b>${esc(t('cl.failed'))}</b><p>${esc(jobErr(j))}</p>${j.refunded && !/ours|find/.test(srvKey(j.error)) ? `<p>${esc(t('cl.refunded'))}</p>` : ''}`;
-  const again = j.url && readLink(j.url).url ? `<button type="button" class="btn" data-act="cl-retry" data-id="${j.id}">${ic('retry', 15)}${esc(t('cl.retry'))}</button>` : '';
-  return `<div class="cl-end">${h}<div class="cl-end-a">${again}${delBtn(j)}</div></div>`;
-}
-function doneHtml(j) {
-  const full = C.job && C.job.id === j.id ? C.job : null;
-  const list = sorted(full || j);
-  const n = list.length;
-  const used = Math.max(0, j.credits || 0);
-  const meta = [j.title || t('cl.untitled'), used && !j.refunded ? t('cl.used', { n: nfmt(used) }) : '', delTxt(j)].filter(Boolean).join(' · ');
-  const err = !full && C.jobErr ? `<div class="cl-end sm"><p>${esc(t('cl.proj.err'))}</p><button type="button" class="btn" data-act="cl-rejob">${ic('retry', 15)}${esc(t('pay.retry'))}</button></div>` : '';
-  return `<div class="cl-dh"><span class="cl-dt"><b>${esc(n === 1 ? t('cl.ready1') : t('cl.ready', { n }))}</b><small>${esc(meta)}</small></span><span class="cl-dha">${delBtn(j)}<button type="button" class="btn" data-act="cl-dlall" ${!full || !list.some((c) => c.video && !c.locked) ? 'disabled' : ''}>${ic('down', 15, 2)}${esc(t('cl.dlall'))}</button></span></div>${err}
-    <p class="cl-note">${esc(t('cl.sorted'))}</p><div class="cl-grid">${list.map((c, i) => cardHtml(c, i, !!full)).join('')}</div>`;
-}
-function cardHtml(c, i, ready) {
-  const best = bestPf(c.pf);
-  const aria = t('cl.aria.clip', { n: i + 1, s: c.score == null ? '–' : c.score }) + (c.name ? ' · ' + c.name : '');
-  return `<button type="button" class="cl-card ${c.locked ? 'locked' : ''}" data-ccard="${i}" ${c.locked ? 'data-locked="1"' : ''} aria-label="${esc(c.locked ? aria + ' · ' + t('cl.locked') : aria)}" ${!ready && !c.locked ? 'disabled' : ''}>${c.poster ? `<img src="${esc(c.poster)}" alt="" loading="lazy" decoding="async">` : '<span class="cl-np"></span>'}<span class="cl-sh" aria-hidden="true"></span>${c.score != null ? `<span class="cl-sc num" data-t="${scoreTone(c.score)}" aria-hidden="true">${c.score}</span>` : ''}${c.locked ? `<span class="cl-lk" aria-hidden="true">${svg(LOCK_IC, 22, 2)}</span>` : ''}<span class="cl-cb" aria-hidden="true"><span class="num">${mmss(c.dur)}</span>${best ? `<span>${esc(t('cl.best', { p: PF_NAME[best] }))}</span>` : ''}</span></button>`;
-}
-
-// ------------------------------------------------------------ visore di una clip (niente modifica: guardi e scarichi)
-function viewer(i) {
-  const j = C.job;
-  if (!j) return;
-  const list = sorted(j);
-  if (!list.length) return;
-  const idx = Math.max(0, Math.min(list.length - 1, i));
-  if (idx === C.vi && !$('#clv').hidden) return;
-  C.vi = idx;
-  const c = list[idx];
-  const box = $('#clv-b');
-  if (!box) return;
-  const pfRows = Object.keys(PF_NAME).filter((k) => c.pf[k] != null);
-  const end = endOf(j);
-  // il lettore coi comandi nostri, come nel visore della Libreria (quelli di Chrome si disegnavano più stretti del video)
-  const vidEl = c.video ? el('div', { class: 'clv-v', 'aria-label': t('cl.v.of', { i: idx + 1, n: list.length }), role: 'group', html: playerHtml(c.video, { poster: c.poster || '', auto: false, loop: false }) })
-    : el('span', { class: 'clv-v cl-np' });
-  put(box,
-    el('div', { class: 'clv-stage' },
-      el('button', { class: 'clv-nav', type: 'button', 'data-cv': 'prev', 'aria-label': t('cl.v.prev'), disabled: idx === 0, html: svg(PREV_IC, 20, 2.2) }),
-      el('div', { class: 'clv-frame' }, vidEl),
-      el('button', { class: 'clv-nav', type: 'button', 'data-cv': 'next', 'aria-label': t('cl.v.next'), disabled: idx === list.length - 1, html: svg(NEXT_IC, 20, 2.2) })),
-    el('aside', { class: 'clv-side' },
-      el('div', { class: 'clv-top' }, el('span', { id: 'clv-t' }, t('cl.v.of', { i: idx + 1, n: list.length })),
-        el('button', { class: 'pw-x clv-x', type: 'button', 'data-close': true, 'aria-label': t('a11y.close'), html: ic('x', 16, 2) })),
-      c.score != null ? el('div', { class: 'clv-score' }, el('b', { 'data-t': scoreTone(c.score) }, String(c.score)), el('span', null, t('cl.v.viral'))) : null,
-      pfRows.length ? el('div', { class: 'clv-card' },
-        el('span', { class: 'clv-k' }, t('cl.v.pf')),
-        ...pfRows.map((k) => el('div', { class: 'clv-pf' }, el('span', null, PF_NAME[k]), el('span', { class: 'clv-pfb' }, el('i', { style: { width: c.pf[k] + '%' } })), el('b', null, String(c.pf[k])))),
-        el('span', { class: 'clv-note' }, t('cl.v.pfnote'))) : null,
-      c.why ? el('div', { class: 'clv-card' }, el('span', { class: 'clv-k' }, t('cl.v.why')), el('p', null, c.why)) : null,
-      el('div', { class: 'clv-det' },
-        el('div', null, el('span', null, t('cl.v.dur')), el('b', null, mmss(c.dur))),
-        el('div', null, el('span', null, t('cl.v.at')), el('b', null, t('cl.v.from', { t: hms(c.a) }))),
-        c.hook ? el('div', { class: 'clv-hook' }, el('span', null, t('cl.v.hook')), el('b', null, c.hook)) : null),
-      el('button', { class: 'btn pri lg clv-dl', type: 'button', 'data-cv': 'dl', 'data-n': String(c.n), disabled: !c.video, html: ic('down', 17, 2.1) + esc(t('cl.v.dl')) }),
-      end ? el('span', { class: 'clv-until' }, t('cl.v.until', { d: dfmt(new Date(end).toISOString(), { day: 'numeric', month: 'long' }) })) : null));
-  mountPlayer(box);
-  if ($('#clv').hidden) openModal('clv');
-}
-function fileName(c) { return 'noonframe-clip-' + String(c.n).padStart(2, '0') + '.mp4'; }
-const dlUrl = (c) => (c.video ? c.video + (c.video.includes('?') ? '&' : '?') + 'download=' + encodeURIComponent(fileName(c)) : '');
-async function download(ns) {
-  if (!C.job) return;
-  if (!fresh()) { await loadJob(C.job.id); if (!fresh()) { toast(t('js.err')); return; } }
-  const list = C.job.clips.filter((c) => ns.includes(c.n) && c.video && !c.locked);
-  if (list.length > 1) toast(t('cl.dl.many'));
-  list.forEach((c, i) => setTimeout(() => {
-    const a = el('a', { href: dlUrl(c), download: fileName(c), rel: 'noopener', hidden: true });
-    document.body.append(a);
-    a.click();
-    a.remove();
-  }, i * 900));
-  step('clip_dl', C.job.id);
+// dettagli nella Libreria: copertina, dati e «Apri» che porta alle clip
+function details(w) {
+  const j = w.raw;
+  const rows = [K.isOk(j) ? [t('nav.clip'), nfmt(j.clips.length)] : [t('s.col.state'), Z.stateOf(j)], [t('s.col.date'), Z.dayHour(w.created)],
+    ...(w.dur ? [[t('s.size'), w.dur]] : []), ...(w.credits ? [[t('tab.credits'), nfmt(w.credits)]] : [])];
+  const left = K.isOk(j) ? K.delTxt(j) : '', why = w.why ? [w.why, j.refunded ? t('s.refunded') + '.' : ''].filter(Boolean).join(' ') : '';
+  return `<div class="ps"><div class="dpv cl-dpv">${w.cover}</div><div class="dk">${ic('s-clip', 14)}${esc([t('s.clip'), w.model].filter(Boolean).join(' · '))}</div><div class="dt">${esc(w.title)}</div>
+    <dl class="dl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>
+    <div class="ps bcol">${why ? `<p class="dnote">${esc(why)}</p>` : ''}<button type="button" class="btn pri lg" data-act="cl-open" data-id="${esc(j.id)}">${ic('s-clip', 16)}${esc(t(K.isOk(j) ? 's.cl.see' : 's.lib.open'))}</button>${K.isRun(j) ? '' : `<div class="qa">${left ? `<span class="dnote">${esc(left)}</span>` : ''}<button type="button" class="qb del" data-act="cl-del" data-id="${esc(j.id)}">${ic('trash', 14)}${esc(t('tr.del'))}</button></div>`}</div>`;
 }
 
 // ------------------------------------------------------------ clic, selettori, campi
 async function paste() {
-  try {
-    const s = await navigator.clipboard.readText();
-    const f = $('#cl');
-    if (f && s) { f.value = s.trim(); onLink(f.value, true); }
-  } catch (e) { const f = $('#cl'); if (f) f.focus(); }
+  try { const s = await navigator.clipboard.readText(); if (s) K.onLink(s.trim(), true); } catch (e) { const f = $('#cl'); if (f) f.focus(); }
 }
-function retry(id) {
-  const j = C.jobs.find((x) => x.id === id);
-  const f = $('#cl');
-  if (!j || !f) return;
-  f.value = j.url;
-  onLink(j.url, true);
-  f.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' });
-  f.focus({ preventScroll: true });
+// rifare le clip dello stesso video: il link torna nel campo, le scelte restano
+export function retry(id) {
+  const j = K.jobOf(id);
+  if (!j) return;
+  if (j.url && K.readLink(j.url).url) K.onLink(j.url, true);
+  API.go('clip');
 }
-export function click(x, d) {
+async function go() {
+  if (!signedIn()) { openAuth('sign', '#clip'); return; }
+  if (!K.ready()) { const f = $('#cl'); if (f) f.focus(); return; }
+  if (K.runJob()) { toast(t('cl.e.one')); return; }
+  try { const id = await K.start(); if (id && C.open && V.v === 'home') location.hash = '#clip/' + id; } catch (e) { openAuth('login', '#clip'); }
+}
+export function click(x, d, e) {
+  const p = C.open && pageOf();
+  if (p && p.click && p.click(x, d, e)) return true;
   switch (d.act) {
     case 'cl-paste': paste(); return true;
     case 'cl-go': go(); return true;
-    case 'cl-login': step('clip_login'); openAuth('sign', '#clip'); return true;
-    case 'cl-top': openPlans({ tab: 'packs', pack: C.est ? (packFor(C.est.cost - (balance() || 0)) || {}).id : undefined }); return true;
-    case 'cl-pwtry': step('pw_trial_click'); step('pw_pick_' + (d.plan || 'starter')); openPlans({ tab: 'plans', pick: d.plan }); return true;
-    case 'cl-pwpack': step('pw_pack_click'); openPlans({ tab: 'packs', pack: d.pick }); return true;
-    case 'cl-pwall': step('pw_plans'); openPlans({ tab: 'plans' }); return true;
-    case 'cl-pnew': addStyle(); return true;
-    case 'cl-pdel': {
-      const s = styles();
-      if (s.list.length < 2) return true;
-      s.list = s.list.filter((p) => p.id !== s.cur);
-      s.cur = s.list[0].id;
-      saveStyles();
-      paintStyle(`[data-cpre="${s.cur}"]`);
-      paintFrames();
-      return true;
-    }
-    case 'cl-hook': {
-      const p = curStyle();
-      if (p) { p.o.hook.on = !p.o.hook.on; saveStyles(); paintStyle('[data-act="cl-hook"]'); }
-      return true;
-    }
-    case 'cl-cancel': cancel(d.id); return true;
-    case 'cl-del': askRemove(d.id); return true;
+    case 'cl-login': K.step('clip_login'); K.saveDraft(); openAuth('sign', '#clip'); return true;
+    case 'cl-top': openPlans({ need: short() }); return true;   // ricarica o piano: la finestra si apre sulla prima cosa che basta
+    case 'cl-pwtry': K.step('pw_trial_click'); K.step('pw_pick_' + (d.plan || 'starter')); openPlans({ tab: 'plans', pick: d.plan, credits: Number(d.cr) || 0, per: 'month', need: short() }); return true;      // il prezzo sul pulsante è quello di un mese
+    case 'cl-pwpack': K.step('pw_pack_click'); openPlans({ tab: 'packs', pack: d.pick, need: short() }); return true;
+    case 'cl-pwall': K.step('pw_plans'); openPlans({ tab: 'plans', need: short() }); return true;
+    case 'cl-reload': K.loadJobs(); return true;
     case 'cl-retry': retry(d.id); return true;
-    case 'cl-reload': loadJobs(); return true;
-    case 'cl-rejob': if (C.sel) loadJob(C.sel); return true;
-    case 'cl-dlall': if (C.job) download(C.job.clips.map((c) => c.n)); return true;
-    case 'cl-open': if (d.id) { select(d.id, true); API.go('clip'); } return true;
-    default: break;
+    case 'cl-open': if (d.id) API.go('clip/' + d.id); return true;
+    case 'cl-del': Z.askRemove(d.id, () => { if (S.lib.sel === 'c:' + d.id) S.lib.sel = ''; if (C.open && V.id === d.id) API.go('clip', true); }); return true;
+    case 'cp-new': API.go('clip'); return true;
+    case 'cp-clear': K.clearVideo(); { const f = $('#cl'); if (f && !phone()) f.focus({ preventScroll: true }); } return true;
+    case 'cp-file': pickInput().click(); return true;
+    case 'cp-again': K.retryFile(); return true;
+    case 'cp-reread': K.retryLink(); return true;
+    case 'cp-tpl': K.pick(d.id); { const v = W.viewOf('w:' + d.id); if (v) v.restart(); } paint(); return true;
+    case 'cp-mode': C.mode = d.v; K.saveChoice(); paint(); return true;
+    case 'cp-wall': toWall(); return true;
+    case 'cp-edit': M.from(C.tpl); return true;
+    case 'cp-make': M.make(); return true;
+    default: return false;
   }
-  if (S.r !== 'clip') return false;
-  if (d.cpre) { const s = styles(); if (s.list.some((p) => p.id === d.cpre)) { s.cur = d.cpre; saveStyles(); paintStyle(`[data-cpre="${d.cpre}"]`); paintFrames(); } return true; }
-  if (d.csub) {
-    const p = curStyle();
-    if (p && ROWS[1].opts.includes(d.csub)) { p.o.subs.style = d.csub; saveStyles(); document.querySelectorAll('[data-csub]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.csub === d.csub))); paintFrames(); }
-    return true;
-  }
-  if (d.cpj) { select(d.cpj); return true; }
-  if (d.ccard != null) { if (d.locked) openPlans({ tab: 'plans' }); else viewer(Number(d.ccard)); return true; }
-  return false;
 }
-export function seg(name, v) {
-  if (name === 'cstyle') {
-    const s = styles();
-    const mode = v === 'mine' ? 'mine' : 'auto';
-    // il selettore scivola, poi sotto compaiono (o spariscono) le scelte del tuo stile
-    setTimeout(() => {
-      if (mode === 'mine' && !s.list.length) { addStyle(); return; }
-      s.mode = mode;
-      saveStyles();
-      paintStyle(`[data-seg="cstyle"] [data-v="${mode}"]`);
-      paintFrames();
-    }, RM() ? 0 : 220);
-    return true;
-  }
-  if (name.startsWith('c:')) {
-    const p = curStyle(), r = ROWS.find((x) => x.id === name.slice(2));
-    if (p && r && r.opts.includes(v)) { r.set(p.o, v); saveStyles(); paintFrames(); }
-    return true;
-  }
-  return false;
+// la riga del template: lo sguardo va alla parete, e la scheda scelta si accende un attimo
+function toWall() {
+  const w = $('#cpw'), b = w && w.querySelector('.cp-tp[aria-pressed="true"]');
+  if (!w) return;
+  $('#bd').scrollTo({ top: wallTop(), behavior: RM() ? 'auto' : 'smooth' });
+  if (!b) return;
+  b.focus({ preventScroll: true });
+  if (!RM()) b.firstElementChild.animate([{ boxShadow: '0 0 0 2.5px #3D7FFF, 0 0 0 11px rgba(61, 127, 255, .42)' }, { boxShadow: '0 0 0 2.5px #3D7FFF, 0 0 0 11px rgba(61, 127, 255, 0)' }], { duration: 900, easing: 'ease-out' });
 }
+const wallTop = () => { const bd = $('#bd'); return Math.max(0, $('#cpw').getBoundingClientRect().top - bd.getBoundingClientRect().top + bd.scrollTop - 74); };
+export function seg(name, v) { const p = C.open && pageOf(); return !!(p && p.seg && p.seg(name, v)); }
 export function input(x) {
-  if (x.id === 'cl') { onLink(x.value, false); return true; }
-  if (x.id === 'ca') { C.ask = x.value.slice(0, ASK_MAX); return true; }
-  if (x.id === 'cpn') {
-    const p = curStyle();
-    if (p) { p.name = x.value.slice(0, 30); saveStyles(); const b = document.querySelector(`[data-cpre="${p.id}"]`); if (b) b.textContent = styleName(p); }
-    return true;
-  }
-  return false;
+  if (x.id === 'cl') { K.onLink(x.value, false); return true; }
+  if (x.id === 'ca') { C.ask = x.value.slice(0, K.ASK_MAX); grow(x); K.saveDraft(); return true; }
+  const p = C.open && pageOf();
+  return !!(p && p.input && p.input(x));
 }
-export function change() { return false; }
-
-async function go() {
-  if (!signedIn()) { openAuth('sign', '#clip'); return; }
-  const url = C.link.url;
-  if (!url || C.busy) { const f = $('#cl'); if (f) f.focus(); return; }
-  if (runJob()) { toast(t('cl.e.one')); return; }
-  C.busy = true;
-  C.goErr = '';
-  update();
-  try {
-    const r = await fn('webclip', { op: 'start', url, lang: '', opts: runOpts() }, { auth: true });
-    if (num(r.balance) != null) C.balance = num(r.balance);
-    step('clip_start');
-    const id = String(r.job || '');
-    if (/^[0-9a-f-]{36}$/i.test(id)) {
-      C.sel = id;
-      C.job = null;
-      putJob({ id, url, platform: C.est ? C.est.platform : '', status: 'queued', stage: 'queued', progress: 0, message: '', title: C.est ? C.est.title : '',
-        duration: C.est ? C.est.duration : 0, credits: C.est ? C.est.cost : 0, refunded: false, error: '', clips: [], expired: false, created_at: new Date().toISOString(), finished_at: '' });
-      listChanged();
-    }
-    // sul telefono l'avanzamento sta sotto i comandi: ci si porta lì
-    if (phone()) { const h = $('#clr'); if (h) h.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'start' }); }
-    refresh();
-    loadJobs();
-  } catch (e) {
-    if (e.auth) { openAuth('login', '#clip'); return; }
-    if (e.code === 'trial_out') C.paid = false;
-    else if (e.code === 'credits') { C.goErr = t('cl.e.nocredits'); if (C.est) C.est.enough = false; }
-    else { C.goErr = errMsg(e); if (e.code === 'busy' && e.status === 409) loadJobs(); }
-  } finally {
-    C.busy = false;
-    update();
-  }
-}
-
-async function cancel(id) {
-  if (!id || C.cancelling) return;
-  C.cancelling = id;
-  update();
-  try {
-    await fn('webclip', { op: 'cancel', job: id }, { auth: true });
-    refresh();
-  } catch (e) {
-    if (!e.auth) toast(errMsg(e));
-  }
-  C.cancelling = '';
-  await loadJobs();
-}
+export function change(x) { const p = C.open && pageOf(); return !!(p && p.change && p.change(x)); }

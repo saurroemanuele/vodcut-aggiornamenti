@@ -1,4 +1,4 @@
-// NoonFrame Studio · riquadro del voto (come Higgsfield): «Com'è andata la generazione del video?», 5 stelle e la X;
+// NoonFrame Studio · riquadro del voto: «Com'è andata la generazione del video?», 5 stelle e la X;
 // dopo una stella i motivi da toccare («Cosa non è andato?» per 1–3 stelle, «Cosa ti è piaciuto?» per 4–5), poi
 // «Vuoi aggiungere qualcosa? (facoltativo)» e Invia.
 // Quando esce e con quali parole lo decide il database (public.web_studio_feedback, op ask; migrazioni 20261217150000_studio_feedback
@@ -35,7 +35,11 @@ let picked = new Set();
 const surface = () => (preview() ? 'panel' : 'web');
 // con una finestra aperta o con l'onboarding a domande a schermo intero (onboarding.js, html.nfob-open) il riquadro non esce
 const obOpen = () => document.documentElement.classList.contains('nfob-open');
-const modalOpen = () => !!document.querySelector('.modal:not([hidden])') || obOpen();
+const modalOpen = () => !!document.querySelector('.modal:not([hidden]), .co-bg, #nf-consenso') || obOpen();   // anche quella dei cookie: sta nello stesso angolo
+// dove coprirebbe un pulsante il riquadro non si vede e la domanda si fa quando se ne esce: nella pagina dei piani, mentre si cambia una clip o uno
+// stile, sul computer accanto a una clip aperta (clip.css), sul telefono nella pagina dei creator (studio.css)
+const quiet = () => { const b = document.body, d = b.dataset; return d.r === 'piani' || d.cp === 'stile' || b.classList.contains('cp-ed') || (matchMedia('(min-width: 761px)').matches ? d.cp === 'one' : d.r === 'creator'); };
+const whenFree = (fn) => { if (quiet()) addEventListener('hashchange', () => setTimeout(() => whenFree(fn), 1200), { once: true }); else fn(); };
 const onceKey = () => { const u = user(); return u ? 'nf-fb-open:' + u.id : ''; };
 // computer, tablet o telefono: dal tipo di puntatore e dal lato corto dello schermo (niente user agent)
 function device() {
@@ -55,10 +59,11 @@ export function askOnOpen() {
   try { if (!DEMO && !FORCE && k && sessionStorage.getItem(k)) return; if (k) sessionStorage.setItem(k, '1'); } catch (e) { /* senza sessionStorage decide solo il server */ }
   clearTimeout(openT);
   openT = setTimeout(function tryOpen(again) {
+    // la finestra dei cookie aspetta una risposta: il voto viene dopo
+    if (window.NFConsenso && window.NFConsenso.attesa) { document.addEventListener('nf-consenso', () => { openT = setTimeout(tryOpen, 4000); }, { once: true }); return; }
     // con una finestra aperta o la scheda in secondo piano si riprova una volta sola, poco dopo
     if (modalOpen() || document.visibilityState !== 'visible') { if (again !== false) openT = setTimeout(() => tryOpen(false), 20000); return; }
-    if (DEMO) { show(demoAsk()); return; }
-    ask({ trigger: 'open' });
+    whenFree(() => { if (DEMO) show(demoAsk()); else ask({ trigger: 'open' }); });
   }, DEMO ? 600 : OPEN_DELAY);
 }
 
@@ -66,7 +71,7 @@ export function askAfterGen(jobId) {
   if (!jobId || DEMO || !signedIn()) return;
   clearTimeout(openT);   // appena generato: la domanda giusta è questa, non quella dell'apertura
   openDone = true;
-  setTimeout(() => { if (!modalOpen()) ask({ trigger: 'gen_done', job: String(jobId) }); }, GEN_DELAY);
+  setTimeout(() => { if (!modalOpen()) whenFree(() => ask({ trigger: 'gen_done', job: String(jobId) })); }, GEN_DELAY);
 }
 
 // uscita dall'account: il riquadro aperto se ne va (era di un'altra persona)

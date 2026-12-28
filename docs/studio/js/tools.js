@@ -1,16 +1,17 @@
 // NoonFrame Studio · pagine degli strumenti della proposta 36 (comandi a sinistra, i tuoi lavori ed esempi a destra) e il riquadro
 // «Cosa creiamo oggi?» della Home. Tutto sopra work.js: modelli veri, parametri del modello scelto, prezzo del server, file nel nostro storage.
 import { t, $, $$, nfmt, hasT } from './core.js';
-import { esc, ic, vid, mlogo, makerOf, M, RM, phone } from './ui.js';
+import { esc, ic, mlogo, makerOf, RM, phone, isUp, backShuts } from './ui.js';
 import { D } from './data.js';
 import { signedIn } from './session.js';
 import * as W from './work.js';
 import * as G from './gen.js';
 import * as MN from './mention.js';
-import { S, WK, MODES, title, navTitle, LINE_K, TOOL_IC, seg as segHtml, dd, goBtn, glideAll, items, workCard, wave } from './kit.js';
+import { S, WK, MODES, title, navTitle, LINE_K, seg as segHtml, dd, goBtn, glideAll } from './kit.js';
 import { on } from './core.js';
 import * as B from './bar.js';
 import * as DK from './dock.js';
+import * as ST from './stage.js';
 
 let API = {};
 const TEXT = W.TEXT_TOOLS, TRANS = W.TRANS;
@@ -21,7 +22,8 @@ export const lineOf = (m) => t(LINE_K[m] || 'tr.t2v.h');
 export function init(api) {
   API = api;
   api.regDD(ddSpec);
-  B.init({ grow, paintFoot, cur, vLab, pLab, isTool });   // barra delle impostazioni come Pollo AI (bar.js)
+  B.init({ grow, paintFoot, cur, vLab, pLab, isTool });   // barra delle impostazioni (bar.js)
+  backShuts([() => isUp('mnc'), () => MN.closePanel(false)]);   // il pannello di una foto sta sopra la barra della Home: «indietro» chiude prima lui
   DK.init({ fit: B.fitPr, glide: glideAll, moved: () => { api.placeDD(); B.placePop(); MN.place(); } });   // barra della Home sempre visibile in basso (dock.js)
   on('work', (e) => onWork(e || {}));
   // file trascinati su un riquadro di caricamento
@@ -44,6 +46,9 @@ export function init(api) {
     const x = p.fresh ? W.charOf(p.tool, p.fresh) : null;
     if (x && !x.imgs.length && !x.name.trim()) W.removeChar(p.tool, p.fresh);
   }, true);
+  const mact = $('#mact'); if (mact) mact.addEventListener('click', whyNot);
+  document.addEventListener('visibilitychange', askModels);
+  addEventListener('online', askModels);
   MN.init({ pick: pickFile, cards: paintCards });   // foto nella barra della Home, menzioni @ e nomi in blu (mention.js)
 }
 
@@ -70,7 +75,7 @@ function priceTxt(m, tool) {
   const f = W.fromPrice(m, tool);
   if (!f) return '';
   const n = nfmt(f.n);
-  return f.unit === 's' ? t('s.p.s', { n }) : f.unit === 'img' ? t('s.p.img', { n }) : f.unit === 'k' ? t('s.p.k', { n }) : t('s.p.min', { n });
+  return f.unit === 's' ? t(f.n === 1 ? 's.p.s1' : 's.p.s', { n }) : f.unit === 'img' ? t('s.p.img', { n }) : f.unit === 'k' ? t('s.p.k', { n }) : t('s.p.min', { n });
 }
 const pLab = (k) => (hasT('tr.p.' + k) ? t('tr.p.' + k) : '');
 function vLab(tool, k, v) {
@@ -82,10 +87,13 @@ function vLab(tool, k, v) {
 const shown = (tool) => W.paramList(tool).filter((p) => pLab(p.k));
 
 // ------------------------------------------------------------ modello scelto
+// segnaposto finché l'elenco dei modelli sta arrivando; «sk-w» se ne va se il server non risponde (strumenti.css: da telefono, finché c'è,
+// sotto il modulo non si mostra niente, così le impostazioni che arrivano non spingono giù la vetrina già a schermo)
+const skc = () => 'sk' + (W.V.mErr ? '' : ' sk-w');
 function modelBlock(tool) {
   const ms = W.toolModels(tool), m = W.model(tool);
-  if (!m) return W.V.models ? '' : `<div class="ps"><div class="pl">${esc(t('s.model'))}</div><div class="dd mdd one sk"><span class="wm"></span><span class="mm"><b></b><small></small></span></div></div>`;
-  const inner = `<span class="mm"><b>${esc(m.name)}</b><small>${esc(makerOf(m) ? t('tr.by', { m: makerOf(m) }) : mDesc(m, tool))}</small></span>`;
+  if (!m) return W.V.models ? '' : `<div class="ps"><div class="pl">${esc(t('s.model'))}</div><div class="dd mdd one ${skc()}"><span class="wm"></span><span class="mm"><b></b><small></small></span></div></div>`;
+  const no = W.swapped(tool), inner = `<span class="mm${no ? ' mm2' : ''}"><b>${esc(m.name)}</b>${no ? `<small>${esc(t('s.cast.swap', { old: no.name }))}</small>` : `<small>${esc(makerOf(m) ? t('tr.by', { m: makerOf(m) }) : mDesc(m, tool))}</small>`}</span>`;
   return `<div class="ps"><div class="pl">${esc(t('s.model'))}<span class="num" id="kper">${esc(priceTxt(m, tool))}</span></div>${ms.length > 1 ? dd('m:' + tool, inner, mlogo(m), 'mdd') : `<div class="dd mdd one">${mlogo(m)}${inner}</div>`}</div>`;
 }
 function modelDD(tool) {
@@ -99,28 +107,36 @@ function modelDD(tool) {
   const units = [...new Set(fp.filter(Boolean).map((f) => f.unit))];
   const unit = units.length === 1 ? units[0] : '';
   const short = (f) => (!f ? '' : unit === 's' || unit === 'img' ? t('s.pu.from', { n: nfmt(f.n) }) : nfmt(f.n));
-  return { t: t('s.model'), wide: true, search: true, unit: unit ? t('s.pu.' + unit) : '',
+  // con le foto l'elenco è più corto: lo dice il titolo
+  return { t: t(W.refMode(tool) ? 's.model.ref' : 's.model'), head: W.refMode(tool), wide: true, search: true, unit: unit ? t('s.pu.' + unit) : '',
     list: () => ms.map((m, i) => ({ v: m.id, l: m.name, s: mDesc(m, tool), r: unit ? short(fp[i]) : priceTxt(m, tool), lg: mlogo(m), g: makerOf(m) })),
     cur: () => (W.model(tool) || {}).id || '', set: (v) => { W.setModel(tool, v); paintLeft(tool); } };
 }
 
 // ------------------------------------------------------------ parametri del modello (scelte, interruttori, voci)
+// La lista viene da W.frame: le scelte di tutti i modelli dello strumento, sempre nello stesso posto e con la stessa misura. Quelle che il
+// modello scelto non ha restano spente al loro posto (p.off): cambiando modello la colonna non si muove
 function paramHtml(tool, p, P) {
   const lab = pLab(p.k), v = P[p.k];
   const own = B.colCtl(tool, p, P);
   if (own) return own;
-  if (p.bool) return `<div class="ps"><button type="button" class="tgl" role="switch" data-tgl="${esc(p.k)}" aria-checked="${!!v}">${esc(lab)}<span class="sw"></span></button></div>`;
-  if (p.k === 'voice' || p.k === 'voice_b' || p.values.length > 6) return `<div class="ps"><div class="pl">${esc(lab)}</div>${dd(`p:${tool}:${p.k}`, `<span class="v">${esc(vLab(tool, p.k, v))}</span>`, '', 'blk')}</div>`;
-  return `<div class="ps"><div class="pl">${esc(lab)}</div>${segHtml(`p:${tool}:${p.k}`, p.values, v, p.values.map((x) => esc(vLab(tool, p.k, x))))}</div>`;
+  if (p.bool) return `<div class="ps">${B.toggle(p, v)}</div>`;
+  const off = p.off ? `<span class="off-t">${esc(t('s.off'))}</span>` : '', vals = p.off ? p.all : p.values;
+  if (p.n > 6) return `<div class="ps"><div class="pl">${esc(lab)}${off}</div>${dd(`p:${tool}:${p.k}`, `<span class="v">${esc(p.off ? t('s.auto') : vLab(tool, p.k, v))}</span>`, '', 'blk' + (p.off ? ' off' : ''))}</div>`;
+  const seg = segHtml(`p:${tool}:${p.k}`, vals, v, vals.map((x) => esc(vLab(tool, p.k, x))));
+  return `<div class="ps"><div class="pl">${esc(lab)}${off}</div>${p.off ? `<div class="seg-off" inert>${seg}</div>` : seg}</div>`;
 }
-// la voce come nella 36: un riquadro largo quanto la colonna (etichetta piccola sopra il nome), due affiancati per i dialoghi
-function voicesHtml(tool, P, two) {
+// le voci: due riquadri affiancati (etichetta piccola sopra il nome), il secondo si accende solo coi modelli per i dialoghi
+function voicesHtml(tool, P, b) {
   const one = (k, lab) => dd(`p:${tool}:${k}`, `<small>${esc(lab)}</small><span class="v">${esc(vLab(tool, k, P[k]))}</span>`);
-  return `<div class="ps"><div class="pl">${esc(two ? t('s.voices') : pLab('voice'))}</div><div class="looks${two ? '' : ' one'}">${two ? one('voice', t('s.voice.a')) + one('voice_b', t('s.voice.b')) : one('voice', pLab('voice'))}</div></div>`;
+  if (!b) return `<div class="ps"><div class="pl">${esc(pLab('voice'))}</div><div class="looks one">${one('voice', pLab('voice'))}</div></div>`;
+  const two = b.off ? `<div class="dd off" aria-disabled="true" title="${esc(B.offWhy(b))}"><small>${esc(t('s.voice.b'))}</small><span class="v no">${esc(t('s.voice.no'))}</span></div>` : one('voice_b', t('s.voice.b'));
+  return `<div class="ps"><div class="pl">${esc(t('s.voices'))}</div><div class="looks">${one('voice', t('s.voice.a'))}${two}</div></div>`;
 }
 function winSet(tool) {
-  const P = W.params(tool), list = shown(tool), two = list.some((p) => p.k === 'voice_b');
-  let b = list.map((p) => (p.k === 'voice_b' ? '' : p.k === 'voice' && !p.bool ? voicesHtml(tool, P, two) : paramHtml(tool, p, P))).join('');
+  if (!W.model(tool)) return '';
+  const P = W.params(tool), list = W.frame(tool).filter((p) => pLab(p.k)), vb = list.find((p) => p.k === 'voice_b');
+  let b = list.map((p) => (p.k === 'voice_b' ? '' : p.k === 'voice' ? voicesHtml(tool, P, vb) : paramHtml(tool, p, P))).join('');
   b += B.runsCol(tool);
   if (tool === 'crea' && W.model(tool)) b += `<div class="ps"><div class="pl">${esc(t('s.look'))}<span>${esc(t('cl.opt'))}</span></div><div class="looks">${lookHtml()}</div></div>`;
   return b;
@@ -167,7 +183,7 @@ function summary(tool) {
 function quick(tool) {
   const m = W.model(tool), ms = W.toolModels(tool);
   if (!m) return '';
-  const md = ms.length > 1 ? dd('m:' + tool, `<span>${esc(m.name)}</span>`, mlogo(m)) : `<span class="dd one">${mlogo(m)}<span>${esc(m.name)}</span></span>`;
+  const md = ms.length > 1 ? dd('m:' + tool, `<span>${esc(m.name)}</span>`, mlogo(m), 'mdl') : `<span class="dd one mdl">${mlogo(m)}<span>${esc(m.name)}</span></span>`;
   const P = W.params(tool), want = { crea: ['duration', 'resolution'], foto: ['aspect_ratio', 'resolution'], voce: ['voice'], musica: ['duration'], sfx: ['duration'] }[tool] || [];
   // Formato, Durata, Qualità e Risultati in un riepilogo che apre il pannello di bar.js; la voce resta il suo menu
   return md + (B.sumBtn(tool) || want.map((k) => W.paramList(tool).find((p) => p.k === k && !p.bool)).filter(Boolean).map((p) => dd(`p:${tool}:${p.k}`, `<span class="num">${esc(vLab(tool, p.k, P[p.k]))}</span>`)).join('')) + B.moreBtn(tool);
@@ -176,7 +192,7 @@ function goBits(tool, home) {
   const g = W.goState(tool);
   const cost = g.cost != null ? nfmt(g.cost) : '';
   const label = g.label || t('tr.g.go');
-  const btn = goBtn('go:' + tool, label, cost, !!g.off, cost ? `${label}, ${cost} ${t('s.cr')}` : label, '', !!g.stale);
+  const btn = goBtn('go:' + tool, label, cost || (g.hold ? '–' : ''), !!g.off, cost ? `${label}, ${cost} ${t('s.cr')}` : label, '', !!g.stale, !!g.dim, g.wide);
   return { g, btn };
 }
 function footInner(tool, home) {
@@ -188,7 +204,7 @@ function footInner(tool, home) {
   const more = home ? '' : B.moreBtn(tool);
   if (more) left = `<span class="bar-row">${left}${more}</span>`;
   const noteTxt = g.err && typeof g.err === 'string' ? g.err : home && g.need && !g.wait && !g.hint && !g.stale ? g.need : '';
-  const ai = !home && (tool === 'crea' || TRANS.includes(tool)) ? t('tr.label.note') : '';
+  const ai = !home && W.spec(tool).label === true ? t('tr.label.note') : '';
   const red = !!g.err && !g.info;
   const nt = noteTxt ? `<p class="tp-n${red ? ' err' : ''}"${red ? ' role="alert"' : ''}>${ic('info', 13)}${esc(noteTxt)}</p>` : '';
   return `${left}<span class="sp"></span>${btn}${nt || (ai ? `<p class="tp-n">${ic('info', 13)}${esc(ai)}</p>` : '')}`;
@@ -201,7 +217,30 @@ export function paintFoot(tool) {
   const k = $('#kper'), m = W.model(tool);
   if (k && m) k.textContent = priceTxt(m, tool);
   const mact = $('#mact');
-  if (mact) mact.innerHTML = isTool(S.r) ? goBits(S.r).btn : '';
+  if (mact) mact.innerHTML = isTool(S.r) ? mactHtml(S.r) : '';
+}
+// telefono: la scheda in basso col pulsante. Il riepilogo e le frasi stanno in fondo al modulo, fuori dallo schermo: un errore si legge anche qui,
+// sopra il pulsante, e quello che manca lo dice il pulsante spento quando si tocca (finché manca proprio quello), portando al campo giusto.
+// La scheda è appoggiata in basso: con la frase cresce verso l'alto e il pulsante resta dov'è
+let whyOf = '';
+function mactHtml(tool) {
+  const { g, btn } = goBits(tool), err = !g.err || g.info ? '' : typeof g.err === 'string' ? g.err : g.need || '', why = !err && whyOf && whyOf === tool + g.need ? g.need : '';
+  return (err || why ? `<p class="mw${err ? ' err' : ''}" role="${err ? 'alert' : 'status'}">${esc(err || why)}</p>` : '') + btn;
+}
+function whyNot() {
+  const tool = S.r;
+  if (!isTool(tool)) return;
+  const g = W.goState(tool);
+  if (!g.off || g.wait || !g.need) return;
+  whyOf = tool + g.need;
+  paintFoot(tool);
+  const ta = $('#wpr') || $('#tp'), blank = [...$$('[data-cname]')].find((x) => W.nameErr(tool, W.charOf(tool, x.dataset.cname) || { name: '' }));
+  const to = { text: ta, name: blank || $('#cast'), cast: $('#cast'), files: $('#tps'), rights: $('#tprights') }[g.at];
+  if (!to) return;
+  if (to === ta || to === blank) to.focus({ preventScroll: true });
+  to.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' });
+  if (to === ta || to === blank) return;
+  to.classList.remove('hey'); void to.offsetWidth; to.classList.add('hey');
 }
 
 // ------------------------------------------------------------ «Cosa creiamo oggi?» (Home)
@@ -210,9 +249,8 @@ const ph = (tool) => {
   if (k === 'tts' && W.paramList(tool).some((p) => p.k === 'voice_b')) return t('tr.ph.dlg', { nl: '\n' });
   return t('tr.ph.' + k);
 };
-// Emanuele, 24 dic («solo Video, Immagini, Audio… selezionandolo nella barra si trovano altre impostazioni»; poi «fuori la barra, più
-// piccoli… tipo quelli di pollo ai, ma con solo le icone»): tre pulsanti piccoli a sinistra, fuori dalla barra, solo icone (il nome nel
-// suggerimento e per i lettori di schermo); con Audio, Voce, Musica e SFX diventano una scelta dentro la barra, accanto a modello e impostazioni
+// tre pulsanti piccoli a sinistra, fuori dalla barra, solo icone (il nome nel suggerimento e per i lettori di schermo): Video, Immagini,
+// Audio; con Audio, Voce, Musica e SFX diventano una scelta dentro la barra, accanto a modello e impostazioni
 const AUD = ['voce', 'musica', 'sfx'];
 const HG = [{ g: 'video', hk: 'crea', ic: 'crea', l: 'nav.video' }, { g: 'img', hk: 'foto', ic: 'foto', l: 'nav.images' }, { g: 'audio', ic: 'sfx', l: 'nav.audio' }];
 const grpOf = (k) => (k === 'crea' ? 'video' : k === 'foto' ? 'img' : 'audio');
@@ -402,10 +440,10 @@ function slotHtml(tool, name, s, sp) {
   if (!s) return `<button type="button" class="slot" data-up="${name}"><span class="up-i">${ic('upload', 20)}</span><b>${esc(t(kind === 'video' ? 'tr.up.video' : 'tr.up.image'))}</b><small>${esc(t(kind === 'video' ? 'tr.up.vfmt' : 'tr.up.ifmt'))}</small></button>`;
   if (s.status === 'up' || s.status === 'check') {
     const pct = Math.round((s.pct || 0) * 100);
-    return `<div class="slot up" role="status">${s.url ? (kind === 'video' ? `<video src="${esc(s.url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video>` : `<img src="${esc(s.url)}" alt="">`) : ''}<span class="up-i">${ic('upload', 20)}</span><b>${esc(s.status === 'up' ? t('s.up.pct', { n: pct }) : t('s.up.check'))}</b><span class="bar"><i style="width:${s.status === 'up' ? Math.max(4, pct) : 100}%"></i></span><button type="button" class="rm" data-rm="${s.uid}" aria-label="${esc(t('tr.cancel'))}">${ic('x', 13, 2.2)}</button></div>`;
+    return `<div class="slot up" role="status">${s.url ? (kind === 'video' ? `<video src="${esc(s.url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>` : `<img src="${esc(s.url)}" alt="">`) : ''}<span class="up-i">${ic('upload', 20)}</span><b>${esc(s.status === 'up' ? t('s.up.pct', { n: pct }) : t('s.up.check'))}</b><span class="bar"><i style="width:${s.status === 'up' ? Math.max(4, pct) : 100}%"></i></span><button type="button" class="rm" data-rm="${s.uid}" aria-label="${esc(t('tr.cancel'))}">${ic('x', 13, 2.2)}</button></div>`;
   }
   if (s.status === 'bad') return `<div class="slot bad" role="alert"><span class="up-i">${ic('info', 20)}</span><b>${esc(s.err || t('js.err'))}</b><button type="button" class="btn sm" data-up="${name}" data-again="${s.uid}">${esc(t('tr.up.other'))}</button></div>`;
-  const media = s.url ? (kind === 'video' ? `<video src="${esc(s.url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true"></video>` : `<img src="${esc(s.url)}" alt="">`) : `<span class="up-i">${ic(kind === 'video' ? 'play' : 'foto', 20)}</span>`;
+  const media = s.url ? (kind === 'video' ? `<video src="${esc(s.url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>` : `<img src="${esc(s.url)}" alt="">`) : `<span class="up-i">${ic(kind === 'video' ? 'play' : 'foto', 20)}</span>`;
   return `<div class="slot full">${media}<span class="tag num">${esc(kind === 'video' && s.dur ? t('tr.st.secs', { n: Math.round(s.dur) }) : t('tr.t2i.short'))}</span><button type="button" class="rm" data-rm="${s.uid}" aria-label="${esc(t('tr.del'))}">${ic('x', 13, 2.2)}</button></div>`;
 }
 function refsHtml(tool) {
@@ -413,28 +451,34 @@ function refsHtml(tool) {
   if (!f.refs.length) return `<button type="button" class="slot" data-up="refs"><span class="up-i">${ic('upload', 20)}</span><b>${esc(t('tr.up.add'))}</b><small>${esc(t('tr.up.ifmt'))}</small></button>`;
   return `<div class="slot refs"><div class="rg">${f.refs.map((s) => `<span class="${s.status}">${s.url ? `<img src="${esc(s.url)}" alt="">` : ''}${s.status === 'up' || s.status === 'check' ? `<i class="rg-w" role="status" aria-label="${esc(t('s.up.check'))}"></i>` : ''}${s.status === 'bad' ? `<i class="rg-x" title="${esc(s.err)}">${ic('info', 14)}</i>` : ''}<button type="button" class="rm" data-rm="${s.uid}" aria-label="${esc(t('tr.del'))}">${ic('x', 11, 2.4)}</button></span>`).join('')}${f.refs.length < max ? `<button type="button" class="add" data-up="refs" aria-label="${esc(t('tr.up.add'))}">${ic('plus', 18)}</button>` : ''}</div>${f.refs.filter((s) => s.status === 'bad').map((s) => `<p class="slot-e" role="alert">${esc(s.err)}</p>`).join('')}</div>`;
 }
-function hintOf(tool, name) {
+function hintOf(tool, name, max) {
   const k = W.TOOLS[tool].k, v = W.inSpec(tool).video;
   if (name === 'video' && v) return t('tr.hint.video', { min: Number(v.min_s || 2), max: Number(v.max_s || 30) });
   if (name === 'image' && hasT(`tr.hint.${k}.image`)) return t(`tr.hint.${k}.image`);
-  if (name === 'refs' && hasT(`tr.hint.${k}.refs`)) return t(`tr.hint.${k}.refs`, { n: W.refsMax(tool) });
+  if (name === 'refs' && hasT(`tr.hint.${k}.refs`)) return t(`tr.hint.${k}.refs`, { n: max });
   return '';
 }
+// i riquadri sono quelli di tutti i modelli dello strumento (W.frameIn): se il modello scelto non usa le foto il riquadro resta al suo posto,
+// spento, e dice con quale modello si accende. Le foto già caricate restano: tornando a quel modello ci sono ancora
 function slotsHtml(tool) {
-  const sp = W.inSpec(tool), f = W.form(tool), k = W.TOOLS[tool].k, cols = [];
+  // finché i modelli non arrivano i due riquadri dei file hanno già il loro posto
+  if (!W.V.models && !W.V.mErr) return ['video', tool === 'muovi' ? 'image' : 'refs'].map((x) => `<div class="col"><div class="lab">${esc(t(`tr.slot.${W.TOOLS[tool].k}.${x}`))}</div><div class="slot ${skc()}"></div></div>`).join('');
+  const sp = W.inSpec(tool), f = W.form(tool), k = W.TOOLS[tool].k, all = W.model(tool) ? W.frameIn(tool) : sp, cols = [];
   for (const name of ['video', 'image', 'refs']) {
-    if (!sp[name]) continue;
-    const lab = hasT(`tr.slot.${k}.${name}`) ? t(`tr.slot.${k}.${name}`) : '';
-    const h = hintOf(tool, name);
-    cols.push(`<div class="col"><div class="lab">${esc(lab)}${name === 'refs' ? `<span class="num">${f.refs.length}/${W.refsMax(tool)}</span>` : ''}</div>${name === 'refs' ? refsHtml(tool) : slotHtml(tool, name, f[name], sp[name])}${h ? `<small class="hint">${esc(h)}</small>` : ''}</div>`);
+    if (!all[name]) continue;
+    const lab = hasT(`tr.slot.${k}.${name}`) ? t(`tr.slot.${k}.${name}`) : '', off = !sp[name], who = off && all[name].who.length === 1 ? all[name].who[0].name : '';
+    const max = off ? all[name].max : W.refsMax(tool), h = hintOf(tool, name, max);
+    const slot = off ? `<div class="slot off"><span class="up-i">${ic('upload', 20)}</span><b>${esc(who ? t('s.only', { model: who }) : t('s.off'))}</b></div>` : name === 'refs' ? refsHtml(tool) : slotHtml(tool, name, f[name], sp[name]);
+    cols.push(`<div class="col${off ? ' off' : ''}"><div class="lab">${esc(lab)}${name === 'refs' && !off ? `<span class="num">${f.refs.length}/${max}</span>` : ''}</div>${slot}${h ? `<small class="hint">${esc(h)}</small>` : ''}</div>`);
   }
   return cols.join('');
 }
+// schede dei modelli tutte alte uguali: nome e prezzo sulla prima riga, la descrizione su una riga sola
 function modelsHtml(tool) {
   const ms = W.toolModels(tool), m = W.model(tool);
-  if (!ms.length) return W.V.models ? '' : `<div class="ps"><div class="pl">${esc(t('s.model'))}</div>${'<span class="mo sk"></span>'.repeat(2)}</div>`;
+  if (!ms.length) return W.V.models ? '' : W.TOOLS[tool].models.length < 2 ? `<i class="${skc()}" hidden></i>` : `<div class="ps"><div class="pl">${esc(t('s.model'))}</div>${`<span class="mo ${skc()}"></span>`.repeat(W.TOOLS[tool].models.length)}</div>`;
   if (ms.length === 1) return '';
-  return `<div class="ps"><div class="pl">${esc(t('s.model'))}</div>${ms.map((x) => { const on = m && m.id === x.id, ps = W.perSec(x); return `<button type="button" class="mo ${on ? 'on' : ''}" data-mo="${esc(x.id)}" aria-pressed="${on}"><span class="rd"></span>${mlogo(x)}<span><b>${esc(x.name)}</b><small>${esc(mDesc(x, tool))}</small></span>${ps ? `<em class="num">${esc(t('s.p.s', { n: nfmt(ps) }))}</em>` : ''}</button>`; }).join('')}</div>`;
+  return `<div class="ps"><div class="pl">${esc(t('s.model'))}</div>${ms.map((x) => { const on = m && m.id === x.id, ps = W.perSec(x); return `<button type="button" class="mo ${on ? 'on' : ''}" data-mo="${esc(x.id)}" aria-pressed="${on}"><span class="rd"></span>${mlogo(x)}<span class="mo-t"><span class="mo-h"><b>${esc(x.name)}</b>${ps ? `<em class="num">${esc(t(ps === 1 ? 's.p.s1' : 's.p.s', { n: nfmt(ps) }))}</em>` : ''}</span><small>${esc(mDesc(x, tool))}</small></span></button>`; }).join('')}</div>`;
 }
 function rightsHtml(tool) {
   const f = W.form(tool);
@@ -442,9 +486,8 @@ function rightsHtml(tool) {
 }
 function trLeft(tool) {
   const k = W.TOOLS[tool].k, f = W.form(tool), need = W.promptMin(tool) > 0;
-  const norefs = tool === 'modifica' && W.model(tool) && !W.refsSpec(tool) ? `<p class="hint">${esc(t('tr.norefs'))}</p>` : '';
-  return `<div class="ps"><div class="tp-sl" id="tps">${slotsHtml(tool)}</div>${norefs}</div>
-    <div id="tpm">${modelsHtml(tool)}</div>
+  return `<div id="tpm">${modelsHtml(tool)}</div>
+    <div class="ps"><div class="tp-sl" id="tps">${slotsHtml(tool)}</div></div>
     <div id="winset">${winSet(tool)}</div>
     <div class="ps"><div class="pl">${esc(t(need ? 'tr.prompt.req' : 'tr.prompt.opt'))}</div><div class="win-pr"><textarea id="tp" rows="3" maxlength="${PASTE_MAX}" aria-label="${esc(t(need ? 'tr.prompt.req' : 'tr.prompt.opt'))}" placeholder="${esc(t('tr.ph.' + k))}">${esc(f.prompt)}</textarea><div class="pr-b" id="tpup">${prbHtml(tool)}</div></div></div>
     <div class="ps" id="tprights">${rightsHtml(tool)}</div>`;
@@ -467,47 +510,8 @@ function paintLeft(tool) {
   glideAll();
 }
 
-// ------------------------------------------------------------ colonna di destra: i tuoi lavori, poi esempi o «Come funziona»
-const RES_K = { crea: 'tr.res', foto: 'tr.res.image', voce: 'tr.res.audio', musica: 'tr.res.audio', sfx: 'tr.res.audio' };
-const LIB_F = { crea: 'video', foto: 'foto', voce: 'audio', musica: 'audio', sfx: 'audio' };
-function tpWorks(r) {
-  if (!signedIn()) return '';
-  const list = items().filter((w) => w.tool === r && w.src !== 'clip');
-  if (!list.length) return '';
-  return `<div class="sh" id="res-h"><h2>${esc(t(RES_K[r] || 'tr.res'))}<span class="num">${nfmt(list.length)}</span></h2><a href="#libreria/${LIB_F[r] || 'trasforma'}">${esc(t('nav.library'))}</a></div><div id="res"><div class="wg" data-mas>${list.slice(0, 12).map(workCard).join('')}</div></div>`;
-}
-export function paintWorks(r) { const b = $('#tpw'); if (b) b.innerHTML = tpWorks(r); }
-// esempi: i video della vetrina con la loro frase
-const EX_CREA = [['tr.ex.1', 'hw-drago', 1], ['tr.ex.2', 'hw-samurai', 1], ['tr.ex.3', 'hw-auto', 1], ['tr.ex.4', 'hw-eroe', 1], ['tr.ex.5', 'm-medusa', 0], ['tr.ex.6', 'm-astronauta', 0]];
-const EX_FOTO = [['s.ex.foto.1', 'm-scarpa'], ['s.ex.foto.2', 'm-montagne'], ['s.ex.foto.3', 'm-gocce'], ['s.ex.foto.4', 'm-tokyo']];
-const EX_AU = { voce: ['s.ex.voce.1', 's.ex.voce.2', 's.ex.voce.3'], musica: ['s.ex.musica.1', 's.ex.musica.2', 's.ex.musica.3', 's.ex.musica.4'], sfx: ['s.ex.sfx.1', 's.ex.sfx.2', 's.ex.sfx.3', 's.ex.sfx.4'] };
-const exList = (r) => (r === 'crea' ? EX_CREA : r === 'foto' ? EX_FOTO : (EX_AU[r] || []).map((k) => [k]));
-function exTile(r, x, i, big) {
-  const [k, media, mv] = x, use = t(r === 'voce' ? 's.ex.text' : 's.ex.prompt');
-  const m = mv ? vid(media, big) : `<img src="${M}${media}.jpg" alt="" loading="lazy">`;
-  return `<button type="button" class="ex ${big ? 'big' : ''} ${mv && !big ? 'hv' : ''}" data-widea="${i}" aria-label="${esc(use + ': ' + t(k))}">${m}<span class="ex-t"><b>${esc(t(k))}</b><span class="ex-u" aria-hidden="true">${esc(use)}${ic('arrow', 13, 2.1)}</span></span></button>`;
-}
-function exRow(r, x, i) {
-  const use = t(r === 'voce' ? 's.ex.text' : 's.ex.prompt');
-  return `<button type="button" class="exl-r" data-widea="${i}" aria-label="${esc(use + ': ' + t(x[0]))}"><span class="exl-i" aria-hidden="true">${ic(TOOL_IC[r], 16)}</span><span class="exl-t">${esc(t(x[0]))}</span><span class="exl-u" aria-hidden="true"><span>${esc(use)}</span>${ic('arrow', 13, 2.1)}</span></button>`;
-}
-// esempi di «Come funziona»; Muovi coi file di Emanuele del 23 dic (ballerino, foto del cavaliere, il cavaliere che balla). Sostituisci e Modifica
-// (26 dic, Emanuele: «devono ancora essere messi con dei video / foto custom, generali da NoonFrame»): coppie vere fatte con i modelli di Studio,
-// l'uomo nel vicolo che diventa l'androide della foto e il villaggio di giorno che diventa notte con la pioggia, la frase della seconda scheda.
-// Prima e dopo girano insieme (data-sync). hi = video più alto della scheda: la scritta in basso a sinistra resta fuori (come nella Home, mrecast)
-const HOW = {
-  muovi: [{ v: 'mv-ballo' }, { img: 'mv-cavaliere' }, { v: 'mv-cavaliere-balla' }],
-  sostituisci: [{ v: 'sw-vicolo' }, { img: 'sw-ritratto' }, { v: 'sw-androide', hi: 1 }],
-  modifica: [{ v: 'gk-giorno' }, { p: 's.how.v2v' }, { v: 'gk-notte' }],
-};
-function howHtml(r) {
-  const k = W.TOOLS[r].k;
-  const lab = r === 'muovi' ? ['tr.slot.motion.video', 'tr.slot.motion.image'] : r === 'sostituisci' ? ['tr.slot.recast.video', 'tr.slot.recast.refs'] : ['tr.slot.v2v.video', 'tr.prompt.req'];
-  void k;
-  // frase sotto il titolo di ogni passo (le stesse dei passi di prima, 6 lingue)
-  const sub = r === 'muovi' ? ['tr.g.motion.2.s', 'tr.g.motion.1.s', 'tr.g.motion.3.s'] : r === 'sostituisci' ? ['tr.g.recast.1.s', 'tr.g.recast.2.s', 'tr.g.recast.3.s'] : ['tr.g.v2v.1.s', 'tr.g.v2v.2.s', 'tr.g.v2v.3.s'];
-  return `<div class="sh"><h2>${esc(t('tr.g.t'))}</h2></div><div class="hw" data-sync>${HOW[r].map((x, i) => `<figure class="hw-c ${x.p ? 'tx' : ''}"><span class="hw-m ${x.hi ? 'hi' : ''}">${x.v ? vid(x.v, true) : x.img ? `<img src="${M}${x.img}.jpg" alt="" loading="lazy">` : `<span class="hw-p">“${esc(t(x.p))}”</span>`}<span class="hw-ov" aria-hidden="true"></span></span><figcaption class="hw-tx"><span class="hw-n num" aria-hidden="true">${i + 1}</span><span class="d">${esc(t(lab[i] || 's.result'))}</span><span class="s">${esc(t(sub[i]))}</span></figcaption></figure>`).join('')}</div>`;
-}
+// ------------------------------------------------------------ colonna di destra: i tuoi lavori, la scheda grande, gli esempi (stage.js)
+export const paintWorks = (r) => ST.paint(r);
 // Muovi (Come funziona e scheda della Home): il video da copiare e il risultato vanno a tempo, cosi' si vede che i movimenti sono gli stessi
 // (gli eventi dei video non salgono: si ascoltano in cattura)
 document.addEventListener('timeupdate', (e) => {
@@ -519,18 +523,11 @@ document.addEventListener('timeupdate', (e) => {
   if (vs.length < 2 || v !== vs[0]) return;
   for (const o of vs.slice(1)) if (!o.paused && o.readyState > 2 && Math.abs(o.currentTime - v.currentTime) > 0.2) o.currentTime = v.currentTime;
 }, true);
-function tpRight(r) {
-  let ex = '';
-  if (TRANS.includes(r)) ex = howHtml(r);
-  else if (EX_AU[r]) ex = `<div class="sh"><h2>${esc(t('s.ex.t'))}</h2></div><div class="exl">${exList(r).map((x, i) => exRow(r, x, i)).join('')}</div>`;
-  else ex = `<div class="sh"><h2>${esc(t('s.ex.t'))}</h2></div><div class="ex-g ${r === 'crea' ? '' : 'two'}">${exList(r).map((x, i) => exTile(r, x, i, r === 'crea' && i === 0)).join('')}</div>`;
-  return `<div id="tpw">${tpWorks(r)}</div>${ex}`;
-}
 function useIdea(i) {
-  const r = cur(), x = exList(r)[i];
+  const r = cur(), x = ST.ideaOf(r, i);
   if (!x) return;
   const f = W.form(r);
-  f.prompt = t(x[0]);
+  f.prompt = x;
   W.saveSoon();
   if (W.TOOLS[r].mode === 'tts') W.requote(r);
   const ta = $(S.r === 'home' ? '#pr' : '#wpr');
@@ -544,27 +541,42 @@ function useIdea(i) {
 
 // ------------------------------------------------------------ pagina intera
 export function toolC(r) {
-  return shell(r, leftHtml(r), footInner(r, false), tpRight(r));
+  return shell(r, leftHtml(r), footInner(r, false), ST.right(r));
 }
 export function afterPaint(r) {
-  if (isTool(r)) W.load(r);
+  if (isTool(r)) { ST.paint(r); ST.mount(); W.load(r); }
   else if (r === 'home') W.load(S.hk);
   const mact = $('#mact');
-  if (mact && r !== 'clip') mact.innerHTML = isTool(r) ? goBits(r).btn : '';   // il clipping mette da sé il suo pulsante
+  if (mact && r !== 'clip') mact.innerHTML = isTool(r) ? mactHtml(r) : '';   // il clipping mette da sé il suo pulsante
   DK.paint(); grow($('#wpr')); grow($('#tp'));
   MN.sync();
 }
 let lastBal = null;
 export function onData(r) {
-  const b = D.acct ? D.acct.balance : null;
+  const b = D.acct ? D.acct.balance : null, tool = r === 'home' ? S.hk : r;
+  W.planMoved(isTool(tool) ? tool : null);
   if (b === lastBal) return;
   lastBal = b;
-  const tool = r === 'home' ? S.hk : r;
-  if (isTool(tool) && signedIn()) { W.invalidate(tool); W.requote(tool); }
+  for (const id of Object.keys(W.TOOLS)) W.invalidate(id);   // anche quelli degli altri strumenti: dicevano «ti servono crediti» col saldo di prima
+  if (isTool(tool) && signedIn()) W.requote(tool);
+}
+// l'elenco dei modelli non è arrivato: si riprova da soli dopo 3, 6, 12 e 24 secondi, come fa il listino (data.js), per la pagina aperta in quel momento,
+// poi ogni 30 finché il server non torna; e subito quando torna la rete o si torna sulla scheda del browser
+let mTry = 0, mT = 0;
+function askModels() {
+  const tool = isTool(S.r) ? S.r : S.r === 'home' ? S.hk : null;
+  if (document.visibilityState !== 'visible') return;
+  if (W.V.mErr && !W.V.mErr.auth) W.load(tool); else if (tool) W.requote(tool);   // con il prezzo già giusto non chiede niente
+}
+function again() {
+  clearTimeout(mT);
+  if (!W.V.mErr) { mTry = 0; return; }   // anche con l'elenco dell'altra volta già davanti (work.js, oldModels)
+  mT = setTimeout(askModels, mTry < 4 ? 3000 * 2 ** mTry++ : 30e3);
 }
 function onWork(e) {
   const tool = e.tool, c = cur();
   if (e.part === 'models') {
+    again();
     if (isTool(S.r)) paintLeft(S.r);
     else if (S.r === 'home') paintComposer();
     return;
@@ -688,4 +700,4 @@ export function change(x) {
   }
   return false;
 }
-void MODES; void wave; void D;
+void MODES; void D;

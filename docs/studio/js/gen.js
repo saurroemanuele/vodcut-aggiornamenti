@@ -133,11 +133,17 @@ const CODES = ['auth', 'blocked', 'rate', 'soon', 'paused', 'busy', 'input_busy'
 const MOD = ['minori', 'sesso', 'persone_reali', 'violenza', 'odio', 'autolesionismo', 'illegale', 'inganno', 'sicurezza'];
 export function errMsg(e) {
   if (!e) return t('js.err');
+  if (e.auth) return t('tr.e.auth');
   if (e.net || !navigator.onLine) return t('js.offline');
   const d = e.data || {};
   const c = SAME[e.code] || e.code || '';
   if (c === 'plan') return t('tr.e.plan', { plan: planName(d.minPlan) });
   if (c === 'credits') return t('tr.e.credits', { n: nfmt(d.credits) });
+  if (c === 'busy') return t('tr.e.busy', { max: Number(d.max) || 2 });
+  if (c === 'rate_day') {   // limite di 24 ore: fra quanto si libera un posto, «7 h 23 min» in tutte le lingue
+    const n = Math.ceil((d.wait > 0 ? d.wait * 1000 : Date.parse(d.at) - Date.now()) / 6e4), w = [n >= 60 ? `${Math.floor(n / 60)}\u00a0h` : '', n % 60 ? `${n % 60}\u00a0min` : ''].filter(Boolean).join('\u00a0');
+    return n > 0 && d.max ? t('tr.e.rate_day', { max: d.max, w }) : t('tr.e.rate_day0');
+  }
   if (c === 'price_changed') return t('tr.e.price_changed', { n: nfmt(d.credits) });
   // con until questo tentativo ha fatto partire la pausa: si dice subito
   if (c === 'prompt_blocked') return t('tr.mod.' + (MOD.includes(d.cat) ? d.cat : 'sicurezza')) + (d.until ? ' ' + t('tr.e.now_paused') : '');

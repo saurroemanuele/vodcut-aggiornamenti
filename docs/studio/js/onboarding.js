@@ -1,4 +1,4 @@
-// NoonFrame Studio · onboarding a domande (proposta 39, approvata da Emanuele il 20 dic 2026), con domande e fine che arrivano
+// NoonFrame Studio · onboarding a domande, con domande e fine che arrivano
 // dal database (pannello admin › Onboarding). Contratto: tools/onboarding/CONTRATTO.md del ramo feature/onboarding di VODcut.
 //
 // Modulo AUTONOMO: nessun import da altri moduli di Studio, nessun dato salvato sul dispositivo. Il pannello admin ne usa una copia
@@ -210,10 +210,10 @@ export function mountOnboarding(opts) {
   function media(m) {
     if (!isStr(m) || !MEDIA.test(m)) return '';
     return RM ? '<img src="' + src(m, '.jpg') + '" alt="">'
-      : '<video src="' + src(m, '.mp4') + '" poster="' + src(m, '.jpg') + '" muted autoplay loop playsinline preload="auto"></video>';
+      : '<video src="' + src(m, '.mp4') + '" poster="' + src(m, '.jpg') + '" muted autoplay loop playsinline preload="auto" tabindex="-1" aria-hidden="true"></video>';
   }
-  const photos = () => '<div class="nfob-mos m3">' + ['m-ritratto', 'm-medusa', 'm-scarpa'].map((m) => '<div><img src="' + src(m, '.jpg') + '" alt=""></div>').join('') + '</div>';
-  const tile = (v) => (v.m ? media(v.m) : v.foto ? '<img src="' + src('m-ritratto', '.jpg') + '" alt="">' : v.onda ? WAVE : '');
+  const photos = () => '<div class="nfob-mos m3">' + ['nb-finestra', 'nb-meduse', 'nb-scarpa'].map((m) => '<div><img src="' + src(m, '.jpg') + '" alt=""></div>').join('') + '</div>';
+  const tile = (v) => (v.m ? media(v.m) : v.foto ? '<img src="' + src('nb-finestra', '.jpg') + '" alt="">' : v.onda ? WAVE : '');
   const one = (v) => (v.m ? media(v.m) : v.foto ? photos() : v.onda ? WAVE : '');
   function capHTML(v) {
     const cap = txt(v, 'cap', lang), p = txt(v, 'p', lang);

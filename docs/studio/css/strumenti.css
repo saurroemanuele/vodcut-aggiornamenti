@@ -1,0 +1,282 @@
+/* NoonFrame Studio · pagine degli strumenti nel linguaggio della Home. Colonna di destra scritta da stage.js, tutta sotto .stg; schede, riquadro,
+   titoli e pennellata sono quelli della Home (.mxc, .hbox, .sh, .brl in studio.css), qui solo le misure e i pezzi nuovi. Le misure seguono la
+   larghezza della colonna (contenitore stg), che cambia con la barra a sinistra e col pannello.
+   Il Clipping usa lo stesso guscio: le regole fuori da .stg valgono anche per lui, la sua colonna di destra sta in clip.css */
+
+/* ---------- pannello dei comandi: la linea di luce e i puntini dietro il titolo. Misure, posizione e comandi non cambiano */
+@media (min-width: 761px) {
+  body.tool .tp-l { background: linear-gradient(180deg, #0C1019 0, #0A0D13 260px); box-shadow: 0 -20px 50px -34px rgba(61, 127, 255, .3), 0 20px 50px -30px rgba(0, 0, 0, .9); }
+  body.tool .tp-l::before { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(150, 202, 255, .4) 0, rgba(91, 151, 255, .17) 64px, rgba(255, 255, 255, .07) 170px, rgba(255, 255, 255, .07) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  body.tool .tp-h { position: relative; isolation: isolate; }
+  body.tool .tp-h::before { content: ''; position: absolute; inset: 0 0 -22px; z-index: -1; pointer-events: none;
+    background: radial-gradient(circle, rgba(205, 218, 245, .17) 0, rgba(205, 218, 245, .17) 1px, transparent 1.5px) 7px 6px / 15px 15px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 100% at 78% 0, #000 0, rgba(0, 0, 0, .5) 46%, transparent 88%); mask-image: radial-gradient(ellipse 80% 100% at 78% 0, #000 0, rgba(0, 0, 0, .5) 46%, transparent 88%); }
+  body.tool .tp-l::after { content: ''; position: absolute; z-index: 3; top: 0; left: 16%; right: 16%; height: 1px; pointer-events: none;
+    background: linear-gradient(90deg, rgba(169, 206, 255, 0), rgba(196, 221, 255, .62) 50%, rgba(169, 206, 255, 0)); box-shadow: 0 0 14px 1px rgba(61, 127, 255, .3); }
+}
+/* file da caricare: se un titolo va a capo (tedesco, francese) i due riquadri restano alla stessa altezza */
+.tp-sl { row-gap: 0; }
+.tp-sl .col { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+.tp-sl .lab { align-items: flex-end; }
+/* primissima apertura: coi modelli arrivano anche i riquadri dei file e le impostazioni. Finché non ci sono, quello che sta più giù non si mostra,
+   altrimenti scendeva di colpo (sul telefono ci pensa la regola più sotto) */
+.tp-l:has(.sk-w) #winset ~ .ps { visibility: hidden; }
+/* pannello stretto (tablet, finestre piccole): «Aggiungi l'ambientazione» usciva dal suo pulsante */
+@media (min-width: 761px) and (max-width: 1040px) { .tp-l .cst-a { padding: 0 8px; gap: 7px; font-size: 12px; } }
+/* nome del modello lungo in un pannello stretto (Eleven Sound Effects v3): «di ElevenLabs» va a capo e non si vede, invece di tagliare il nome */
+.tp-l .mdd:not(.sk) .mm { flex-wrap: wrap; row-gap: 12px; height: 20px; line-height: 20px; overflow: hidden; }
+/* un altro modello al posto di quello scelto, finché ci sono le foto: il perché sta sotto il nome, e il campo resta alto uguale */
+.tp-l .mdd:not(.sk) .mm2 { flex-flow: column; align-items: flex-start; gap: 0; height: 32px; }
+.tp-l .mdd .mm2 b { line-height: 17px; }
+.tp-l .mdd .mm2 small { flex: none; max-width: 100%; font-size: 11.5px; line-height: 15px; color: var(--accl); }
+
+/* ---------- colonna di destra: allineata in alto alla Home e a destra alla foto del profilo (--hbr, studio.css) */
+body.tool .tp-r { padding: 8px calc(var(--hbr) - 12px) 22px 28px; }
+.tp-r > .stg { max-width: 1480px; margin: 0 auto; }
+@media (min-width: 761px) and (max-width: 1200px) { body.tool .tp-r { padding: 8px 22px 22px; } }
+@media (max-width: 760px) {
+  body.tool .tp-r { padding: 26px 16px calc(var(--tabh) + 104px); transition: opacity .25s ease; }
+  /* primissima apertura: finché l'elenco dei modelli non c'è (.sk-w, tools.js) sotto il modulo non si mostra niente. Prima la vetrina compariva
+     subito sotto il testo e un attimo dopo le impostazioni la spingevano fuori dallo schermo */
+  body.tool .tp-l:has(.sk-w) .tp-f, body.tool .tp-l:has(.sk-w) ~ .tp-r { visibility: hidden; opacity: 0; }
+}
+
+.stg { container: stg / inline-size; }
+.stg .mxi { grid-column: auto; min-width: 0; }
+.stg .mxc { width: 100%; height: 100%; }
+.stg .mxi:focus-visible .mxc { outline: 2px solid var(--accl); outline-offset: 2px; }
+.stg .hbox { margin-top: 0; }
+.stg .sh h2 { font-size: 19px; font-weight: 650; }
+.stg-top + .hbox { margin-top: 24px; }
+/* --hh: altezza della scheda grande. Cresce sugli schermi alti finché la pagina senza lavori è piena: --rest è tutto il resto (testata, stacchi,
+   riquadro sotto) */
+.stg-top { --hh: clamp(300px, max(48vh, 100vh - var(--rest)), 620px); --rest: 700px; display: flex; flex-wrap: wrap; gap: 24px 14px; }
+.t-foto .stg-top { --rest: 434px; }
+.t-voce .stg-top, .t-musica .stg-top { --rest: 440px; }
+.t-sfx .stg-top { --hh: clamp(300px, max(42.5vh, 100vh - 516px), 620px); }
+.t-muovi .stg-top, .t-sostituisci .stg-top, .t-modifica .stg-top { --rest: 482px; }
+#tpw { flex: 1 1 100%; min-width: 0; }
+/* i lavori non riusciti (#tpb): sotto il riquadro quando prende tutta la riga, altrimenti dopo la scheda grande; .hot, appena successo, in cima */
+#tpb { flex: 1 1 100%; display: grid; gap: 8px; min-width: 0; }
+#tpw:empty, #tpb:empty { display: none; }
+.side #tpb, #tpw:empty + #tpb { order: 1; }
+#tpw + #tpb.hot { order: -1; }
+.stg .hro { flex: 1 1 0; height: var(--hh); margin: 0; }
+.stg .tall { flex: 1 1 0; height: var(--hh); }
+.t-foto .hro { flex-grow: 1.9; }
+.stg.side .tall { display: none; }
+
+/* scheda grande */
+.stg .hro .mxc { border-radius: 22px; }
+.stg .hro .mx-tx { left: 30px; right: 30px; bottom: 28px; }
+.stg .hro .d { max-width: 15em; font-size: clamp(30px, 8.6cqw, 60px); line-height: 1; letter-spacing: -.04em; }
+.stg .hro .brl { margin-bottom: 14px; }
+.hro-p { display: block; max-width: 580px; margin-top: 14px; font-size: 15px; line-height: 1.5; color: rgba(255, 255, 255, .8); text-wrap: balance; text-shadow: 0 1px 12px rgba(0, 0, 0, .6); }
+.hro-b { display: inline-flex; align-items: center; gap: 8px; height: 38px; margin-top: 20px; padding: 0 15px; border-radius: 10px; background: #fff; color: #0A0D14; font-size: 13.5px; font-weight: 600; transition: background-color .2s; }
+.hro-b .i { color: #0A0D14; }
+.hro:hover .hro-b { background: #E6ECF7; }
+/* accanto ai lavori e sul telefono la scheda è stretta: la frase coprirebbe la scena, resta il titolo. Il prima e dopo la tiene: dice cosa si è chiesto */
+@container (max-width: 420px) { .side .hro-p, .hro:not(.ba) .hro-p { display: none; } }
+/* prima e dopo: non si preme, quindi il bordo resta fermo */
+.stg .ba .d { font-size: clamp(28px, 7.4cqw, 50px); }
+.stg .ba:hover .mxc { box-shadow: 0 0 0 1px rgba(255, 255, 255, .07); }
+
+/* esempi */
+.xg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.xg .mxi { height: 236px; }
+.t-foto .xg { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.t-foto .xg .mxi { height: 214px; }
+.stg .xg .mxc { border-radius: 18px; }
+.stg .xg .mx-tx, .stg .tall .mx-tx { left: 18px; right: 48px; bottom: 16px; }
+.stg .xg .d { font-size: min(27px, 9.6cqw); }
+.stg .tall .d { font-size: min(33px, 11cqw); }
+/* come nella Home sulla scheda c'è solo il titolo: che la frase si usa lo dice la freccia (tutta la frase è nell'etichetta) */
+.xg-u { position: absolute; z-index: 3; right: 16px; bottom: 18px; color: rgba(255, 255, 255, .66); transition: color .2s; }
+.mxi:hover .xg-u, .mxi:focus-visible .xg-u { color: #fff; }
+
+/* righe audio: gli esempi (la frase e la freccia), i tuoi audio (un lettore, con l'onda disegnata) e i lavori non riusciti */
+.trks { display: grid; gap: 8px; }
+.trk { position: relative; display: flex; align-items: center; gap: 16px; width: 100%; min-height: 68px; padding: 10px 20px 10px 12px; border-radius: 14px; overflow: hidden; text-align: left; background: rgba(255, 255, 255, .022); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .055); transition: box-shadow .2s, background-color .2s; }
+.trk:hover { background: rgba(255, 255, 255, .034); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+.trk-i { flex: none; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; color: var(--accl); background: rgba(255, 255, 255, .045); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.trk-t { flex: 1 1 auto; min-width: 0; }
+.trk-t b { display: block; font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 16.5px; font-weight: 600; line-height: 1.35; letter-spacing: -.015em; color: var(--ink); text-wrap: balance; }
+.trk-t small { display: flex; margin-top: 2px; font-size: 12.5px; color: var(--mut); white-space: pre; }
+.trk-t small span, .wk-t small span { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.trk-t small span + span { flex: none; }
+.wv { flex: 0 0 auto; width: 224px; height: 38px; color: #5B97FF; opacity: .5; transition: opacity .2s; }
+.wv path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.trk:hover .wv, .trk:focus-visible .wv { opacity: .95; }
+/* «Usa la frase» si legge col mouse sopra o col tasto Tab: prima c'è solo la freccia, il posto è già il suo */
+.trk-u { flex: none; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 550; color: var(--mut); transition: color .2s; }
+.trk-u span { opacity: 0; transition: opacity .2s; }
+.trk:hover .trk-u, .trk:focus-visible .trk-u { color: #fff; }
+.trk:hover .trk-u span, .trk:focus-visible .trk-u span { opacity: 1; }
+.trk-d { flex: none; min-width: 34px; font-size: 13px; font-weight: 550; text-align: right; color: var(--mut); }
+.trk.my .trk-t b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trk.bad .trk-i { color: #EE8E7D; }
+.trk.stop .trk-i { color: var(--mut); }
+.trk-w { display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--ink2); text-wrap: pretty; }
+.trk-m { flex: none; display: grid; gap: 2px; font-size: 12.5px; line-height: 1.45; text-align: right; white-space: nowrap; color: var(--mut); }
+.trkw { position: relative; min-width: 0; }
+.trkw .trk { height: 100%; padding-right: 62px; }
+.trkw .wc-del { top: 50%; right: 10px; bottom: auto; width: 40px; height: 40px; margin: -20px 0 0; justify-content: center; opacity: 1; }
+/* i tuoi audio su due colonne quando c'è posto; se sono dispari l'ultimo prende tutta la riga */
+@container stg (min-width: 900px) {
+  .wks .trks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+  .wks .trks > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .wks .wv { width: 128px; }
+}
+
+/* prima e dopo: la tendina parte ferma a metà (si vede subito la differenza), poi scopre tutto il dopo e tutto il prima. Il riquadro del
+   «dopo» scorre e il suo video si muove al contrario, così l'immagine resta ferma */
+.cut { position: absolute; inset: 0; z-index: -2; overflow: hidden; background: #05070C; }
+.cut video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cut-b { position: absolute; inset: 0; overflow: hidden; transform: translateX(50%); animation: cutA 12s cubic-bezier(.65, 0, .35, 1) infinite; }
+.cut-b video { transform: translateX(-50%); animation: cutB 12s cubic-bezier(.65, 0, .35, 1) infinite; }
+.cut-b::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: linear-gradient(180deg, rgba(255, 255, 255, .95) 0, rgba(255, 255, 255, .95) 60%, rgba(255, 255, 255, 0) 88%); }
+@keyframes cutA { 0%, 14%, 100% { transform: translateX(50%); } 36%, 46% { transform: translateX(14%); } 74%, 84% { transform: translateX(86%); } }
+@keyframes cutB { 0%, 14%, 100% { transform: translateX(-50%); } 36%, 46% { transform: translateX(-14%); } 74%, 84% { transform: translateX(-86%); } }
+/* Modifica: la moto un po' più in alto, sopra il titolo */
+.cut.up video { object-position: 50% 62%; }
+/* Sostituisci: la scritta «Generato con AI» in basso a sinistra resta fuori; il risultato è alto 12 px in più del video di partenza (732 e 720) */
+.cut.nolab video { inset: 0 0 auto; height: 120%; object-position: 50% 0; }
+.cut.nolab .cut-b video { height: 122%; }
+.stg .mxc.nolab > video { inset: 0 0 auto; height: 120%; object-position: 50% 0; }
+/* Copia movimento: le due figure si vedono intere, coi due video che sfumano verso il titolo in basso (un velo del colore del fondo: una maschera
+   sui video costa di più). In mezzo la foto */
+.t-muovi .hro .mvs { bottom: 84px; grid-template-rows: minmax(0, 1fr); }
+/* il velo esce di 3 px dai video: con misure non intere la loro ultima riga restava scoperta, una linea sottile dietro il titolo */
+.t-muovi .hro .mvs::after { content: ''; position: absolute; inset: 0 0 -3px -3px; background: linear-gradient(0deg, var(--stage) 4px, rgba(11, 14, 21, 0) 30%); }
+.hro-f { position: absolute; z-index: 2; top: 18px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; padding: 7px 11px 7px 7px; border-radius: 16px; background: rgba(13, 17, 26, .94); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 22px 44px -18px rgba(0, 0, 0, .8); color: var(--accl); }
+.hro-f img { width: 62px; height: 78px; border-radius: 10px; object-fit: cover; }
+
+@container (max-width: 700px) { .stg.t-muovi .hro .d { max-width: 10em; font-size: clamp(25px, 8.8cqw, 40px); } .t-muovi .hro .mvs { bottom: 104px; } }
+/* molto larga: i due video sono tagliati in alto e in basso, chi balla resta in vista dalla testa alle mani; il titolo sta su una riga */
+@container (min-width: 1000px) { .t-muovi .hro .mvs video { object-position: 50% 50%; } .t-muovi .hro .mvs video + video { object-position: 50% 31%; } .stg.t-muovi .hro .d { max-width: none; } }
+/* stretta (accanto ai lavori, telefono): la foto in mezzo è più piccola, se no copre chi balla */
+@container (max-width: 400px) { .hro-f { top: 14px; gap: 6px; padding: 5px 8px 5px 5px; border-radius: 13px; } .hro-f img { width: 44px; height: 55px; border-radius: 8px; } }
+
+/* come funziona: il video + la foto = il risultato */
+.hwr { --g: 48px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g); margin: 0; padding: 0; list-style: none; }
+.hwr-c { position: relative; min-width: 0; height: 256px; }
+.stg .hwr .mxc { border-radius: 18px; }
+.stg .hwr .mx-tx { left: 18px; right: 18px; bottom: 16px; }
+.stg .hwr .d { font-size: min(25px, 9.2cqw); }
+.hwr-s { display: block; margin-top: 7px; font-size: 13px; line-height: 1.4; color: rgba(255, 255, 255, .74); text-wrap: pretty; text-shadow: 0 1px 10px rgba(0, 0, 0, .5); }
+.hwr-c + .hwr-c::before { content: ''; position: absolute; top: 50%; left: calc(var(--g) / -2); width: 20px; height: 20px; margin: -10px 0 0 -10px; background: linear-gradient(currentColor, currentColor) 50% 50% / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 50% 50% / 1.5px 100% no-repeat; color: rgba(255, 255, 255, .5); }
+.hwr-c.res::before { background: linear-gradient(currentColor, currentColor) 0 6px / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 0 12.5px / 100% 1.5px no-repeat; }
+/* Modifica, secondo passo: la frase si scrive nella casella di Studio (fondo, bordo, raggio e pulsante della barra della Home) e la scena sotto
+   diventa notte. Movimento in stage.js (wrtRun); senza, la frase è intera e la notte è a metà */
+.cut.wrt .cut-b { transform: translateX(-50%); animation: none; }
+.cut.wrt .cut-b video { transform: translateX(50%); animation: none; }
+.cut.wrt .cut-b::after { left: auto; right: 0; transition: opacity .15s; }
+.cut.wrt .cut-b.end::after { opacity: 0; }
+.wrt-b { position: absolute; z-index: 1; left: 14px; right: 14px; top: 14px; display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 8px 16px; border-radius: 20px; background: #0D1017;
+  box-shadow: inset 0 0 0 1px rgba(150, 182, 240, .17), inset 0 1px 0 rgba(255, 255, 255, .05), 0 16px 40px -16px rgba(0, 0, 0, .8), 0 2px 10px rgba(0, 0, 0, .3); }
+.wrt-t { flex: 1; min-width: 0; align-self: center; padding: 6px 0; font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 17px; font-weight: 500; line-height: 1.3; letter-spacing: -.015em; color: var(--ink); text-wrap: balance; }
+.wrt-t span { position: relative; }
+.wrt-t span:not(.on) { opacity: 0; }
+.wrt-t.w .at::after { content: ''; position: absolute; top: .06em; bottom: .06em; right: -3px; width: 2px; border-radius: 1px; background: var(--acc); }
+.wrt-g { position: relative; flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--acc2); color: #fff; transition: transform .15s ease-out; }
+.wrt-g::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #fff; opacity: 0; transition: opacity .15s ease-out; }
+.wrt-g.on { transform: scale(.92); }
+.wrt-g.on::after { opacity: .3; }
+/* scheda stretta: casella più raccolta. Telefono: la freccia sotto la frase, come nella barra della Home sul telefono */
+@container (max-width: 240px) {
+  .wrt-b { left: 11px; right: 11px; top: 11px; gap: 6px; padding: 7px 7px 7px 14px; border-radius: 18px; }
+  .wrt-t { font-size: 15.5px; }
+  .wrt-g { width: 34px; height: 34px; border-radius: 11px; }
+}
+@container (max-width: 170px) {
+  .wrt-b { left: 9px; right: 9px; top: 9px; flex-direction: column; gap: 2px; padding: 5px 6px 6px 12px; border-radius: 16px; }
+  .wrt-t { align-self: stretch; font-size: 14.5px; }
+  .wrt-g { width: 30px; height: 30px; border-radius: 10px; }
+}
+
+/* ---------- i tuoi lavori: righe piene (misure da fit, stage.js), titolo dentro la scheda come nei Recenti */
+.wkg { display: flex; flex-wrap: wrap; gap: 12px; }
+.stg.side #tpw > .hbox { height: 100%; }
+.wk { position: relative; flex: none; display: block; overflow: hidden; isolation: isolate; border-radius: 16px; background: var(--stage); box-shadow: 0 0 0 1px rgba(255, 255, 255, .07); color: #fff; text-align: left; transition: box-shadow .25s; }
+.wk:hover, .wk:focus-visible { box-shadow: 0 0 0 1px rgba(255, 255, 255, .24); }
+.wk > video, .wk > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+/* i video escono con «Generato con AI» in basso a sinistra, proprio dove qui c'è il titolo: nell'anteprima quella striscia resta fuori */
+.wk > video { inset: 0 0 auto; height: 114%; object-position: 50% 0; }
+.wk::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 54%, rgba(5, 7, 12, .88)); }
+.wk-t { position: absolute; left: 14px; right: 12px; bottom: 12px; }
+.wk-t b { display: block; font-size: 13.5px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* durata e data su una riga; se non ci stanno la durata va a capo, sopra, e non si vede */
+.wk-t small { display: flex; flex-wrap: wrap; align-content: flex-end; height: 16px; margin-top: 1px; overflow: hidden; font-size: 12px; line-height: 16px; color: rgba(255, 255, 255, .7); white-space: pre; }
+/* in corso: il giro sta al centro di quello che resta sopra il titolo */
+.wk.run .wc-g { padding-bottom: 54px; }
+.wk.run .wc-sp { width: 24px; height: 24px; margin: 0; }
+/* chi rientra trova subito il posto dei suoi lavori, grigio, finché arriva la Libreria (ghost, stage.js) */
+.trk.sk, .wk.sk { background: linear-gradient(100deg, rgba(255, 255, 255, .03) 30%, rgba(255, 255, 255, .075) 50%, rgba(255, 255, 255, .03) 70%) 0 0 / 250% 100%; }
+.wk.sk::after { display: none; }
+/* gli altri stanno nella Libreria */
+.wks-all { display: flex; align-items: center; justify-content: center; gap: 7px; height: 44px; margin-top: 12px; border-radius: 12px; font-size: 13.5px; font-weight: 550; color: var(--ink2); background: rgba(255, 255, 255, .022); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .055); transition: color .2s, box-shadow .2s; }
+.wks-all:hover { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+/* un lavoro appena partito o appena finito entra con una dissolvenza */
+.stg .in { animation: stin .24s ease-out both; }
+@keyframes stin { from { opacity: 0; } }
+/* il link alla Libreria è piccolo: l'area da toccare no */
+.stg .sh a { position: relative; }
+.stg .sh a::after { content: ''; position: absolute; inset: -13px -10px; }
+
+/* ---------- colonna media (portatili) */
+@container stg (max-width: 899px) {
+  .stg-top { --hh: clamp(300px, 45.5vh, 460px); --rest: 812px; }
+  .t-foto .stg-top { --rest: 954px; }
+  .t-voce .stg-top, .t-musica .stg-top { --rest: 482px; }
+  .t-sfx .stg-top { --rest: 516px; }
+  .t-muovi .stg-top, .t-sostituisci .stg-top, .t-modifica .stg-top { --rest: 740px; }
+  /* finestra stretta e alta (tablet in verticale): senza lavori la scheda grande cresce finché la pagina è piena */
+  @media (min-width: 761px) { #tpw:empty ~ .hro { height: min(max(var(--hh), 100vh - var(--rest)), 900px); } }
+  .xg, .t-foto .xg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .t-foto:not(.side) .hro { flex: 1 1 100%; }
+  .stg:is(.t-crea, .t-foto, .t-voce, .t-sfx):not(.side) .hro .d { max-width: 5.4em; }   /* su due righe: su una passerebbe sopra la persona */
+  @media (max-height: 760px) { :is(.t-crea, .t-foto, .t-voce, .t-sfx) .hro-p { display: none; } }   /* scheda bassa: resta il titolo */
+  .t-foto .xg .mxi { height: 200px; }
+  .stg .tall { height: 300px; }
+  .hwr { --g: 36px; }
+  .hwr-c { height: 250px; }
+  .wv { width: 132px; }
+  .stg .hro .mx-tx { left: 24px; right: 24px; bottom: 24px; }
+}
+/* colonna stretta (schermi piccoli, tablet) */
+@container stg (max-width: 619px) {
+  .xg { gap: 12px; }
+  .xg .mxi { height: 190px; }
+  .stg .xg .mx-tx { left: 14px; right: 40px; bottom: 13px; }
+  .xg-u { right: 13px; bottom: 14px; }
+  .wv, .trk-u span { display: none; }
+  .trk.my:not(.bad) .trk-t b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; }
+  /* non riuscito: il motivo prende tutta la larghezza, sotto crediti e data su una riga; il cestino sta sulla riga del titolo */
+  .trk.bad { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 3px 13px; padding: 12px 16px 13px 12px; }
+  .trk.bad .trk-i { grid-row: 1 / 3; align-self: start; }
+  .trk.bad .trk-t b { padding-right: 34px; }
+  .trk-m { display: block; text-align: left; white-space: normal; }
+  .trk-m span + span::before { content: ' · '; }
+  .trkw .wc-del { top: 4px; right: 4px; margin: 0; }
+  .hwr { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 36px; }
+  .hwr-c { height: 210px; }
+  .hwr-c.res { grid-column: 1 / -1; height: 250px; }
+  .hwr-c.res::before { top: -20px; left: 50%; }
+}
+/* colonna molto stretta (telefono): nei due riquadri piccoli resta il titolo, le stesse indicazioni stanno già sotto i file da caricare */
+@container stg (max-width: 419px) {
+  .trk { gap: 13px; padding-right: 16px; }
+  .trk-t b { font-size: 15.5px; }
+  .hwr { gap: 40px 32px; }
+  .hwr-c:not(.res) .hwr-s { display: none; }
+  .t-modifica .hwr-c:not(.res) { height: 232px; }   /* fra la casella e il titolo si vede la scena */
+  .stg .hwr .hwr-c:not(.res) .mx-tx { left: 14px; right: 12px; bottom: 13px; }
+  .stg .hwr .hwr-c:not(.res) .d { font-size: 17px; letter-spacing: -.02em; }
+}
+@media (max-width: 760px) {
+  #tpw { scroll-margin-top: calc(90px + env(safe-area-inset-top)); }   /* dopo «Genera» la pagina scende qui, sotto la barra in alto */
+  .stg .hro .d { font-size: min(52px, 11cqw); }
+  .stg .ba .d { font-size: min(44px, 8.8cqw); }
+}

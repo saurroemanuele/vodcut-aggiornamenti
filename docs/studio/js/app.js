@@ -4,6 +4,7 @@ import { t, on, toast } from './core.js';
 import { intake, signedIn } from './session.js';
 import { D, refresh, syncUser, refreshIfMissing, forgetProfile } from './data.js';
 import { initModals, drawPlans } from './modals.js';
+import { resumeBuy, plansLook } from './paywall.js';
 import { forgetCover } from './profile.js';
 import * as W from './work.js';
 import { resetClip } from './clip.js';
@@ -53,8 +54,9 @@ on('session', () => {
 // ------------------------------------------------------------ avvio
 initModals();
 initStudio();
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshIfMissing(); });
-addEventListener('online', refreshIfMissing);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshIfMissing(plansLook()); });
+addEventListener('online', () => refreshIfMissing());
 refresh();
-startOnboarding();
+// chi ha scelto un piano da ospite ed è appena entrato: dopo le domande di benvenuto, se ci sono, si riapre il pagamento
+resumeBuy(!!(back && back.ok), startOnboarding());
 requestAnimationFrame(() => root.classList.remove('boot'));

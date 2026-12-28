@@ -1,7 +1,4 @@
-// NoonFrame Studio · foto nella barra della Home e menzioni dei personaggi stile Discord.
-// Emanuele, 25 dic 2026 (con gli screenshot di Pollo AI): «anche in home devi poter allegare immagini, come nelle altre sezioni: facendo
-// doppio clic puoi selezionare se è un personaggio o ambientazione, poi puoi nominarlo e taggarlo; inoltre la cosa del tag la voglio anche
-// nelle altre chat: o scrivi il nome della persona e lo rileva in automatico oppure puoi taggarlo, stile Discord».
+// NoonFrame Studio · foto nella barra della Home e menzioni dei personaggi con la @ (25 dic 2026).
 // Tutto sopra lo stesso modulo della pagina dello strumento (W.form(tool).cast): passando dalla Home alla pagina Video o Foto resta tutto.
 //  1. Home: riquadro «+» e miniature dentro la barra, solo se un modello sa usare le foto (W.castOn: i file aperti all'account).
 //     Clic o doppio clic su una miniatura apre il pannello: Personaggio / Ambientazione, nome con la @, Principale.
@@ -10,7 +7,7 @@
 //  3. Evidenziazione: i nomi dei personaggi nel testo in blu, con uno strato specchio dietro la casella (testo della casella trasparente,
 //     cursore visibile). Se lo specchio non va a capo come la casella si spegne da solo: meglio niente blu che una casella rotta.
 import { t, $, $$, on } from './core.js';
-import { esc, ic, viewY } from './ui.js';
+import { esc, ic, viewY, stepIn, stepOut } from './ui.js';
 import { roof } from './dock.js';
 import { S, glideAll } from './kit.js';
 import * as W from './work.js';
@@ -213,16 +210,18 @@ function openPanel(tool, key, focus) {
     glideAll();
     void p.offsetWidth;
     p.classList.add('open');
+    stepIn();
   } else anchorPanel();
   if (!same || focus) focusIn(p);
 }
-function closePanel(back) {
+export function closePanel(back) {
   if (!P) return;
   const key = P.key;
   P = null;
   const p = $('#mnc');
   if (p) { p.classList.remove('open'); p.hidden = true; p.innerHTML = ''; }
   markTiles();
+  stepOut();
   if (back) { const b = $(sel(key)); if (b) b.focus({ preventScroll: true }); }
 }
 function markTiles() {

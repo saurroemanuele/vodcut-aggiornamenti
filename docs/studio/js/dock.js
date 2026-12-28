@@ -1,16 +1,17 @@
-// NoonFrame Studio · barra della Home sempre visibile in basso (26 dic 2026, Emanuele: «dobbiamo trovare il modo che la barra a prescindere
-// del dispositivo sia sempre visibile in basso»). La posizione la fa il CSS (.home-q, attaccata al fondo mentre la pagina scorre). Qui:
+// NoonFrame Studio · barra della Home sempre visibile in basso, su ogni dispositivo (26 dic 2026).
+// La posizione la fa il CSS (.home-q, attaccata al fondo mentre la pagina scorre). Qui:
 // - telefono: le tre icone stanno sopra la barra; a riposo due righe (testo e comandi), toccandola si apre, toccando fuori si richiude;
 // - finestre basse e telefono girato: a riposo una riga sola, si apre e si chiude allo stesso modo;
 // - tastiera del telefono: finché si scrive la barra sta subito sopra la tastiera e la barra delle sezioni sparisce;
 // - quanto spazio occupa (--nf-dock), per gli avvisi e il riquadro del voto, e quanto può crescere il testo;
-// - con il tasto Tab niente resta nascosto dietro la barra.
+// - con il tasto Tab niente resta nascosto dietro la barra;
+// - telefono: «indietro» chiude la barra aperta, non la pagina.
 import { $, t } from './core.js';
-import { RM, phone, viewY } from './ui.js';
+import { RM, phone, viewY, tabbed, backShuts, stepIn, stepOut } from './ui.js';
 
 const LOW = matchMedia('(max-width: 760px), (max-height: 560px)');
 const EASE = 'cubic-bezier(.22,.8,.3,1)';
-const POPS = '#pop, .bpop, .mnc, .mnl, .modal, .win, .fbk, .sheet';   // menu e finestre aperti dalla barra: toccarli non la richiude
+const POPS = '#pop, #ddv, .bpop, .mnc, .mnl, .modal, .win, .fbk, .sheet';   // menu e finestre aperti dalla barra: toccarli non la richiude
 const root = document.documentElement;
 let API = {}, ON = false, hold = false, born = 0, at = [0, 0], tap = [0, 0];   // born, at = quando e dove è stata toccata per aprirla; tap = ultimo tocco
 export const low = () => LOW.matches;
@@ -31,11 +32,13 @@ export function init(api) {
   document.addEventListener('input', (e) => { if (e.target.id === 'pr' && folded()) setOn(true); });   // chiusa con Esc, il fuoco è ancora nel testo
   const bd = $('#bd');
   bd.addEventListener('scroll', () => bd.parentElement.classList.toggle('sc', bd.scrollTop > 6), { passive: true });
-  LOW.addEventListener('change', () => { const b = box(); ON = !!b && writes(document.activeElement, b); paint(); });   // se si sta scrivendo resta aperta
+  LOW.addEventListener('change', () => { const b = box(); ON = !!b && writes(document.activeElement, b); paint(); stepOut(); });   // se si sta scrivendo resta aperta
   addEventListener('resize', () => { fit(); measure(); });
   const v = window.visualViewport;
   if (v) { v.addEventListener('resize', onView); v.addEventListener('scroll', onView); }
+  document.addEventListener('focusout', () => { if (root.classList.contains('nf-typing')) setTimeout(onView, 400); });   // finito di scrivere: la barra delle sezioni torna sempre
   shrunk();
+  backShuts([() => { const b = box(); return !!b && b.classList.contains('on'); }, fold]);   // per ultima: prima si chiude quello che si è aperto dalla barra
 }
 
 // ------------------------------------------------------------ misure
@@ -115,6 +118,7 @@ function setOn(v) {
   const c = $('.cmp', b), h0 = c.offsetHeight;
   if (v) { born = Date.now(); at = tap; }
   b.classList.toggle('on', v);
+  if (v) stepIn(); else stepOut();
   say();
   fit();
   if (!v && $('#pr')) $('#pr').scrollTop = $('#pr').scrollLeft = 0;   // richiusa: si vede l'inizio del testo
@@ -142,9 +146,9 @@ function onFocus(e) {
   const b = box(), el = e.target;
   if (!b || !el.closest) return;
   // sul telefono, da tastiera, si apre appena ci si entra: a riposo la metà dei comandi non si vede
-  if (b.contains(el)) { if (!hold && folded() && (el.id === 'pr' || (phone() && el.matches(':focus-visible')))) setOn(true); return; }
+  if (b.contains(el)) { if (!hold && folded() && (el.id === 'pr' || (phone() && tabbed(el)))) setOn(true); return; }
   // solo con la tastiera: in Safari toccare un pulsante della barra sposta il fuoco sulla pagina, e quello non deve richiuderla
-  if (!el.matches(':focus-visible') || el.contains(b)) return;
+  if (!tabbed(el) || el.contains(b)) return;
   if (ON && !inPop(el) && !popOpen()) setOn(false);
   // con il tasto Tab: se l'elemento è dietro la barra la pagina scorre quanto basta
   if (!el.closest('#cv')) return;

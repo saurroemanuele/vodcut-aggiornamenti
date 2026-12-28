@@ -1,0 +1,325 @@
+/* NoonFrame Studio · Clipping, editor dello stile (clip-style.js): comandi nel pannello a sinistra, anteprima 9:16 a destra. Testata, schede, piede,
+   freccia e riquadri 9:16 sono quelli delle altre pagine (.tp-h, .cp-et, .tp-f, .cp-bk, .cp-fr: studio.css, strumenti.css e clip.css): qui solo il resto.
+   Griglia del pannello: etichetta da 92 px, comando nel resto, righe da 34 px (44 sul telefono). Acceso, spento e scelto cambiano solo colore
+   e luce, mai una misura: nessuna scelta sposta un comando. .csg, .csl e .csr le mette mount() sul guscio (.tpg, .tp-l, .tp-r) */
+
+/* ---------------------------------------------------------------- pannello */
+.tp-s.cs-l { display: flex; flex-direction: column; overflow: hidden; padding-right: 12px; padding-bottom: 0; scrollbar-gutter: auto; font-size: 12.5px; }
+.cs-l fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+/* il titolo del pannello è il nome dello stile: si scrive lì, alto e scritto come i titoli delle altre pagine */
+.cs-h { gap: 10px; padding-right: 14px; }
+.cs-nm { flex: 1; min-width: 0; }
+.cs-nm small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--mut2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-nf { display: flex; align-items: center; gap: 6px; height: 31px; margin: -4px 0 -4px -9px; padding: 0 8px 0 9px; border-radius: 9px; cursor: text; transition: background-color .16s, box-shadow .16s; }
+.cs-nf input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; font: 600 19px/1.2 'Host Grotesk', 'Geist', sans-serif; letter-spacing: -.02em; color: var(--ink); text-overflow: ellipsis; }
+.cs-nf input:focus-visible { outline: none; }
+.cs-nf input::placeholder { color: var(--mut2); }
+.cs-nf .i { flex: none; color: var(--mut); transition: color .16s, opacity .16s; }
+@media (hover: hover) {
+  .cs-nf:hover { background: rgba(255, 255, 255, .045); }
+  .cs-nf:hover .i { color: var(--ink2); }
+}
+.cs-nf:focus-within { background: rgba(0, 0, 0, .3); box-shadow: inset 0 0 0 1.5px rgba(91, 151, 255, .75); }
+.cs-nf:focus-within .i { opacity: 0; }
+/* sulla riga del nome, in fila con la matita */
+.cs-ud { flex: none; align-self: flex-start; display: flex; margin: -4px 0 0 -10px; }
+.cs-ib { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--ink2); transition: color .15s, background-color .15s; }
+@media (hover: hover) { .cs-ib:hover:not([disabled]) { color: #fff; background: rgba(255, 255, 255, .06); } }
+.cs-ib[disabled] { color: var(--mut2); cursor: default; }
+.cs-ib.re .i { transform: scaleX(-1); }
+.cs-dot { flex: none; width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, .2); transition: background-color .15s; }
+.cs-dot.on { background: #4A8DFF; }
+
+.cs-b { position: relative; flex: 1; min-height: 0; margin-right: -12px; }
+.cs-p { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0 22px 14px 10px; }
+/* la barra di scorrimento (12 px, come il margine del pannello) ha sempre il suo posto: comparendo non stringe i comandi */
+@supports selector(::-webkit-scrollbar) {
+  @media (min-width: 761px) { .cs-p { overflow-y: scroll; scrollbar-gutter: stable; padding-right: 10px; } }
+}
+.cs-g { padding: 12px 0; }
+.cs-g + .cs-fs, .cs-fs > .cs-g + .cs-g { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .055); }
+/* spento: niente colori, ma si legge ancora (contrasto almeno 3, qui e in tutti i comandi spenti) */
+.cs-fs { transition: opacity .15s; }
+.cs-fs[disabled] { opacity: .6; filter: grayscale(1); }
+
+/* righe */
+.cs-lb { font-size: 12.5px; font-weight: 500; line-height: 1.25; color: var(--mut); }
+.cs-on { display: flex; align-items: center; gap: 9px; height: 26px; margin-bottom: 10px; }
+.cs-on b { font-size: 14px; font-weight: 600; letter-spacing: -.005em; color: var(--ink); white-space: nowrap; }
+.cs-on small { flex: 1; min-width: 0; font-size: 12.5px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; column-gap: 12px; min-height: 34px; }
+.cs-row + .cs-row { margin-top: 4px; }
+.cs-ts + .cs-row { margin-top: 10px; }
+/* nome e riga sopra sono lo stesso gruppo anche se il primo resta usabile da spento */
+.cs-p[data-p="badge"] > .cs-g { padding-bottom: 0; }
+.cs-p[data-p="badge"] > .cs-fs { box-shadow: none; }
+.cs-p[data-p="badge"] > .cs-fs > .cs-g:first-child { padding-top: 6px; }
+.cs-row.tg { grid-template-columns: 92px 40px minmax(0, 1fr); }
+.cs-row.end { grid-template-columns: minmax(0, 1fr) 40px; margin-top: 8px; }
+.cs-row.two { grid-template-columns: 92px 40px minmax(0, 1fr) 40px; }
+.cs-row.two .cs-lb + .cs-sw + .cs-lb { text-align: right; }
+.cs-gh { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 26px; margin-bottom: 8px; }
+.cs-gh small { font-size: 12px; color: var(--mut2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+* + .cs-gh:not(:first-child) { margin-top: 14px; }
+
+/* interruttore (la misura di .sw), cursore, campi */
+.cs-sw { position: relative; width: 40px; height: 24px; border-radius: 9px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.cs-sw::before { content: ''; position: absolute; inset: -5px -4px; }
+.cs-sw::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, #4F90FF, #2F6BFF); opacity: 0; transition: opacity .18s; }
+.cs-sw i { position: absolute; z-index: 1; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 6px; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .4); transition: transform .2s cubic-bezier(.22, .8, .3, 1); }
+.cs-sw[aria-checked="true"]::after { opacity: 1; }
+.cs-sw[aria-checked="true"] i { transform: translateX(16px); }
+.cs-rg { display: grid; grid-template-columns: minmax(0, 1fr) 38px; align-items: center; column-gap: 8px; }
+.cs-rg output { text-align: right; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink2); white-space: nowrap; }
+.cs-rg.no { opacity: .5; }
+.cs-rg.no input { filter: grayscale(1); }
+.cs-fs[disabled] :is(.cs-rg.no, .cs-ro, .cs-cs, .cs-gh) { opacity: 1; }
+.cs-l input[type="range"] { --f: calc(7px + var(--p, 0) * (100% - 14px)); display: block; width: 100%; height: 24px; margin: 0; padding: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: pan-y; }
+.cs-l input[type="range"]:focus-visible { outline: none; }
+.cs-l input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #2F6BFF var(--f), rgba(255, 255, 255, .13) 0); }
+.cs-l input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .55); }
+.cs-l input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 1px 4px rgba(0, 0, 0, .55), 0 0 0 3px rgba(74, 141, 255, .6); }
+.cs-l input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #2F6BFF var(--f), rgba(255, 255, 255, .13) 0); }
+.cs-l input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .55); }
+.cs-l input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 1px 4px rgba(0, 0, 0, .55), 0 0 0 3px rgba(74, 141, 255, .6); }
+.cs-l input[disabled], .cs-l fieldset[disabled] input { cursor: default; }
+.cs-in, .cs-hx, .cs-sel { min-width: 0; width: 100%; height: 34px; padding: 0 12px; border: 0; outline: 0; border-radius: 10px; font: inherit; font-size: 13px; color: var(--ink); background: rgba(255, 255, 255, .025); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09); transition: box-shadow .15s, background-color .15s; }
+.cs-in::placeholder { color: var(--mut2); }
+@media (hover: hover) { .cs-in:hover, .cs-hx:hover:not([disabled]), .cs-sel:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); } }
+.cs-in:focus, .cs-hx:focus, .cs-sel:focus-visible, .cs-sel[aria-expanded="true"] { outline: none; box-shadow: inset 0 0 0 1.5px rgba(91, 151, 255, .75); background: rgba(255, 255, 255, .035); }
+.cs-hx { flex: none; width: 82px; height: 26px; padding: 0 9px; border-radius: 8px; text-align: center; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .02em; color: var(--ink2); }
+.cs-hx.bad { color: #FF9D92; }
+.cs-sel { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
+.cs-sel span { min-width: 0; font-size: 15px; line-height: 34px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-sel .i { flex: none; color: var(--mut); }
+
+/* modelli pronti: disegnati dal motore su un grigio di mezzo, così si vedono sia il contorno nero sia le scritte bianche */
+.cs-ts { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
+.cs-t { position: relative; min-width: 0; height: 48px; border-radius: 10px; overflow: hidden; background: linear-gradient(180deg, #2E3440, #21262F); }
+.cs-t.p { background: rgba(255, 255, 255, .035); }
+.cs-t canvas { display: block; width: 100%; height: 100%; }
+.cs-t::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); transition: box-shadow .15s; }
+@media (hover: hover) { .cs-t:hover:not([disabled])::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); } }
+.cs-t[aria-pressed="true"]::after, .cs-t[aria-pressed="true"]:hover::after { box-shadow: inset 0 0 0 2px #3D7FFF; }
+
+/* scelte a parole o a disegni */
+.cs-op { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
+.cs-op button { display: grid; place-items: center; min-width: 0; height: 32px; padding: 0 4px; border-radius: 9px; font-size: 12.5px; font-weight: 500; color: var(--mut); white-space: nowrap; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .075); transition: color .15s, background-color .15s, box-shadow .15s; }
+@media (hover: hover) { .cs-op button:hover:not([disabled]) { color: var(--ink2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); } }
+.cs-op button[aria-pressed="true"] { color: var(--ink); background: rgba(255, 255, 255, .09); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.cs-ic { flex: none; display: block; }
+.cs-l .seg button { min-width: 0; padding: 0 6px; }
+.cs-l .seg button:disabled { cursor: default; }
+.cs-l .seg.two button { flex-direction: column; gap: 6px; height: 44px; }
+.cs-tl { position: relative; display: block; width: 34px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .17); }
+.cs-tl i { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; border-radius: 2px; background: currentColor; }
+.cs-tl.start i { width: 38%; }
+.cs-tl.middle i { left: 31%; width: 38%; }
+.cs-tl.end i { left: 62%; width: 38%; }
+
+/* colori: il ruolo sopra, i campioni sotto, il codice in alto a destra */
+.cs-ros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cs-ro { min-width: 0; padding: 5px 5px 0; height: 46px; border-radius: 10px; color: var(--mut); transition: color .15s, background-color .15s, box-shadow .15s; }
+.cs-ro i { display: block; height: 18px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
+.cs-ro span { display: block; margin-top: 4px; font-size: 11.5px; font-weight: 500; line-height: 16px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) { .cs-ro:hover:not([disabled]) { color: var(--ink2); background: rgba(255, 255, 255, .035); } }
+.cs-ro[aria-pressed="true"] { color: var(--ink); background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13); }
+.cs-ro[disabled] { opacity: .6; cursor: default; }
+.cs-ro[disabled] i { opacity: .4; }
+.cs-cs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 8px -5px 0; }
+.cs-c { position: relative; display: grid; place-items: center; min-width: 0; height: 32px; }
+.cs-c i, .cs-c input { display: block; width: 22px; height: 22px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); transition: box-shadow .15s; }
+.cs-c input { -webkit-appearance: none; appearance: none; overflow: hidden; font-size: 0; cursor: pointer; background: conic-gradient(from 90deg, #FF5A5A, #FFD24A, #4FD37A, #46B7FF, #7C6CFF, #FF5AC8, #FF5A5A); }
+.cs-c input::-webkit-color-swatch-wrapper { padding: 0; }
+.cs-c input::-webkit-color-swatch { border: 0; border-radius: 50%; opacity: 0; }
+.cs-c input::-moz-color-swatch { border: 0; opacity: 0; }
+.cs-c.on input { background: var(--c); }
+@media (hover: hover) { .cs-c:hover:not([disabled]) i, .cs-c input:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55); } }
+.cs-c[aria-pressed="true"] i, .cs-c[aria-pressed="true"]:hover i, .cs-c.on input, .cs-c.on input:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 0 0 2px #0A0D13, 0 0 0 4px #3D7FFF; }
+.cs-g.no .cs-gh { opacity: .6; }
+.cs-g.no .cs-cs { opacity: .36; }
+
+/* elenco dei caratteri: copre i comandi, non li sposta */
+.cs-fl { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; background: #0A0D13; animation: csIn .16s ease-out; }
+.cs-fl[hidden] { display: none; }
+@keyframes csIn { from { opacity: 0; transform: translateY(6px); } }
+.cs-fh { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 8px 14px 6px 10px; }
+.cs-fh b { font-size: 14px; font-weight: 600; color: var(--ink); }
+.cs-fo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 10px; scrollbar-gutter: stable; }
+.cs-fo button { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 42px; padding: 0 12px 0 10px; border-radius: 9px; font-size: 20px; line-height: 1; text-align: left; color: var(--ink2); }
+.cs-fo button span { transition: opacity .15s; }
+.cs-fo button.wait span { opacity: 0; }
+.cs-fo button:focus-visible { outline: none; color: var(--ink); background: rgba(255, 255, 255, .055); }
+@media (hover: hover) { .cs-fo button:hover { outline: none; color: var(--ink); background: rgba(255, 255, 255, .055); } }
+.cs-fo button .i { color: #6BA3FF; opacity: 0; }
+.cs-fo button[aria-selected="true"] { color: var(--ink); }
+.cs-fo button[aria-selected="true"] .i { opacity: 1; }
+
+/* pannello stretto (tablet, finestre piccole) */
+@media (min-width: 761px) and (max-width: 1200px) {
+  .cs-row { grid-template-columns: 82px minmax(0, 1fr); }
+  .cs-row.tg { grid-template-columns: 82px 40px minmax(0, 1fr); }
+  .cs-row.two { grid-template-columns: 82px 40px minmax(0, 1fr) 40px; }
+}
+
+/* ---------------------------------------------------------------- scena: l'anteprima prende tutta l'altezza, a fianco i due tipi di video */
+/* tre volte la stessa classe: vince sui margini che strumenti.css dà alla colonna di destra di tutti gli strumenti */
+.csr.csr.csr { padding: 0; max-width: none; }
+.csr > .cs-r { max-width: none; }
+/* gli stessi bordi del video nella pagina di una clip: da lì a qui l'anteprima resta alta uguale */
+.cs-r { box-sizing: border-box; position: relative; container: csr / size; height: var(--cs-h, calc(100vh - var(--top))); height: var(--cs-h, calc(100dvh - var(--top))); padding: 8px 0 22px; display: grid; place-items: start center; }
+.cs-r::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(205, 218, 245, .13) 0, rgba(205, 218, 245, .13) 1px, transparent 1.5px) 0 0 / 18px 18px;
+  -webkit-mask-image: radial-gradient(ellipse 62% 66% at 50% 50%, #000 0, rgba(0, 0, 0, .55) 45%, transparent 100%); mask-image: radial-gradient(ellipse 62% 66% at 50% 50%, #000 0, rgba(0, 0, 0, .55) 45%, transparent 100%); }
+/* --mv: quanto possono essere larghe le miniature perché ci stiano tutte in altezza; --sd: la colonna, larga uguale, che non toglie mai altezza all'anteprima */
+.cs-st { --mv: calc((100cqh - 56px - var(--n) * 42px) / var(--n) * 9 / 16); --sd: clamp(96px, min(var(--mv), 100cqw - 100cqh * 9 / 16 - 72px), 210px); position: relative; display: flex; justify-content: center; gap: 24px; height: min(100cqh, (100cqw - var(--sd) - 48px) * 16 / 9); padding: 0; }
+.cs-v { position: relative; flex: none; height: 100%; aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; isolation: isolate; background: #0B0E15; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 40px 90px -40px #000; }
+/* un'immagine per tipo di video, una sull'altra: quella scelta entra sopra, quella di prima se ne va quando è coperta */
+.cs-v > .cp-fr { opacity: 0; transition: opacity 0s .2s; }
+.cs-v > .cp-fr.on { z-index: 1; opacity: 1; transition: opacity .18s ease-out; }
+.cs-a, .cs-gd { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+.cs-a { width: 100%; height: 100%; }
+.cs-gd { opacity: 0; transition: opacity .15s; }
+.cs-v.drag .cs-gd { opacity: 1; }
+.cs-gd i { position: absolute; background: rgba(255, 255, 255, .34); }
+.cs-gd i.on { background: #4A8DFF; box-shadow: 0 0 0 .5px #4A8DFF; }
+.cs-gd .l, .cs-gd .r, .cs-gd .c { top: 0; bottom: 0; width: 1px; }
+.cs-gd .l { left: 5%; } .cs-gd .r { right: 5%; } .cs-gd .c { left: 50%; opacity: .5; } .cs-gd .c.on { opacity: 1; }
+.cs-gd .t, .cs-gd .b { left: 0; right: 0; height: 1px; }
+.cs-gd .t { top: 5%; } .cs-gd .b { top: 90%; }
+.cs-hd { position: absolute; z-index: 2; min-width: 44px; min-height: 44px; padding: 0; transform: translate(-50%, -50%); cursor: grab; touch-action: none; display: grid; place-items: stretch; align-content: center; background: none; }
+.cs-hd[hidden], .playing .cs-hd { display: none; }
+.cs-hd i { display: block; height: 100%; min-height: 20px; border-radius: 9px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0); transition: box-shadow .15s; }
+@media (hover: hover) { .cs-hd:hover i { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .8); } }
+.cs-hd:focus-visible { outline: none; }
+.cs-hd:focus-visible i, .drag .cs-hd i { box-shadow: 0 0 0 2px #4A8DFF; }
+.drag .cs-hd { cursor: grabbing; }
+.cs-pr { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, .22); opacity: 0; transition: opacity .15s; }
+.playing .cs-pr { opacity: 1; }
+.cs-pr i { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 0; }
+
+.cs-sd { flex: none; width: var(--sd); display: flex; flex-direction: column; justify-content: space-between; }
+.cs-ks { display: grid; gap: 14px; }
+/* il nome può essere più largo della miniatura: sborda uguale dai due lati, non solo a destra */
+.cs-k { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; min-width: 0; }
+.cs-k > svg { display: none; }
+.cs-mv { position: relative; display: block; width: min(100%, var(--mv)); margin: 0 auto; aspect-ratio: 9 / 16; border-radius: 11px; overflow: hidden; isolation: isolate; background: #0B0E15; }
+.cs-mv::after { content: ''; position: absolute; z-index: 2; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); transition: box-shadow .15s; }
+@media (hover: hover) { .cs-k:hover .cs-mv::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .34); } }
+.cs-k[aria-pressed="true"] .cs-mv::after { box-shadow: inset 0 0 0 2px #3D7FFF; }
+.cs-kt { display: block; margin-top: 7px; font-size: 12px; font-weight: 500; line-height: 1.3; color: var(--mut); transition: color .15s; white-space: nowrap; }
+.cs-k[aria-pressed="true"] .cs-kt { color: var(--ink); }
+.cs-play { display: grid; width: 100%; height: 38px; padding: 0; border-radius: 11px; font-size: 13px; }
+.cs-play span { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.cs-play .off, .playing .cs-play .on { visibility: hidden; }
+.playing .cs-play .off { visibility: visible; }
+/* scena stretta e alta (tablet dritto): i tipi di video vanno sotto, così l'anteprima prende tutta la larghezza */
+@media (min-width: 761px) {
+  @container csr (max-aspect-ratio: 14 / 25) {
+    .cs-st { --w: min(100cqw - 32px, (100cqh - 228px) * 9 / 16); --mv: min(104px, (var(--w) - 118px - (var(--n) - 1) * 14px) / var(--n)); flex-direction: column; justify-content: flex-start; gap: 18px; width: var(--w); height: auto; }
+    .cs-v { width: 100%; height: auto; }
+    .cs-sd { width: 100%; flex-direction: row; align-items: flex-end; gap: 18px; }
+    .cs-ks { display: flex; flex: none; }
+    .cs-k, .cs-mv { width: var(--mv); }
+    .cs-play { flex: 1; width: auto; height: 44px; margin-bottom: 23px; }
+    .cs-ks.n3 .cs-kt { width: calc(100% + 14px); height: 30px; font-size: 11.5px; line-height: 15px; text-align: center; white-space: normal; text-wrap: balance; }
+    .cs-ks.n3 + .cs-play { margin-bottom: 37px; }
+  }
+}
+
+/* ---------------------------------------------------------------- telefono: a tutto schermo come una clip. In alto freccia, nome e «annulla», poi
+   l'anteprima ferma, le schede, i comandi che scorrono e il pulsante sempre lì */
+@media (max-width: 760px) {
+  .csg.csg { position: fixed; z-index: 3; inset: 0; display: flex; flex-direction: column; align-items: stretch; padding-bottom: env(safe-area-inset-bottom); background: var(--bg); }
+  .csg.cskb { bottom: var(--cs-kb, 0px); padding-bottom: 0; }
+  .cskb .cs-f { display: none; }
+  /* il pannello non fa da scatola: la sua testata sta sopra l'anteprima */
+  .csl.csl { display: contents; }
+  .cs-h { order: -2; flex: none; position: relative; clip: auto; width: auto; height: calc(56px + env(safe-area-inset-top)); gap: 2px; padding: env(safe-area-inset-top) 8px 0; overflow: visible; }
+  .cs-h .cp-bk { flex: none; width: 44px; height: 44px; box-shadow: none; }
+  .cs-nm small { display: none; }
+  .cs-ud { align-self: center; margin: 0; }
+  .cs-nf { height: 44px; margin: 0; padding: 0 10px; }
+  .cs-nf input { font-size: 18px; }
+  .csr.csr { order: -1; flex: none; }
+  .tp-s.cs-l { min-height: 0; padding: 0 6px; }
+  .cs-l > .cp-et { padding: 6px 10px; }
+  .cs-b { margin: 0 -6px; }
+  .cs-r { height: clamp(150px, (100vh - var(--cs-kb, 0px)) * .44 - 20px, 440px); height: clamp(150px, (100dvh - var(--cs-kb, 0px)) * .44 - 20px, 440px); padding: 0; place-items: center; }
+  .cs-r::before { display: none; }
+  /* due anteprime uguali, una per tipo di video, ognuna sempre al suo posto. Quella scelta è l'anteprima vera, che copre la sua miniatura */
+  .cs-st { --pw: min((100cqh - 42px) * 9 / 16, (100cqw - 44px) / 2); position: static; display: grid; grid-template: calc(var(--pw) * 16 / 9) 22px / repeat(2, var(--pw)); gap: 0 12px; height: auto; padding: 8px 0 12px; }
+  .cs-sd, .cs-ks { display: contents; }
+  .cs-k { grid-area: 1 / 2 / 3; display: block; }
+  .cs-k[data-v="gaming"] { grid-column: 1; }
+  .cs-ks.n3 > [data-v="podcast"] { display: none; }
+  .cs-mv { width: 100%; border-radius: 14px; }
+  .cs-kt { margin-top: 5px; line-height: 17px; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+  .cs-v { grid-area: 1 / 2; z-index: 1; height: auto; border-radius: 14px; }
+  .cs-st[data-kind="gaming"] .cs-v { grid-column: 1; }
+  .cs-v::after { content: ''; position: absolute; z-index: 3; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px #3D7FFF; pointer-events: none; }
+  /* «Riproduci» sta in fila con le schede, che gli lasciano il posto */
+  .cs-play { position: absolute; top: calc(100% + 6px); right: 16px; width: 44px; height: 44px; font-size: 0; }
+  .cs-l > .cp-et { padding-right: 62px; }
+  .cs-l .seg button { height: 40px; }
+  .cs-p { padding: 0 16px 10px; }
+  .cs-row { min-height: 44px; }
+  .cs-row + .cs-row { margin-top: 2px; }
+  .cs-t { height: 52px; }
+  .cs-in, .cs-sel { height: 44px; font-size: 16px; }
+  .cs-hx { width: 104px; height: 44px; margin: -4px; border: 4px solid transparent; border-radius: 12px; background-clip: padding-box; font-size: 16px; }   /* si vede alto 36, il dito ne ha 44 */
+  .cs-gh { height: 36px; }
+  .cs-op button { height: 44px; font-size: 13.5px; }
+  .cs-c { height: 44px; }
+  .cs-c i, .cs-c input { width: 26px; height: 26px; }
+  .cs-ro { height: 56px; }
+  .cs-ro i { height: 24px; }
+  .cs-l input[type="range"] { height: 44px; --f: calc(10px + var(--p, 0) * (100% - 20px)); }
+  .cs-l input[type="range"]::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -8px; }
+  .cs-l input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; }
+  .cs-sw::before { inset: -10px -4px; }
+  .cs-fh { padding: 4px 8px 4px 16px; }
+  .cs-ib { width: 44px; height: 44px; }
+  .cs-fo { padding: 0 6px 8px; }
+  .cs-fo button { height: 46px; }
+  .cs-f { padding: 10px 16px 12px; box-shadow: inset 0 1px 0 var(--line2); }
+  .cs-f .gw { display: flex; }
+  .cs-f .go { height: 46px; font-size: 14.5px; }
+}
+@media (max-width: 340px) { .cs-l > .cp-et .cs-dot { display: none; } }
+/* telefono girato: una sola anteprima a sinistra col tipo di video accanto (i disegni del formato del primo passo), comandi a destra */
+@media (min-width: 540px) and (max-width: 760px) and (max-height: 480px) {
+  .csg.csg { --ph: min(100dvh - 16px, 64vw); flex-direction: row; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  .csl.csl { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .cs-h { order: 0; height: 48px; padding: 2px 8px 0 4px; }
+  .cs-r { width: calc(var(--ph) * 9 / 16 + 112px); height: 100%; }
+  .cs-st { display: flex; gap: 12px; padding: 8px 0 8px 14px; justify-content: flex-start; }
+  .cs-v { height: var(--ph); }
+  .cs-v::after { content: none; }
+  .cs-sd { display: flex; flex: none; width: 86px; gap: 8px; }
+  .cs-ks { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+  .cs-k { flex: 1 1 0; min-height: 0; display: grid; place-items: center; border-radius: 12px; color: var(--mut); background: rgba(255, 255, 255, .025); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+  .cs-k > svg { display: block; width: auto; height: 34px; }
+  .cs-k[aria-pressed="true"] { color: #fff; box-shadow: inset 0 0 0 1.5px #3D7FFF; }
+  .cs-mv { display: none; }
+  .cs-kt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cs-play { position: static; width: 100%; }
+  .cs-l > .cp-et { padding: 2px 10px 4px; }
+  .cs-f { padding: 6px 16px 8px; }
+  .cs-f .go { height: 42px; }
+}
+/* tastiera che accorcia la finestra (browser dentro le app): anteprima piccola, e mentre si scrive il piede lascia il posto al campo */
+@media (max-width: 539px) and (max-height: 480px) {
+  .cs-r { height: 128px; }
+  .cs-st { --pw: calc((100cqh - 20px) * 9 / 16); grid-template-rows: calc(var(--pw) * 16 / 9) 0; }
+  .cs-kt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cs-l:focus-within + .cs-f { display: none; }
+}
+/* telefono grande girato: il guscio è quello del computer ma l'altezza no. Testata e piede si stringono e lasciano il posto ai comandi */
+@media (min-width: 761px) and (max-height: 480px) {
+  .cs-h { padding: 8px 12px 0; }
+  .cs-nm small { display: none; }
+  .cs-l > .cp-et { padding: 4px 10px 2px; }
+  .cs-f { padding: 8px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .cs-fl { animation: none; } .csl *, .csl *::before, .csl *::after, .cs-r * { transition: none; } }
+@media (forced-colors: active) { .cs-t[aria-pressed="true"], .cs-c[aria-pressed="true"], .cs-ro[aria-pressed="true"], .cs-op button[aria-pressed="true"], .cs-k[aria-pressed="true"] { outline: 2px solid Highlight; } }

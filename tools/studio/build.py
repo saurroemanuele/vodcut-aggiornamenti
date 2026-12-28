@@ -34,6 +34,7 @@ PREVIEW = "--anteprima" in sys.argv
 PROVA = next((a.split("=", 1)[1].strip().lower() for a in sys.argv if a.startswith("--prova=")), "")
 PROVA_OUT = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--out=")), "")
 BASE = "/anteprima/studio/" if PREVIEW else "/studio/"   # dove stanno script e stile della pagina generata
+BASE_APP = "/studio/app/"   # icone, manifest e codice QR dell'app sul telefono
 LANGS = ["it", "en", "fr", "de", "pt", "es"]
 LANG_NAMES = {"it": "Italiano", "en": "English", "fr": "Français", "de": "Deutsch", "pt": "Português", "es": "Español"}
 LOCALES = {"it": "it_IT", "en": "en_GB", "fr": "fr_FR", "de": "de_DE", "pt": "pt_BR", "es": "es_ES"}
@@ -43,7 +44,7 @@ SB_KEY = "sb_publishable_vam6nGEE5qCrRCXknhoWqQ_GvrpnvzR"   # chiave pubblica (s
 # parole che possono stare nella pagina senza traduzione (nomi propri e simboli)
 FREE_WORDS = {"NoonFrame", "HappyWan", "Seedance", "Nano", "Banana", "MCP", "Claude", "ChatGPT", "Cursor", "Veo", "Lite", "Fast",
               "Kling", "Wan", "Flux", "dev", "schnell", "Discord", "Google", "NEW", "K", "noonframe", "Studio"}
-CSS = [STUDIO / "css" / "studio.css", STUDIO / "css" / "onboarding.css"]   # fogli di stile della pagina, in quest'ordine
+CSS = [STUDIO / "css" / n for n in ("studio.css", "pagine.css", "paywall.css", "strumenti.css", "clip.css", "clip-style.css", "creator.css", "onboarding.css", "footer.css")]   # fogli di stile della pagina, in quest'ordine
 ERR: list[str] = []
 WARN: list[str] = []
 
@@ -94,8 +95,9 @@ def load_texts():
 
 
 def typo(lang: str, s: str) -> str:
-    """Tipografia di ogni lingua: in francese lo spazio fisso prima di : ; ! ? e %, in tedesco e spagnolo prima di %."""
+    """Tipografia di ogni lingua: in francese lo spazio fisso prima di : ; ! ? e % e dentro le virgolette, in tedesco e spagnolo prima di %."""
     if lang == "fr":
+        s = s.replace("« ", "«\u00a0").replace(" »", "\u00a0»")
         s = re.sub(r" ([:;!?%])", " \\1", s)
     if lang in ("de", "es"):
         s = s.replace(" %", " %")
@@ -157,6 +159,7 @@ class Page:
             "terms": "/termini.html" if it else "/en/terms.html",
             "download": "/#download" if it else "/en/#download",
             "discord": "https://discord.gg/5cQvNEBfee",
+            "instagram": "https://www.instagram.com/noonframe.tool/",
             "contact": "mailto:business@noonframe.com",
             "report": "/segnala.html" if it else "/en/report.html",   # segnalare un contenuto (DSA art. 16): va online insieme a Studio
             "help": "#assistenza",   # Centro assistenza dentro Studio (pages.js, helpC)
@@ -359,7 +362,8 @@ class Page:
     def legal_line(self) -> str:
         s = html.escape(self.raw("auth.legal"))
         s = s.replace("{terms}", f'<a href="{self.links["terms"]}" target="_blank" rel="noopener">{self.t("auth.terms")}</a>')
-        return s.replace("{privacy}", f'<a href="{self.links["privacy"]}" target="_blank" rel="noopener">{self.t("auth.privacy")}</a>')
+        s = s.replace("{privacy}", f'<a href="{self.links["privacy"]}" target="_blank" rel="noopener">{self.t("auth.privacy")}</a>')
+        return s + f' <a href="{self.links["privacy"]}#cookie" data-cookie title="{self.t("foot.cookie.t")}">{self.t("foot.cookie")}</a>'   # riapre la finestra dei cookie (docs/consenso.js)
 
     def config(self) -> str:
         cfg = {"sb": SB, "key": SB_KEY, "lang": self.lang, "path": path_of(self.lang), "links": self.links,
@@ -384,14 +388,43 @@ def assets() -> tuple[str, str]:
     js = sorted((STUDIO / "js").glob("*.js"))
     imap = json.dumps({"imports": {f"{BASE}js/{f.name}": f"{BASE}js/{f.name}?v={v(f)}" for f in js}}, separators=(",", ":"))
     csp = "'sha256-" + base64.b64encode(hashlib.sha256(imap.encode("utf-8")).digest()).decode() + "'"
-    # studio.css e onboarding.css (l'onboarding a domande: file a parte perché il pannello admin ne usa una copia identica)
-    tags = ("".join(f'<link rel="stylesheet" href="{BASE}css/{f.name}?v={v(f)}">\n' for f in CSS)
+    # studio.css, pagine.css (Libreria, Trend, MCP, Account, Assistenza), paywall.css (Piani e la sua finestra), strumenti.css (colonna di destra
+    # degli strumenti, stage.js), clip.css (Clipping), clip-style.css (l'editor dello stile delle clip), creator.css (pagina e voce Creator),
+    # onboarding.css (l'onboarding a domande: file a parte perché il pannello admin ne usa una copia identica) e footer.css (il piede, footer.js)
+    # la finestra dei cookie, una per tutto il sito: prima dei moduli, che le chiedono che cosa possono contare e salvare
+    tags = (f'<script src="/consenso.js?v={v(DOCS / "consenso.js")}" defer data-auto></script>\n'
+            + "".join(f'<link rel="stylesheet" href="{BASE}css/{f.name}?v={v(f)}">\n' for f in CSS)
             + f'<script type="importmap">{imap}</script>\n'
             + f'<script type="module" src="{BASE}js/app.js?v={v(STUDIO / "js" / "app.js")}"></script>')
     return tags, csp
 
 
 ASSETS = assets()
+
+
+# ------------------------------------------------------------------ l'app sul telefono (install.js): un manifest per lingua e l'indirizzo corto
+def manifest(lang: str, T: dict) -> str:
+    """Studio aggiunto alla schermata Home. L'id e' uguale in tutte le lingue: cambiando lingua resta la stessa app, non se ne installa un'altra."""
+    x, p, d = T[lang], path_of(lang), BASE_APP
+    icon = lambda n, kind, f: {"src": d + f, "sizes": f"{n}x{n}", "type": "image/png", "purpose": kind}
+    go = lambda name, r: {"name": name, "url": f"{p}#{r}"}
+    return json.dumps({
+        "id": "/studio/", "name": "NoonFrame Studio", "short_name": "NoonFrame", "description": x["meta.desc"], "lang": LOCALES[lang].replace("_", "-"), "dir": "ltr",
+        "start_url": p, "scope": "/", "display": "standalone", "background_color": "#05070B", "theme_color": "#05070B",
+        "icons": [icon(192, "any", "icona-192.png"), icon(512, "any", "icona-512.png"), icon(512, "maskable", "icona-512-piena.png")],
+        "shortcuts": [go(x["nav.video"], "crea"), go(x["nav.images"], "foto"), go(x["s.clip"], "clip"), go(x["nav.library"], "libreria")],
+    }, ensure_ascii=False, indent=1) + "\n"
+
+
+def short_page() -> str:
+    """noonframe.com/app, l'indirizzo del codice QR: porta a Studio nella lingua del telefono, con il foglio per installare gia' aperto."""
+    js = ('(()=>{const L=' + json.dumps(LANGS, separators=(",", ":")) + ',l=(navigator.languages||[navigator.language]).map(x=>String(x).slice(0,2).toLowerCase())'
+          '.find(x=>L.includes(x))||"en";location.replace((l==="it"?"":"/"+l)+"/studio/#app")})()')
+    h = base64.b64encode(hashlib.sha256(js.encode("utf-8")).digest()).decode()
+    return ('<!DOCTYPE html>\n<!-- generata da tools/studio/build.py: non modificarla a mano -->\n<html lang="it">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex, nofollow">\n'
+            f'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'sha256-{h}\'">\n'
+            f'<title>NoonFrame Studio</title>\n<script>{js}</script>\n<noscript><meta http-equiv="refresh" content="0; url=/studio/#app"></noscript>\n</head>\n<body></body>\n</html>\n')
 
 
 # ------------------------------------------------------------------ pagina
@@ -463,8 +496,8 @@ def check_js(T: dict) -> set:
             if re.search(r"[A-Za-zÀ-ÿ]{3,}", s):
                 ERR.append(f"{f.name}: testo scritto a mano «{s}» (usa t())")
         used.update(re.findall(r"""['"]((?:tab|acc|pay|auth|offer|promo|js|nav|foot|tr|cl)\.[\w.]+)['"]""", src))
-        # le chiavi dello Studio 36 (s.*) scritte negli elenchi, fuori da t(): devono esistere anche loro
-        for k in re.findall(r"""['"](s\.[a-z][\w.]*\w)['"]""", src):
+        # le chiavi dello Studio 36 (s.*) e del Clipping (cl2.*) scritte negli elenchi, fuori da t(): devono esistere anche loro
+        for k in re.findall(r"""['"]((?:s|cl2)\.[a-z][\w.]*\w)['"]""", src):
             used.add(k)
             if k not in T["it"]:
                 ERR.append(f"{f.name}: '{k}' non esiste in testi.txt")
@@ -495,7 +528,7 @@ def main():
         print(f"Controlli passati: {len(T['it'])} testi in {len(LANGS)} lingue.")
         return
     if PROVA:
-        write_prova(pages)
+        write_prova(pages, T)
         return
     if PREVIEW:
         box = DOCS / "anteprima" / "studio"
@@ -511,10 +544,18 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(out, encoding="utf-8", newline="\n")
         print("scritto", dest.relative_to(ROOT))
+    write_app(DOCS, T)
     print(f"Fatto: {len(T['it'])} testi in {len(LANGS)} lingue.")
 
 
-def write_prova(pages: dict):
+def write_app(docs: pathlib.Path, T: dict):
+    for lang in LANGS:
+        (docs / "studio" / "app" / f"{lang}.webmanifest").write_text(manifest(lang, T), encoding="utf-8", newline="\n")
+    (docs / "app").mkdir(parents=True, exist_ok=True)
+    (docs / "app" / "index.html").write_text(short_page(), encoding="utf-8", newline="\n")
+
+
+def write_prova(pages: dict, T: dict):
     """Sito a parte per il sottodominio di test: stessa struttura di noonframe.com (/studio/, /en/studio/...), nient'altro."""
     import shutil
     if not re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)*\.noonframe\.com", PROVA):
@@ -529,7 +570,7 @@ def write_prova(pages: dict):
         if f.name == ".git":
             continue
         shutil.rmtree(f) if f.is_dir() else f.unlink()
-    for sub in ("js", "css", "fonts", "media", "brand"):
+    for sub in ("js", "css", "fonts", "media", "brand", "app"):
         for f in sorted((STUDIO / sub).rglob("*")):
             if not f.is_file():
                 continue
@@ -537,8 +578,9 @@ def write_prova(pages: dict):
             dest.parent.mkdir(parents=True, exist_ok=True)
             b = f.read_bytes()
             dest.write_bytes(b.replace(b"\r\n", b"\n") if f.suffix in (".js", ".css") else b)
-    for name in ("favicon.png", "logo.png"):
+    for name in ("favicon.png", "logo.png", "consenso.js"):
         shutil.copyfile(DOCS / name, out / name)
+    write_app(out, T)
     for lang, html_ in pages.items():
         dest = out / path_of(lang).strip("/") / "index.html"
         dest.parent.mkdir(parents=True, exist_ok=True)

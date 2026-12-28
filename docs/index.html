@@ -4,10 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://jhoidpugjjvvkjccyrxg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
+<script>(function(){
+if(window.top!==window.self)return;
+var q=new URLSearchParams(location.search),l=(navigator.language||'it').slice(0,2).toLowerCase(),c,w;
+function codice(k){var x=(q.get(k)||'').trim().toUpperCase();return /^[A-Z0-9]{3,20}$/.test(x)?x:''}
+function vai(u){window.NF_VIA=true;location.replace(u)}
+// link dei creator, ?via=CODICE: conta il clic (la funzione affiliate riceve solo il codice) e porta a Studio nella lingua di chi apre, col codice
+// nell'indirizzo. Sul dispositivo (nf.aff, 30 giorni) lo scrive consenso.js, solo col consenso. ?ref=CODICE resta su questa pagina.
+if(c=codice('via')){
+ if(location.hostname==='noonframe.com'&&(function(){if(navigator.globalPrivacyControl||navigator.doNotTrack==='1')return false;try{var x=JSON.parse(localStorage.getItem('nf.consenso')||'null');return !(x&&Number(x.at)>0)||x.statistiche===true}catch(e){return true}})())try{fetch("https://jhoidpugjjvvkjccyrxg.supabase.co/functions/v1/"+'affiliate?n=1&c='+c,{keepalive:true,credentials:'omit'}).catch(function(){})}catch(e){}
+ vai((l==='it'?'':'/'+(/^(fr|de|pt|es)$/.test(l)?l:'en'))+'/studio/?ref='+c);return}
+// lingua: quella scelta l'ultima volta, se no quella del browser
+if(!true)return;
+try{w=localStorage.getItem('nuvora.lang')}catch(e){}
+if((w||(l==='it'?'it':'en'))==="en")vai("en/"+((c=codice('ref'))?'?ref='+c:''));
+})();</script>
 <title>NoonFrame · Dalla live alle clip, mentre fai altro</title>
 <meta name="description" content="Incolla il link di una live: NoonFrame trova i momenti migliori e li prepara in verticale, pronti per i social. Gratis per Windows e Mac.">
 <link rel="icon" href="/favicon.png">
 <script src="/noonframe-logo.js" defer></script>
+<link rel="preload" href="/consenso.js?v=2b4b4cb2c3" as="script">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="google-site-verification" content="ARsuTk6v1O_ER9c3LhR758GaG5tOuTTTrLrspeQR910">
 <link rel="canonical" href="https://noonframe.com/">
@@ -63,6 +79,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 .cmd code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font:500 12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink)}
 .cmd button{flex:none;padding:7px 12px;border:0;border-radius:999px;background:var(--ac);color:#fff;font:700 12px Manrope,sans-serif;cursor:pointer}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* la finestra dei cookie non arriva sopra «Crea le clip» (campo al centro, largo 560) */
+@media (min-width:1240px) and (max-width:1416px){:root{--nf-largo:calc(50vw - 308px)}}
+/* telefoni stretti: il suggerimento nel campo del link ci sta intero */
+@media (max-width:379px){#top>form{gap:6px!important;padding-left:14px!important}#top>form button{padding:0 13px!important}}
 </style>
 </head>
 <body>
@@ -88,7 +108,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 </nav>
 </header>
 
-<section id="top" style="margin-top:-64px;padding:160px 20px 0;background:var(--sky);display:flex;flex-direction:column;align-items:center;text-align:center">
+<section id="top" style="margin-top:-72px;padding:168px 20px 0;background:var(--sky);display:flex;flex-direction:column;align-items:center;text-align:center">
 <h1 style="margin:0;max-width:720px;font-size:clamp(34px,5vw,58px);line-height:1.06;letter-spacing:-.035em;font-weight:600;text-wrap:balance">Dalla live alle clip, mentre fai altro.</h1>
 <div style="margin:32px 0;width:min(420px,70%);height:1px;background:linear-gradient(90deg,rgba(127,140,170,0),rgba(127,140,170,.45),rgba(127,140,170,0))"></div>
 <p style="margin:0;max-width:480px;font-size:16px;line-height:1.7;color:var(--t2);text-wrap:pretty">Incolla il link di una live. NoonFrame trova i momenti migliori e li prepara in verticale, pronti per i social.</p>
@@ -344,7 +364,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 <span>© 2026 NoonFrame</span><a href="en/" hreflang="en" data-lang="en" style="color:var(--t3)">English</a>
 <div style="margin-left:auto;display:flex;gap:18px;flex-wrap:wrap">
 <a href="/privacy.html" style="color:var(--t3)">Privacy</a>
-<a href="/termini.html" style="color:var(--t3)">Termini</a>
+<a href="/termini.html" style="color:var(--t3)">Termini</a><a href="/privacy.html#cookie" data-cookie title="Rivedi le tue scelte sui cookie" style="color:var(--t3)">Cookie</a>
 <a href="mailto:business@noonframe.com" style="color:var(--t3)">Contatti</a>
 </div>
 </div>
@@ -353,19 +373,22 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 
 </div>
 
+<script src="/consenso.js?v=2b4b4cb2c3" data-auto></script>
 <script>
 (function(){
-var T={"win": "Scarica per Windows", "mac": "Scarica per Mac", "scan": "Analisi", "done": "Fatto", "sentTo": "a {} · aprilo dal computer", "bad": "Controlla l'email", "fail": "Non riesco a mandarla ora, riprova tra poco", "rate": "Troppe richieste: riprova tra qualche minuto", "clip": "/clip.html", "lang": "it", "copy": "Copia", "copied": "Copiato"}, FN="https://jhoidpugjjvvkjccyrxg.supabase.co/functions/v1/", DL="https://github.com/saurroemanuele/vodcut-aggiornamenti/releases/latest/download/", LIVE=true, GOING=false;
+var T={"win": "Scarica per Windows", "mac": "Scarica per Mac", "scan": "Analisi", "done": "Fatto", "sentTo": "a {} · aprilo dal computer", "bad": "Controlla l'email", "fail": "Non riesco a mandarla ora, riprova tra poco", "rate": "Troppe richieste: riprova tra qualche minuto", "clip": "/clip.html", "lang": "it", "copy": "Copia", "copied": "Copiato"}, FN="https://jhoidpugjjvvkjccyrxg.supabase.co/functions/v1/", DL="https://github.com/saurroemanuele/vodcut-aggiornamenti/releases/latest/download/", LIVE=true;
 // la pagina non si apre dentro altri siti (niente click rubati)
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=location.href}catch(e){}return}
-// lingua: quella scelta l'ultima volta, se no quella del browser (come la landing di prima)
+// la scelta sui cookie (consenso.js): senza il suo permesso non si conta niente
+var CK=window.NFConsenso;
+if(window.NF_VIA){if(CK)CK.ferma();return}   // sta già andando altrove (script in testa)
+function conta(){return !!(CK&&CK.puo('statistiche'))}
+function porta(u){return CK?CK.codice.porta(u):u}
+// chi cambia lingua dal link la ritrova la prossima volta
 document.querySelectorAll('[data-lang]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('nuvora.lang',a.getAttribute('data-lang'))}catch(e){}})});
-if(LIVE){var saved=null;try{saved=localStorage.getItem('nuvora.lang')}catch(e){}
- var want=saved||((navigator.language||'it').toLowerCase().indexOf('it')===0?'it':'en');
- if(want!==T.lang){var la=document.querySelector('[data-lang="'+want+'"]');if(la){GOING=true;location.replace(la.href)}}}
-// visite anonime per il pannello: niente cookie, niente dati personali, l'IP non si salva. Chi chiede di non essere tracciato non viene contato
+// visite anonime per il pannello: niente cookie, niente dati personali, l'IP non si salva. Chi le ha spente o chiede di non essere tracciato non viene contato
 var QS=new URLSearchParams(location.search);
-function hit(k,d){if(!LIVE||GOING||location.hostname!=='noonframe.com'||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;
+function hit(k,d){if(!LIVE||location.hostname!=='noonframe.com'||!conta())return;
  try{var b=JSON.stringify({k:k,d:d||'',p:location.pathname,l:T.lang,r:document.referrer,us:QS.get('utm_source')||QS.get('ref'),um:QS.get('utm_medium'),uc:QS.get('utm_campaign'),w:innerWidth});
  if(!(navigator.sendBeacon&&navigator.sendBeacon(FN+'site-hit',b)))fetch(FN+'site-hit',{method:'POST',body:b,keepalive:true,mode:'no-cors'})}catch(e){}}
 hit('view');
@@ -384,7 +407,7 @@ var bar=document.getElementById('scanbar'),lbl=document.getElementById('scanlbl'
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(function(){p=p>=100?18:Math.min(100,p+6);bar.style.width=p+'%';lbl.textContent=p>=100?T.done:T.scan+' '+p+'%'},500);
 else{bar.style.width='100%';lbl.textContent=T.done}
 document.getElementById('clipform').addEventListener('submit',function(e){e.preventDefault();var v=document.getElementById('clipurl').value.trim();
- hit('dl','web');location.href=T.clip+(v?'?link='+encodeURIComponent(v):'')});
+ hit('dl','web');location.href=porta(T.clip+(v?'?link='+encodeURIComponent(v):''))});
 function openMail(){lp.classList.add('l-open');var el=document.getElementById('scarica-m');if(!el)return;
  scrollTo({top:el.getBoundingClientRect().top+scrollY-140,behavior:'smooth'});setTimeout(function(){var i=el.querySelector('.js-email');if(i)i.focus({preventScroll:true})},500)}
 document.getElementById('navcta').addEventListener('click',function(e){if(innerWidth<640){e.preventDefault();openMail()}});

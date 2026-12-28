@@ -1,0 +1,1081 @@
+/* NoonFrame Studio · Clipping. Il pannello a sinistra è quello di tutti gli strumenti (studio.css, strumenti.css): qui ci sono i pezzi che stanno
+   dentro e la colonna di destra (.cp). Regola di tutta la pagina: una scelta cambia colori e contenuto, mai la misura o il posto di un comando.
+   Ordine: riquadri 9:16 e schede dei template · pannello · primo passo · un progetto · una clip · i miei stili · telefono */
+
+/* ---------- riquadri 9:16: sotto un'immagine, sopra lo stile disegnato su un canvas trasparente */
+.cp-sh { position: relative; display: block; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; isolation: isolate; background: #0B0E15; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); transition: box-shadow .2s; }
+.cp-fr { position: absolute; inset: 0; display: block; overflow: hidden; background: #0B0E15; }
+.cp-fr canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cp-i { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+img.no { visibility: hidden; }
+/* il video sta sopra la sua copertina e compare solo quando ha un fotogramma da far vedere (.on: clip-parete.js, clip-lavoro.js). Le nostre clip senza
+   dissolvenza: la copertina è il loro primo fotogramma, e sfumando si vedrebbero due immagini una sull'altra */
+:is(.cp-fr, .cp-xw) > video { opacity: 0; }
+.cp-c .cp-fr > video { transition: opacity .16s ease-out; }
+:is(.cp-fr, .cp-xw) > video.on { opacity: 1; }
+/* tutti e due escono di un pixel dal riquadro, che li taglia, e mentre il video gira l'immagine sta un po' più dentro, angoli compresi: a una misura con la virgola
+   il video si arrotonda, e dal bordo spunterebbe una riga chiara dell'immagine */
+:is(.cp-fr, .cp-xw) > :is(.cp-i, video) { inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); }
+:is(.cp-fr, .cp-xw) > .cp-i:has(~ video.on) { clip-path: inset(3px round 20px); transition: clip-path 0s .2s; }
+/* i puntini anche dove una copertina non si è caricata */
+.cp-dots { position: absolute; inset: 0; }
+.cp-dots, :is(.cp-fr, .cp-jp, .cp-fa, .cp-j, .cp-vb, .cp-rc):has(> .no) { background: radial-gradient(circle, rgba(205, 218, 245, .15) 0, rgba(205, 218, 245, .15) 1px, transparent 1.5px) 7px 7px / 15px 15px, linear-gradient(165deg, #131A29, #0B0E15 60%); }
+/* le copertine 4:3 di YouTube hanno due strisce nere: in un riquadro alto si allargano fino a toglierle */
+.cp-fr > .cp-i.bars { transform: scale(1.34); }
+:is(.cp-vb, .cp-rc, .cp-j) > .cp-i.bars { top: -16.7%; bottom: auto; height: 133.4%; }
+/* webcam e gioco: due ritagli della stessa copertina, come li divide il motore (40 e 60). Sotto il centro del video, come nel motore. Sopra il motore
+   mette la webcam, che qui non si sa ancora dove sia: si parte dal bordo sinistro con tutta l'altezza, così una webcam a sinistra o un volto restano interi */
+.cp-top, .cp-bot, .cp-mid { position: absolute; left: 0; right: 0; overflow: hidden; }
+.cp-top { top: 0; height: 40%; }
+.cp-bot { top: 40%; bottom: 0; }
+.cp-top .cp-i { object-position: 0 50%; }
+.cp-top .cp-i.bars { transform: scale(1.27); transform-origin: 0 50%; }
+.cp-bot .cp-i.bars { transform: scale(1.34); }
+/* video intero: al centro, sopra lo stesso video sfocato */
+.cp-mid { top: 50%; aspect-ratio: 16 / 9; transform: translateY(-50%); }
+.cp-i.blur, .cp-fr > .cp-i.blur.bars { filter: blur(14px) brightness(.55); transform: scale(1.5); }
+/* «Automatico»: quattro clip, ognuna col suo stile. Il video è uno solo, le righe che lo dividono stanno sopra */
+.cp-q4 { position: absolute; inset: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 2px; background: linear-gradient(#07090E, #07090E) 50% 0 / 2px 100% no-repeat, linear-gradient(#07090E, #07090E) 0 50% / 100% 2px no-repeat; }
+.cp-q4 canvas { position: static; min-width: 0; min-height: 0; }
+
+/* scheda di un template: il segno blu c'è solo su quello scelto, e non cambia misura */
+.cp-tp { position: relative; display: block; width: 100%; min-width: 0; text-align: left; }
+@media (hover: hover) { .cp-tp:hover .cp-sh { box-shadow: 0 0 0 1px rgba(255, 255, 255, .26); } }
+.cp-tp[aria-pressed="true"] .cp-sh { box-shadow: 0 0 0 2.5px #3D7FFF; }
+.cp-tp:focus-visible { outline: none; }
+.cp-tp:focus-visible .cp-sh { outline: 2px solid var(--accl); outline-offset: 4px; }
+.cp-ck { position: absolute; z-index: 2; top: 9px; right: 9px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #2F6BFF; color: #fff; opacity: 0; transition: opacity .16s ease-out; }
+.cp-tp[aria-pressed="true"] .cp-ck { opacity: 1; }
+.cp-nm { display: block; margin-top: 10px; padding: 0 2px; font-size: 13.5px; font-weight: 550; line-height: 18px; letter-spacing: -.005em; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .16s; }
+.cp-tp[aria-pressed="true"] .cp-nm { color: #fff; }
+@media (hover: hover) { .cp-tp:hover .cp-nm { color: #fff; } }
+:is(.cp-tp, .cp-c) .cp-sh.sk { box-shadow: 0 0 0 1px rgba(255, 255, 255, .05); }
+.cp-nm > .sk { display: block; width: 58%; height: 10px; margin: 4px 0; border-radius: 5px; }
+/* «Personalizza» sopra la scheda scelta, come «Modifica» sopra una clip: compare col mouse sopra, cioè appena la si sceglie; col dito c'è sempre */
+.cp-tw { position: relative; min-width: 0; }
+.cp-tc { position: absolute; z-index: 3; inset: auto 0 28px; height: max(64px, 26%); display: flex; align-items: flex-end; padding: 0 13px 15px; border-radius: 0 0 16px 16px; font-size: 13.5px; font-weight: 600; line-height: 20px; letter-spacing: -.005em; white-space: nowrap; color: #fff; background: linear-gradient(0deg, rgba(5, 7, 12, .9), rgba(5, 7, 12, .6) 46%, rgba(5, 7, 12, 0)); opacity: 0; visibility: hidden; transition: opacity .16s ease-out; }
+.cp-tp[aria-pressed="true"] + .cp-tc { visibility: visible; }
+.cp-tc:focus-visible, .cp-tw:hover .cp-tp[aria-pressed="true"] + .cp-tc { opacity: 1; }
+@media (hover: none) { .cp-tp[aria-pressed="true"] + .cp-tc { opacity: 1; } }
+.cp-tc:focus-visible { outline: 2px solid var(--accl); outline-offset: -5px; }
+
+/* quello che passa sopra le anteprime, che si muovono sempre, ha il fondo pieno come nella Home: niente vetro sfocato */
+body[data-cp] :is(.mnc, .mnl, .fbk) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+body[data-cp] :is(.mnc, .mnl) { background: #0D1017; }
+body[data-cp] .fbk { --fbk-bg: #0D1017; }
+/* gli avvisi brevi stanno al centro della colonna di destra: al centro della finestra coprivano il pulsante in fondo al pannello */
+@media (min-width: 761px) {
+  body[data-cp]:not([data-cpw]) { --cpl: calc(var(--sbw) + 384px); }
+  body[data-cp]:not([data-cpw]) .tw { left: calc((100% + var(--cpl)) / 2); max-width: min(440px, calc(100% - var(--cpl) - 32px)); }
+  /* accanto a una clip aperta in basso ci sono «Scarica», i comandi del video e le altre clip: l'avviso esce in alto, sopra il video */
+  body[data-cp="one"]:not([data-cpw]) .tw { left: calc(var(--cpl) + 28px); top: 37px; bottom: auto; max-width: min(340px, calc(100% - var(--cpl) - 56px)); transform: translate(0, calc(-50% - 6px)); }
+  body[data-cp="one"]:not([data-cpw]) .tw.on { transform: translate(0, -50%); }
+}
+@media (min-width: 761px) and (max-width: 1200px) { body[data-cp]:not([data-cpw]) { --cpl: calc(var(--sbw) + 340px); } }
+@media (min-width: 761px) and (max-width: 1040px) { body[data-cp]:not([data-cpw]) { --cpl: calc(var(--sbw) + 316px); } }
+/* accanto a una clip aperta ogni angolo ha un comando: il voto aspetta che se ne esca (feedback.js) */
+@media (min-width: 761px) { body[data-cp="one"] .fbk { display: none; } }
+
+/* la parete del primo passo: quante colonne lo dice la larghezza (--c, clip.js) */
+.cp-wall { display: grid; grid-template-columns: repeat(var(--c, 5), minmax(0, 1fr)); gap: 20px 14px; }
+/* «Crea il tuo stile» chiude l'ultima riga: larga quanto i posti liberi (--n, clip-stili.js), alta quanto le altre schede senza il nome. Le prove si toccano:
+   è una scheda sola */
+.cp-mk { container-type: inline-size; position: relative; grid-column: span var(--n); align-self: start; display: grid; border-radius: 16px; overflow: hidden; isolation: isolate; text-align: left; background: #0B0E15; }
+.cp-mk::before { content: ''; width: calc((100% - (var(--n) - 1) * 14px) / var(--n)); aspect-ratio: 9 / 16; }
+.cp-mk::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); transition: box-shadow .2s; }
+.cp-mv { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; }
+.cp-mv > span { position: relative; overflow: hidden; }
+.cp-mv canvas { left: 50%; width: auto; aspect-ratio: 9 / 16; transform: translateX(-50%); }
+.cp-mk b { position: absolute; inset: auto 0 0; padding: 96px 18px 17px; font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: clamp(25px, 13cqw, 36px); font-weight: 700; line-height: 1.02; letter-spacing: -.036em; text-wrap: balance; color: #fff; background: linear-gradient(0deg, rgba(5, 7, 12, .95), rgba(5, 7, 12, .78) 42%, rgba(5, 7, 12, 0)); }
+.cp-mk i { font-style: normal; color: var(--tblue); }
+@media (hover: hover) { .cp-mk:hover::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); } }
+.cp-mk:focus-visible { outline: 2px solid var(--accl); outline-offset: 4px; }
+/* parete piccola, dentro il pannello */
+.cp-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; padding: 3px; margin: -3px; }
+.cp-pick.off { opacity: .45; }
+.cp-pick .cp-sh { border-radius: 11px; }
+.cp-pick .cp-ck { top: 6px; right: 6px; width: 20px; height: 20px; }
+.cp-pick .cp-nm { margin-top: 6px; padding: 0; font-size: 12px; line-height: 16px; }
+
+/* ---------- pannello: testata delle pagine interne, etichette, voci di testo */
+.cp-hb { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; }
+.cp-hb > div { min-width: 0; }
+.cp-hb h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tph:focus, #cpr h2:focus { outline: none; }      /* il fuoco ci arriva solo da codice, quando il comando di prima non c'è più */
+.cp-hb h1 .sk { display: block; width: 74%; height: 13px; margin: 5px 0; border-radius: 6px; }
+/* due scritte nello stesso posto: il pulsante cambia senza cambiare misura */
+.cp-2l { display: grid; justify-items: center; }
+.cp-2l > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 8px; }
+.cp-2l > .no { visibility: hidden; }
+.cp-bk { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--ink2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); transition: box-shadow .18s, color .18s; }
+@media (hover: hover) { .cp-bk:hover { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); } }
+.pl .cp-k { color: var(--mut); }
+.cp-k { font-size: 12px; font-weight: 500; color: var(--mut); }
+.cp-lk { position: relative; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 550; color: var(--accl); white-space: nowrap; transition: color .16s, opacity .16s; }
+.cp-lk::after { content: ''; position: absolute; inset: -13px -8px; }
+@media (hover: hover) { .cp-lk:hover { color: #fff; } }
+.cp-lk:is([disabled], [aria-disabled]), .cp-lk:is([disabled], [aria-disabled]):hover { color: var(--mut2); cursor: default; }
+.cp .sh a[aria-disabled], .cp .sh a[aria-disabled]:hover { color: var(--mut2); cursor: default; }
+.pl .cp-lk .i { color: inherit; }
+
+/* il video: campo, file in caricamento o copertina stanno nello stesso riquadro, sempre alto uguale */
+.cp-vb { position: relative; height: 136px; border-radius: 14px; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; padding: 8px; background: rgba(255, 255, 255, .018); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); transition: box-shadow .18s; }
+.cp-vb.full { padding: 0; background: #0B0E15; box-shadow: 0 0 0 1px rgba(255, 255, 255, .09); }
+/* il titolo copre la metà di sotto: la copertina si inquadra un po' più in alto, dove stanno i volti e le webcam */
+.cp-vb > .cp-i { object-position: 50% 26%; }
+.cp-vb > .cp-i.bars { object-position: 50% 33%; }
+.cp-vb.full::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(5, 7, 12, .3) 0, rgba(5, 7, 12, .06) 34%, rgba(5, 7, 12, .86) 100%); }
+.cp-vb0 { position: absolute; inset: 0; z-index: 0; display: grid; place-items: center; color: rgba(255, 255, 255, .5); background: radial-gradient(circle, rgba(205, 218, 245, .13) 0, rgba(205, 218, 245, .13) 1px, transparent 1.5px) 7px 7px / 15px 15px, linear-gradient(165deg, #141B2B, #0B0E15 62%); }
+.cp-vb .cp-vb0 { place-items: start center; padding-top: 30px; }
+.cp-lnk { flex: none; height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 13px; border-radius: 10px; background: rgba(0, 0, 0, .26); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); transition: box-shadow .18s; }
+@media (hover: hover) { .cp-lnk:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); } }
+.cp-lnk:focus-within { box-shadow: inset 0 0 0 1.5px rgba(91, 151, 255, .75); }
+.cp-lnk > span { flex: none; display: grid; color: var(--mut); }
+.cp-lnk input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; font-size: 15px; letter-spacing: -.005em; color: var(--ink); text-overflow: ellipsis; }
+.cp-lnk input::placeholder { color: var(--mut); }
+.cp-lnk input:focus-visible { outline: none; }
+.cp-lnk .btn { flex: none; min-width: 72px; height: 36px; padding: 0 13px; border-radius: 8px; font-size: 13px; }
+.cp-vm { flex: 1; min-height: 0; display: flex; align-items: center; gap: 12px; padding: 0 5px; margin-bottom: -7px; }
+.cp-vf { flex: none; display: flex; align-items: center; gap: 10px; height: 44px; font-size: 13px; font-weight: 550; color: var(--ink2); transition: color .16s; }
+.cp-vf i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--ink2); background: rgba(255, 255, 255, .05); transition: background-color .16s; }
+@media (hover: hover) {
+  .cp-vf:hover { color: #fff; }
+  .cp-vf:hover i { background: rgba(255, 255, 255, .1); }
+}
+.cp-vl { margin-left: auto; display: flex; align-items: center; gap: 13px; color: var(--mut2); }
+.cp-vl:only-child { margin: 0 auto; gap: 26px; color: var(--mut); }
+.cp-vf[disabled] { color: var(--mut2); cursor: default; }
+.cp-vf[disabled] i { color: var(--mut2); }
+.cp-ve { flex: 1; min-width: 0; margin: 0; font-size: 12px; line-height: 15px; color: #FFB4A8; text-wrap: pretty; }
+.cp-ve.soft { color: var(--ink2); }
+.cp-ve span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
+/* dove il riquadro è stretto il messaggio prende il posto delle parole accanto all'icona, che resta dov'è: così sta sempre in tre righe */
+@media (max-width: 340px), (min-width: 761px) and (max-width: 1200px) {
+  .cp-vm:has(> .cp-ve) { gap: 4px; }
+  .cp-vm:has(> .cp-ve) > .cp-vf { min-width: 44px; }
+  .cp-vm:has(> .cp-ve) > .cp-vf > span { display: none; }
+}
+.cp-vt { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 12px; display: block; }
+.cp-vt b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 14.5px; font-weight: 600; line-height: 1.28; letter-spacing: -.012em; color: #fff; text-shadow: 0 1px 10px rgba(0, 0, 0, .6); overflow-wrap: anywhere; }
+.cp-vt small { display: flex; align-items: center; gap: 7px; height: 17px; margin-top: 3px; font-size: 12px; color: rgba(255, 255, 255, .74); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.cp-vt .cl-sp { width: 13px; height: 13px; border-width: 1.8px; }
+.cp-vx { position: absolute; z-index: 3; top: 9px; right: 9px; height: 30px; padding: 0 11px; border-radius: 9px; background: rgba(9, 12, 19, .82); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13); color: #fff; font-size: 12.5px; font-weight: 550; transition: background-color .16s; }
+.cp-vx::after { content: ''; position: absolute; inset: -8px; }
+@media (hover: hover) { .cp-vx:hover { background: rgba(28, 34, 48, .94); } }
+.cp-vx.b2 { right: auto; left: 9px; background: #2F6BFF; box-shadow: none; }
+@media (hover: hover) { .cp-vx.b2:hover { background: #3A76FF; } }
+.cp-vb.bad .cp-vt b { -webkit-line-clamp: 1; }
+.cp-vb.bad .cp-vt small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; height: auto; white-space: normal; line-height: 1.35; color: #FFB4A8; }
+.cp-vb.stuck .cp-vt small { color: #FFD58A; }
+.cp-vp { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, .16); }
+.cp-vp::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); background: #3D7FFF; transition: width .5s linear; }
+.cp-vb.stuck .cp-vp::before { background: #FFB547; }
+/* un file trascinato sulla pagina */
+.cp-drag .cp-vb { box-shadow: inset 0 0 0 2px #3D7FFF; }
+.cp-vb[data-drop]:not([data-drop=""])::before { content: attr(data-drop); position: absolute; inset: 2px; z-index: 5; border-radius: 12px; display: grid; place-items: center; background: #0E1522; color: #fff; font-size: 15px; font-weight: 600; }
+
+/* il template scelto: un campione del suo stile e il nome. Nel primo passo tutta la riga porta alla parete */
+.cp-tr { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; height: 64px; padding-right: 13px; border-radius: 14px; overflow: hidden; isolation: isolate; text-align: left; color: var(--mut); }
+.cp-tr::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); transition: box-shadow .18s; }
+.cp-trm { position: relative; flex: none; display: flex; gap: 2px; width: 112px; height: 100%; }
+.cp-sb { position: relative; flex: 1; min-width: 0; overflow: hidden; background: #0B0E15; }
+.cp-sb .cp-i { object-position: 50% 22%; filter: brightness(.6); }
+.cp-sb canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cp-tr > b { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-tr > .i { flex: none; transition: color .18s; }
+.cp-tr > .btn { flex: none; height: 34px; margin-right: 2px; padding: 0 13px; border-radius: 10px; font-size: 13px; }
+@media (min-width: 1201px) { .cp-tr:has(> .btn) > .cp-trm { width: 96px; } }
+@media (max-width: 380px), (min-width: 761px) and (max-width: 1200px) {      /* il nome del template intero accanto a «Cambia», in tutte le lingue */
+  .cp-tr:has(> .btn) { gap: 9px; padding-right: 11px; }
+  .cp-tr:has(> .btn) > .cp-trm { width: 64px; }
+  .cp-tr:has(> .btn) > b { font-size: 14px; }
+  .cp-tr > .btn { margin-right: 0; padding: 0 10px; font-size: 12.5px; }
+}
+@media (hover: hover) { button.cp-tr:hover::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); } button.cp-tr:hover > .i { color: #fff; } }
+
+/* formato: quattro disegni */
+.cp-fo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cp-fo:has(.cp-fc:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cp-fc { min-width: 0; height: 74px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; padding: 10px 2px 0; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); color: var(--mut); font-size: 11.5px; font-weight: 550; line-height: 1.15; text-align: center; transition: box-shadow .16s, color .16s; }
+.cp-fc svg { flex: none; width: 21px; height: 36px; }
+.cp-fc span { max-width: 100%; line-height: 14px; white-space: nowrap; }
+@media (hover: hover) { .cp-fc:hover { color: var(--ink2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); } }
+.cp-fc[aria-pressed="true"] { color: #fff; box-shadow: inset 0 0 0 1.5px #3D7FFF; }
+.cp-fc[aria-pressed="true"] svg { color: var(--accl); }
+.cp-fo.off .cp-fc { cursor: default; opacity: .62; }
+
+/* lingua su una riga sola, cosa cercare su una riga che cresce */
+.tp-s .win-pr textarea#ca { min-height: 0; height: 44px; padding: 12px 14px 11px; font-size: 13.5px; line-height: 21px; }
+.cp-p4 .dd { width: 100%; justify-content: space-between; height: 38px; }
+.cp-p4 .dd .v { color: var(--ink); }
+
+/* ---------- piede: costo o motivo, pulsante. Le righe hanno il loro posto anche vuote */
+.cp-fr1 { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 18px; }
+.cp-fr1 .meta { flex: 1; }
+/* primo passo: il prezzo sta a destra nella riga sopra, così il pulsante è sempre largo uguale, col prezzo o senza */
+@media (min-width: 761px) {
+  body[data-cp="home"] #cf:not(:has(.cp-pw)) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; }
+  body[data-cp="home"] #cf:not(:has(.cp-pw)) > .gw { display: contents; }
+}
+body[data-cp="home"] :is(#cf, #mact) .gcost { grid-area: 1 / 2; line-height: 18px; }
+body[data-cp="home"] :is(#cf, #mact) .go { grid-area: 2 / 1 / 3 / 3; }
+.go.alt { background: rgba(255, 255, 255, .055); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09); color: var(--ink); }
+@media (hover: hover) { .go.alt:hover { background: rgba(255, 255, 255, .09); } }
+.go.alt[disabled], .go.alt[disabled]:hover { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); color: var(--mut2); }
+body[data-cp] .tp-f .meta.need.err { white-space: normal; line-height: 1.35; }
+.meta.cp-goj { overflow: visible; }
+.cp-pw b { display: flex; align-items: center; gap: 8px; padding: 1px 2px 0; font-size: 13.5px; font-weight: 600; line-height: 18px; letter-spacing: -.01em; }
+.cp-pw b svg { flex: none; color: var(--accl); }
+.tp-f .go.two, .mact .go.two { flex-direction: column; gap: 0; height: 52px; }
+.go.two small { font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; }
+.go.two .gl { line-height: 19px; }
+.cp-pwl { display: flex; justify-content: space-between; gap: 8px 16px; min-height: 18px; padding: 0 2px; }
+.cp-pwl > :last-child { margin-left: auto; }
+
+/* ---------- colonna di destra */
+/* larga come negli altri strumenti: fin sotto la foto dell'account, al centro sugli schermi grandi. Solo qui dentro: «cp» è anche un riquadrino della Home */
+.tp-r > .cp { container: cp / inline-size; max-width: 1480px; margin: 0 auto; }
+.cp .hbox { margin-top: 0; }
+.cp .sh { margin: 0 0 16px; }
+.cp .sh h2 { font-size: 19px; font-weight: 650; }
+.cp .sh a { position: relative; }
+.cp .sh a::after { content: ''; position: absolute; inset: -13px -10px; }
+#cpr[data-m] { display: flex; flex-direction: column; gap: 24px; }
+#cpr[data-m] > section:empty { display: none; }
+#cpr[data-m="est"] #cpw { order: -1; }
+#cpr:is([data-m="est"], [data-m="jobs"]) .cp-ex { display: none; }
+
+/* l'apertura (clip-esempio.js): il video lungo, la sua linea del tempo e le clip che ne escono. Stretta: uno sotto l'altra. Più larga: le clip a destra, alte
+   quanto titolo, video e linea del tempo; se non ci stanno tutte la fila esce dal bordo e quando tocca all'ultima scorre. --cw è la larghezza di una clip */
+.cp-ex { --cw: calc((100cqw - 52px) / 3); --xp: 18px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: var(--xp); border-radius: 22px; overflow: hidden; isolation: isolate; background: #090C13; box-shadow: 0 0 0 1px rgba(255, 255, 255, .07); }
+.cp-xl { display: flex; flex-direction: column; min-width: 0; }
+.cp-xl h2 { margin: -2px 0 16px; font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: clamp(24px, 4.4cqw, 46px); font-weight: 700; line-height: 1.02; letter-spacing: -.036em; text-wrap: balance; }
+.cp-xl h2 i { font-style: normal; color: var(--tblue); }
+.cp-xv { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; container-type: size; background: #0B0E15; }
+.cp-xw { position: absolute; left: 50%; top: 50%; width: max(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); }
+/* la cornice 9:16 su chi parla; quando parlano in due sono due, una per metà clip */
+.cp-xf { --fh: calc(100cqh - 12px); position: absolute; left: calc(79.5% - var(--fh) * 9 / 32); top: calc(50% - var(--fh) / 2); width: calc(var(--fh) * 9 / 16); height: var(--fh); border-radius: 9px; box-shadow: 0 0 0 2px #fff, 0 0 0 100vmax rgba(5, 7, 12, .52); transition: left .5s var(--glide), top .5s var(--glide), width .5s var(--glide), height .5s var(--glide), box-shadow .5s, opacity .3s; }
+.cp-xf.b { opacity: 0; box-shadow: 0 0 0 2px #fff; }
+.cp-ex[data-s="1"] .cp-xf { left: calc(18.6% - var(--fh) * 9 / 32); }
+.cp-ex[data-s="2"] .cp-xf { left: 1.6%; top: 19%; width: 38.4%; height: 60.6%; box-shadow: 0 0 0 2px #fff, 0 0 0 100vmax rgba(5, 7, 12, 0); }
+.cp-ex[data-s="2"] .cp-xf.b { left: 59.6%; top: 15.6%; opacity: 1; }
+.cp-xt { position: relative; flex: none; margin-top: 14px; }
+.cp-xb { display: flex; align-items: center; gap: 2px; height: 34px; }
+.cp-xb > span { display: contents; }
+.cp-xb i { flex: 1 1 0; height: var(--h); border-radius: 1px; background: rgba(255, 255, 255, .2); transition: background-color .3s; }
+.cp-xb span i { background: rgba(61, 127, 255, .5); }
+.cp-ex[data-s="0"] .cp-xb [data-n="0"] i, .cp-ex[data-s="1"] .cp-xb [data-n="1"] i, .cp-ex[data-s="2"] .cp-xb [data-n="2"] i { background: #5B97FF; }
+.cp-xp { position: absolute; left: 0; right: 0; top: -3px; height: 40px; pointer-events: none; }
+.cp-xp::before { content: ''; position: absolute; left: -1px; top: 0; width: 2px; height: 100%; border-radius: 1px; background: #fff; }
+.cp-xn { display: flex; justify-content: space-between; margin-top: 7px; font-size: 12px; line-height: 14px; color: var(--mut); }
+.cp-xn > :first-child { color: var(--ink2); }
+.cp-xc { position: relative; overflow: hidden; }
+.cp-xc > div { display: flex; gap: 8px; }
+.cp-xc .cp-sh { flex: 0 0 var(--cw); border-radius: 12px; }
+.cp-xc .cp-sh::after { content: ''; position: absolute; inset: 0; z-index: 2; background: rgba(7, 9, 14, .5); transition: opacity .4s; }
+.cp-ex[data-s="0"] .cp-xc [data-n="0"]::after, .cp-ex[data-s="1"] .cp-xc [data-n="1"]::after, .cp-ex[data-s="2"] .cp-xc [data-n="2"]::after { opacity: 0; }
+.cp-st { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0 0 2px; }
+.cp-st li { display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.3; color: var(--ink2); }
+.cp-st b { font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 16px; font-weight: 700; color: var(--tblue); }
+@container cp (min-width: 500px) {
+  .cp-ex { --cw: min(23.4cqw, 27vh); --xp: 24px; grid-template-columns: minmax(0, 1fr) calc(var(--cw) * 2 + 52px); gap: 20px 24px; padding-right: 0; }
+  .cp-xv { flex: 1 1 0; min-height: 104px; aspect-ratio: auto; }
+  .cp-xc > div { gap: 12px; padding: 1px 1px 1px 2px; transition: transform .55s var(--glide); }
+  .cp-ex[data-s="2"] .cp-xc > div { transform: translateX(calc(24px - var(--cw))); }
+  .cp-xc::before { content: ''; position: absolute; inset: 0 auto 0 0; z-index: 3; width: 30px; background: linear-gradient(90deg, #090C13, rgba(9, 12, 19, 0)); opacity: 0; transition: opacity .4s; }
+  .cp-ex[data-s="2"] .cp-xc::before { opacity: 1; }
+  .cp-xc .cp-sh { border-radius: 16px; }
+  .cp-st { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 30px; padding: 0 var(--xp) 0 0; }
+  .cp-st li { flex-direction: row; align-items: baseline; gap: 9px; font-size: 14px; }
+}
+@container cp (min-width: 900px) {
+  .cp-ex { --cw: min(18cqw, 21vh); --xp: 28px; grid-template-columns: minmax(0, 1fr) auto; gap: 22px 32px; padding-right: var(--xp); }
+  .cp-xl h2 { margin-bottom: 18px; }
+  .cp-ex[data-s="2"] .cp-xc > div { transform: none; }
+  .cp-xc::before { content: none; }
+  .cp-st { gap: 8px 36px; padding: 0; }
+  .cp-st li { gap: 11px; font-size: 15px; }
+}
+
+/* i tuoi video */
+.cp-jg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.cp-jg[data-n="1"] > :first-child { grid-column: span 3; }
+.cp-jg[data-n="2"] > :first-child { grid-column: span 2; }
+.cp-j { position: relative; display: block; height: 232px; border-radius: 18px; overflow: hidden; isolation: isolate; background: #0B0E15; box-shadow: 0 0 0 1px rgba(255, 255, 255, .07); color: #fff; transition: box-shadow .2s; }
+@media (hover: hover) { .cp-j:hover { box-shadow: 0 0 0 1px rgba(255, 255, 255, .24); } }
+.cp-j:focus-visible { outline: 2px solid var(--accl); outline-offset: 2px; }
+.cp-j.dim .cp-i { filter: brightness(.5) saturate(.7); }
+.cp-j .cp-vb0 { padding-bottom: 76px; }
+/* i fotogrammi in fila riempiono sempre la scheda: con poche clip si allargano e si vede la parte alta, dove stanno i volti */
+.cp-jp { position: absolute; inset: 0; display: flex; justify-content: flex-end; gap: 2px; }
+.cp-jp:has(> :nth-child(3)) { justify-content: flex-start; }
+.cp-jp:not(:has(> :nth-child(3))) > * { flex-shrink: 1; min-width: 0; }
+.cp-jp > * { flex: 1 0 auto; height: 100%; max-width: 412px; aspect-ratio: 9 / 16; object-fit: cover; object-position: 50% 14%; background: #10141E; }
+/* solo fotogrammi interi: quelli che non ci stanno vanno a capo, fuori vista, e gli altri si allargano fino al bordo */
+.cp-j { --fw: 122px; }
+.cp-j > .cp-jp { flex-wrap: wrap; }
+.cp-j > .cp-jp > * { flex-basis: var(--fw); min-width: 0; }
+/* una o due clip in una scheda larga: l'immagine sta a destra e sfuma verso il titolo */
+.cp-j { container: cpj / inline-size; }
+.cp-jp::after { position: absolute; top: 0; bottom: 0; right: 0; width: 413px; background: linear-gradient(90deg, #0B0E15 1px, rgba(11, 14, 21, 0) 214px); }
+@container cpj (min-width: 416px) { .cp-jp:has(> img:only-child)::after { content: ''; } }
+@container cpj (min-width: 830px) { .cp-jp:has(> img:first-child:nth-last-child(2))::after { content: ''; width: 827px; } }
+.cp-jv { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(5, 7, 12, 0) 30%, rgba(5, 7, 12, .62) 62%, rgba(5, 7, 12, .94) 100%); }
+.cp-jp.tx + .cp-jv { background: linear-gradient(180deg, rgba(5, 7, 12, 0) 14%, rgba(5, 7, 12, .84) 58%, rgba(5, 7, 12, .97) 100%); }
+.cp-jt { position: absolute; z-index: 2; left: 18px; right: 18px; bottom: 15px; display: grid; gap: 4px; }
+.cp-jt b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-bottom: .06em; font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 20px; font-weight: 700; line-height: 1.08; letter-spacing: -.025em; text-shadow: 0 1px 16px rgba(0, 0, 0, .5); overflow-wrap: anywhere; }
+.cp-jt small { font-size: 12.5px; color: rgba(255, 255, 255, .72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-jr { position: absolute; z-index: 2; top: 15px; right: 17px; font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -.03em; text-shadow: 0 1px 14px rgba(0, 0, 0, .6); }
+.cp-no { display: flex; align-items: center; gap: 16px; min-height: 92px; padding: 0 22px; border-radius: 18px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.cp-no p { flex: 1; margin: 0; color: var(--ink2); }
+@container cp (max-width: 820px) {
+  .cp-j { height: 206px; --fw: 90px; }
+  .cp-jt { left: 14px; right: 14px; bottom: 13px; }
+  .cp-jt b { font-size: 17px; }
+}
+@container cpj (max-width: 230px) { .cp-jt small { white-space: normal; line-height: 1.35; } }
+@container cpj (max-width: 180px) { .cp-jt { left: 11px; right: 9px; } .cp-jt small { font-size: 12px; letter-spacing: -.01em; } }
+
+/* un progetto nelle altre pagine (Recenti, Libreria, Account): la stessa faccia, dentro le loro schede */
+.cp-fa { position: absolute; inset: 0; display: block; }
+.rb-c > .cp-fa { z-index: -2; }
+.cp-fa .cp-jp > img { width: auto; }
+.cp-fa .cp-jp > :nth-child(n+4) { display: none; }
+.cp-fa .cp-vb0 { padding-bottom: 38px; }
+.cp-fa .plg { width: 28px; height: 28px; }
+@media (max-width: 380px) { .lc .cp-fa .plg { width: 22px; height: 22px; } }
+:is(.lr-m, .dpv) .cp-fa .cp-vb0 { padding-bottom: 0; }
+.lr-m .cp-vb0 { background: none; }
+.lr-m .cp-vb0 .plg { width: 17px; height: 17px; }
+.cp-fa.old .cp-i { filter: brightness(.5) saturate(.7); }
+.clp .cp-jr { top: 12px; right: 14px; font-size: 17px; line-height: 1; }
+/* il velo sta solo dietro al testo e alla percentuale: i volti restano chiari nelle schede basse del telefono e in quelle alte del computer */
+.lc.clp .wc-m::after { background: linear-gradient(0deg, rgba(5, 7, 12, .92) 0, rgba(5, 7, 12, .7) min(30%, 60px), rgba(5, 7, 12, 0) min(78%, 170px)); }
+.lc.clp[data-cprun] .wc-m::after { background: linear-gradient(210deg, rgba(5, 7, 12, .5) 0, rgba(5, 7, 12, 0) 32%), linear-gradient(0deg, rgba(5, 7, 12, .92) 0, rgba(5, 7, 12, .7) min(30%, 60px), rgba(5, 7, 12, 0) min(78%, 170px)); }
+.lc.clp .wc-m:has(.cp-jp.tx)::after, .rb-c:has(.cp-jp.tx)::after { background: linear-gradient(180deg, rgba(5, 7, 12, .1) 0, rgba(5, 7, 12, .8) 58%, rgba(5, 7, 12, .96) 100%); }
+.lr:has(.cp-fa.old) .dot:not(.bad) { background: var(--mut2); }
+.qa:has(> .dnote) { justify-content: space-between; }
+.qa:has(> .dnote) .qb { margin-right: -8px; }
+
+/* ---------- un progetto: testata, avanzamento, clip */
+.cp-up { display: inline-flex; align-items: center; gap: 5px; height: 26px; margin-left: -4px; font-size: 13px; font-weight: 550; color: var(--mut); transition: color .16s; }
+@media (hover: hover) { .cp-up:hover { color: #fff; } }
+/* sul computer una riga: quante clip, fino a quando, cosa farci. Il video, il template e la freccia per tornare stanno nel pannello accanto */
+.cp-dh { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 42px; margin-bottom: 18px; }
+.cp-dt { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.cp-dt h2 { margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-bottom: .08em; font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 27px; font-weight: 700; line-height: 1.06; letter-spacing: -.03em; text-wrap: pretty; overflow-wrap: anywhere; }
+.cp-dt p { display: flex; align-items: center; gap: 8px; min-height: 20px; margin: 0; font-size: 13.5px; color: var(--mut); }
+.cp-dt p.bad { color: #FFB4A8; }
+.cp-dt .cl-sp { width: 14px; height: 14px; border-width: 1.8px; }
+/* mentre si legge il progetto: titolo e riga sotto hanno già il loro posto */
+/* i posti segnati in grigio mentre si carica */
+.cp-wk .sk { display: block; height: 11px; margin: 5px 0; border-radius: 6px; }
+.cp-tr.sk { border-radius: 12px; }
+.cp-dl > .cp-wk { height: 20px; }
+.cp-dl > .cp-wk .sk { flex: 1; }
+.cp-dl > .cp-wk:nth-child(2n) .sk { flex: .8; }
+.cp-wti .sk:nth-child(1) { width: 34%; margin: 15px 0 22px; }
+.cp-wti .sk:nth-child(2) { height: 119px; border-radius: 14px; }
+.cp-wti .sk:nth-child(3) { width: 28%; margin: 28px 0 15px; }
+.cp-wti .sk:nth-child(n + 4) { height: 46px; margin: 0 0 8px; border-radius: 11px; }
+.cp-ih.cp-wk { gap: 0; }
+.cp-ih.cp-wk .sk { width: 92%; height: 17px; margin: 4px 0; }
+.cp-ih.cp-wk .sk + .sk { width: 58%; }
+.cp-ih.cp-wk .sk:last-child { width: 56px; height: 11px; margin: 14px 0 4px; }
+.cp-why.cp-wk > b .sk { width: 52px; height: 38px; margin: 0; border-radius: 10px; }
+.cp-why.cp-wk > div .sk:first-child { width: 40%; margin-top: 2px; }
+.cp-why.cp-wk > div .sk:last-child { width: 64%; }
+.cp-bt1 .sk { width: 62%; }
+.cp-gh { visibility: hidden; }
+.cp-dt .sk { display: block; border-radius: 7px; }
+.cp-dt h2 .sk { width: 88%; height: .82em; margin: .12em 0; }
+.cp-dt h2 .sk + .sk { width: 46%; margin-top: .24em; }
+@media (min-width: 761px) { .cp-dt h2 .sk { width: 92px; } .cp-dt h2 .sk + .sk { display: none; } }
+.cp-dt p .sk { width: 150px; height: 11px; }
+.cp-da { display: flex; align-items: center; gap: 8px; }
+/* colonna stretta accanto al pannello: la scadenza passa sotto, su una riga sola */
+@media (min-width: 761px) {
+  @container cp (max-width: 460px) {
+    .cp-dh { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+    .cp-dt { display: contents; }
+    .cp-dt p { grid-area: 2 / 1 / 3 / 3; }
+  }
+}
+.cp-da .btn:not(.lg) { height: 40px; border-radius: 10px; }
+.dd.cp-more { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 10px; }
+.dd.cp-more > .i { display: none; }
+.cp-dot3 { display: flex; gap: 3px; }
+.cp-dot3 i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.cp-dl { margin: 0; display: grid; gap: 9px; }
+.cp-dl > div { display: flex; justify-content: space-between; gap: 14px; font-size: 13px; }
+.cp-dl dt { flex: none; color: var(--mut); }
+.cp-dl dd { margin: 0; min-width: 0; text-align: right; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-ol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 0 -8px; }
+.cp-o { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 8px; border-radius: 10px; transition: background-color .16s; }
+@media (hover: hover) { .cp-o:hover { background: rgba(255, 255, 255, .04); } }
+.cp-om { position: relative; flex: none; width: 58px; height: 38px; border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: #10141E; color: var(--mut); box-shadow: 0 0 0 1px rgba(255, 255, 255, .06); }
+/* di una copertina verticale si vede la parte alta, dove c'è il viso */
+.cp-om img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.cp-o > span:last-child { min-width: 0; }
+.cp-o b, .cp-o small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-o b { font-size: 13px; font-weight: 550; color: var(--ink2); }
+.cp-o small { margin-top: 2px; font-size: 12px; color: var(--mut2); }
+
+/* al lavoro */
+/* la copertina è alta quanto resta: le fasi, l'avviso e «Annulla» si vedono senza scorrere, anche col titolo su due righe */
+.cp-run { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; height: clamp(216px, calc(100vh - 448px), 470px); }
+@supports selector(:has(a)) {
+  @media (min-width: 761px) {
+    .cp:has(.cp-run), .cp:has(.cp-run) > #cpjb { display: flex; flex-direction: column; }
+    .cp:has(.cp-run) { min-height: calc(100vh - 104px); min-height: calc(100dvh - 104px); }
+    .cp:has(.cp-run) > #cpjb { flex: 1 0 auto; }
+    .cp-run { flex: 1 1 0; height: auto; min-height: 190px; max-height: 560px; }
+    .cp-rs { flex: none; }
+  }
+}
+.cp-rc { position: relative; height: 100%; min-width: 0; border-radius: 22px; overflow: hidden; isolation: isolate; background: #0B0E15; box-shadow: 0 0 0 1px rgba(255, 255, 255, .07); }
+.cp-rc .cp-jv { background: linear-gradient(180deg, rgba(5, 7, 12, .12) 20%, rgba(5, 7, 12, .6) 60%, rgba(5, 7, 12, .94) 100%); }
+.cp-rc .cp-vb0 { padding-bottom: 90px; }
+.cp-rt { position: absolute; z-index: 2; left: 30px; right: 30px; bottom: 30px; display: grid; gap: 8px; }
+.cp-rt b { font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: clamp(64px, 13cqw, 124px); font-weight: 700; line-height: .84; letter-spacing: -.055em; color: #fff; }
+.cp-rt > span { min-height: 23px; font-size: 17px; font-weight: 550; line-height: 23px; letter-spacing: -.01em; color: rgba(255, 255, 255, .86); }      /* il posto c'è anche prima di sapere quanto manca */
+.cp-rc .cp-vp { height: 4px; }
+.cp-rv { position: relative; height: 100%; aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; background: #0B0E15; box-shadow: 0 0 0 1px rgba(255, 255, 255, .07); }
+/* Firefox non ricava la larghezza di una colonna «auto» da altezza e proporzioni (la scheda usciva dalla pagina): lì in fila invece che in griglia */
+@supports (-moz-appearance: none) {
+  .cp-run { display: flex; }
+  .cp-rc { flex: 1 1 0; }
+  .cp-rv { flex: none; }
+}
+.cp .cp-rs { margin-top: 24px; }
+.cp-steps { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; }
+.cp-steps li { position: relative; display: grid; align-content: start; gap: 11px; padding-right: 6px; font-size: 13.5px; font-weight: 550; line-height: 1.3; color: var(--mut2); }
+.cp-steps li::before { content: ''; position: absolute; top: 10px; left: 30px; right: -4px; height: 1px; background: rgba(255, 255, 255, .1); }
+.cp-steps li:last-child::before { display: none; }
+.cp-steps li[data-s="done"]::before { background: rgba(61, 127, 255, .6); }
+.cp-si { width: 21px; height: 21px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .18); color: #fff; }
+.cp-steps li[data-s="done"] { color: var(--mut); }
+.cp-steps li[data-s="done"] .cp-si { background: #2F6BFF; box-shadow: none; }
+.cp-steps li[data-s="now"] { color: #fff; }
+.cp-steps li[data-s="now"] .cp-si { box-shadow: none; border: 2px solid rgba(255, 255, 255, .16); border-top-color: var(--accl); animation: spin .8s linear infinite; }
+.cp-rf { display: flex; align-items: center; gap: 20px; margin-top: 20px; padding-top: 18px; box-shadow: inset 0 1px 0 var(--line2); }
+.cp-rf p { flex: 1; margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--mut); text-wrap: balance; }
+.cp-rf .btn { height: 38px; border-radius: 10px; }
+
+/* colonna stretta (tablet in verticale, telefono): le fasi una sotto l'altra, ognuna su una riga */
+@media (max-width: 920px) {
+  .cp-steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cp-steps li { grid-template-columns: 21px minmax(0, 1fr); align-items: center; gap: 13px; padding: 0 0 15px; font-size: 14.5px; }
+  .cp-steps li:last-child { padding-bottom: 0; }
+  .cp-steps li::before { top: 24px; bottom: 3px; left: 10px; right: auto; width: 1px; height: auto; }
+  .cp-rf { flex-wrap: wrap; gap: 15px; }
+  .cp-rf p { flex: 1 1 100%; }
+  .cp-rf .btn { flex: 1; height: 44px; }
+}
+
+/* non riuscito, scaduto, sparito */
+/* alto quanto la pagina, così sotto il messaggio non resta un vuoto; mai più lungo che largo (tablet in verticale) */
+.cp-bad { height: calc(100vh - 104px); min-height: 360px; max-height: 120cqw; }
+@supports (height: 100dvh) { .cp-bad { height: calc(100dvh - 104px); } }
+@media (min-width: 761px) {
+  /* senza il pannello accanto, la freccia per tornare sta sopra il messaggio */
+  #cpjh > .cp-up { display: flex; width: max-content; height: 40px; margin-bottom: 8px; }
+  #cpjh:has(> .cp-up) + #cpjb .cp-bad { height: calc(100vh - 152px); height: calc(100dvh - 152px); }
+}
+/* anche qui solo fotogrammi interi, almeno due, larghi quanto serve a riempire */
+.cp-bad .cp-jp { flex-wrap: wrap; overflow: hidden; }
+.cp-bad .cp-jp > * { flex-basis: min(50vh - 76px, 48cqw); min-width: 0; max-width: none; }
+.cp-bad .cp-i { filter: brightness(.55) saturate(.8); }
+.cp-bad .cp-jp { filter: brightness(.74); }
+.cp-bad .cp-jp ~ .cp-jv { background: linear-gradient(180deg, rgba(5, 7, 12, 0) 0, rgba(5, 7, 12, .74) 50%, rgba(5, 7, 12, .97) 78%); }
+/* solo il messaggio: il pannello non avrebbe niente da mostrare */
+body[data-cpw] .tpg { display: block; }
+body[data-cpw] .tp-l { display: none; }
+body[data-cpw] .tp-r { padding-left: 10px; }
+body[data-cpw] .tp-r > * { max-width: none; }
+.cp-bt { position: absolute; z-index: 2; left: 30px; right: 30px; bottom: 30px; max-width: 620px; }
+.cp-bt h2 { margin: 0; font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: clamp(28px, 5cqw, 46px); font-weight: 700; line-height: 1; letter-spacing: -.035em; text-wrap: balance; }
+.cp-bt p { margin: 12px 0 0; font-size: 15px; line-height: 1.5; color: rgba(255, 255, 255, .8); text-wrap: pretty; }
+.cp-bt p + p { margin-top: 4px; }
+.cp-bt .cp-da { flex-wrap: wrap; margin-top: 22px; }
+
+/* le clip pronte */
+.cp-grid { display: grid; grid-template-columns: repeat(var(--c, 5), minmax(0, var(--w, 1fr))); gap: 22px 14px; }
+.cp-c { position: relative; min-width: 0; }
+.cp-ca { display: block; width: 100%; text-align: left; -webkit-touch-callout: none; }
+@media (hover: hover) { .cp-ca:hover .cp-sh { box-shadow: 0 0 0 1px rgba(255, 255, 255, .26); } }
+.cp-ca:focus-visible { outline: none; }
+.cp-ca:focus-visible .cp-sh { outline: 2px solid var(--accl); outline-offset: 3px; }
+.nf-tch :focus-visible .cp-sh { outline: none !important; }
+.cp-c .cp-sh { user-select: none; -webkit-user-select: none; }
+.cp-c .cp-fr video { position: absolute; object-fit: cover; }
+/* col mouse: passandoci sopra il fondo della copertina si scurisce, a sinistra cosa si può fare, a destra lo scarico */
+.cp-hv { position: absolute; z-index: 3; inset: auto 0 0; height: max(64px, 34%); display: flex; align-items: flex-end; padding: 0 12px 15px; font-size: 13.5px; font-weight: 600; line-height: 20px; letter-spacing: -.005em; white-space: nowrap; color: #fff; background: linear-gradient(0deg, rgba(5, 7, 12, .88), rgba(5, 7, 12, .58) 46%, rgba(5, 7, 12, 0)); opacity: 0; transition: opacity .16s ease-out; }
+.cp-hv.on, .cp-ca:focus-visible .cp-hv { opacity: 1; }
+.cp-cd, .cp-ce { position: absolute; z-index: 4; display: grid; place-items: center; border-radius: 10px; color: #fff; }
+.cp-cd { right: 5px; bottom: 77px; width: 40px; height: 40px; opacity: 0; transition: opacity .16s ease-out, background-color .16s; }
+.cp-cd:focus-visible { opacity: 1; }
+.cp-cd[disabled], .cp-ce { display: none; }
+@media (hover: hover) {
+  .cp-c:hover :is(.cp-hv, .cp-cd) { opacity: 1; }
+  .cp-cd:hover { background: rgba(255, 255, 255, .16); }
+}
+/* voto e durata stanno sotto la copertina: sopra cadrebbero sul nome del canale, che nel video sta proprio lì */
+.cp-c { container: cpc / inline-size; }
+.cp-ct { display: flex; align-items: baseline; justify-content: space-between; height: 22px; margin-top: 10px; padding: 0 2px; font-size: 12.5px; font-weight: 500; line-height: 22px; color: var(--mut); }
+.cp-ct b { font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 18px; font-weight: 700; line-height: 22px; letter-spacing: -.03em; }
+.cp-ct small { margin-left: 2px; font-size: 12px; color: var(--mut2); }
+@container cpc (max-width: 129px) { .cp-hv { padding: 0 10px 14px; font-size: 12.5px; } .cp-cd { right: 2px; } }
+/* col dito non c'è niente su cui passare sopra: matita e scarico stanno sempre nella riga del voto, e la copertina resta libera */
+@media (hover: none), (max-width: 760px) {
+  .cp-ct { justify-content: flex-start; gap: 9px; height: 44px; margin-top: 2px; line-height: 44px; }
+  .cp-ce, .cp-cd, .cp-cd[disabled] { display: grid; bottom: 40px; width: 40px; height: 44px; color: var(--ink2); opacity: 1; }
+  .cp-cd { right: -7px; }
+  .cp-ce { right: 33px; }
+  .cp-cd[disabled] { opacity: .5; }
+  .cp-c:hover .cp-hv:not(.on) { opacity: 0; }
+  @container cpc (max-width: 164px) { .cp-ct small { display: none; } }
+  @container cpc (max-width: 141px) { .cp-ct > span + span { display: none; } }
+}
+b[data-t="a"] { color: #7EE2B0; }
+b[data-t="b"] { color: #fff; }
+b[data-t="c"], b[data-t="d"] { color: rgba(255, 255, 255, .72); }
+.cp-fl { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 3px; background: #3D7FFF; transform: scaleX(0); transform-origin: 0 50%; }
+.cp-cn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; height: 38px; margin-top: 2px; padding: 0 2px; font-size: 13.5px; font-weight: 550; line-height: 19px; letter-spacing: -.005em; color: var(--ink2); overflow-wrap: anywhere; }
+@media (hover: hover) { .cp-ca:hover .cp-cn { color: #fff; } }
+.cp-wt { position: absolute; z-index: 4; inset: 0; display: grid; place-items: center; background: rgba(7, 9, 14, .62); }
+.cp-wt .cl-sp { width: 26px; height: 26px; }
+.cp-lkd { position: absolute; z-index: 3; inset: 0; display: grid; place-items: center; background: rgba(7, 9, 14, .45); color: #fff; }
+.locked .cp-i { filter: blur(9px); transform: scale(1.08); }
+
+/* ---------- una clip: il video alto quanto la pagina, accanto quello che serve per pubblicarlo */
+.cp-one { display: grid; grid-template-columns: auto minmax(0, 400px); justify-content: center; gap: 34px; --vh: calc(100vh - 104px); }
+@supports (height: 100dvh) { .cp-one { --vh: calc(100dvh - 104px); } }
+/* alto quanto la finestra, ma senza togliere lo spazio alla colonna accanto (finestre alte e strette) */
+.cp-scr { position: relative; height: max(420px, min(var(--vh), (100cqw - 256px) * 16 / 9)); aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; isolation: isolate; background: #0B0E15; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
+.cp-scv, .cp-scp { position: absolute; inset: 0; transition: opacity .18s ease-out; }
+.cp-scv .vp, .cp-scv video { width: 100%; height: 100%; }
+.cp-scr[data-v="video"] .cp-scp, .cp-scr[data-v="pre"] .cp-scv { opacity: 0; pointer-events: none; }
+.cp-scr[data-v="pre"] .cp-scv { visibility: hidden; transition: opacity .18s ease-out, visibility 0s .18s; }
+.cp-scw { position: absolute; z-index: 5; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; background: rgba(7, 9, 14, .74); text-align: center; font-size: 14px; color: var(--ink2); }
+.cp-scw[hidden] { display: none; }
+.cp-scr[data-run] .cp-scp canvas { opacity: 0; }   /* sotto la percentuale resta solo l'immagine */
+.cp-scw b { font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 58px; font-weight: 700; line-height: 1; letter-spacing: -.05em; color: #fff; }
+.cp-sd { container: cpsd / inline-size; min-width: 0; display: flex; flex-direction: column; max-height: max(420px, var(--vh)); }
+.cp-sr { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.cp-sr .seg { width: 206px; }
+.cp-sr .seg button { height: 34px; }
+.cp-sr .seg button[disabled] { color: var(--mut2); opacity: .6; cursor: default; }
+.cp-nv { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--mut); white-space: nowrap; }
+.cp-ib { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--ink2); transition: background-color .16s, color .16s; }
+@media (hover: hover) { .cp-ib:hover { background: rgba(255, 255, 255, .07); color: #fff; } }
+.cp-ib.off, .cp-ib.off:hover { background: none; color: rgba(255, 255, 255, .36); }
+/* colonna stretta: le frecce passano sotto il selettore, una per lato */
+@container cpsd (max-width: 372px) {
+  .cp-sr { flex-wrap: wrap; gap: 6px 10px; }
+  .cp-sr .seg { width: 100%; }
+  .cp-sr > #cpsv { flex: 1 1 100%; }
+  .cp-nv { flex: 1; justify-content: space-between; }
+  /* una clip sola: al posto delle frecce c'è «⋯», che accanto al selettore ci sta */
+  .cp-sr:has(.cp-more) { flex-wrap: nowrap; }
+  .cp-sr:has(.cp-more) > #cpsv { flex: 1; min-width: 0; }
+  .cp-sr:has(.cp-more) > .cp-nv { flex: none; }
+}
+.cp-ih { display: grid; justify-items: start; gap: 12px; }
+.cp-ih h2 { margin: 0; font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 25px; font-weight: 700; line-height: 1.14; letter-spacing: -.028em; text-wrap: pretty; overflow-wrap: anywhere; }
+.cp-why { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 26px; padding-top: 24px; box-shadow: inset 0 1px 0 var(--line2); }
+.cp-why > b { font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 58px; font-weight: 700; line-height: .82; letter-spacing: -.055em; }
+.cp-why > div:first-child { grid-column: 1 / -1; }
+.cp-why h3 { margin: 0; font-size: 12.5px; font-weight: 500; line-height: 1.2; color: var(--mut); }
+.cp-why p { margin: 7px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink2); text-wrap: pretty; }
+.cp-pf { margin: 24px 0 0; display: grid; gap: 11px; }
+.cp-pf > div { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 13px; }
+.cp-pf dt { color: var(--mut); }
+.cp-pf dd { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 26px; align-items: center; gap: 12px; color: var(--ink2); text-align: right; }
+.cp-pf dd i { position: relative; height: 4px; border-radius: 2px; overflow: hidden; background: rgba(255, 255, 255, .08); }
+.cp-pf dd i::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p); border-radius: 2px; background: rgba(255, 255, 255, .34); }
+.cp-pf .best dt, .cp-pf .best dd { color: #fff; }
+.cp-pf .best dd i::before { background: #3D7FFF; }
+/* «Scarica» in fondo alla colonna: passando da una clip all'altra resta fermo, anche se titolo e motivo sono più lunghi */
+.cp-in { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.cp-dl1 { margin-top: auto; padding-top: 24px; }
+.cp-dl1 .gw { display: flex; width: 100%; }
+.cp-dl1 .go { flex: 1; height: 46px; font-size: 14.5px; }
+.cp-sl { flex: none; padding-top: 22px; }
+.cp-film { position: relative; display: flex; gap: 8px; margin: 7px -3px 0; padding: 3px; overflow-x: auto; scrollbar-width: none; }
+.cp-film::-webkit-scrollbar { display: none; }
+.cp-film > * { position: relative; flex: none; width: 45px; height: 80px; border-radius: 8px; overflow: hidden; background: #10141E; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); opacity: .62; transition: opacity .16s, box-shadow .16s; }
+@media (hover: hover) { .cp-film a:hover { opacity: 1; } }
+.cp-film a[aria-current] { opacity: 1; box-shadow: 0 0 0 2px #3D7FFF; }
+.cp-film img { width: 100%; height: 100%; object-fit: cover; }
+/* finestra alta: tutte le clip in vista su due righe, sono al massimo dodici */
+@media (min-width: 1361px) and (min-height: 860px) {
+  .cp-film { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; }
+  .cp-film > * { width: auto; height: auto; aspect-ratio: 9 / 16; }
+}
+
+/* le quattro schede delle modifiche: selettore fermo, sotto lo stesso spazio per tutte */
+body[data-cp="one"] .tp-s { display: flex; flex-direction: column; overflow: hidden; padding-right: 12px; padding-bottom: 0; scrollbar-gutter: auto; }
+.cp-et { flex: none; padding: 8px 10px 4px; }
+.cp-et .seg button { height: 36px; }
+.cp-eb { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding-bottom: 14px; }
+/* la barra di scorrimento (nostra, 12 px come il margine del pannello) ha sempre il suo posto nel margine: comparendo non stringe i comandi, su
+   nessun motore. Dove le barre sono quelle del sistema non occupano spazio */
+@supports selector(::-webkit-scrollbar) {
+  @media (min-width: 761px) {
+    body[data-cp]:not([data-cp="one"]):not([data-cp="stile"]) .tp-s { overflow-y: scroll; padding-right: 0; }
+    .cp-eb { overflow-y: scroll; scrollbar-gutter: stable; margin-right: -12px; }
+    .cp-eb .cp-wl { overflow-y: scroll; scrollbar-gutter: stable; margin-right: -10px; }
+  }
+}
+.cp-eb .ps { padding-top: 12px; }
+.cp-ti .tgl { margin-bottom: 8px; }
+.cp-ti .win-pr { position: relative; }
+.tp-s .cp-ti textarea { min-height: 112px; padding: 14px 16px 34px; font-size: 17px; font-weight: 550; line-height: 1.4; letter-spacing: -.012em; }
+.cp-ti textarea[disabled] { color: var(--mut2); }
+.cp-cnt { position: absolute; right: 14px; bottom: 11px; font-size: 12px; color: var(--mut2); }
+.cp-ry { display: block; width: 100%; min-height: 46px; padding: 12px 14px; border-radius: 11px; text-align: left; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--ink2); overflow-wrap: anywhere; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); transition: box-shadow .16s, color .16s; }
+.cp-ry + .cp-ry { margin-top: 8px; }
+@media (hover: hover) { .cp-ry:hover:not([disabled]) { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); } }
+.cp-ry[aria-pressed="true"], .cp-ry[aria-pressed="true"]:hover:not([disabled]) { color: #fff; box-shadow: inset 0 0 0 1.5px #3D7FFF; }
+.cp-ry[disabled] { opacity: .55; cursor: default; }
+.cp-wp { display: flex; flex-direction: column; height: 100%; }
+.cp-wb { flex: none; display: flex; align-items: center; gap: 6px; height: 46px; padding: 0 5px 0 14px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); transition: box-shadow .18s; }
+.cp-wb:focus-within { box-shadow: inset 0 0 0 1.5px rgba(91, 151, 255, .75); }
+.cp-wb input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; font-size: 15px; color: var(--ink); }
+.cp-wb input::placeholder { color: var(--mut2); }
+.cp-wb input:focus-visible { outline: none; }
+.cp-wb .btn { flex: none; min-width: 84px; height: 36px; padding: 0 12px; border-radius: 9px; font-size: 13px; }
+.cp-wl { flex: 1; min-height: 0; margin: 6px -4px 0; padding: 6px 0 10px; overflow: auto; overscroll-behavior: contain; line-height: 34px; font-size: 15px; color: var(--ink2); --f0: 10px; --f1: 12px; }
+.cp-wd { position: relative; display: inline; padding: 4px 4px; border-radius: 7px; font-size: 15px; line-height: 1.3; color: inherit; transition: background-color .12s, color .12s; }
+@media (hover: hover) { .cp-wd:hover { background: rgba(255, 255, 255, .07); color: #fff; } }
+.cp-wd.now { color: var(--accl); }
+.cp-wd.ch { color: #fff; box-shadow: inset 0 -2px 0 #3D7FFF; border-radius: 7px 7px 3px 3px; }
+.cp-wd.cp-cut { color: var(--mut2); text-decoration: line-through; }
+.cp-wd.on { background: #2F6BFF; color: #fff; }
+.cp-wd[disabled] { cursor: default; }
+.cp-wd[disabled]:hover { background: none; color: inherit; }
+.cp-wl .sk { display: inline-block; width: 52px; height: 14px; margin: 0 5px; border-radius: 5px; vertical-align: middle; }
+.cp-wl .sk:nth-child(3n) { width: 78px; }
+.cp-wl .sk:nth-child(4n + 1) { width: 34px; }
+.cp-0 { margin: 16px 4px 12px; font-size: 13.5px; line-height: 1.5; color: var(--mut); }
+.cp-dn { text-align: center; }
+.cp-dn b { font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 46px; font-weight: 700; line-height: 1; letter-spacing: -.045em; }
+.cp-tl { position: relative; height: 62px; margin: 20px 0 22px; touch-action: none; }
+.cp-tli { position: absolute; inset: 0 auto 0 var(--oa); width: calc(var(--ob) - var(--oa)); display: flex; overflow: hidden; border-radius: 6px; opacity: .95; }
+.cp-tli img { flex: 0 0 auto; height: 100%; aspect-ratio: 9 / 16; object-fit: cover; }
+.cp-tl::before { content: ''; position: absolute; inset: 0; border-radius: 10px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.cp-tl::after { content: ''; position: absolute; inset: 0; border-radius: 10px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .26) 0, rgba(255, 255, 255, .26) 1px, transparent 1px, transparent var(--st)) 0 100% / 100% 7px no-repeat, linear-gradient(90deg, rgba(7, 9, 14, .72) var(--a), transparent var(--a), transparent var(--b), rgba(7, 9, 14, .72) var(--b)); }
+.cp-tls { position: absolute; z-index: 1; top: 0; bottom: 0; left: var(--a); width: calc(var(--b) - var(--a)); box-shadow: inset 0 2.5px 0 #3D7FFF, inset 0 -2.5px 0 #3D7FFF; }
+.cp-th { position: absolute; z-index: 2; top: 0; bottom: 0; width: 12px; background: #3D7FFF; cursor: ew-resize; touch-action: none; }
+.cp-th::before { content: ''; position: absolute; inset: -8px -14px; }
+.cp-th::after { content: ''; position: absolute; top: 50%; left: 50%; width: 2px; height: 18px; margin: -9px 0 0 -1px; border-radius: 1px; background: rgba(255, 255, 255, .85); }
+.cp-th.a { left: calc(var(--a) - 12px); border-radius: 8px 0 0 8px; }
+.cp-th.b { left: var(--b); border-radius: 0 8px 8px 0; }
+.cp-th:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.cp-th[aria-disabled="true"] { cursor: default; background: #39435A; }
+.cp-nd { margin-top: 14px; }
+.cp-nd .pl { min-height: 16px; margin-bottom: 7px; }
+.cp-nd .pl .num { color: var(--accl); }
+.cp-nb { display: grid; grid-template-columns: 1fr 1fr 1.5fr 1fr 1fr; align-items: center; height: 44px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); overflow: hidden; }
+.cp-nb button { height: 100%; text-align: center; font-size: 13px; font-weight: 550; color: var(--ink2); transition: background-color .14s, color .14s; }
+@media (hover: hover) { .cp-nb button:hover:not([disabled]) { background: rgba(255, 255, 255, .06); color: #fff; } }
+.cp-nb button[disabled] { color: rgba(255, 255, 255, .36); cursor: default; }
+.cp-nb b { font-size: 15px; font-weight: 600; text-align: center; color: var(--ink); }
+
+/* ---------- i miei stili */
+/* sul computer freccia e titolo sono nel pannello: di questa riga resta solo l'avviso, quando c'è */
+.cp .cp-lh { justify-content: flex-end; margin: 0; }
+@media (min-width: 761px) {
+  .cp-lh .cp-up { display: none; }
+  .cp .cp-lh h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+.cp .cp-lh:has(.m) { margin-bottom: 14px; }
+.cp-sg { display: grid; grid-template-columns: repeat(var(--c, 3), minmax(0, 1fr)); gap: 18px; }
+.cp-sc { container: cpst / inline-size; position: relative; grid-column: span var(--s, 1); min-width: 0; padding: 14px 14px 12px; border-radius: 22px; background: linear-gradient(180deg, #0C1019, #0A0D13 60%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); transition: box-shadow .2s; }
+@media (hover: hover) { .cp-sc:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); } }
+/* portata in vista (lo stile appena salvato) non resta sotto le barre né a filo della finestra */
+.cp-sc { scroll-margin: 16px 0 22px; }
+/* quante prove si vedono (data-p) lo dice clip-stili.js */
+.cp-sa { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; border-radius: 14px; }
+.cp-sa > :nth-child(n + 3) { display: none; }
+.cp-sc[data-p="3"] .cp-sa > :nth-child(-n + 3), .cp-sc[data-p="4"] .cp-sa > :nth-child(-n + 4), .cp-sc[data-p="5"] .cp-sa > :nth-child(-n + 5), .cp-sc[data-p="6"] .cp-sa > :nth-child(-n + 6) { display: block; }
+/* si apre toccando la scheda ovunque: il nome da cambiare e «⋯» stanno sopra */
+.cp-sa::after { content: ''; position: absolute; inset: 0; border-radius: 22px; }
+.cp-sn :is(.dd, input) { position: relative; z-index: 1; }
+.cp-sa:focus-visible { outline: 2px solid var(--accl); outline-offset: 4px; }
+.cp-sa .cp-sh { border-radius: 13px; }
+.cp-sn { display: flex; align-items: center; gap: 10px; height: 40px; margin-top: 10px; padding-left: 4px; }
+.cp-sn h3 { flex: 1; margin: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -.025em; }
+.cp-sn input { flex: 1; min-width: 0; height: 40px; margin-left: -11px; padding: 0 10px; border: 0; border-radius: 10px; background: rgba(0, 0, 0, .3); box-shadow: inset 0 0 0 1.5px rgba(91, 151, 255, .75); font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -.025em; color: #fff; }
+.cp-sn input:focus-visible { outline: none; }
+.cp-sn .dd.cp-more { background: transparent; box-shadow: none; color: var(--mut); }
+.cp-sn .dd.cp-more[aria-expanded="true"] { background: rgba(255, 255, 255, .07); color: #fff; }
+@media (hover: hover) { .cp-sn .dd.cp-more:hover { background: rgba(255, 255, 255, .07); color: #fff; } }
+/* il segno c'è solo sullo stile predefinito, che si sceglie dal menu «⋯» */
+.cp-df { flex: none; display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 550; line-height: 20px; color: var(--ink2); }
+.cp-df i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #2F6BFF; color: #fff; }
+@media (min-width: 761px) { @container cpst (max-width: 340px) { .cp-df > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } } }
+.cp .cp-s0 { padding: 26px 26px 34px; text-align: center; }
+/* gli esempi sono grandi quanto permettono la larghezza e l'altezza della finestra: la pagina è piena anche senza stili */
+.cp-s0v { --n: 4; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 14px; width: 100%; max-width: max(300px, (100vh - 340px) * 9 / 16 * var(--n) + 14px * (var(--n) - 1)); margin: 0 auto; }
+@media (min-width: 761px) {
+  .cp .cp-s0 { display: grid; align-content: center; min-height: calc(100vh - 104px); min-height: calc(100dvh - 104px); }
+  .cp .cp-lh:has(.m) + .cp-s0 { min-height: calc(100vh - 140px); min-height: calc(100dvh - 140px); }
+}
+/* pagina stretta: tre esempi invece di quattro, così restano grandi. Stretta e alta (tablet dritto) quattro su due file */
+@container cp (max-width: 1000px) { .cp-s0v { --n: 3; } .cp-s0v > :nth-child(4) { display: none; } }
+@media (min-width: 761px) and (min-height: 860px) {
+  @container cp (max-width: 460px) { .cp-s0v { --n: 2; max-width: none; } .cp-s0v > :nth-child(4) { display: block; } }
+}
+.cp-s0 h2 { margin: 30px 0 0; font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: clamp(28px, 4.6cqw, 48px); font-weight: 700; line-height: 1; letter-spacing: -.038em; text-wrap: balance; }
+.cp-s0 h2 i { font-style: normal; color: var(--tblue); }
+.cp-s0 p { margin: 14px auto 0; max-width: 520px; font-size: 15px; line-height: 1.5; color: var(--mut); text-wrap: balance; }
+
+/* ---------- finestre basse: il pannello del primo passo sta tutto senza scorrere */
+@media (min-width: 761px) and (max-height: 836px) {
+  body[data-cp="home"] .tp-h { padding-top: 16px; }
+  body[data-cp="home"] .tp-s { padding-bottom: 8px; --f0: 14px; --f1: 8px; }
+  body[data-cp="home"] .tp-s .ps { padding: 5px 10px 6px; }
+  body[data-cp="home"] .pl { margin-bottom: 6px; }
+  .cp-vb { height: clamp(108px, 108px + (100vh - 700px) * .4, 136px); }      /* con più finestra ci stanno anche i messaggi lunghi */
+  .cp-vb .cp-vb0 { padding-top: 14px; }
+  .cp-vb0 ~ .cp-vt b { -webkit-line-clamp: 1; }   /* senza copertina il logo sta sopra il titolo */
+  .cp-lnk { height: 44px; }
+  .cp-tr { height: 52px; }
+  .cp-trm { width: 92px; }
+  .cp-fc { height: 62px; padding-top: 7px; gap: 4px; border-radius: 11px; }
+  .cp-fc svg { width: 18px; height: 31px; }
+  .cp-p4 .dd { height: 36px; }
+  .tp-s .win-pr textarea#ca { height: 40px; padding: 10px 14px 9px; }
+  body[data-cp="home"] .tp-f { padding: 11px 16px 12px; }
+  .cp-ex { --cw: 116px; --xp: 20px; gap: 15px 20px; }
+  .cp-ex h2 { margin-bottom: 12px; font-size: 24px; }
+  .cp-xv { min-height: 82px; }
+  .cp-xt { margin-top: 11px; }
+  .cp-xb { height: 28px; }
+  .cp-xp { height: 34px; }
+}
+/* il riquadro del video è al minimo: il messaggio sotto il campo ha meno righe, e i testi sono scritti per starci */
+@media (max-height: 767px) {
+  .cp-ve { font-size: 11.5px; line-height: 14px; }
+  .cp-ve span { -webkit-line-clamp: 4; }
+}
+/* finestre ancora più basse (portatili): il primo passo ci sta tutto lo stesso, anche col prezzo di chi non ha un piano */
+@media (min-width: 761px) and (max-height: 697px) {
+  body[data-cp="home"] .tp-h { padding-top: 14px; }
+  body[data-cp="home"] .tp-s .ps { padding: 4px 10px; }
+  body[data-cp="home"] .pl { margin-bottom: 5px; }
+  body[data-cp="home"] .tp-f { gap: 6px; padding: 9px 16px 11px; }
+  .tp-f .go.two { height: 46px; }
+}
+@media (min-width: 761px) and (max-height: 649px) {
+  body[data-cp="home"] .tp-h small { display: none; }
+}
+@media (min-width: 761px) and (max-height: 780px) {
+  .cp-one { gap: 26px; }
+  .cp-why { margin-top: 18px; padding-top: 18px; }
+  .cp-pf { margin-top: 18px; gap: 8px; }
+  .cp-dl1 { padding-top: 18px; }
+  .cp-sr { margin-bottom: 18px; }
+  .cp-ih h2 { font-size: 21px; }
+}
+/* colonna bassa: titolo e motivo hanno un tetto di righe, così «Scarica» non esce mai dal suo posto */
+@media (min-width: 761px) and (max-height: 739px), (min-width: 761px) and (max-width: 1100px) and (max-height: 819px) {
+  .cp-sl { display: none; }
+}
+@media (min-width: 761px) and (max-height: 859px) {
+  .cp-ih h2, .cp-why p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+  .cp-why p { -webkit-line-clamp: 5; }
+}
+/* pannello stretto (tablet, finestra piccola): i quattro formati e i loghi ci stanno senza toccare i bordi */
+@media (max-width: 1040px) and (min-width: 761px) {
+  .cp-fo { gap: 5px; }
+  .cp-fc { font-size: 10.5px; letter-spacing: -.02em; }
+  .cp-vm { gap: 8px; }
+  .cp-vf { gap: 7px; }
+  .cp-vl { gap: 11px; }
+}
+@media (max-width: 1360px) and (min-width: 761px) {
+  .cp-one { gap: 22px; }
+  .cp-why > b { font-size: 46px; }
+}
+/* tablet in verticale: accanto al pannello non c'è posto per due colonne, il video sta sopra */
+@media (min-width: 761px) and (max-width: 920px) {
+  .cp-one { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .cp-scr { height: min(var(--vh), 100cqw * 16 / 9); }
+  .cp-sd { width: 100%; max-height: none; }
+  .cp-sl { display: block; }
+  .cp-run { grid-template-columns: minmax(0, 1fr); height: 75cqw; min-height: 75cqw; max-height: calc(100cqw * 16 / 9); }
+  .cp-rv { display: none; }
+}
+
+/* ---------- telefono: un passo per schermo, il pulsante sempre in basso, le modifiche in un foglio con l'anteprima sopra */
+.cp-pb { display: none; }
+@media (max-width: 760px) {
+  .cp-strip, body.cp-ed .cp-pick { display: flex; gap: 12px; margin: 0 -16px; padding: 4px 16px 2px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 16px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .cp-strip::-webkit-scrollbar, .cp-pick::-webkit-scrollbar, .cp-jg::-webkit-scrollbar { display: none; }
+  .cp-strip .cp-tp { flex: 0 0 min(168px, 40vw); scroll-snap-align: start; }
+  body.cp-ed .cp-pick .cp-tp { flex: 0 0 100px; scroll-snap-align: start; }
+  .cp-k, .pl .cp-k { font-size: 13px; }
+
+  /* la barra in basso: una riga che spiega e sotto il pulsante, sempre alta uguale */
+  body[data-cp] .mact { flex-wrap: wrap; gap: 8px 10px; padding-top: 11px; }
+  .mact > .meta, .mact > .cp-pwl, body[data-cp] .mact > .gw { flex: 1 1 100%; }
+  .mact > .meta { display: block; min-height: 18px; font-size: 12.5px; line-height: 18px; text-align: center; }
+  body[data-cp="home"] .mact:not(:has(.cp-pwt)):not(:empty) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px 14px; }
+  body[data-cp="home"] .mact:not(:has(.cp-pwt)) > .gw { display: contents; }
+  body:is([data-cp="home"], [data-cp="stili"]) .mact > .meta { margin-left: 8px; text-align: left; font-size: 13px; }
+  body[data-cp="home"] .mact .gcost { margin-right: 8px; }
+  .mact > .meta.err { white-space: normal; }
+  body[data-cp] .mact .gl { text-align: center; }
+  .mact > .cp-pwt { flex: 1 1 100%; display: flex; align-items: center; gap: 7px; margin: 0 2px; font-size: 13px; font-weight: 600; line-height: 18px; }
+  .mact > .cp-pwt svg { flex: none; width: 14px; height: 14px; color: var(--accl); }
+  .mact > .cp-pwl { flex-wrap: nowrap; gap: 14px; min-height: 18px; margin: 0 2px; }
+  .mact .cp-lk { font-size: 13px; }
+  body:is([data-cp="home"], [data-cp="job"], [data-cp="one"], [data-cp="stili"]):not(.cp-ed) .tp-f { display: none; }
+
+  /* primo passo */
+  body[data-cp="home"] .tp-s { padding-top: 14px; }
+  body[data-cp="home"] .tp-r { padding: 22px 16px calc(var(--tabh) + 134px); }
+  #cptop { padding: 0 10px 8px; }
+  #cptop .sh { margin: 0 0 12px; }
+  #cptop .sh h2 { font-size: 19px; font-weight: 650; }
+  .cp-hi { margin: 0; font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: clamp(28px, 8.7vw, 38px); font-weight: 700; line-height: 1.02; letter-spacing: -.036em; text-wrap: balance; }
+  .cp-hi i { font-style: normal; color: var(--tblue); }
+  .cp-jg { display: flex; gap: 10px; margin: 0 -16px; padding: 1px 16px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 16px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .cp-j { --fw: 86px; flex: 0 0 min(272px, 74vw); height: 140px; border-radius: 16px; scroll-snap-align: start; }
+  .cp-j:only-child { flex-basis: 100%; }
+  .cp-jt { left: 15px; right: 15px; bottom: 13px; }
+  .cp-jt b { font-size: 18px; }
+  .cp-p2 > .pl { align-items: center; min-height: 20px; }
+  .cp-p2 > .pl > span:last-child { gap: 20px; }
+  .cp-p2 .cp-lk { font-size: 13px; }
+  .tp-s .win-pr textarea#ca { height: 48px; padding: 13px 14px 12px; font-size: 16px; }
+  .cp-vb { height: 122px; }
+  .cp-vb .cp-vb0 { padding-top: 22px; }
+  .cp-lnk input, .cp-wb input { font-size: 16px; }
+  .cp-fc { font-size: 12px; }
+  .cp-vx { height: 34px; }
+  .cp-ex { border-radius: 20px; }
+  @container cp (max-width: 499px) { .cp-ex { --cw: calc((100cqw - 44px) / 3); --xp: 14px; } }
+  .cp-ex h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cp-xl { justify-content: center; }
+  .cp-xv { flex: none; aspect-ratio: 16 / 9; }
+
+  /* un progetto e i miei stili: prima quello che si guarda, poi il pannello */
+  body:is([data-cp="job"], [data-cp="stili"]) .tpg { display: flex; flex-direction: column; align-items: stretch; }
+  body:is([data-cp="job"], [data-cp="stili"]) .tp-r { order: -1; padding: 8px 16px 0; }
+  body:is([data-cp="job"], [data-cp="stili"]) .tp-l { padding: 14px 0 calc(var(--tabh) + 92px); }
+  body[data-cp="stili"] .tp-l { padding-bottom: calc(var(--tabh) + 120px); }
+  body[data-cp="job"] .cp-p1 { display: none; }
+  .cp-dh { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px 10px; margin-bottom: 17px; }
+  .cp-dt { grid-column: 1 / -1; display: block; }
+  .cp-up { justify-content: center; width: 44px; height: 44px; margin-left: -13px; }
+  .cp-up span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cp-up .i { width: 22px; height: 22px; }
+  .cp-dh :is([data-act="cp-dlall"], [data-act="cp-lock"]) { display: none; }
+  .cp-da .btn:not(.lg), .dd.cp-more { height: 44px; }
+  .dd.cp-more { width: 44px; }
+  .cp-dt h2 { font-size: clamp(23px, 6.6vw, 26px); }
+  .cp-dt p { margin-top: 5px; }
+  .cp-o { height: 56px; }
+  .cp-grid { gap: 16px 14px; }
+  .cp-c .cp-sh { border-radius: 14px; }
+  .cp-cn { height: 36px; font-size: 13px; line-height: 18px; }
+  .cp-ce, .cp-cd, .cp-cd[disabled] { bottom: 38px; }
+  .cp-run { display: block; height: auto; }
+  .cp-rv { display: none; }
+  .cp-rc { height: auto; aspect-ratio: 16 / 9; max-height: 300px; border-radius: 18px; }
+  .cp-rc .cp-vb0 { place-items: start end; padding: 18px 20px 0 0; }   /* in alto a destra: al centro toccherebbe la percentuale */
+  .cp-rc .cp-vb0 svg { width: 44px; height: 44px; }
+  .cp-rt { left: 20px; right: 20px; bottom: 20px; }
+  .cp-rt b { font-size: 84px; }
+  .cp-rt > span { font-size: 16px; }
+  /* prima che si può uscire, poi le fasi: quello che conta si legge senza scorrere */
+  .cp .cp-rs { display: flex; flex-direction: column; margin-top: 12px; padding: 17px 18px 18px; border-radius: 20px; }
+  .cp-steps li { padding-bottom: 12px; }
+  .cp-steps li::before { bottom: 2px; }
+  .cp-rf { display: contents; }
+  .cp-rf p { order: -1; flex: none; margin-bottom: 17px; padding-bottom: 16px; font-size: 14px; box-shadow: inset 0 -1px 0 var(--line2); }
+  .cp-rf .btn { flex: none; margin-top: 18px; }
+  .cp-bad { display: flex; align-items: flex-end; height: auto; aspect-ratio: auto; min-height: clamp(320px, 56vh, 460px); max-height: none; }
+  .cp-bad .cp-jp { bottom: 30%; }
+  .cp-bad .cp-jp ~ .cp-jv { background: linear-gradient(180deg, rgba(5, 7, 12, 0) 0, rgba(5, 7, 12, .72) 42%, #05070C 69%); }   /* pieno prima che le immagini finiscano: niente bordo dritto */
+  body[data-cpw] .tp-r { padding: 8px 16px calc(var(--tabh) + 16px); }
+  body[data-cpw] .cp-bad { height: calc(100vh - 136px - var(--tabh)); }
+  @supports (height: 100dvh) { body[data-cpw] .cp-bad { height: calc(100dvh - 136px - var(--tabh)); } }
+  .cp-bt { position: relative; left: 0; right: 0; bottom: 0; flex: 1; min-width: 0; margin: 20px 20px 22px; }   /* dentro il riquadro anche coi testi lunghi */
+  .cp-bt h2 { font-size: 32px; }
+  .cp-no { padding: 16px; gap: 12px; }
+
+  /* i miei stili */
+  .cp .cp-lh { justify-content: flex-start; flex-wrap: wrap; align-items: center; gap: 0 2px; margin: 0 0 8px; }
+  .cp .cp-lh h2 { font-size: 22px; font-weight: 700; letter-spacing: -.028em; }
+  .cp-lh .m { flex: 1 1 100%; }
+  /* solo l'elenco: i template da cui partire stanno in un foglio (.cp-all), che si apre dal pulsante */
+  body[data-cp="stili"] .tp-l { display: none; }
+  body[data-cp="stili"] .tp-r { padding-bottom: calc(var(--tabh) + 92px); }
+  .cp-all { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; padding: 4px 2px 6px; }
+  .cp-all .cp-sh { border-radius: 12px; }
+  .cp-all .cp-nm { margin-top: 7px; padding: 0; font-size: 12.5px; }
+  .cp-sg { gap: 12px; }
+  .cp-sc { padding: 10px 10px 4px; border-radius: 20px; scroll-margin: calc(var(--top) + 56px) 0 calc(var(--tabh) + 108px); }
+  .cp-sa { gap: 8px; }
+  .cp-sa .cp-sh { border-radius: 12px; }
+  .cp-sn { height: 48px; margin-top: 4px; }
+  .cp-sn input { height: 44px; }
+  .cp-sn .dd.cp-more { margin-right: -4px; }
+  /* senza stili il riquadro riempie la pagina; dove c'è altezza le prove sono due e più grandi */
+  .cp .cp-s0 { display: grid; align-content: center; min-height: calc(100vh - var(--top) - var(--tabh) - 130px); min-height: calc(100dvh - var(--top) - var(--tabh) - 130px); padding: 14px 14px 24px; border-radius: 20px; }
+  .cp-s0v { gap: 9px; }
+  .cp-s0v .cp-sh { border-radius: 11px; }
+  .cp-s0 h2 { margin-top: 24px; font-size: 32px; }
+  .cp-s0 p { margin-top: 12px; }
+
+  /* una clip: a tutto schermo. In alto freccia, selettore e avanti e indietro, in basso titolo e pulsanti; il resto scorrendo */
+  .cp-pb { display: grid; flex: none; width: 44px; height: 44px; box-shadow: none; }
+  body:is([data-cp="one"]:not([data-cpw]), [data-cp="stile"]) :is(.mt, .tb-c) { display: none; }
+  body[data-cp="stile"] .tb { display: none; }
+  body[data-cp="one"] .tb { z-index: 34; }   /* resta solo la sfumatura verso il bordo, dietro alla scheda coi pulsanti */
+  body[data-cp="one"] .tp-r { padding: 0 16px calc(var(--tbb) + 128px); }
+  body[data-cp="one"] .mact { bottom: var(--tbb); translate: none !important; gap: 9px 8px; }   /* qui la barra delle sezioni non c'è: la scheda sta al suo posto e non segue lo scorrimento */
+  body[data-cp="one"]:not(.cp-ed) .tp-l { display: none; }
+  .cp-bt1 { flex: 1 1 100%; min-width: 0; padding: 0 8px; font-size: 14.5px; font-weight: 600; line-height: 20px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cp-bt1.why { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--ink2); }
+  .cp-bt1.err { white-space: normal; line-height: 18px; color: #FFB4A8; }
+  .cp-b2 { flex: 1 1 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .cp-b2 .btn { height: 46px; border-radius: 14px; justify-content: center; font-size: 14px; }
+  .cp-b2 :is(.btn, .go) { min-width: 0; padding: 0 8px; white-space: nowrap; }
+  .cp-one { display: flex; flex-direction: column; gap: 0; --top: calc(56px + env(safe-area-inset-top)); --bot: calc(104px + var(--tbb)); --vh: 100vh; }
+  @supports (height: 100dvh) { .cp-one { --vh: 100dvh; } }
+  .cp-sd { display: contents; container-type: normal; }
+  .cp-sr { order: -1; position: sticky; top: 0; z-index: 6; flex-wrap: nowrap; gap: 8px; height: var(--top); margin: 0 -16px; padding: env(safe-area-inset-top) 8px 0; background: var(--pgb); }
+  .cp-sr > #cpsv { flex: 0 1 220px; }
+  .cp-sr .seg { width: 100%; }
+  .cp-sr .seg button { height: 38px; font-size: 13.5px; }
+  .cp-nv { flex: none; gap: 0; }
+  .cp-nv .num { display: none; }
+  .cp-ib { width: 40px; height: 44px; }
+  .cp-stg { display: grid; justify-content: center; }
+  .cp-scr { height: min(var(--vh) - var(--top) - var(--bot) - var(--peek, 8px), (100vw - 32px) * 16 / 9); border-radius: 18px; }
+  .cp-in { display: flex; flex-direction: column; margin-top: 16px; }
+  .cp-ih { order: 3; margin-top: 26px; padding-top: 22px; box-shadow: inset 0 1px 0 var(--line2); }
+  .cp-ih:first-child:last-child { order: 0; margin-top: 0; padding-top: 0; box-shadow: none; }
+  .cp-why { margin-top: 0; padding-top: 0; box-shadow: none; }
+  .cp-ih h2 { font-size: 22px; }
+  .cp-ih .cp-lk { font-size: 14px; }
+  .cp-why > b { font-size: 46px; }
+  .cp-why p { font-size: 15px; }
+  .cp-pf > div { font-size: 14px; }
+  .cp-dl1 { display: none; }
+  .cp-sl { margin-top: 6px; }
+  .cp-film { margin: 9px -16px 0; padding: 3px 16px; }
+  .cp-film > * { width: 56px; height: 100px; border-radius: 9px; }
+
+  /* il foglio delle modifiche (una clip) e del template per tutte (un progetto) */
+  body.cp-ed { --shh: clamp(300px, 54vh, 470px); }
+  @supports (height: 100dvh) { body.cp-ed { --shh: clamp(300px, 54dvh, 470px); } }
+  body.cp-ed :is(.mact, .tb) { display: none; }
+  body.cp-ed .tp-l { position: fixed; z-index: 45; top: auto; left: 0; right: 0; bottom: var(--cpkb, 0px); height: var(--shh); display: flex; flex-direction: column; padding: 0; background: #0C1019; border-radius: 20px 20px 0 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 -20px 50px rgba(0, 0, 0, .55); overflow: hidden; overflow: clip; animation: cpUp .22s var(--glide); }
+  body.cp-ed .tp-h { position: relative; clip: auto; width: auto; height: auto; padding: 10px 10px 2px 16px; overflow: visible; }
+  body.cp-ed .tp-h small { display: none; }
+  body.cp-ed .cp-hb { grid-template-columns: minmax(0, 1fr) 44px; }
+  body.cp-ed .cp-hb h1 { font-size: 18px; }
+  body.cp-ed .tp-h .cp-bk { order: 2; width: 44px; height: 44px; box-shadow: none; transform: rotate(-90deg); }
+  body.cp-ed .tp-s { flex: 1; min-height: 0; padding: 0 6px; }
+  body.cp-ed .tp-f { gap: 9px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); box-shadow: inset 0 1px 0 var(--line2); }
+  body.cp-ed .tp-f .gw { display: flex; }
+  body.cp-ed .tp-f .go { height: 46px; font-size: 14.5px; }
+  body.cp-ed .tp-f .cp-lk { font-size: 14px; }
+  body[data-cp="job"].cp-ed .tp-l { height: auto; }
+  body[data-cp="job"].cp-ed .tp-r { padding-bottom: 380px; }
+  /* una clip: la freccia del foglio sta accanto alle schede, il titolo del foglio non serve */
+  body[data-cp="one"].cp-ed { overflow: hidden; }
+  body[data-cp="one"].cp-ed .tp-h { position: absolute; z-index: 2; top: 9px; right: 6px; padding: 0; }
+  body[data-cp="one"].cp-ed .cp-hb { display: block; width: auto; }
+  body[data-cp="one"].cp-ed .cp-hb > div { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cp-et { padding: 10px 50px 6px 10px; }
+  .cp-et .seg button { height: 40px; }
+  /* largo quanto il foglio: la fila dei template arriva ai bordi e il foglio non si trascina di lato */
+  .cp-eb { margin: 0 -6px; padding: 0 6px 14px; overflow-x: hidden; }
+  /* prima i template, che sono in fila, poi il formato */
+  .cp-eb[data-t="stile"] { display: flex; flex-direction: column; }
+  .cp-eb[data-t="stile"] > .cp-p3 { order: 1; }
+  body[data-cp="one"].cp-ed .tp-r { padding-bottom: 0; }
+  body.cp-ed .cp-scr { height: calc(var(--vh) - var(--shh) - var(--cpkb, 0px) - var(--top) - 12px); border-radius: 14px; }
+  body.cp-ed :is(.cp-in, .cp-sl) { display: none; }
+  body.cp-ed .cp-scw b { font-size: 40px; }
+  /* video piccolo sopra il foglio: bastano play e barra, il resto uscirebbe dal bordo */
+  body.cp-ed .cp-scr :is(.vp-time, .vp-vol, .vp-fs) { display: none; }
+  /* ogni parola è un tasto comodo per il dito, anche quelle di una lettera */
+  .cp-wl { margin: 2px -4px 0; line-height: 44px; }
+  .cp-wd { display: inline-block; min-width: 40px; max-width: 100%; padding: 11px 7px; font-size: 16px; line-height: 22px; text-align: center; vertical-align: top; overflow-wrap: anywhere; }
+  .cp-wb .btn { height: 38px; }
+  .cp-dn b { font-size: 36px; }
+  .cp-tl { height: 54px; margin: 13px 0; }
+  /* la scritta accanto ai pulsanti: inizio e fine si vedono tutti e due */
+  .cp-nd { display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 8px; }
+  .cp-nd .pl { position: relative; display: block; margin: 0; }
+  .cp-nd .pl .num { position: absolute; top: 100%; left: 0; font-size: 12px; line-height: 14px; white-space: nowrap; }   /* comparendo non sposta la scritta */
+  /* le schede alte quanto basta a leggere il nome sotto */
+  body[data-cp="one"].cp-ed .cp-pick .cp-tp { flex-basis: clamp(72px, (var(--shh) - 224px) * 9 / 16, 104px); }
+  /* zone del dito: almeno 44 px anche dove il disegno è più piccolo, che resta com'è */
+  .cp-lnk .btn, .cp-tr > .btn, .cp-wb .btn, .tp-l .dd.blk, .cp-ib, .cp-scr .vp-b { position: relative; }
+  .cp-lnk .btn::after, .cp-sr .seg button::after, .cp-tr > .btn::after, .cp-wb .btn::after, .tp-l .dd.blk::after { content: ''; position: absolute; inset: -5px 0; }
+  .cp-et .seg button::after, .tp-l .tgl::after { content: ''; position: absolute; inset: -2px 0; }
+  .cp-ce::after, .cp-ib:first-child::after { content: ''; position: absolute; inset: 0 0 0 -4px; }
+  .cp-cd::after, .cp-ib:last-child::after { content: ''; position: absolute; inset: 0 -4px 0 0; }
+  .cp-scr .vp-b::after { content: ''; position: absolute; inset: -8px -6px -6px; }
+  .cp-scr .vp-vol::after { right: 0; }
+  .cp-scr .vp-fs::after { left: 0; }
+  .cp-scr .vp-seek::before { content: ''; position: absolute; inset: -9px 0 -7px; }
+  .tp-f .cp-lk::after { inset: -15px -8px -13px; }
+  body[data-cp] .pop .opt { min-height: 44px; }
+  /* tastiera aperta: resta solo il campo, così l'anteprima ci sta ancora */
+  body.cp-ed.cp-kb { --shh: 152px; }
+  body.cp-ed.cp-kb :is(.tp-h, .cp-et, .tp-f, .tgl, #cprd) { display: none; }
+}
+/* telefoni bassi: i template spuntano sopra la barra; inizio e fine della clip ci stanno tutti e due */
+@media (max-width: 760px) and (max-height: 739px) {
+  body[data-cp="home"] .tp-s { padding-top: 10px; }
+  .cp-hi { font-size: 27px; }
+  #cptop .sh { margin-bottom: 9px; }
+  .cp-j { height: 112px; --fw: 74px; }
+  .cp-jt { bottom: 10px; }
+  .cp-jt b { font-size: 16.5px; }
+  .cp-j > .cp-jr { top: 11px; right: 14px; font-size: 20px; line-height: 1; }
+  .cp-vb { height: 108px; }
+  .cp-vb .cp-vb0 { padding-top: 14px; }
+  .cp-vb .cp-vt b { -webkit-line-clamp: 1; }   /* su due righe la prima passerebbe sotto «Cambia» */
+  .cp-j .cp-vb0 { padding-bottom: 62px; }   /* il logo sta sopra anche a un titolo su due righe */
+  .cp-j .cp-vb0 svg { width: 24px; height: 24px; }
+  .cp-lnk { height: 46px; }
+  .cp-strip .cp-tp { flex-basis: min(128px, 34vw); }
+  body.cp-ed:not(.cp-kb) { --shh: clamp(300px, 55.5vh, 470px); }
+  @supports (height: 100dvh) { body.cp-ed:not(.cp-kb) { --shh: clamp(300px, 55.5dvh, 470px); } }
+  .tp-s .cp-ti textarea { height: 92px; min-height: 0; padding: 12px 16px 28px; }
+  .cp-eb .ps { padding-top: 6px; }
+  .cp-eb .cp-nm { margin-top: 4px; }
+  .cp-eb .pl .cp-lk { z-index: 1; }
+  .cp-eb .pl .cp-lk::after { inset: -8px -8px -18px; }
+  .cp-dn b { font-size: 28px; }
+  .cp-tl { height: 44px; margin: 7px 0 8px; }
+  .cp-nd { margin-top: 6px; }
+}
+/* due pulsanti affiancati nei telefoni stretti: resta la scritta, che da sola ci sta in tutte le lingue */
+@media (max-width: 379px) { .cp-b2 .i { display: none; } }
+/* e nei più piccoli sotto le prime due clip non spunta mezza riga */
+@media (max-width: 370px) and (max-height: 700px) { .cp-dh { margin-bottom: 22px; } }
+/* schermi alti: sotto il video si legge già il punteggio */
+@media (max-width: 760px) and (min-height: 700px) { .cp-one { --peek: 64px; } }
+/* più bassi: il voto comincia dietro la scheda dei pulsanti, se no ne spunta un filo verde nell'angolo */
+@media (max-width: 760px) and (max-height: 699px) { .cp-in { margin-top: 24px; } }
+@media (max-width: 539px) and (min-height: 760px) { .cp-s0v { --n: 2; } .cp-s0v > :nth-child(3) { display: none; } }
+@keyframes cpUp { from { transform: translateY(48px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-steps li[data-s="now"] .cp-si { animation: none; }
+  .cp-xf, .cp-xc > div, .cp-xc .cp-sh::after, .cp-xb i, .cp-vp::before, .cp-scv, .cp-scp, .cp-ck, .cp-cd, .cp-hv, .cp-c .cp-fr > video { transition: none; }
+  body.cp-ed .tp-l { animation: none; }
+}
