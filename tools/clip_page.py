@@ -795,7 +795,7 @@ nf-logo:not(:defined) { display: inline-block; flex: none; width: 26px; height: 
 .vh { margin: 6px 0 22px; }
 .vh h2 { margin: 0; font-size: 26px; letter-spacing: -.03em; }
 .vh p { margin: 6px 0 0; font-size: 14px; color: var(--fg-2); max-width: 64ch; }
-.vh .yt-no { color: var(--fg); }
+.vh .yt-no, .pl-sh .yt-no { color: var(--fg); }
 /* profilo in alto a destra: anello dei crediti, menu al passaggio del mouse (al tocco sul telefono) */
 .who { position: relative; display: inline-flex; }
 .avbtn { position: relative; width: 42px; height: 42px; background: linear-gradient(140deg, #4C8DFF, #1E6BFF); box-shadow: none; }
@@ -934,7 +934,7 @@ a.jcard:hover .jthumb { transform: translateY(-2px); box-shadow: 0 14px 30px -12
 .pl-me-row b { font-size: 13px; color: var(--fg); }
 .pl-me-bar { height: 5px; border-radius: 3px; background: rgba(var(--fg-rgb),.12); overflow: hidden; }
 .pl-me-bar i { display: block; height: 100%; border-radius: 3px; background: var(--pf, var(--blue)); }
-.pl-sh { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: -8px; }
+.pl-sh { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: -8px; scroll-margin-top: 78px; }
 .pl-sh h3 { margin: 0; font-size: 15px; }
 .pl-sh p { margin: 4px 0 0; font-size: 12.5px; color: var(--fg-2); }
 .pl-per { display: flex; padding: 3px; border-radius: 19px; background: rgba(var(--fg-rgb),.05); border: 1px solid var(--gline); }
@@ -1539,8 +1539,8 @@ function renderRun(j) {
   if (j.status === 'failed' || j.status === 'cancelled') {
     el.innerHTML = '<h2>' + esc(j.status === 'cancelled' ? L.cancel : L.failed) + '</h2><p class="src">' + esc(j.title || srcOf(j)) + '</p>'
       + '<p class="msg-err">' + esc(j.status === 'cancelled' ? L.cancelled : tx(j.errorCode === 'ours' && !j.refunded ? 'Qualcosa non ha funzionato da parte nostra: riprova tra poco.' : j.error) || L.err) + '</p>'
-      + '<div class="row"><button class="btn btn-primary" id="retry" type="button">' + esc(L.retry) + '</button></div>';
-    $('retry').onclick = () => { $('url').value = isUp(j) ? '' : j.url; showAsk(); $('url').focus(); };
+      + '<div class="row"><button class="btn btn-primary" id="retry" type="button">' + esc(noYt(j) ? V.newLink : L.retry) + '</button></div>';
+    $('retry').onclick = () => { $('url').value = isUp(j) || noYt(j) ? '' : j.url; showAsk(); $('url').focus(); };
     return;
   }
   const p = Math.round((j.progress || 0) * 100), si = stageIdx[j.stage] ?? 0;
@@ -1590,6 +1590,7 @@ const ICO = {
   tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' };
 // un video caricato da Studio non ha un link
 const isUp = (j) => j.platform === 'file' || /^file:/.test(String(j.url || ''));
+const noYt = (j) => !!V.ytNo && (j.platform === 'youtube' || /youtu/.test(String(j.url || '')));
 const srcOf = (j) => isUp(j) ? V.upFile : String(j.url || '');
 // piattaforma della live (dal server o dal link)
 function pfName(j) {
@@ -2243,7 +2244,7 @@ function paintPlans() {
   if (packs.length) {
     const per100 = (k) => (k.price_eur / Math.max(1, k.credits)) * 100;
     const best = packs.reduce((a, k) => (!a || per100(k) < per100(a) ? k : a), null);
-    h += '<div class="pl-sh"><div><h3>' + esc(V.packsT) + '</h3><p>' + esc(V.packsD) + '</p></div></div><div class="pl-pgrid">'
+    h += '<div class="pl-sh"><div><h3>' + esc(V.packsT) + '</h3><p>' + esc(V.packsD) + '</p>' + (V.ytNo ? '<p class="yt-no">' + esc(V.ytNo) + '</p>' : '') + '</div></div><div class="pl-pgrid">'
       + packs.map((k, i) => {
         const tag = best && k.id === best.id ? V.best : i === 1 && packs.length > 2 ? V.conv : '';
         return '<button class="pl-pack" type="button" data-buy="pack" data-id="' + esc(k.id) + '"><span class="pl-ptag">' + (tag ? '<em>' + esc(tag) + '</em>' : '') + '</span>'
@@ -2269,7 +2270,7 @@ function paintPlans() {
     buyItem({ kind, id, period }, info, x);
   });
   const f = el.querySelector('.pl-card.hl [data-buy]'); if (f && PS.want) try { f.focus({ preventScroll: true }); } catch (e) {}
-  if (PS.want && PS.want.kind === 'pack') { const pk = el.querySelector('.pl-pgrid'); if (pk) pk.scrollIntoView({ block: 'center' }); PS.want = null; }
+  if (PS.want && PS.want.kind === 'pack') { const pk = el.querySelector('.pl-pgrid'), pt = pk && pk.previousElementSibling; if (pk) { if (pk.offsetHeight + 2 * (pt.offsetHeight + 78) > innerHeight) pt.scrollIntoView({ block: 'start' }); else pk.scrollIntoView({ block: 'center' }); } PS.want = null; }
 }
 // pagina sicura dell'abbonamento (Stripe o Lemon Squeezy): carta, fatture, disdetta
 async function portal(btn) {
@@ -2766,7 +2767,7 @@ $('url').addEventListener('input', (ev) => {
   // senza accesso: si entra con Google e si torna qui con lo stesso ?compra= (lo ricorda login())
   paintSty();
   if (!S) {
-    catalog().then(() => { if (!$('hint').classList.contains('err') && $('est').classList.contains('hide')) setHint(webPrice()); }).catch(() => {});
+    catalog().then(() => { if (!peekFor && !$('hint').classList.contains('err') && $('est').classList.contains('hide')) setHint(webPrice()); }).catch(() => {});
     showSignedOut(); if (job) setHint(L.loginFirst); if (want) { setHint(L.loginFirst); setTimeout(login, 700); }
     // dalla landing senza accesso: si vede subito il video riconosciuto e quanto costa
     if (lk && !want) { const u = readLink(true); if (u) peek(u); }
@@ -2975,8 +2976,8 @@ if not youtube.SITO:
         assert k in SRV_EN, k
         SRV_QUI[k], SRV_EN[k] = NO_IT, NO_EN
     # chi sceglie un piano prima di incollare il link deve saperlo prima di pagare
-    JS["it"]["v2"]["ytNo"] = "Per ora i link di YouTube vanno solo nell'app."
-    JS["en"]["v2"]["ytNo"] = "For now, YouTube links only work in the app."
+    JS["it"]["v2"]["ytNo"], JS["it"]["v2"]["newLink"] = "Per ora i link di YouTube vanno solo nell'app.", "Usa un altro link"
+    JS["en"]["v2"]["ytNo"], JS["en"]["v2"]["newLink"] = "For now, YouTube links only work in the app.", "Use another link"
     JS["it"]["badLink"] = "Questo link non va bene: usa un video di Google Drive, twitch.tv/videos/… o kick.com/canale/videos/… (YouTube per ora solo dall'app)."
     JS["en"]["badLink"] = "This link won't work: use a Google Drive video, twitch.tv/videos/… or kick.com/channel/videos/… (YouTube only in the desktop app for now)."
     T["it"]["desc"] = "Incolla il link di una live di Twitch o Kick, o di un video su Google Drive: l'AI trova i momenti migliori e ti dà clip verticali pronte per TikTok, Reels e Shorts."

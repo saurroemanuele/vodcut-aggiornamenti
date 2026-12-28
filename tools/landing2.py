@@ -93,7 +93,7 @@ FAQ = {   # (domanda, risposta) oppure (domanda, risposta, True) = risposta con 
 }
 # per ora i link di YouTube vanno solo nell'app (youtube.py)
 YT = ("Una live di Twitch, YouTube o Kick, oppure un video dal computer. Non devi scaricare niente a mano.",
-      "Una live di Twitch, Kick o YouTube (per ora solo nell'app), oppure un video dal computer. Non devi scaricare niente a mano.")
+      "Una live di Twitch o Kick (YouTube per ora solo nell'app), oppure un video dal computer. Non devi scaricare niente a mano.")
 if not youtube.SITO:
     EN[YT[1]] = "A Twitch, Kick or YouTube stream (YouTube only in the desktop app for now), or a video from your computer. No manual downloads."
     FAQ["it"][1] = (FAQ["it"][1][0], "Twitch, Kick e YouTube. I link di YouTube per ora funzionano solo nell'app per computer. Puoi anche caricare un video che hai già sul computer.")
