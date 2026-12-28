@@ -56,15 +56,16 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
   function code(s) { return String(s || '').toUpperCase().replace(/\s/g, ''); }
 
   function check(v) {
-    // su un minore nome ed email si possono lasciare vuoti; se ci sono, si controllano
-    if ((!v.name && !v.minors) || v.name.length > 120) return 'td_name';
-    if ((v.email || !v.minors) && (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email) || v.email.length > 254)) return 'td_email';
-    if (!v.relation) return 'td_relation';
+    // nell'ordine in cui i campi stanno nella pagina
     if (v.code && !NF.test(v.code)) return 'td_code';
     if (!v.where && !v.code) return 'td_where';
     if (v.where.length > 500) return 'td_where_long';
     if (v.what.length < 10) return 'td_what';
     if (v.what.length > 2000) return 'td_what_long';
+    if (!v.relation) return 'td_relation';
+    // su un minore nome ed email si possono lasciare vuoti; se ci sono, si controllano
+    if ((!v.name && !v.minors) || v.name.length > 120) return 'td_name';
+    if ((v.email || !v.minors) && (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email) || v.email.length > 254)) return 'td_email';
     if (!v.agree) return 'td_agree';
     return '';
   }
@@ -76,26 +77,40 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     if (NF.test(qc)) $('code').value = qc;
     if (q.has('code')) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* */ } }
 
-    function err(k) {
-      msg.textContent = T[k] || T.td_bad;
-      msg.className = 'msg err';
-      var f = $(FIELD[k] || '');
-      if (f) { f.setAttribute('aria-invalid', 'true'); f.focus(); }
+    // l'errore si scrive sotto il suo campo; quelli che non riguardano un campo solo, sotto il pulsante
+    function wipe() {
+      form.querySelectorAll('.fe').forEach(function (n) { n.remove(); });
+      form.querySelectorAll('[aria-invalid]').forEach(function (n) {
+        n.removeAttribute('aria-invalid');
+        var d = (n.getAttribute('aria-describedby') || '').replace(/ ?\bfe\b/, '');
+        if (d) n.setAttribute('aria-describedby', d); else n.removeAttribute('aria-describedby');
+      });
+      if (/err/.test(msg.className)) { msg.textContent = ''; msg.className = 'msg'; }
     }
-    form.addEventListener('input', function (e) { if (e.target.removeAttribute) e.target.removeAttribute('aria-invalid'); });
+    function err(k) {
+      wipe();
+      var f = $(FIELD[k] || ''), p;
+      msg.textContent = f ? '' : (T[k] || T.td_bad);
+      msg.className = f ? 'msg' : 'msg err';
+      if (!f) return;
+      p = document.createElement('p'); p.className = 'fe'; p.id = 'fe'; p.textContent = T[k] || T.td_bad;
+      f.closest('.f').append(p);
+      f.setAttribute('aria-invalid', 'true');
+      f.setAttribute('aria-describedby', ((f.getAttribute('aria-describedby') || '') + ' fe').trim());
+      f.focus({ preventScroll: true });
+      f.closest('.f').scrollIntoView({ block: 'nearest' });   // si vedono sia il campo sia la frase
+    }
+    form.addEventListener('input', wipe);
     function minor() {
       var on = $('minors').checked;
       $('name').required = !on; $('email').required = !on;
       form.querySelectorAll('.if-minor').forEach(function (n) { n.hidden = !on; });
       form.querySelectorAll('.no-minor').forEach(function (n) { n.hidden = on; });
     }
-    $('minors').addEventListener('change', function () {
-      minor();
-      // un errore su nome o email non vale più
-      ['name', 'email'].forEach(function (k) { $(k).removeAttribute('aria-invalid'); });
-      if (/err/.test(msg.className)) { msg.textContent = ''; msg.className = 'msg'; }
-    });
+    $('minors').addEventListener('change', minor);
     minor();
+    // il nome a puntini in fondo, lo stesso di Studio: se non si carica, la pagina va lo stesso
+    import('/studio/js/nome.js').then(function (m) { m.dots($('word'))(); }).catch(function () { /* */ });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var r = form.querySelector('input[name=rel]:checked');
@@ -105,7 +120,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       };
       var bad = check(v);
       if (bad) { err(bad); return; }
-      send.disabled = true; msg.className = 'msg'; msg.textContent = T.busy;
+      wipe(); send.disabled = true; msg.className = 'msg'; msg.textContent = T.busy;
       fetch(URL_RPC, {
         method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({ p: { lang: EN ? 'en' : 'it', name: v.name || null, email: v.email || null, relation: v.relation, where: v.where || null, code: v.code || null, what: v.what, agree: true, minors: v.minors } }),
@@ -119,7 +134,9 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
           b.className = 'code'; b.textContent = o.j.code;
           $('lead').replaceChildren(parts[0], b, parts[1] || '');
           form.hidden = true; msg.textContent = ''; msg.className = 'msg';
-          $('h').focus();
+          document.body.classList.add('sent'); if (!v.email) document.body.classList.add('nomail');
+          window.scrollTo(0, 0);
+          $('h').focus({ preventScroll: true });
           return;
         }
         send.disabled = false;
