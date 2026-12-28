@@ -56,10 +56,10 @@ def path_of(lang: str) -> str:
 
 
 # ------------------------------------------------------------------ testi
-def load_texts():
+def load_texts(file: pathlib.Path = HERE / "testi.txt"):   # la pagina d'ingresso (tools/landing) ha un file suo, scritto con le stesse regole
     rows: dict[str, list[str]] = {}
     same_ok: set[str] = set()
-    for n, line in enumerate((HERE / "testi.txt").read_text(encoding="utf-8").splitlines(), 1):
+    for n, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         if " = " not in line:

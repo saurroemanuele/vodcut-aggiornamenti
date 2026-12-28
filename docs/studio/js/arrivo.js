@@ -9,26 +9,13 @@ import { S } from './kit.js';
 import { signedIn } from './session.js';
 import * as W from './work.js';
 import * as K from './clip-core.js';
+import { pack, unpack } from './pacco.js';
 
 // W.TEXT_TOOLS si legge al momento e non qui: work.js, modals.js e questo file si importano a vicenda
 const isTool = (x) => W.TEXT_TOOLS.includes(x);
 const ID = /^[a-z0-9][a-z0-9._-]{0,59}$/, KEY = /^[a-z][a-z_]{0,29}$/;
 const PMAX = 5000, VMAX = 600;   // la frase più lunga che un modello accetta, e il link di un video
 
-// ------------------------------------------------------------ dati nel link
-export function pack(x) {
-  let s = '';
-  for (const b of new TextEncoder().encode(JSON.stringify(x))) s += String.fromCharCode(b);
-  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-function unpack(s) {
-  if (!/^[\w-]{4,40000}$/.test(s)) return null;
-  try {
-    const raw = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
-    const x = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))));
-    return x && typeof x === 'object' && !Array.isArray(x) ? x : null;
-  } catch (e) { return null; }   // tagliato o rovinato (una chat che spezza il link): si apre Studio e basta
-}
 function clean(x) {
   const out = { t: isTool(x.t) || x.t === 'clip' ? x.t : '', m: typeof x.m === 'string' && ID.test(x.m) ? x.m : '', p: '', a: {}, v: '', e: x.e === 1 };
   if (!out.t) return null;

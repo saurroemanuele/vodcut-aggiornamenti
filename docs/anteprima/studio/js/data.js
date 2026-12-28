@@ -133,6 +133,15 @@ function watchEnd() {
   if (ms < 864e5) endT = setTimeout(() => { D.offers = D.offers.filter((o) => !o.endsAt || new Date(o.endsAt) > new Date()); emit('data', D); refresh(); }, Math.max(0, ms) + 500);
 }
 
+// il listino di chi non è entrato (funzione pay, op catalog). La pagina d'ingresso del sito mostra sempre questo, anche a chi è dentro
+export function setPublic(j) {
+  D.plans = plansFromPublic(j.plans);
+  D.packs = packsFrom(j.packs, true);
+  D.welcome = num(j.welcome_credits) || 0;
+  D.offers = offersFrom(j.offers);
+  D.clipHour = num(j.clip_per_hour) || 0;
+}
+
 let seq = 0, tries = 0, retryT = 0, readAt = 0;
 export async function refresh() {
   const my = ++seq;
@@ -160,11 +169,7 @@ export async function refresh() {
       D.mine = null;
       const j = await fn('pay', { op: 'catalog', lang: LANG });
       if (my !== seq) return;
-      D.plans = plansFromPublic(j.plans);
-      D.packs = packsFrom(j.packs, true);
-      D.welcome = num(j.welcome_credits) || 0;
-      D.offers = offersFrom(j.offers);
-      D.clipHour = num(j.clip_per_hour) || 0;
+      setPublic(j);
     }
     D.err = null;
     tries = 0;
