@@ -419,7 +419,7 @@ img.fl { animation: carrello 14s linear both; }
 /* i crediti: la stessa linea con la maniglia dei piani di Studio (paywall.css). --k è il posto della tacca (0–1), --p quello della maniglia */
 .pz-l { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; margin-top: 10px; }
 .pz-e { font-size: var(--s); line-height: 30px; color: var(--ink2); white-space: nowrap; }
-.pz-n { --p: 0; position: relative; min-width: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); font: 700 21px/1 var(--disp); letter-spacing: -.035em; }
+.pz-n { --p: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; position: relative; min-width: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); font: 700 21px/1 var(--disp); letter-spacing: -.035em; }
 .pz-n > :is(button, span:not(.pz-tk)) { position: relative; height: 30px; display: flex; align-items: center; white-space: nowrap; color: var(--mut); transition: color .2s; }
 .pz-n button::after { content: ''; position: absolute; inset: -8px 0 0; }
 .pz-n button > span { position: relative; left: calc(var(--k) * 100%); transform: translateX(calc(var(--k) * -100%)); }
@@ -434,7 +434,7 @@ img.fl { animation: carrello 14s linear both; }
 .pz-no { position: absolute; top: 8px; left: calc(11px + (100% - 22px) * var(--k)); width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #8D9AB2; }
 .pz-tw { position: absolute; top: 1px; left: 0; width: 22px; height: 22px; transform: translateX(calc(var(--p) * (100cqw - 22px))); transition: transform .2s var(--out); }
 .pz-th { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, var(--blu) 0 3.4px, #fff 4.2px); box-shadow: 0 2px 8px rgba(0, 0, 0, .5); transition: box-shadow .15s; }
-.pz-n.drag :is(.pz-tw, .pz-fi) { transition: none; } .pz-n.drag .pz-tk { cursor: grabbing; }
+.pz-n.drag :is(.pz-tw, .pz-fi) { transition: none; } .pz-n.drag, .pz-n.drag * { cursor: grabbing; }
 .pz-n.drag .pz-th, .pz-n:has(button:focus-visible) .pz-th { box-shadow: 0 2px 8px rgba(0, 0, 0, .5), 0 0 0 5px rgba(61, 127, 255, .34); }
 .pz-b { display: grid; place-items: center; height: 46px; margin-top: 10px; border-radius: 12px; background: rgba(255, 255, 255, .09); font: 600 var(--md)/1 var(--disp); letter-spacing: -.01em; color: #fff; transition: background .2s; }
 .pz-b:hover { background: rgba(255, 255, 255, .15); }

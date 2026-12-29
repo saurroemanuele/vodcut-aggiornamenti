@@ -2347,7 +2347,7 @@ async function payInPage(item, info, onCredited) {
   if (!/^cs_(live|test)_[A-Za-z0-9]+_secret_[A-Za-z0-9_%.~-]{8,512}$/.test(cs) || !/^pk_(live|test)_\w+$/.test(pk)) throw new Error(V.payNo);
   return paySheet(item, info, { cs, pk, test: !!r.test, mock: !!r.mock }, onCredited);
 }
-const PAY_PAGE = '{root}paga.html?v=11';
+const PAY_PAGE = '{root}paga.html?v=12';
 const hashOf = (o) => Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(String(v))).join('&');
 function paySheet(item, info, k, onCredited) {
   const base = { lang: LANG, theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', kind: info.kind || item.kind, name: info.name, det: info.det, price: info.price, full: info.full,

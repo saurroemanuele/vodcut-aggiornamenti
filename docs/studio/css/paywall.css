@@ -19,7 +19,7 @@
 
 /* i crediti: i numeri, ognuno sopra la sua tacca, e la linea con la maniglia. --k è il posto della tacca (0–1), --p quello della maniglia, --cw quanto è
    largo il riquadro. I numeri sono grandi quanto dice il posto (--fs), ma mai più della loro parte: --fn sono i numeri e --fw quanto è largo il più lungo */
-.py-lv { --p: 0; min-width: 0; }
+.py-lv { --p: 0; min-width: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .py-lb { display: block; font-size: 14px; line-height: 1.3; color: var(--mut); }
 .py-ns { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
 .py-ns > * { display: flex; align-items: center; min-width: 0; height: 40px; padding: 0; border-radius: 8px; white-space: nowrap; color: #9AA6BA; transition: color .2s; }
@@ -38,7 +38,7 @@
 .py-tw { position: absolute; top: 0; left: 0; width: 22px; height: 22px; transform: translateX(calc(var(--p) * (100cqw - 22px))); transition: transform .2s var(--out); }
 .py-th { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, var(--acc2) 0 3.4px, #fff 4.2px); box-shadow: 0 2px 8px rgba(0, 0, 0, .5); transition: box-shadow .15s; }
 .py-lv.drag :is(.py-tw, .py-fi) { transition: none; }
-.py-lv.drag .py-tk { cursor: grabbing; }
+.py-lv.drag, .py-lv.drag * { cursor: grabbing; }
 .py-lv.drag .py-th, :where(html:not(.nf-tch)) .py-lv:has(button:focus-visible) .py-th { box-shadow: 0 2px 8px rgba(0, 0, 0, .5), 0 0 0 5px rgba(61, 127, 255, .34); }
 
 /* quanti video, foto e ore di clip: tre numeri in colonna, divisi da una linea con la «o», perché sono alternative */

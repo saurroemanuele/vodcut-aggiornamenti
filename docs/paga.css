@@ -80,9 +80,13 @@ nf-logo:not(:defined) { display: inline-block; flex: none; width: 24px; height: 
 .pg-err span { color: var(--tx); opacity: .85; }
 .pg-copy { align-self: flex-start; margin-top: 4px; padding: 0; border: 0; background: transparent; color: var(--t2); font-size: 11.5px; text-decoration: underline; cursor: pointer; }
 .pg-f { padding: 14px 24px 18px; border-top: 1px solid var(--gline); display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
-.pg-pay { height: 48px; border: 0; border-radius: 24px; background: var(--ac); color: #fff; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+.pg-pay { height: 48px; border: 0; border-radius: 24px; background: var(--ac); color: #fff; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .1s ease-out, filter .1s linear; }
 .pg-pay:hover:not(:disabled) { filter: brightness(1.08); }
+.pg-pay.giu:not(:disabled) { transform: scale(.98); filter: brightness(.86); }
 .pg-pay:disabled { opacity: .45; cursor: default; }
+.pg-pay.on { opacity: 1; filter: brightness(.86); cursor: progress; }
+.pg-pay.on svg { display: none; }
+.pg-pay.on::before { content: ''; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff; animation: pgspin .7s linear infinite; }
 .pg-f small { text-align: center; font-size: 11.5px; color: var(--t3); }
 
 /* modulo finto (prove senza Stripe): come il Payment Element */

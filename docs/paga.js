@@ -230,7 +230,19 @@
   // ---------------------------------------------------------------- stati: in corso, banca, fatto, errore
   var busy = false;
   function shut() { if (embed) tell('close'); else try { window.close(); } catch (e) { /* */ } }
-  function setBusy(on) { busy = on; $('x').disabled = on; $('pay').disabled = on; tell('busy', { on: on }); }
+  function setBusy(on) { busy = on; $('x').disabled = on; $('pay').disabled = on; $('pay').classList.toggle('on', on); tell('busy', { on: on }); }
+  // «Paga» risponde appena si lascia il dito. Chi viene dal campo della carta fa chiudere la tastiera (o sparire un avviso di Stripe) proprio mentre tocca: la
+  // pagina si sposta e il browser il clic non lo manda. Il puntatore tenuto dal pulsante arriva lo stesso; il clic resta per la tastiera
+  function onPay(go) {
+    var b = $('pay'), at = null, own = false;   // own: questo tocco lo decide il pointerup, il suo clic non conta
+    var run = function () { if (!busy && !b.disabled) go(); };
+    b.addEventListener('pointerdown', function (e) { if (e.button > 0 || b.disabled) return; at = { id: e.pointerId, x: e.clientX, y: e.clientY }; b.classList.add('giu'); own = false; try { b.setPointerCapture(e.pointerId); own = true; } catch (x) { /* resta il clic */ } });
+    b.addEventListener('pointerup', function (e) { var a = at; at = null; b.classList.remove('giu'); if (own && a && a.id === e.pointerId && Math.abs(e.clientX - a.x) < 24 && Math.abs(e.clientY - a.y) < 24) run(); });
+    b.addEventListener('pointercancel', function () { at = null; b.classList.remove('giu'); });
+    b.addEventListener('click', function (e) { if (own && e.detail) { own = false; return; } run(); });
+  }
+  // un fotogramma: lo stato «in corso» si deve vedere prima che Stripe tenga occupata la pagina
+  function shown() { return new Promise(function (ok) { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(ok, 0); }); }); setTimeout(ok, 120); }); }
   var state = $('state'), under = document.querySelectorAll('.pg-l, .pg-r');
   // quello che sta sotto non si tocca e non si raggiunge col tasto Tab finche' c'e' uno stato sopra
   function covered(on) { under.forEach(function (n) { n.inert = on; }); }
@@ -452,12 +464,18 @@
       clearErr();
       if (!paypalWin && !$('terms').checked) return fail('terms');
       var ss = actions.getSession();
-      if (!paypalWin && ss && ss.canConfirm === false) return fail('check');
       setBusy(true);
+      // l'ultima cifra appena scritta ci mette un attimo ad arrivare da Stripe: prima di dire che manca qualcosa si aspetta un momento
+      for (var n = 0; !paypalWin && ss && ss.canConfirm === false; n++) {
+        if (n > 11) return fail('check');
+        await wait(60);
+        ss = actions.getSession();
+      }
       spinning(paypalWin ? t('to_paypal') : t('processing'), t('dont_close'));
       // PayPal (finestra a parte) va sulla sua pagina; la carta resta qui (3D Secure compreso, lo mostra Stripe)
       // al ritorno da PayPal servono anche la sessione e la chiave pubblica, per chiedere a Stripe com'e' andata
       if (paypalWin) { try { sessionStorage.setItem('nf-pay', JSON.stringify({ lang: P.lang, theme: P.theme, kind: P.kind, name: P.name, plan: P.plan, period: P.period, email: P.email, app: P.app, cs: P.cs, pk: P.pk, method: P.method })); } catch (e) { /* */ } }
+      await shown();
       var r = await actions.confirm(paypalWin ? {} : { redirect: 'if_required' });
       if (!r || r.type !== 'error') return done();
       // il no della banca arriva come paymentFailed, col motivo dentro: quello si puo' dire. Per ogni altro errore prima si chiede a Stripe com'e' andata
@@ -467,7 +485,7 @@
       fail(paypalWin ? 'pp' : key, info);
     };
     var go = function () { pay().catch(function (e) { return sure(String(e && e.message || e)); }); };
-    $('pay').addEventListener('click', function () { if (!busy) go(); });
+    onPay(go);
     // finestra di PayPal: i Termini li hai gia' accettati nel foglio, si va subito su PayPal
     if (paypalWin && !recheck) pe.on('ready', go);
   }
@@ -494,8 +512,7 @@
     paint();
     $('pay').disabled = false;
     tell('ready');
-    $('pay').addEventListener('click', function () {
-      if (busy) return;
+    onPay(function () {
       clearErr();
       if (!$('terms').checked) return fail('terms');
       var n = num.value.replace(/\D/g, '');
