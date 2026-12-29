@@ -337,7 +337,7 @@ em.py-rc { font-style: normal; font-weight: 600; color: var(--accl); }
   .py { --bar: 92px; }
   .py-t { display: flex; flex-direction: column; margin: -18px -16px 0; }
   .py-t > * { min-width: 0; }
-  .py-t .py-1 { min-height: calc(100vh - 56px - env(safe-area-inset-top) - var(--tabh) - var(--tbg) - var(--bar)); min-height: calc(100svh - 56px - env(safe-area-inset-top) - var(--tabh) - var(--tbg) - var(--bar)); }
+  .py-t .py-1 { min-height: calc(var(--svh, 100vh) - 56px - env(safe-area-inset-top) - var(--tabh) - var(--tbg) - var(--bar)); min-height: calc(var(--svh, 100svh) - 56px - env(safe-area-inset-top) - var(--tabh) - var(--tbg) - var(--bar)); }
   .py-t .py-f { gap: 14px; padding: 0 16px 14px; }
   /* il titolo a sinistra, la grafica a destra: le lastre finiscono in linea col foglio (--x) e, aperte, arrivano fino al titolo (--h); la fila di
      Ultimate esce dallo schermo */

@@ -38,9 +38,12 @@ function slide(y, vh) {
 // solo la larghezza
 let W = 0, H = 0;
 function fit() {
-  if (innerWidth === W && (TEL.matches || innerHeight === H)) return;
+  // … o un cambio grande, che non sono le barre: la finestra di un'app che si apre del tutto, lo schermo diviso. Se si accorcia mentre si scrive è la tastiera
+  const grow = innerHeight - H;
+  if (innerWidth === W && (TEL.matches ? Math.abs(grow) < 150 || (grow < 0 && (document.activeElement || ROOT).matches('input, textarea')) : !grow)) return;
   W = innerWidth;
   H = innerHeight;
+  Scene.pin();
   FILA.tabIndex = TEL.matches ? 0 : -1;
   Provini.layout();
   Taglio.resize();
@@ -124,7 +127,8 @@ function boot() {
   addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(fit, 140); });
   NEWS.addEventListener('pezzo', () => { NEWS.hidden = !$('.nv', NEWS); Scene.measure(); });
   // col carattere giusto le altezze cambiano di qualche punto: solo allora si va dove dice l'indirizzo
-  let mine = false;   // chi nel frattempo ha già cominciato a scorrere non viene spostato
+  // chi nel frattempo ha già cominciato a scorrere non viene spostato, e nemmeno chi ricarica o torna da Studio: là lo riporta il browser
+  let mine = /^(reload|back_forward)$/.test((performance.getEntriesByType('navigation')[0] || {}).type);
   for (const k of ['wheel', 'touchmove', 'keydown']) addEventListener(k, () => { mine = true; }, { passive: true, once: true });
   document.fonts.ready.then(() => { W = 0; fit(); if (location.hash.length > 1 && !mine) Scene.jump(location.hash.slice(1), false); });
   on('barra', (x) => { if (x === 'menu') needModels(); });

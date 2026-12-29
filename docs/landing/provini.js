@@ -34,7 +34,8 @@ export function layout() {
   const st = BOX.style, on = films.filter((n) => !n.hidden);
   let at, rest;
   if (tel) {
-    const cells = all.filter((n) => !n.hidden).length + on.length * 3, high = document.documentElement.clientHeight - 246, R = Math.min(9, Math.max(2, Math.min(Math.round(high / 82), Math.ceil(cells / 4))));
+    // quante righe: lo dice l'altezza della prima scena, che non cambia quando le barre del browser si ritirano
+    const cells = all.filter((n) => !n.hidden).length + on.length * 3, high = $('#sala').offsetHeight - 246, R = Math.min(9, Math.max(2, Math.min(Math.round(high / 82), Math.ceil(cells / 4))));
     at = spots(PHONE(R), on.length, 40, R, 0);
     P.classList.remove('basse');
     st.setProperty('--righe', R);
