@@ -457,7 +457,7 @@ function money(r) {
 export const balance = () => (C.balance != null ? C.balance : D.acct ? D.acct.balance : null);
 // quanti crediti mancano per una spesa: la finestra dei piani li dice e si apre su quello che basta
 export const gap = (cost) => Math.max(0, (cost || 0) - (balance() || 0));
-const costOf = (sec) => (C.perHour && sec ? Math.max(10, Math.ceil(sec / 3600 * C.perHour)) : 0);
+const costOf = (sec) => (C.perHour && sec ? Math.max(20, Math.ceil(sec / 3600 * C.perHour)) : 0);
 // il video è pronto per partire: link riconosciuto o file arrivato
 export const ready = () => !!C.est && (C.file ? C.file.state === 'ok' : !!C.link.url);
 
