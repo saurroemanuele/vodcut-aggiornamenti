@@ -61,7 +61,7 @@ T = {
         ],
         "faqH": "Domande",
         "faq": [
-            ("Serve un abbonamento?", "Sì. Gli agenti AI sono per gli abbonati Starter, Pro e Ultimate. <a href=\"clip.html?compra=plan-starter\">Scegli un piano</a>."),
+            ("Serve un abbonamento?", "Sì. Gli agenti AI sono per gli abbonati Starter, Pro e Ultimate. <a href=\"studio/#piani\">Scegli un piano</a>."),
             ("Funziona anche dal telefono?", "Sì. Collegalo una volta dal sito di Claude e lo usi anche dall'app di Claude sul telefono."),
             ("Dice che serve l'autenticazione?", "Ricollega NoonFrame dal tuo agente (in Claude Code con <code>/mcp</code>) e accedi di nuovo."),
         ],
@@ -114,7 +114,7 @@ T = {
         ],
         "faqH": "Questions",
         "faq": [
-            ("Do I need a subscription?", "Yes. AI agents are for Starter, Pro and Ultimate subscribers. <a href=\"clip.html?compra=plan-starter\">Pick a plan</a>."),
+            ("Do I need a subscription?", "Yes. AI agents are for Starter, Pro and Ultimate subscribers. <a href=\"studio/#piani\">Pick a plan</a>."),
             ("Does it work on my phone?", "Yes. Connect it once on the Claude website and use it from the Claude app on your phone too."),
             ("It says authentication is needed?", "Reconnect NoonFrame from your agent (in Claude Code with <code>/mcp</code>) and sign in again."),
         ],

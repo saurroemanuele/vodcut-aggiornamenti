@@ -69,14 +69,14 @@ TX = {  # testi messi da questo script
            "title": "NoonFrame · Dalla live alle clip, mentre fai altro",
            "desc": "Incolla il link di una live: NoonFrame trova i momenti migliori e li prepara in verticale, pronti per i social. Gratis per Windows e Mac.",
            "copy": "Copia", "copied": "Copiato", "url": "https://noonframe.com/", "locale": "it_IT", "ogAlt": "NoonFrame, dalla live alle clip",
-           "clip": "/clip.html", "privacy": "/privacy.html", "terms": "/termini.html", "lang": "it", "other": "English", "otherHref": "en/"},
+           "clip": "/studio/#clip", "privacy": "/privacy.html", "terms": "/termini.html", "lang": "it", "other": "English", "otherHref": "en/"},
     "en": {"navPhone": "Get the link", "win": "Download for Windows", "mac": "Download for Mac", "scan": "Analyzing", "done": "Done",
            "sentTo": "to {} · open it on your computer", "bad": "Check your email", "fail": "Can't send it right now, try again shortly",
            "rate": "Too many requests: try again in a few minutes", "linkLabel": "Stream link", "emailLabel": "Your email",
            "title": "NoonFrame · From stream to clips, while you do something else",
            "desc": "Paste a stream link: NoonFrame finds the best moments and turns them into vertical clips, ready for social. Free for Windows and Mac.",
            "copy": "Copy", "copied": "Copied", "url": "https://noonframe.com/en/", "locale": "en_US", "ogAlt": "NoonFrame, from stream to clips",
-           "clip": "/en/clip.html", "privacy": "/en/privacy.html", "terms": "/en/terms.html", "lang": "en", "other": "Italiano", "otherHref": "../"},
+           "clip": "/en/studio/#clip", "privacy": "/en/privacy.html", "terms": "/en/terms.html", "lang": "en", "other": "Italiano", "otherHref": "../"},
 }
 # la pubblicazione sui social non c'e' ancora: la landing non la promette (Emanuele, 28 ott 2026)
 # sul web le clip si pagano (almeno la ricarica XS), nell'app sono gratis

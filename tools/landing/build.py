@@ -398,8 +398,7 @@ def sitemap() -> str:
     out = group({l: path_of(l) for l in LANGS}, True)
     if studio_open():   # Studio solo quando è aperto ai motori di ricerca
         out += group({l: ST.path_of(l) for l in LANGS})
-    for it, en in (("/clip.html", "/en/clip.html"), ("/agenti.html", "/en/agents.html")):
-        out += group({"it": it, "en": en})
+    out += group({"it": "/agenti.html", "en": "/en/agents.html"})   # clip.html no: è un rimando a Studio (clip_page.py)
     for p in legali.PAGINE:
         out += group({l: legali.via(p, l) for l in LANGS})
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<!-- generata da tools/landing/build.py: non modificarla a mano -->\n'

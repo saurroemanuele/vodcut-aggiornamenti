@@ -128,18 +128,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/studio/"/>
   </url>
   <url>
-    <loc>https://noonframe.com/clip.html</loc>
-    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/clip.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/clip.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/clip.html"/>
-  </url>
-  <url>
-    <loc>https://noonframe.com/en/clip.html</loc>
-    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/clip.html"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/clip.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/clip.html"/>
-  </url>
-  <url>
     <loc>https://noonframe.com/agenti.html</loc>
     <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/agenti.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/agents.html"/>
