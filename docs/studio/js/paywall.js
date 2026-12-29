@@ -23,6 +23,7 @@ import { D, isPaid, planOf, salePlans, allLevels, myLevel, upPlan, yearMonth, ye
 import { fn, hit, counts, preview, framed } from './session.js';
 import * as G from './gen.js';
 import { SIZE, costOf } from './conti.js';
+import { slide, sliding, dragged } from './cursore.js';
 import { refCode, addRef, keepRef, refusedRef, forgetRefused } from './ref.js';
 import { openPortal } from './account.js';
 import { onboardingOpen } from './onboarding-studio.js';
@@ -454,7 +455,7 @@ const setA = (n, k, v) => { if (n.getAttribute(k) !== String(v)) n.setAttribute(
 function radios(box, i) {
   const bs = $$('[role="radio"]', box), g = box.closest('.py-lv') || box;
   bs.forEach((b, j) => { setA(b, 'aria-checked', j === i); b.tabIndex = j === i ? 0 : -1; });
-  if (bs.length > 1 && !(drag && drag.g === g && drag.on)) g.style.setProperty('--p', Math.max(0, i) / (bs.length - 1));   // mentre si trascina la maniglia segue il dito
+  if (bs.length > 1 && !dragged(g)) g.style.setProperty('--p', Math.max(0, i) / (bs.length - 1));   // mentre si trascina la maniglia segue il dito
 }
 function paint() {
   const ps = salePlans();
@@ -935,7 +936,7 @@ export async function resumeBuy(fresh, welcome) {
 const ACT = {
   per: (d) => { C.per = d.val === 'month' ? 'month' : 'year'; step('pl_' + C.per); save(); paint(); },
   pick: (d) => { C.plan = d.plan; save(); paint(); },
-  lv: (d) => { C.lv[d.plan] = Number(d.val); C.plan = d.plan; if (!drag) step('pl_level_' + d.val); save(); paint(); },
+  lv: (d) => { C.lv[d.plan] = Number(d.val); C.plan = d.plan; if (!sliding()) step('pl_level_' + d.val); save(); paint(); },
   go: (d) => go(d.plan),
   pack: (d) => buyPack(d.val),
   buyk: () => { const k = packNow(packList()); if (k) buyPack(k.id); },
@@ -969,44 +970,8 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('submit', (e) => { if (e.target.dataset.pf === 'ref') { e.preventDefault(); sendRef(e.target); } });
 document.addEventListener('input', (e) => { if (e.target.closest('[data-pf="ref"]')) { RF.val = e.target.value; refOff(e.target.closest('[data-ref]')); } });
-// la maniglia segue il dito e si ferma sulla tacca più vicina. Col mouse salta subito sotto il puntatore; col dito si aspetta di capire che non si sta
-// scorrendo la pagina (touch-action: pan-y)
-let drag = null;
-document.addEventListener('pointerdown', (e) => {
-  const k = e.target.closest && e.target.closest('.py-tk:not(.no)');
-  if (!k || e.button > 0 || busy) return;
-  const r = k.getBoundingClientRect(), g = k.closest('.py-lv');
-  drag = { g, k, bs: $$('[role="radio"]', g), id: e.pointerId, l: r.left + 11, w: r.width - 22, x: e.clientX, y: e.clientY, on: false };
-  if (e.pointerType === 'mouse') { e.preventDefault(); pull(e.clientX); }
-});
-function pull(x) {
-  const d = drag, p = Math.max(0, Math.min(1, (x - d.l) / d.w)), b = d.bs[Math.round(p * (d.bs.length - 1))];
-  if (!d.on) { d.on = true; d.g.classList.add('drag'); try { d.k.setPointerCapture(d.id); } catch (e) { /* il puntatore non c'è già più */ } }
-  d.g.style.setProperty('--p', p);
-  if (b.getAttribute('aria-checked') !== 'true') b.click();
-  d.to = b;
-}
-document.addEventListener('pointermove', (e) => {
-  if (!drag || e.pointerId !== drag.id) return;
-  if (e.pointerType === 'mouse' && !e.buttons) { drop(e); return; }   // il tasto è stato lasciato dove la pagina non sente (fuori dal browser)
-  if (!drag.on && (Math.abs(e.clientX - drag.x) < 5 || Math.abs(e.clientY - drag.y) > Math.abs(e.clientX - drag.x))) return;
-  pull(e.clientX);
-});
-function drop(e) {
-  const d = drag;
-  if (!d || e.pointerId !== d.id) return;
-  if (e.type === 'pointerup' && !d.on) pull(e.clientX);   // un tocco sulla linea
-  drag = null;
-  d.g.classList.remove('drag');
-  if (d.to) { d.to.focus({ preventScroll: true }); if (d.to.dataset.pw === 'lv') step('pl_level_' + d.to.dataset.val); }
-  paint();
-  // lasciata la maniglia, Firefox manda il clic a quello che sta sotto il puntatore: sullo sfondo chiuderebbe la finestra, su un pulsante lo premerebbe
-  const no = (x) => { if (!d.k.contains(x.target)) { x.stopPropagation(); x.preventDefault(); } };
-  document.addEventListener('click', no, true);
-  setTimeout(() => document.removeEventListener('click', no, true), 60);
-}
-document.addEventListener('pointerup', drop);
-document.addEventListener('pointercancel', drop);
+// la maniglia dei crediti (cursore.js)
+slide({ track: '.py-tk:not(.no)', box: '.py-lv', free: () => !busy, done: (b) => { if (b && b.dataset.pw === 'lv') step('pl_level_' + b.dataset.val); paint(); } });
 // nei gruppi a scelta unica le frecce spostano la scelta, come nei controlli del computer
 document.addEventListener('keydown', (e) => {
   const b = e.target.closest && e.target.closest('[role="radio"][data-pw], [role="tab"][data-pw]'), k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: 'a', End: 'z' }[e.key];

@@ -41,10 +41,10 @@
   <div class="dock-w">
     <div class="dock" id="barra" data-modo="crea" data-stato="piena" tabindex="-1">
       <form class="bar" novalidate>
-        <div class="tabs" role="tablist" aria-label="{{t:lp.b.vuoi}}">
+        <div class="tabs seg" role="tablist" aria-label="{{t:lp.b.vuoi}}">
           <button type="button" role="tab" id="t-crea" data-modo="crea" aria-selected="true" aria-controls="p-crea"><svg class="i" width="21" height="21" aria-hidden="true"><use href="#i-crea"/></svg>{{t:menu.create}}</button>
           <button type="button" role="tab" id="t-clip" data-modo="clip" aria-selected="false" aria-controls="p-clip" tabindex="-1"><svg class="i" width="21" height="21" aria-hidden="true"><use href="#i-s-clip"/></svg>{{t:s.clip}}</button>
-          <i class="tabs-l" aria-hidden="true"></i>
+          <i class="seg-l" aria-hidden="true"></i>
         </div>
 
         <div class="pan" role="tabpanel" id="p-crea" aria-labelledby="t-crea">
@@ -53,13 +53,13 @@
           <button type="button" class="usa" id="usa"><span class="usa-t">{{t:lp.b.usa}}</span><svg class="i usa-x" width="18" height="18" aria-hidden="true"><use href="#i-x"/></svg><svg class="i usa-r" width="18" height="18" aria-hidden="true"><use href="#i-torna"/></svg></button>
           <div class="rig">
             <div class="tipi" role="radiogroup" aria-label="{{t:lp.b.esce}}">
-              <button type="button" role="radio" aria-checked="true" data-tipo="video" aria-label="{{t:nav.video}}"><svg class="i" width="21" height="21" aria-hidden="true"><use href="#i-s-video"/></svg><span>{{t:nav.video}}</span></button>
-              <button type="button" role="radio" aria-checked="false" data-tipo="foto" aria-label="{{t:nav.images}}" tabindex="-1"><svg class="i" width="21" height="21" aria-hidden="true"><use href="#i-s-img"/></svg><span>{{t:nav.images}}</span></button>
-              <button type="button" role="radio" aria-checked="false" data-tipo="audio" aria-label="{{t:nav.audio}}" tabindex="-1"><svg class="i" width="21" height="21" aria-hidden="true"><use href="#i-s-voce"/></svg><span>{{t:nav.audio}}</span></button>
+              <button type="button" role="radio" aria-checked="true" data-tipo="video" aria-label="{{t:nav.video}}" title="{{t:nav.video}}"><svg class="i" width="21" height="21" aria-hidden="true"><use href="#i-s-video"/></svg></button>
+              <button type="button" role="radio" aria-checked="false" data-tipo="foto" aria-label="{{t:nav.images}}" title="{{t:nav.images}}" tabindex="-1"><svg class="i" width="21" height="21" aria-hidden="true"><use href="#i-s-img"/></svg></button>
+              <button type="button" role="radio" aria-checked="false" data-tipo="audio" aria-label="{{t:nav.audio}}" title="{{t:nav.audio}}" tabindex="-1"><svg class="i" width="21" height="21" aria-hidden="true"><use href="#i-s-voce"/></svg></button>
             </div>
             <button type="button" class="mod" id="mod" aria-haspopup="listbox" aria-expanded="false">{{z:mod}}<svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-chev"/></svg></button>
           </div>
-          <button type="submit" class="via"><span>{{t:tr.g.go}}</span></button>
+          <button type="submit" class="via"><span>{{t:tr.g.go}}</span><svg class="i" width="19" height="19" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         </div>
 
         <div class="pan" role="tabpanel" id="p-clip" aria-labelledby="t-clip" inert>
@@ -70,13 +70,16 @@
             <div class="piat">{{z:piat}}</div>
             <p class="avv" id="avv" role="status"></p>
           </div>
-          <button type="submit" class="via"><span>{{t:cl.go}}</span></button>
+          <button type="submit" class="via"><span>{{t:cl.go}}</span><svg class="i" width="19" height="19" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         </div>
       </form>
 
       <div class="mini" inert>
-        <button type="button" data-modo="crea" aria-pressed="true" aria-label="{{t:menu.create}}"><svg class="i" width="19" height="19" aria-hidden="true"><use href="#i-crea"/></svg><span>{{t:menu.create}}</span></button>
-        <button type="button" data-modo="clip" aria-pressed="false" aria-label="{{t:s.clip}}"><svg class="i" width="19" height="19" aria-hidden="true"><use href="#i-s-clip"/></svg><span>{{t:s.clip}}</span></button>
+        <div class="seg">
+          <button type="button" data-modo="crea" aria-pressed="true" aria-label="{{t:menu.create}}"><svg class="i" width="19" height="19" aria-hidden="true"><use href="#i-crea"/></svg><span>{{t:menu.create}}</span></button>
+          <button type="button" data-modo="clip" aria-pressed="false" aria-label="{{t:s.clip}}"><svg class="i" width="19" height="19" aria-hidden="true"><use href="#i-s-clip"/></svg><span>{{t:s.clip}}</span></button>
+          <i class="seg-l" aria-hidden="true"></i>
+        </div>
         <button type="button" class="mini-t"><span></span></button>
         <button type="button" class="mini-v" aria-label="{{t:tr.g.go}}"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-arrow"/></svg></button>
       </div>

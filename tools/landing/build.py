@@ -47,7 +47,7 @@ LANGS, SITE, SB, KEY, ERR = ST.LANGS, ST.SITE, ST.SB, ST.SB_KEY, ST.ERR
 DATI = HERE / "dati.json"
 SUONI = json.loads((HERE / "trailer.json").read_text(encoding="utf-8"))   # il trailer della scena dei suoni: le onde e le parole con i loro secondi
 # i moduli di Studio che servono anche qui: gli stessi file con la stessa impronta, così passando a Studio sono già nel browser
-SHARED = ("cdn", "core", "ui", "session", "data", "conti", "vetrina", "clip-link", "pacco", "nome", "cliplook")
+SHARED = ("cdn", "core", "ui", "session", "data", "conti", "vetrina", "clip-link", "pacco", "nome", "cliplook", "cursore")
 FREE_WORDS = ST.FREE_WORDS | {"Twitch", "Kick", "Drive", "ChatGPT", "VS", "Code", "Instagram", "Windows", "Mac", "xattr", "cr", "Applications", "app", "open", "amp", "Creator"}
 # presentazione per i motori di ricerca e per chi condivide il link
 OG = {l: f"/landing/og-{l}.jpg" for l in LANGS}

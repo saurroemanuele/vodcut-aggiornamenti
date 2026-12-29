@@ -2,6 +2,7 @@
 // pezzi.js), i vetri non ripartono e niente si sposta. «Continua» porta in Studio con la scelta già fatta (docs/studio/js/arrivo.js).
 import { $, $$, on } from '../studio/js/core.js';
 import { salePlans } from '../studio/js/data.js';
+import { slide, dragged } from '../studio/js/cursore.js';
 import { words, buyLink, PER } from './pezzi.js';
 import { group } from './barra.js';
 import { seen } from './scene.js';
@@ -19,7 +20,8 @@ function paint() {
     const i = Math.max(0, p.levels.findIndex((l) => l.credits === LV[p.id])), l = p.levels[i], w = words(X, p, l, y);
     for (const n of $$('[data-s]', c)) { const s = w[n.dataset.s] || ''; if (n.textContent !== s) n.textContent = s; }
     check($$('.pz-n button', c), (b) => Number(b.dataset.cr) === l.credits);
-    c.style.setProperty('--i', i);
+    const n = $('.pz-n', c);
+    if (!dragged(n)) n.style.setProperty('--p', p.levels.length > 1 ? i / (p.levels.length - 1) : 0);   // mentre si trascina la maniglia segue il dito
     $('.pz-b', c).href = buyLink(p, l, y);
   }
 }
@@ -37,6 +39,7 @@ export function init(d) {
     if (c) LV[c.dataset.p] = Number(b.dataset.cr); else per = b.dataset.per;
     paint();
   });
+  slide({ track: '.pz-tk', box: '.pz-n', done: paint });
   SC.addEventListener('pezzo', () => { paint(); brush(); });
   on('scena', (e) => { if (e.s === SC && e.on) brush(); });
 }
