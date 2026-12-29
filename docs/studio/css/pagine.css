@@ -476,6 +476,9 @@ body:is([data-r="account"], [data-r="assistenza"]) .cv { max-width: 1140px; }
 .acx-pl p span { display: block; }
 .acx-pl .pr-r { flex-wrap: wrap; margin-top: 20px; gap: 10px 14px; }
 .acx-pl .pr-r .btn { flex: none; }
+.acx-wd { align-self: flex-start; display: flex; align-items: center; height: 32px; margin: 10px 0 -10px; font-size: 13px; color: rgba(255, 255, 255, .74); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .32); text-underline-offset: 3px; transition: color .15s ease-out; }
+.acx-wd:hover { color: var(--ink); text-decoration-color: currentColor; }
+.acx-wd:focus-visible { outline: 2px solid var(--tblue); outline-offset: 2px; border-radius: 6px; }
 .acx-pl.sell { background: #0A1226; }
 .acx-pl.sell::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(10, 18, 38, 1) 0%, rgba(10, 18, 38, .98) 54%, rgba(10, 18, 38, .5) 70%, rgba(10, 18, 38, .08) 100%), linear-gradient(215deg, rgba(47, 107, 255, .36), rgba(47, 107, 255, .1) 45%, rgba(47, 107, 255, 0) 70%); }   /* pieno fin dove arriva il testo: sopra le foto chiare la data non si leggeva */
 /* scheda stretta (telefono, tablet, finestra piccola): le foto stanno nell'angolo in alto e sfumano prima della riga e del prezzo */
@@ -777,6 +780,7 @@ a.acx-g:hover .ar { color: var(--ink2); }
   .acx-2 > .pan { min-height: 0; padding: 18px; }
   .acx-cr .abig { font-size: 58px; }
   .acx-pn:not(.fr) { font-size: 42px; }
+  .acx-wd { height: 44px; margin: 6px 0 -12px; }
   .acx-3 { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .acx-g { min-height: 56px; padding: 0 16px; border-radius: 16px; }
   .hc-h { padding: 30px 16px 20px; }

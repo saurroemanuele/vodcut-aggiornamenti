@@ -18,7 +18,7 @@ function lang() {
   const n = (CFG.langNames || {})[CFG.lang] || CFG.lang;
   return `<button type="button" class="ft-l" data-dd="lang" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(`${t('s.lang')}: ${n}`)}">${ic('globe', 17, 1.6)}<span>${esc(n)}</span></button>`;
 }
-const legal = () => `<span class="ft-c">${esc(t('foot.copy', { y: new Date().getFullYear() }))}</span><span class="ft-lg">${link(L.terms, esc(t('foot.terms')))}${link(L.privacy, esc(t('foot.privacy')))}${cookieA()}${link(L.report, esc(t('foot.report')))}</span>`;
+const legal = () => `<span class="ft-c">${esc(t('foot.copy', { y: new Date().getFullYear() }))}</span><span class="ft-lg">${link(L.terms, esc(t('foot.terms')))}${link(L.privacy, esc(t('foot.privacy')))}${cookieA()}${link(L.report, esc(t('foot.report')))}${link(L.withdraw, esc(t('foot.withdraw')), ' class="ft-wd"')}</span>`;
 const html = () => `<div class="ft-t"><nav aria-label="${esc(t('foot.nav'))}">${links()}</nav><div class="ft-e">${legal()}<span class="ft-x">${social()}${lang()}</span></div></div><div class="ft-w" aria-hidden="true"><canvas></canvas></div>`;
 
 // ------------------------------------------------------------ il nodo, e dove va in ogni pagina

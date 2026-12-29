@@ -867,6 +867,21 @@ function accWorks() {
   return `<section class="hbox lz6" aria-labelledby="acwh">${head(0, bad ? `<span class="m">${esc(t('tr.res.err'))}</span><button type="button" class="btn" data-act="lib-retry">${ic('retry', 15)}${esc(t('pay.retry'))}</button>` : `<span class="m">${esc(t('s.lib.none.s'))}</span>`)}${toolTiles()}</section>`;
 }
 const paintAccWorks = () => setBox($('#acwk'), accWorks());
+// recedere da un acquisto: con un piano il collegamento c'è sempre, nella scheda dove lo si gestisce. Chi ha solo una ricarica lo trova sotto i
+// crediti finché può recedere, e lo dice il server (lo stesso elenco della pagina del recesso). Nel piede c'è per tutti
+const BUY = { u: '', k: '', on: false };
+const wdLink = () => `<a class="acx-wd" href="${esc(CFG.links.withdraw)}" target="_blank" rel="noopener">${esc(t('foot.withdraw'))}</a>`;
+async function loadBuys() {
+  if (!D.user || !D.acct || isPaid()) return;
+  const u = D.user.id, k = u + ':' + D.acct.extra;
+  if (BUY.k === k) return;
+  if (BUY.u !== u) { BUY.u = u; BUY.on = false; }
+  BUY.k = k;
+  const r = await rpc('withdrawal_purchases').catch(() => null);
+  if (BUY.k !== k) return;
+  BUY.on = Array.isArray(r) && r.length > 0;
+  if (S.r === 'account') refreshPage('account');
+}
 function accountHtml() {
   const u = D.user || {}, a = D.acct;
   if (!a) return `<section class="hbox h0 pg0${D.err ? '' : ' wt'}">${DOTS}<h2>${esc(t(D.err ? 'acc.err' : 'acc.loading'))}</h2></section>`;
@@ -882,12 +897,12 @@ function accountHtml() {
         <div class="abig num">${nfmt(credLeft())}<span>${esc(t('s.cr'))}</span></div>
         ${paid && (pl || ex) ? `<div class="asplit" aria-hidden="true"><i class="a" style="flex:${pl}"></i><i class="b" style="flex:${ex}"></i></div>
         <div class="aleg"><span><i class="a"></i>${esc(t('acc.monthly'))}<b class="num">${nfmt(pl)}</b></span><span><i class="b"></i>${esc(t('acc.extra'))}<b class="num">${nfmt(ex)}</b></span></div>` : ''}
-        <p class="anote">${esc(t(paid ? 's.cr.what' : 's.cr.free'))}</p>
+        <p class="anote">${esc(t(paid ? 's.cr.what' : 's.cr.free'))}</p>${!paid && BUY.on && BUY.u === u.id ? wdLink() : ''}
       </section>
       <section class="pan acx-pl ${up ? 'sell' : ''}">${up ? planWall() : DOTS}
         <div class="ah"><h3>${esc(t('s.sub'))}</h3>${paid ? `<button type="button" class="btn" data-act="portal">${esc(t('acc.manage'))}</button>` : ''}</div>
         <div class="acx-pn ${paid ? '' : 'fr'}">${esc(paid ? planLabel() : t('pop.free'))}</div><p class="num">${paid ? [per ? t('pay.credits', { n: nfmt(per) }) : '', renew].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('') : esc(t('acc.free_s'))}</p>
-        ${bad ? `<div class="pr-r"><button type="button" class="btn pri" data-act="card">${esc(t('pl.card'))}</button></div>` : up ? `<div class="pr-r"><button type="button" class="btn pri num" data-act="up" data-per="${pr.per}">${esc(upLabel(up))}${ic('arrow', 14, 2)}</button><span class="pr-p"><b>${esc(eur(pr.price))}${pr.off ? `<s>${esc(eur(pr.base))}</s>` : ''}</b><small>${esc(pr.unit)}</small></span></div>` : !paid ? `<div class="pr-r"><a class="btn" href="#piani">${esc(t('acc.choose'))}</a></div>` : ''}
+        ${bad ? `<div class="pr-r"><button type="button" class="btn pri" data-act="card">${esc(t('pl.card'))}</button></div>` : up ? `<div class="pr-r"><button type="button" class="btn pri num" data-act="up" data-per="${pr.per}">${esc(upLabel(up))}${ic('arrow', 14, 2)}</button><span class="pr-p"><b>${esc(eur(pr.price))}${pr.off ? `<s>${esc(eur(pr.base))}</s>` : ''}</b><small>${esc(pr.unit)}</small></span></div>` : !paid ? `<div class="pr-r"><a class="btn" href="#piani">${esc(t('acc.choose'))}</a></div>` : ''}${paid ? wdLink() : ''}
       </section>
     </div>
     <div class="acx-w" id="acwk"></div>
@@ -908,7 +923,7 @@ function accountHtml() {
 // Solo risposte controllate su termini, privacy e testi di Studio: niente prezzi, niente cose non ancora online.
 const HC = [
   ['inizio', 's-home', [['cosa'], ['scarica'], ['entra'], ['inapp'], ['libreria', 'lib']]],
-  ['crediti', 'coin', [['crediti', 'piani'], ['saldo', 'account'], ['scadenza'], ['cambio', 'piani'], ['annuale', 'piani'], ['disdetta', 'account'], ['pagato', 'mail'], ['rimborso', 'mail']]],
+  ['crediti', 'coin', [['crediti', 'piani'], ['saldo', 'account'], ['scadenza'], ['cambio', 'piani'], ['annuale', 'piani'], ['disdetta', 'account'], ['pagato', 'mail'], ['rimborso', 'withdraw']]],
   ['crea', 's-video', [['modello'], ['tempo', 'lib'], ['annulla'], ['durata'], ['marchio'], ['elimina', 'lib']]],
   ['clip', 's-clip', [['clip', 'clip'], ['lunghezza'], ['modificaclip', 'clip'], ['clipdurata'], ['mcp', 'mcp'], ['mcplimiti', 'connect']]],
   ['problemi', 'retry', [['fallito'], ['bloccato'], ['risultato'], ['pochi', 'piani']]],
@@ -919,7 +934,7 @@ const HC_GO = {
   piani: () => ['#piani', t('hc.go.piani')], account: () => ['#account', t('hc.go.account')], lib: () => ['#libreria', t('hc.go.lib')],
   clip: () => ['#clip', t('hc.go.clip')], mcp: () => ['#mcp', t('hc.go.mcp')], mail: () => [CFG.links.contact, t('hc.mail')],
   connect: () => [CFG.links.connect, t('hc.go.connect'), 1], terms: () => [CFG.links.terms, t('hc.go.terms'), 1],
-  cookie: () => [CFG.links.privacy + '#cookie', t('hc.go.cookie'), 0, ' data-cookie'], report: () => [CFG.links.report, t('foot.report'), 1],
+  cookie: () => [CFG.links.privacy + '#cookie', t('hc.go.cookie'), 0, ' data-cookie'], report: () => [CFG.links.report, t('foot.report'), 1], withdraw: () => [CFG.links.withdraw, t('foot.withdraw'), 1],
 };
 const hcQ = (id) => t('hc.' + id + '.q'), hcA = (id) => t('hc.' + id + '.a');
 const hcAll = () => HC.flatMap(([c, , qs]) => qs.map(([id, go]) => ({ c, id, go })));
@@ -1040,7 +1055,7 @@ export function syncArrows(row) {
 }
 export function afterPaint(r) {
   if (r === 'trend') paintTail();
-  if (r === 'account') paintAccWorks();
+  if (r === 'account') { paintAccWorks(); loadBuys(); }
   if (r === 'trend' || r === 'libreria') tabShow('.lbar .tabs');
   $$('.tnr', $('#cv')).forEach(syncArrows);
   if (r === 'home' || r === 'libreria' || r === 'account') { W.load(null); }
@@ -1055,7 +1070,7 @@ export function refreshPage(r) {
   // MCP: cambia solo «incluso nel piano»; la guida che va avanti da sola resta dov'è
   if (r === 'mcp') { const x = $('.mg-inc'), h = incHtml(); if (x && x.outerHTML !== h) x.outerHTML = h; return; }
   // Account e Piani: i video dietro le schede ripartirebbero a ogni aggiornamento, quindi si ridisegna solo quello che è cambiato
-  if (r === 'account' && $('#acbox') && signedIn()) { const b = $('#acbox'), h = accountHtml(); if (PAINTED.get(b) !== h) { setBox(b, h); paintAvatars(D.user, b); } paintAccWorks(); return; }
+  if (r === 'account' && $('#acbox') && signedIn()) { const b = $('#acbox'), h = accountHtml(); if (PAINTED.get(b) !== h) { setBox(b, h); paintAvatars(D.user, b); } paintAccWorks(); loadBuys(); return; }
   if (r === 'piani' && $('#plbox')) { refreshPlans(); return; }
   API.repaint('center');
 }

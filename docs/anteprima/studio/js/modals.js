@@ -140,7 +140,7 @@ export async function copyLink() {
 export { openPlans, drawPlans } from './paywall.js';
 
 // ------------------------------------------------------------ pagamento dentro la pagina (stesso foglio della pagina clip: paga.html)
-const PAY_PAGE = '/paga.html?v=10';
+const PAY_PAGE = '/paga.html?v=11';
 const hashOf = (o) => Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(String(v))).join('&');
 // gli errori di un pagamento che non è partito: il server li scrive in italiano (solo quello delle vendite non ancora aperte arriva nella lingua giusta)
 export const paySay = (e) => ({ sales_soon: e.msg, blocked: t('prof.blocked'), payments_soon: t('pay.soon'), stripe_error: t('pay.down'), internal: t('pay.down'), rate: t('pl.rate') }[e.code] || errText(e));

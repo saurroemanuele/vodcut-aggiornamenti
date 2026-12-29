@@ -11,7 +11,7 @@
   var T = {
     it: { payment: 'Pagamento', total_today: 'Totale oggi', have_code: 'Hai un codice sconto?', code_ph: 'Codice sconto', apply: 'Applica', code_bad: 'Questo codice non esiste o è scaduto', code_off: 'Il prezzo è già scontato: i codici non si sommano.',
       by_stripe: 'Pagamento gestito da Stripe', no_card_data: 'I dati della carta non passano dai server di NoonFrame.', or_card: 'oppure paga con la carta',
-      terms: 'Accetto i Termini di vendita. Chiedo di avere subito i crediti e so che, una volta usati, perdo il diritto di recesso di 14 giorni.', terms_link: 'Termini di vendita',
+      terms: 'Accetto i Termini di vendita. Chiedo di avere subito i crediti e so che, una volta usati, perdo il diritto di recesso di 14 giorni, che si esercita qui.', terms_link: 'Termini di vendita', wd_link: 'si esercita qui',
       pay_x: 'Paga {p}', renews_auto: 'Si rinnova da solo · disdici quando vuoi', one_time: 'Pagamento una tantum', sub_monthly: 'Abbonamento mensile', sub_yearly: 'Abbonamento annuale', topup: 'Ricarica',
       renews: 'Poi {p} ogni mese dal {date}. Disdici quando vuoi da Account: resta attivo fino a fine periodo.', renews_y: 'Poi {p} ogni anno dal {date}. Disdici quando vuoi da Account: resta attivo fino a fine periodo.',
       every: 'Paghi una volta l\'anno, crediti ogni mese.', welcome_studio: 'L\'abbonamento è attivo. I crediti arrivano ogni mese e valgono per video, immagini, audio e clip.', added_studio: 'Puoi usarli subito per video, immagini, audio e clip. Non scadono.', added_clip: 'Puoi usarli subito per le clip. Non scadono.', back_studio: 'Torna a Studio',
@@ -32,7 +32,7 @@
       test_cards: 'Carte di prova: 4242 va a buon fine, 3184 chiede la banca, 0002 rifiutata, 9995 fondi insufficienti. Codice NOON20.' },
     en: { payment: 'Payment', total_today: 'Total today', have_code: 'Have a discount code?', code_ph: 'Discount code', apply: 'Apply', code_bad: 'This code doesn\'t exist or has expired', code_off: 'This price is already discounted: codes can\'t be combined.',
       by_stripe: 'Payment handled by Stripe', no_card_data: 'Card details never touch NoonFrame\'s servers.', or_card: 'or pay by card',
-      terms: 'I accept the Terms of sale. I want the credits right away and understand that once used I lose the 14-day right of withdrawal.', terms_link: 'Terms of sale',
+      terms: 'I accept the Terms of sale. I want the credits right away and understand that once used I lose the 14-day right of withdrawal, which I can exercise here.', terms_link: 'Terms of sale', wd_link: 'exercise here',
       pay_x: 'Pay {p}', renews_auto: 'Renews automatically · cancel anytime', one_time: 'One-time payment', sub_monthly: 'Monthly subscription', sub_yearly: 'Yearly subscription', topup: 'Top-up',
       renews: 'Then {p} every month from {date}. Cancel anytime in Account: it stays active until the end of the period.', renews_y: 'Then {p} every year from {date}. Cancel anytime in Account: it stays active until the end of the period.',
       every: 'Pay once a year, get credits every month.', welcome_studio: 'Your subscription is active. Credits arrive every month and work for videos, images, audio and clips.', added_studio: 'Use them right away for videos, images, audio and clips. They never expire.', added_clip: 'Use them right away for clips. They never expire.', back_studio: 'Back to Studio',
@@ -53,7 +53,7 @@
       test_cards: 'Test cards: 4242 succeeds, 3184 asks your bank, 0002 declined, 9995 insufficient funds. Code NOON20.' },
     fr: { payment: 'Paiement', total_today: 'Total aujourd\'hui', have_code: 'Tu as un code promo ?', code_ph: 'Code promo', apply: 'Appliquer', code_bad: 'Ce code n\'existe pas ou a expiré', code_off: 'Ce prix est déjà remisé : les codes ne se cumulent pas.',
       by_stripe: 'Paiement géré par Stripe', no_card_data: 'Les données de carte ne passent pas par les serveurs de NoonFrame.', or_card: 'ou paie par carte',
-      terms: 'J\'accepte les Conditions de vente. Je demande les crédits tout de suite et je sais qu\'une fois utilisés, je perds le droit de rétractation de 14 jours.', terms_link: 'Conditions de vente',
+      terms: 'J\'accepte les Conditions de vente. Je demande les crédits tout de suite et je sais qu\'une fois utilisés, je perds le droit de rétractation de 14 jours, qui s\'exerce ici.', terms_link: 'Conditions de vente', wd_link: 's\'exerce ici',
       pay_x: 'Payer {p}', renews_auto: 'Renouvellement automatique · résilie quand tu veux', one_time: 'Paiement unique', sub_monthly: 'Abonnement mensuel', sub_yearly: 'Abonnement annuel', topup: 'Recharge',
       renews: 'Puis {p} chaque mois à partir du {date}. Résilie quand tu veux dans Compte : il reste actif jusqu\'à la fin de la période.', renews_y: 'Puis {p} chaque année à partir du {date}. Résilie quand tu veux dans Compte : il reste actif jusqu\'à la fin de la période.',
       every: 'Paiement une fois par an, crédits chaque mois.', welcome_studio: 'L\'abonnement est actif. Les crédits arrivent chaque mois et servent pour les vidéos, les images, l\'audio et les clips.', added_studio: 'Utilise-les tout de suite pour des vidéos, des images, de l\'audio et des clips. Ils n\'expirent pas.', added_clip: 'Utilise-les tout de suite pour des clips. Ils n\'expirent pas.', back_studio: 'Retour à Studio',
@@ -74,7 +74,7 @@
       test_cards: 'Cartes de test : 4242 réussit, 3184 demande la banque, 0002 refusée, 9995 fonds insuffisants. Code NOON20.' },
     de: { payment: 'Zahlung', total_today: 'Heute fällig', have_code: 'Hast du einen Rabattcode?', code_ph: 'Rabattcode', apply: 'Anwenden', code_bad: 'Dieser Code existiert nicht oder ist abgelaufen', code_off: 'Dieser Preis ist schon reduziert: Codes lassen sich nicht kombinieren.',
       by_stripe: 'Zahlung über Stripe', no_card_data: 'Kartendaten laufen nie über die Server von NoonFrame.', or_card: 'oder mit Karte zahlen',
-      terms: 'Ich akzeptiere die Verkaufsbedingungen. Ich möchte die Credits sofort und weiß, dass ich nach der Nutzung mein 14-tägiges Widerrufsrecht verliere.', terms_link: 'Verkaufsbedingungen',
+      terms: 'Ich akzeptiere die Verkaufsbedingungen. Ich möchte die Credits sofort und weiß, dass ich nach der Nutzung mein 14-tägiges Widerrufsrecht verliere, das ich hier ausüben kann.', terms_link: 'Verkaufsbedingungen', wd_link: 'hier ausüben',
       pay_x: '{p} bezahlen', renews_auto: 'Verlängert sich automatisch · jederzeit kündbar', one_time: 'Einmalzahlung', sub_monthly: 'Monatsabo', sub_yearly: 'Jahresabo', topup: 'Aufladung',
       renews: 'Danach {p} monatlich ab {date}. Jederzeit unter Konto kündbar: bleibt bis zum Ende des Zeitraums aktiv.', renews_y: 'Danach {p} jährlich ab {date}. Jederzeit unter Konto kündbar: bleibt bis zum Ende des Zeitraums aktiv.',
       every: 'Einmal im Jahr zahlen, jeden Monat Credits.', welcome_studio: 'Dein Abo ist aktiv. Die Credits kommen jeden Monat und gelten für Videos, Bilder, Audio und Clips.', added_studio: 'Sofort nutzbar für Videos, Bilder, Audio und Clips. Sie verfallen nicht.', added_clip: 'Sofort nutzbar für Clips. Sie verfallen nicht.', back_studio: 'Zurück zu Studio',
@@ -95,7 +95,7 @@
       test_cards: 'Testkarten: 4242 klappt, 3184 fragt die Bank, 0002 abgelehnt, 9995 keine Deckung. Code NOON20.' },
     pt: { payment: 'Pagamento', total_today: 'Total hoje', have_code: 'Tem um código de desconto?', code_ph: 'Código de desconto', apply: 'Aplicar', code_bad: 'Este código não existe ou expirou', code_off: 'Este preço já tem desconto: os códigos não se acumulam.',
       by_stripe: 'Pagamento processado pela Stripe', no_card_data: 'Os dados do cartão não passam pelos servidores da NoonFrame.', or_card: 'ou pague com cartão',
-      terms: 'Aceito os Termos de venda. Peço os créditos agora e sei que, depois de usados, perco o direito de arrependimento de 14 dias.', terms_link: 'Termos de venda',
+      terms: 'Aceito os Termos de venda. Peço os créditos agora e sei que, depois de usados, perco o direito de arrependimento de 14 dias, que se exerce aqui.', terms_link: 'Termos de venda', wd_link: 'se exerce aqui',
       pay_x: 'Pagar {p}', renews_auto: 'Renova automaticamente · cancele quando quiser', one_time: 'Pagamento único', sub_monthly: 'Assinatura mensal', sub_yearly: 'Assinatura anual', topup: 'Recarga',
       renews: 'Depois {p} por mês a partir de {date}. Cancele quando quiser em Conta: fica ativa até o fim do período.', renews_y: 'Depois {p} por ano a partir de {date}. Cancele quando quiser em Conta: fica ativa até o fim do período.',
       every: 'Pague uma vez por ano, créditos todo mês.', welcome_studio: 'A assinatura está ativa. Os créditos chegam todo mês e valem para vídeos, imagens, áudio e clipes.', added_studio: 'Você já pode usá-los em vídeos, imagens, áudio e clipes. Eles não expiram.', added_clip: 'Você já pode usá-los em clipes. Eles não expiram.', back_studio: 'Voltar ao Studio',
@@ -116,7 +116,7 @@
       test_cards: 'Cartões de teste: 4242 aprovado, 3184 pede o banco, 0002 recusado, 9995 saldo insuficiente. Código NOON20.' },
     es: { payment: 'Pago', total_today: 'Total hoy', have_code: '¿Tienes un código de descuento?', code_ph: 'Código de descuento', apply: 'Aplicar', code_bad: 'Este código no existe o ha caducado', code_off: 'Este precio ya tiene descuento: los códigos no se acumulan.',
       by_stripe: 'Pago gestionado por Stripe', no_card_data: 'Los datos de la tarjeta no pasan por los servidores de NoonFrame.', or_card: 'o paga con tarjeta',
-      terms: 'Acepto los Términos de venta. Pido los créditos ya y sé que, una vez usados, pierdo el derecho de desistimiento de 14 días.', terms_link: 'Términos de venta',
+      terms: 'Acepto los Términos de venta. Pido los créditos ya y sé que, una vez usados, pierdo el derecho de desistimiento de 14 días, que se ejerce aquí.', terms_link: 'Términos de venta', wd_link: 'se ejerce aquí',
       pay_x: 'Pagar {p}', renews_auto: 'Se renueva solo · cancela cuando quieras', one_time: 'Pago único', sub_monthly: 'Suscripción mensual', sub_yearly: 'Suscripción anual', topup: 'Recarga',
       renews: 'Después {p} cada mes desde el {date}. Cancela cuando quieras en Cuenta: sigue activo hasta el final del periodo.', renews_y: 'Después {p} cada año desde el {date}. Cancela cuando quieras en Cuenta: sigue activo hasta el final del periodo.',
       every: 'Pagas una vez al año, créditos cada mes.', welcome_studio: 'La suscripción está activa. Los créditos llegan cada mes y sirven para vídeos, imágenes, audio y clips.', added_studio: 'Puedes usarlos ya para vídeos, imágenes, audio y clips. No caducan.', added_clip: 'Puedes usarlos ya para clips. No caducan.', back_studio: 'Volver a Studio',
@@ -136,7 +136,7 @@
       copy_details: 'Copiar los detalles para soporte', copied: 'Copiado', test: 'Prueba', card_number: 'Número de tarjeta', expiry: 'Caducidad', cvc: 'Código de seguridad', name_on_card: 'Nombre en la tarjeta', zip: 'Código postal',
       test_cards: 'Tarjetas de prueba: 4242 funciona, 3184 pide el banco, 0002 rechazada, 9995 fondos insuficientes. Código NOON20.' },
   };
-  var TERMS_URL = { it: 'termini.html', en: 'en/terms.html' };
+  var TERMS_URL = { it: 'termini.html', en: 'en/terms.html' }, WD_URL = { it: 'recesso.html', en: 'en/withdraw.html' };
 
   // ---------------------------------------------------------------- parametri (dopo il #; dopo il ritorno da PayPal: ?esito=ok)
   var P = {};
@@ -177,13 +177,16 @@
   document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t(e.dataset.t); });
   document.querySelectorAll('[data-tp]').forEach(function (e) { e.placeholder = t(e.dataset.tp); });
   $('x').setAttribute('aria-label', t('close'));
-  (function terms() {
-    var s = t('terms'), link = t('terms_link'), i = s.indexOf(link), box = $('termst');
-    var a = el('a', null, link);
-    a.href = 'https://noonframe.com/' + (TERMS_URL[LANG] || TERMS_URL.en);
-    a.target = '_blank'; a.rel = 'noopener';
-    if (i < 0) { box.textContent = s + ' '; box.appendChild(a); return; }
-    box.appendChild(document.createTextNode(s.slice(0, i))); box.appendChild(a); box.appendChild(document.createTextNode(s.slice(i + link.length)));
+  (function terms() {   // la frase con i suoi due link: i Termini e la pagina del recesso (va detto prima di pagare: Codice del consumo, art. 49)
+    var s = t('terms'), box = $('termst');
+    [[t('terms_link'), TERMS_URL], [t('wd_link'), WD_URL]].forEach(function (x) {
+      var i = s.indexOf(x[0]), a = el('a', null, x[0]);
+      a.href = 'https://noonframe.com/' + (x[1][LANG] || x[1].en);
+      a.target = '_blank'; a.rel = 'noopener';
+      box.appendChild(document.createTextNode(i < 0 ? s + ' ' : s.slice(0, i))); box.appendChild(a);
+      s = i < 0 ? '' : s.slice(i + x[0].length);
+    });
+    box.appendChild(document.createTextNode(s));
   })();
 
   // ---------------------------------------------------------------- riepilogo (prima dai dati dell'app, poi da Stripe)

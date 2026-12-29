@@ -1,0 +1,37 @@
+/* NoonFrame · «Recedi dal contratto» (recesso.html, en/withdraw.html): quello che manca a segnala.css, che si carica prima */
+form { scroll-margin: 16px; }
+.msg a { text-decoration: underline; text-underline-offset: 3px; }
+#hand { display: grid; gap: 24px; }
+
+/* che cosa hai comprato: quattro scelte in due colonne */
+.four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.four .opt:nth-child(2) { border-top: 0; }
+.four .opt:nth-child(even) { border-left: 1px solid var(--line); }
+/* i pagamenti di chi è entrato: importo a destra; quelli già mandati non si scelgono */
+.opt > b { flex: none; margin-left: auto; font-weight: 500; color: var(--ink2); }
+.opt:has(:disabled) { cursor: default; background: none; }
+.opt:has(:disabled) > * { opacity: .55; }
+.opt :disabled { cursor: default; }
+.box .wait { display: grid; align-items: center; height: 124px; padding: 0 16px; border: 0; font-size: 15px; color: var(--mut); }   /* alta come un pagamento e «Un altro acquisto»: quando arrivano niente si sposta */
+/* Safari da telefono: senza questo il campo della data esce dal modulo e il testo sta al centro */
+input[type=date] { display: block; min-width: 0; -webkit-appearance: none; appearance: none; text-align: left; }
+input[type=date]::-webkit-date-and-time-value { text-align: left; }
+
+.sum { display: grid; margin: 0; }
+.sum div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 13px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.sum div:last-child { border-bottom: 1px solid var(--line); }
+.sum dt { color: var(--mut); }
+.sum dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+button.link { height: 44px; margin: -12px 0; background: none; color: var(--mut); font-size: 15px; font-weight: 500; }
+button.link:hover:not(:disabled) { background: none; color: var(--ink); }
+
+/* ricevuto: titolo, ricevuta, cosa succede dopo */
+.sent main { gap: clamp(28px, 4vw, 44px); }
+.sent .side { display: contents; }
+.sent .next { order: 2; }
+.sent #check { padding-block: 12px; }
+.sent :is(#check > :not(dl), .note) { display: none; }
+.sent .sum div:first-child { border-top: 0; }
+.sent .sum div:last-child { border-bottom: 0; }
+@media (max-width: 560px) { .sum div { grid-template-columns: 86px minmax(0, 1fr); gap: 12px; } }
+@media (max-width: 360px) { .four .opt { gap: 9px; padding-inline: 11px; white-space: nowrap; } }

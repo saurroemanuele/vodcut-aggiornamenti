@@ -24,6 +24,7 @@ body.tool .tp-r { padding-bottom: 0; }
 .ft-e { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; margin-top: 16px; font-size: 13px; color: var(--mut); }
 .ft-lg { display: flex; flex-wrap: wrap; column-gap: 20px; }
 .ft-lg a { padding: 8px 0; white-space: nowrap; }
+.ft .ft-wd { color: var(--ink2); }   /* recedere dal contratto: la legge lo vuole ben visibile */
 .ft-x { position: absolute; top: 0; right: -8px; display: flex; align-items: center; }
 .ft-s { display: flex; color: var(--mut); }
 .ft-s a, .ft-l { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; }

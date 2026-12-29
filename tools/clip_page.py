@@ -14,7 +14,7 @@ T = {
     "it": {
         "lang": "it", "title": "Clip AI dalla tua live, anche dal telefono | NoonFrame",
         "desc": "Incolla il link della live di Twitch, Kick o YouTube: l'AI trova i momenti migliori e ti dà clip verticali pronte per TikTok, Reels e Shorts.",
-        "home": "./", "other": "en/clip.html", "otherLabel": "EN", "privacy": "privacy.html", "terms": "termini.html", "dl": "./#download",
+        "home": "./", "other": "en/clip.html", "otherLabel": "EN", "privacy": "privacy.html", "terms": "termini.html", "withdraw": "recesso.html", "dl": "./#download",
         "h1": "Clip veloci",
         "sub": "Da una live o da un video lungo alle clip verticali, pronte da pubblicare",
         "ph": "Incolla un link: le clip arrivano da sole", "go": "Crea le clip",
@@ -47,7 +47,7 @@ T = {
     "en": {
         "lang": "en", "title": "AI clips from your stream, even from your phone | NoonFrame",
         "desc": "Paste your Twitch, Kick or YouTube stream link: AI finds the best moments and gives you vertical clips ready for TikTok, Reels and Shorts.",
-        "home": "./", "other": "../clip.html", "otherLabel": "IT", "privacy": "privacy.html", "terms": "terms.html", "dl": "./#download",
+        "home": "./", "other": "../clip.html", "otherLabel": "IT", "privacy": "privacy.html", "terms": "terms.html", "withdraw": "withdraw.html", "dl": "./#download",
         "h1": "Quick clips",
         "sub": "From a stream or a long video to vertical clips, ready to post",
         "ph": "Paste a link: the clips show up on their own", "go": "Create clips",
@@ -788,6 +788,8 @@ nf-logo:not(:defined) { display: inline-block; flex: none; width: 26px; height: 
 .sb-legal a { color: var(--fg-3); text-decoration: none; }
 .sb-legal a:hover { color: var(--fg); }
 .sb-legal .langs { margin-left: auto; }
+.sb-wd { padding: 0 6px; font-size: 11.5px; color: var(--fg-2); text-decoration: none; }   /* recedere dal contratto: la legge lo vuole ben visibile */
+.sb-wd:hover { color: var(--fg); }
 .langs { background: rgba(var(--fg-rgb),.06); }
 .lang.on { background: rgba(var(--fg-rgb),.12); }
 .top { position: fixed; top: 22px; right: 28px; z-index: 40; display: flex; align-items: center; gap: 10px; background: none; border-bottom: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -1006,8 +1008,9 @@ a.jcard:hover .jthumb { transform: translateY(-2px); box-shadow: 0 14px 30px -12
 @media (max-width: 759px) {
   .app { display: block; padding: 0; }
   .sb { display: none; }
-  .mn-legal { display: flex; justify-content: center; gap: 4px; margin-top: 40px; font-size: 13px; }
+  .mn-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px; margin-top: 40px; font-size: 13px; }
   .mn-legal a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--fg-3); text-decoration: none; }
+  .mn-legal a:last-child { color: var(--fg-2); }
   .top { left: 12px; right: 12px; top: calc(8px + env(safe-area-inset-top)); height: 54px; padding: 0 7px 0 14px; border-radius: 999px; background: var(--side); border: 1px solid var(--gline); backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4); }
   .tb-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; text-decoration: none; color: var(--fg); }
   .avbtn { width: 38px; height: 38px; }
@@ -1148,6 +1151,7 @@ a.jcard:hover .jthumb { transform: translateY(-2px); box-shadow: 0 14px 30px -12
   <div class="sb-cred hide" id="sbcred"></div>
   <div class="sb-keep"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>{keepT}</b><p>{keepD}</p><a class="btn btn-ghost btn-sm" href="{dl}">{appBtn}</a></div>
   <div class="sb-legal"><a href="{privacy}">Privacy</a><a href="{terms}">{termsLabel}</a><a href="{privacy}#cookie" data-cookie title="{cookieTitle}">{cookieLabel}</a><span class="langs">{langsHtml}</span></div>
+  <a class="sb-wd" href="{withdraw}">{withdrawLabel}</a>
 </aside>
 
 <header class="top">
@@ -1201,7 +1205,7 @@ a.jcard:hover .jthumb { transform: translateY(-2px); box-shadow: 0 14px 30px -12
   <section class="view hide" id="v-projects"><div class="vh"><h2>{projT}</h2><p>{projD}</p></div><div id="plist"></div></section>
   <section class="view hide" id="v-style"><div class="vh"><h2>{styleT}</h2><p>{styleD}</p></div><div id="slist" class="scard"></div></section>
   <section class="view hide" id="v-plans"></section>
-  <div class="mn-legal"><a href="{privacy}">Privacy</a><a href="{terms}">{termsLabel}</a><a href="{privacy}#cookie" data-cookie title="{cookieTitle}">{cookieLabel}</a></div>
+  <div class="mn-legal"><a href="{privacy}">Privacy</a><a href="{terms}">{termsLabel}</a><a href="{privacy}#cookie" data-cookie title="{cookieTitle}">{cookieLabel}</a><a href="{withdraw}">{withdrawLabel}</a></div>
 </main>
 
 <nav class="tabbar" aria-label="{navLabel}">
@@ -2343,7 +2347,7 @@ async function payInPage(item, info, onCredited) {
   if (!/^cs_(live|test)_[A-Za-z0-9]+_secret_[A-Za-z0-9_%.~-]{8,512}$/.test(cs) || !/^pk_(live|test)_\w+$/.test(pk)) throw new Error(V.payNo);
   return paySheet(item, info, { cs, pk, test: !!r.test, mock: !!r.mock }, onCredited);
 }
-const PAY_PAGE = '{root}paga.html?v=10';
+const PAY_PAGE = '{root}paga.html?v=11';
 const hashOf = (o) => Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(String(v))).join('&');
 function paySheet(item, info, k, onCredited) {
   const base = { lang: LANG, theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', kind: info.kind || item.kind, name: info.name, det: info.det, price: info.price, full: info.full,
@@ -3039,7 +3043,7 @@ def build():
         html = html.replace("{consenso}", consenso.tag(auto=True, attesa=False))   # prima dello script in pagina, che gli chiede che cosa può contare e salvare
         html = html.replace("{js}", json.dumps(dict(JS[lg], srv=(SRV_EN if lg == "en" else {}), qui=(SRV_QUI if lg == "it" else {})), ensure_ascii=False))
         vals = dict(t, root=root, canon=("clip.html" if lg == "it" else "en/clip.html"), otherLang=("en" if lg == "it" else "it"),
-                    termsLabel=("Termini" if lg == "it" else "Terms"), cookieLabel=("Cookie" if lg == "it" else "Cookies"), cookieTitle=("Rivedi le tue scelte sui cookie" if lg == "it" else "Review your cookie choices"),
+                    termsLabel=("Termini" if lg == "it" else "Terms"), withdrawLabel=("Recedi dal contratto qui" if lg == "it" else "Withdraw from contract here"), cookieLabel=("Cookie" if lg == "it" else "Cookies"), cookieTitle=("Rivedi le tue scelte sui cookie" if lg == "it" else "Review your cookie choices"),
                     langsHtml=('<a class="lang on" aria-current="true">IT</a><a class="lang" href="en/clip.html" lang="en">EN</a>' if lg == "it" else '<a class="lang" href="../clip.html" lang="it">IT</a><a class="lang on" aria-current="true">EN</a>'))
         for k, v in vals.items():
             html = html.replace("{" + k + "}", v)

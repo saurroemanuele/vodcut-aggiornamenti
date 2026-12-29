@@ -164,6 +164,7 @@ class Page:
             "instagram": "https://www.instagram.com/noonframe.tool/",
             "contact": "mailto:business@noonframe.com",
             "report": "/segnala.html" if it else "/en/report.html",   # segnalare un contenuto (DSA art. 16): va online insieme a Studio
+            "withdraw": "/recesso.html" if it else "/en/withdraw.html",   # recedere da un acquisto (Codice del consumo, art. 54-bis)
             "help": "#assistenza",   # Centro assistenza dentro Studio (pages.js, helpC)
         }
         self.links["ugc"] = "mailto:business@noonframe.com?subject=" + urllib.parse.quote(self.raw("news.ugc.mail"))
