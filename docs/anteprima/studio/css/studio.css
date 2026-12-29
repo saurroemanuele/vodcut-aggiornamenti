@@ -1608,7 +1608,7 @@ button.kup:hover .kup-i { color: var(--ink2); }
 }
 /* ---------------------------------------------------------------- riquadro del voto (feedback.js) · design 34 «Riga», design_handoff_feedback (17 dic 2026)
    Sul computer è una riga sola: domanda, stelline e X. Dopo una stella si aprono da soli i motivi e il campo per scrivere.
-   Col dito (telefono e tablet) le stelle vanno sotto la domanda e ogni cosa da toccare è almeno 44 px.
+   Col dito (telefono e tablet, rifatto il 29 dic 2026) è una scheda piccola e centrata: domanda, stelle grandi, e ogni cosa da toccare è almeno 44 px.
    Stesse classi e stessa struttura di feedback.js. Unico cambio nel JS: placeholder: tx.more sul campo (vedi README). */
 .fbk {
   --fbk-font: "Host Grotesk", "Geist", system-ui, sans-serif;
@@ -1731,29 +1731,56 @@ button.kup:hover .kup-i { color: var(--ink2); }
 /* dove coprirebbe il pulsante che conta il voto aspetta che se ne esca (feedback.js): nei piani e, sul telefono, nella pagina dei creator */
 body:is([data-r="piani"], .cp-ed, [data-cp="stile"]) .fbk { display: none; }
 @media (max-width: 760px) { body[data-r="creator"] .fbk { display: none; } }
-/* telefono: da un bordo all’altro, con gli stessi margini della barra in basso */
-@media (max-width: 560px) { .fbk { left: var(--tbm, 10px); right: var(--tbm, 10px); width: auto; border-radius: 18px; } }
-/* col dito: domanda sopra, stelle sotto, aree da 44 px */
+/* col dito (telefono e tablet): una scheda piccola con tutto al centro, stelle grandi una accanto all’altra, aree da 44 px. Il riquadro è appoggiato
+   in basso e le stelle sono l’ultima riga: dopo il voto i motivi e il campo si aprono sopra e le stelle restano ferme sotto il dito */
 @media (max-width: 560px), (pointer: coarse) {
-  .fbk { display: block; padding: 12px 14px; }
-  .fbk-t { padding: 0 34px 0 0; font-size: 14px; }
-  .fbk-x { position: absolute; top: 2px; right: 2px; width: 44px; height: 44px; margin: 0; }
+  .fbk { display: flex; flex-direction: column; align-items: stretch; width: min(328px, calc(100vw - 2 * var(--tbm, 12px))); padding: 15px 16px 7px; border-radius: 20px; text-align: center;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 18px 44px -18px rgba(0, 0, 0, .85); }
+  .fbk > * { flex: none; }
+  .fbk-t, .fbk-wl { padding: 0 26px; font-size: 14.5px; font-weight: 600; line-height: 20px; letter-spacing: -.012em; color: var(--fbk-ink); text-wrap: balance; }
+  .fbk-x { position: absolute; top: 3px; right: 3px; width: 44px; height: 44px; margin: 0; }
   /* .fbk davanti: senza, vince .fbk button:focus-visible (2 px fuori) e il contorno esce dal riquadro (come nel prototipo) */
-  .fbk .fbk-x:focus-visible { outline-offset: -4px; }
-  .fbk-stars { margin: 2px 0 -6px -10px; }
-  .fbk-star { width: 44px; height: 44px; }
-  .fbk-star svg { width: 20px; height: 20px; }
+  .fbk .fbk-x:focus-visible, .fbk .fbk-star:focus-visible { outline-offset: -4px; }
+  .fbk-star:focus-visible { border-radius: 12px; }
+  .fbk-stars { order: 3; justify-content: center; margin-top: 3px; }
+  .fbk-star { width: 45px; height: 46px; }
+  .fbk-star svg { width: 30px; height: 30px; stroke-width: 1.35; transition: fill .16s, stroke .16s; }
+  .fbk-star:nth-child(2) svg { transition-delay: .03s; }
+  .fbk-star:nth-child(3) svg { transition-delay: .06s; }
+  .fbk-star:nth-child(4) svg { transition-delay: .09s; }
+  .fbk-star:nth-child(5) svg { transition-delay: .12s; }
+  /* dopo il voto la domanda dei motivi prende il posto della prima, nella stessa riga */
+  .fbk.rated:has(.fbk-why:not([hidden])) .fbk-t { display: none; }
   .fbk-why, .fbk-more, .fbk-ok { margin-right: 0; }
-  .fbk-rs { gap: 8px 6px; }
-  .fbk-r { min-height: 36px; padding: 8px 11px; font-size: 13.5px; }
+  .fbk-why { margin-top: 0; }
+  @starting-style { .fbk-why { height: 20px; opacity: 1; } }
+  .fbk-wl { animation: fbkIn .24s var(--fbk-ease) both; }
+  .fbk-rs { justify-content: center; gap: 8px 6px; margin-top: 13px; }
+  .fbk-r { min-height: 36px; padding: 8px 12px; border-radius: 10px; font-size: 13.5px; }
   .fbk-r::after { content: ''; position: absolute; inset: -4px 0; }
-  .fbk-ta { min-height: 44px; padding: 11px 50px 11px 12px; font-size: 16px; line-height: 1.4; }
+  .fbk-more { order: 1; margin-top: 12px; }
+  .fbk-ta { min-height: 44px; padding: 11px 50px 11px 14px; border-radius: 12px; font-size: 16px; line-height: 22px; text-align: left; }
+  .fbk-ta::placeholder { font-size: 14px; }
   @supports not (field-sizing: content) { .fbk-ta { height: 44px; } }
-  .fbk .fbk-send { width: 36px; height: 36px; }
+  .fbk .fbk-send { width: 36px; height: 36px; border-radius: 9px; }
   .fbk-send::after { content: ''; position: absolute; inset: -4px; }
-  .fbk.done .fbk-ok { padding: 2px 34px 2px 0; }
+  .fbk-ok { order: 2; text-wrap: balance; }
+  /* grazie: una riga sola, larga quanto il testo */
+  .fbk.done { width: fit-content; max-width: calc(100vw - 2 * var(--tbm, 12px)); padding: 13px 18px 13px 15px; border-radius: 16px; }
+  .fbk.done .fbk-x { display: none; }
+  .fbk.done .fbk-ok { padding: 0; font-size: 14px; text-align: left; }
 }
-@media (max-width: 560px) { .fbk-stars { justify-content: space-between; margin-right: -10px; } }
+@keyframes fbkIn { from { opacity: 0; } }
+/* telefono: al centro, mai da un bordo all’altro */
+@media (max-width: 560px) { .fbk { left: 0; right: 0; margin-inline: auto; } }
+/* schermi bassi (iPhone SE e telefoni piccoli): sopra le barre i motivi e il campo non ci stanno. Dopo il voto il riquadro scende davanti alle barre,
+   appena mandato torna al suo posto */
+@media (max-width: 760px) and (max-height: 640px) {
+  .fbk.on { transition: opacity .2s var(--fbk-ease), transform .28s var(--fbk-ease), bottom .32s var(--fbk-ease); }
+  .fbk.rated:not(.done) { bottom: calc(10px + env(safe-area-inset-bottom)); max-height: calc(100dvh - var(--top, 66px) - 20px); }
+}
+/* telefono di traverso: non c’è posto sopra le barre, il riquadro ci passa davanti */
+@media (max-width: 999px) and (max-height: 480px) { body .fbk { bottom: calc(10px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 20px); } }
 
 /* movimento ridotto: niente animazioni */
 @media (prefers-reduced-motion: reduce) { .fbk, .fbk *, .fbk *::before, .fbk *::after { transition: none !important; animation: none !important; } }
