@@ -12,8 +12,8 @@ import * as AREA from './creator-area.js';
 import { repaint } from './studio.js';
 
 // ------------------------------------------------------------ regole del programma: solo qui (sono quelle del database, tabella aff_partners)
-const PCT = 15, MONTHS = 12, HOLD = 30, DISC = 10, MINF = 2000;
-const V = { pct: PCT, months: MONTHS, hold: HOLD, disc: DISC, minf: nfmt(MINF) };
+const PCT = 15, MONTHS = 12, HOLD = 30, DISC = 10;
+const V = { pct: PCT, months: MONTHS, hold: HOLD, disc: DISC };
 const perc = (n) => new Intl.NumberFormat(LOCALE, { style: 'percent' }).format(n / 100).replace('\u202f', '\u00a0');   // 30%, 30 % dove si scrive staccato
 const SHORT = 13;                                                                            // secondi di media/creator/corto.mp4
 const DIR = M + 'creator/';
@@ -100,7 +100,7 @@ function formHtml() {
     ${row('name', t('cr.l.name'), inp('name', 'type="text" autocomplete="given-name" maxlength="80" enterkeyhint="next"'), 'h')}${row('surname', t('cr.l.surname'), inp('surname', 'type="text" autocomplete="family-name" maxlength="80" enterkeyhint="next"'), 'h')}
     ${row('email', t('cr.l.email'), inp('email', 'type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" enterkeyhint="next"'))}
     ${row('country', t('cr.l.country'), pick0('country'), 'h p')}${row('langs', t('cr.l.langs'), pick0('langs'), 'h p')}
-    ${row('profile', t('cr.l.profile'), inp('profile', `${URLA} autocomplete="off" maxlength="400" placeholder="${esc(t('cr.ph.profile'))}" enterkeyhint="next"`), 'l')}${row('followers', t('cr.l.followers'), inp('followers', `type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="${esc(V.minf)}" enterkeyhint="next"`), 's')}
+    ${row('profile', t('cr.l.profile'), inp('profile', `${URLA} autocomplete="off" maxlength="400" placeholder="${esc(t('cr.ph.profile'))}" enterkeyhint="next"`), 'l')}${row('followers', t('cr.l.followers'), inp('followers', `type="text" inputmode="numeric" autocomplete="off" maxlength="14" enterkeyhint="next"`), 's')}
     ${row('video', t('cr.l.video'), inp('video', `${URLA} autocomplete="off" maxlength="600" placeholder="${HTTPS}" enterkeyhint="next"`))}
     ${row('idea', t('cr.l.idea'), `<textarea class="crf-in" id="crf-idea" name="idea" rows="4" maxlength="1000" placeholder="${esc(t('cr.ph.idea'))}"${inv('idea')}>${esc(F.idea)}</textarea>`)}
     <div class="crf-x" aria-hidden="true"><label>Site<input type="text" name="site" tabindex="-1" autocomplete="off" value="${esc(F.site)}"></label></div>
@@ -143,7 +143,7 @@ function read() {
   const p = { name: line(F.name), surname: line(F.surname), email: F.email.trim(), country: F.country, langs: F.langs.slice(0, MAXL), profile: url(F.profile, PROFILE), followers: count(F.followers),
     video: F.video.trim() ? url(F.video) : null, idea: F.idea.trim(), lang: LANG, agree: F.agree === true, site: F.site };
   w('name', !p.name); w('surname', !p.surname); w('email', !MAIL.test(p.email) || p.email.length > 254); w('country', !p.country); w('langs', !p.langs.length);
-  w('profile', !p.profile || p.profile.length > 300); w('followers', !(p.followers >= MINF && p.followers <= 5e8)); w('video', p.video === '' || (p.video || '').length > 500);
+  w('profile', !p.profile || p.profile.length > 300); w('followers', !(p.followers >= 1 && p.followers <= 5e8)); w('video', p.video === '' || (p.video || '').length > 500);
   w('idea', p.idea.length < 10 || p.idea.length > 1000); w('agree', !p.agree);
   return { p, e };
 }

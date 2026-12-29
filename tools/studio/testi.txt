@@ -1887,7 +1887,7 @@ rs.found = Quello di prima era partito: lo trovi in Libreria. ||| The earlier on
 rs.fail2 = Il primo è partito, il secondo no. {e} ||| The first one started, the second didn’t. {e} ||| La première est partie, la deuxième non. {e} ||| Das erste läuft, das zweite nicht. {e} ||| A primeira começou, a segunda não. {e} ||| La primera empezó, la segunda no. {e}
 
 # ---- programma Creator (creator.js): voce nella barra in alto, pagina #creator, scheda delle Novità.
-# I numeri ({pct}, {months}, {hold}, {disc}, {minf}) arrivano da creator.js: qui non si scrivono. Le [quadre] diventano grassetto.
+# I numeri ({pct}, {months}, {hold}, {disc}) arrivano da creator.js: qui non si scrivono. Le [quadre] diventano grassetto.
 # «Creator» non si traduce: è il nome scritto grande in copertina, uguale in tutte le lingue
 !nav.creator = Creator ||| Creator ||| Creator ||| Creator ||| Creator ||| Creator
 nav.new = Nuovo ||| New ||| Nouveau ||| Neu ||| Novo ||| Nuevo
@@ -1896,7 +1896,7 @@ cr.card = Guadagna con i tuoi video ||| Earn with your videos ||| Gagne de l’a
 cr.side = Guadagna il {p} ||| Earn {p} ||| Gagne {p} ||| Verdiene {p} ||| Ganhe {p} ||| Gana el {p}
 cr.apply = Candidati ||| Apply ||| Postuler ||| Bewerben ||| Candidate-se ||| Postúlate
 cr.h.p = Fai video con NoonFrame, condividi il tuo link e guadagni su ogni abbonamento. ||| Make videos with NoonFrame, share your link and earn on every subscription. ||| Crée des vidéos avec NoonFrame, partage ton lien et gagne sur chaque abonnement. ||| Mach Videos mit NoonFrame, teil deinen Link und verdien an jedem Abo mit. ||| Crie vídeos com o NoonFrame, compartilhe seu link e ganhe em cada assinatura. ||| Crea vídeos con NoonFrame, comparte tu enlace y gana con cada suscripción.
-cr.h.n = Bastano {minf} follower su Instagram o TikTok. ||| All you need is {minf} followers on Instagram or TikTok. ||| Il suffit de {minf} abonnés sur Instagram ou TikTok. ||| {minf} Follower auf Instagram oder TikTok reichen. ||| Bastam {minf} seguidores no Instagram ou TikTok. ||| Bastan {minf} seguidores en Instagram o TikTok.
+cr.h.n = Non serve un numero minimo di follower. ||| No minimum follower count. ||| Aucun nombre minimum d’abonnés. ||| Keine Mindestzahl an Followern. ||| Sem número mínimo de seguidores. ||| Sin un mínimo de seguidores.
 cr.short = Guarda il video ||| Watch the video ||| Voir la vidéo ||| Video ansehen ||| Ver o vídeo ||| Ver el vídeo
 cr.n1.t = La tua parte ||| Your share ||| Ta part ||| Dein Anteil ||| A sua parte ||| Tu parte
 cr.n1.p = Su ogni abbonamento pagato da chi arriva con te, per {months} mesi. Al netto di IVA e rimborsi, ricariche escluse. Matura dopo {hold} giorni. ||| On every subscription paid by people you bring in, for {months} months. Net of VAT and refunds, credit top-ups excluded. Confirmed after {hold} days. ||| Sur chaque abonnement payé par ceux qui viennent grâce à toi, pendant {months} mois. Hors TVA et remboursements, recharges exclues. Acquise après {hold} jours. ||| Auf jedes bezahlte Abo von Leuten, die über dich kommen, {months} Monate lang. Ohne MwSt. und Erstattungen, Aufladungen zählen nicht. Sicher nach {hold} Tagen. ||| Em cada assinatura paga por quem chega por você, durante {months} meses. Já sem impostos e reembolsos, recargas não contam. Liberada após {hold} dias. ||| En cada suscripción pagada por quien llega contigo, durante {months} meses. Sin IVA ni reembolsos, las recargas no cuentan. Se confirma a los {hold} días.
@@ -1915,7 +1915,7 @@ cr.s.white = Bianco ||| White ||| Blanc ||| Weiß ||| Branco ||| Blanco
 cr.s.black = Nero ||| Black ||| Noir ||| Schwarz ||| Preto ||| Negro
 cr.s.dl = Scarica la firma in {f} ||| Download the signature as {f} ||| Télécharger la signature en {f} ||| Signatur als {f} herunterladen ||| Baixar a assinatura em {f} ||| Descargar la firma en {f}
 cr.f.t = Candidati ||| Apply ||| Postule ||| Bewirb dich ||| Candidate-se ||| Postúlate
-cr.f.p = Serve un profilo Instagram o TikTok con almeno {minf} follower. Ti rispondiamo via email. ||| You need an Instagram or TikTok profile with at least {minf} followers. We’ll reply by email. ||| Il te faut un profil Instagram ou TikTok avec au moins {minf} abonnés. On te répond par e-mail. ||| Du brauchst ein Instagram- oder TikTok-Profil mit mindestens {minf} Followern. Wir antworten per E-Mail. ||| Você precisa de um perfil no Instagram ou TikTok com pelo menos {minf} seguidores. Respondemos por e-mail. ||| Necesitas un perfil de Instagram o TikTok con al menos {minf} seguidores. Te respondemos por correo.
+cr.f.p = Serve un profilo Instagram o TikTok. Ti rispondiamo via email. ||| You need an Instagram or TikTok profile. We’ll reply by email. ||| Il te faut un profil Instagram ou TikTok. On te répond par e-mail. ||| Du brauchst ein Instagram- oder TikTok-Profil. Wir antworten per E-Mail. ||| Você precisa de um perfil no Instagram ou TikTok. Respondemos por e-mail. ||| Necesitas un perfil de Instagram o TikTok. Te respondemos por correo.
 !cr.l.name = Nome ||| First name ||| Prénom ||| Vorname ||| Nome ||| Nombre
 cr.l.surname = Cognome ||| Last name ||| Nom ||| Nachname ||| Sobrenome ||| Apellidos
 !cr.l.email = Email ||| Email ||| E-mail ||| E-Mail ||| E-mail ||| Correo electrónico
@@ -1948,7 +1948,7 @@ cr.e.email = Scrivi un’email valida. ||| Enter a valid email. ||| Indique un e
 cr.e.country = Scegli il tuo paese. ||| Choose your country. ||| Choisis ton pays. ||| Wähl dein Land. ||| Escolha seu país. ||| Elige tu país.
 cr.e.langs = Scegli almeno una lingua. ||| Choose at least one language. ||| Choisis au moins une langue. ||| Wähl mindestens eine Sprache. ||| Escolha pelo menos um idioma. ||| Elige al menos un idioma.
 cr.e.profile = Incolla il link del tuo profilo Instagram o TikTok. ||| Paste the link to your Instagram or TikTok profile. ||| Colle le lien de ton profil Instagram ou TikTok. ||| Füg den Link zu deinem Instagram- oder TikTok-Profil ein. ||| Cole o link do seu perfil no Instagram ou TikTok. ||| Pega el enlace de tu perfil de Instagram o TikTok.
-cr.e.followers = Ne servono almeno {minf}. ||| You need at least {minf}. ||| Il en faut au moins {minf}. ||| Mindestens {minf} nötig. ||| Precisa de pelo menos {minf}. ||| Hacen falta al menos {minf}.
+cr.e.followers = Scrivi quanti ne hai. ||| Enter how many you have. ||| Indique combien tu en as. ||| Schreib, wie viele du hast. ||| Escreva quantos você tem. ||| Escribe cuántos tienes.
 cr.e.video = Questo link non va, incollalo intero. ||| This link doesn’t work, paste the full one. ||| Ce lien ne marche pas, colle-le en entier. ||| Dieser Link geht nicht, füg ihn vollständig ein. ||| Este link não funciona, cole o endereço completo. ||| Este enlace no funciona, pégalo completo.
 cr.e.idea = Raccontaci qualcosa in più, almeno 10 caratteri. ||| Tell us a bit more, at least 10 characters. ||| Dis-nous-en un peu plus, au moins 10 caractères. ||| Erzähl uns etwas mehr, mindestens 10 Zeichen. ||| Conte um pouco mais, pelo menos 10 caracteres. ||| Cuéntanos un poco más, al menos 10 caracteres.
 cr.e.agree = Serve la tua conferma per inviare. ||| We need your confirmation to send it. ||| Il nous faut ta confirmation pour envoyer. ||| Zum Senden brauchen wir deine Bestätigung. ||| Precisamos da sua confirmação para enviar. ||| Necesitamos tu confirmación para enviar.
@@ -1968,7 +1968,7 @@ cr.m.due = Da ricevere ||| To receive ||| À recevoir ||| Auszahlbar ||| A receb
 cr.m.wait = In attesa ||| Pending ||| En attente ||| Ausstehend ||| Em espera ||| En espera
 cr.m.paid = Ricevuti ||| Received ||| Reçus ||| Erhalten ||| Recebidos ||| Recibidos
 cr.m.pay.t = Dove ti paghiamo ||| Where we pay you ||| Où te payer ||| Wohin wir zahlen ||| Onde pagamos você ||| Dónde te pagamos
-cr.m.pay.p = Una volta al mese, da {min} in su. ||| Once a month, from {min}. ||| Une fois par mois, à partir de {min}. ||| Einmal im Monat, ab {min}. ||| Uma vez por mês, a partir de {min}. ||| Una vez al mes, a partir de {min}.
+cr.m.pay.p = Tra il 10 e il 15 del mese, da {min} in su. ||| Between the 10th and 15th of the month, from {min}. ||| Entre le 10 et le 15 du mois, à partir de {min}. ||| Zwischen dem 10. und 15. des Monats, ab {min}. ||| Entre os dias 10 e 15 do mês, a partir de {min}. ||| Entre el 10 y el 15 del mes, a partir de {min}.
 cr.m.pp = Email del conto PayPal ||| PayPal account email ||| E-mail du compte PayPal ||| E-Mail des PayPal-Kontos ||| E-mail da conta PayPal ||| Correo de la cuenta PayPal
 cr.m.holder = Intestatario del conto ||| Account holder ||| Titulaire du compte ||| Kontoinhaber ||| Titular da conta ||| Titular de la cuenta
 cr.m.saved = Salvato ||| Saved ||| Enregistré ||| Gespeichert ||| Salvo ||| Guardado
