@@ -172,7 +172,7 @@
       api('POST', '/auth/v1/oauth/authorizations/' + encodeURIComponent(id) + '/consent', { action: action }).then(function (r) {
         show('<h1>' + esc(action === 'approve' ? T.doneH : T.deniedH) + '</h1><p>' + esc(fill(action === 'approve' ? T.doneP : T.deniedP, { app: app })) + '</p>');
         goBack(r.redirect_url);
-      }).catch(function (e) { if (e.auth) start(); else bad(); });
+      }).catch(function (e) { if (e.auth) start(); else if (e.status && e.status < 500 && e.status !== 429) bad(); else oops(e); });
     };
     document.getElementById('go').onclick = function () { decide('approve'); };
     document.getElementById('no').onclick = function () { decide('deny'); };
@@ -214,7 +214,7 @@
       if (d && d.redirect_url && !d.authorization_id) { show('<h1>' + esc(T.doneH) + '</h1>'); goBack(d.redirect_url); return; }
       if (!d || !d.authorization_id) { bad(); return; }
       return account().then(function (acc) { if (acc.subscribed) consent(id, d); else paywall(acc, id, d); });
-    }).catch(function (e) { if (e.auth) start(); else if (e.status && e.status < 500) bad(); else oops(e); });
+    }).catch(function (e) { if (e.auth) start(); else if (e.status && e.status < 500 && e.status !== 429) bad(); else oops(e); });
   }
   start();
 })();

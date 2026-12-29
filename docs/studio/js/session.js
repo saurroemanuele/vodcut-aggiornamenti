@@ -153,7 +153,7 @@ async function eraseNow() {
   LOST = false;
   save(null);
   wipe();
-  try { sessionStorage.setItem(GONE, '1'); location.replace(location.pathname); await new Promise((ok) => setTimeout(ok, 6000)); } catch (e) { /* senza memoria si resta su questa pagina */ }
+  try { sessionStorage.setItem(GONE, '1'); location.replace(location.pathname); await new Promise((ok) => setTimeout(ok, 6000)); sessionStorage.removeItem(GONE); } catch (e) { /* senza memoria si resta su questa pagina */ }
   emit('session', null);   // qui si arriva solo se la pagina non è ripartita
 }
 

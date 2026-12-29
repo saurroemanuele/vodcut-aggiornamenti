@@ -171,7 +171,8 @@ video[data-da].on { opacity: 1; }
 .piat span { display: flex; align-items: center; gap: 8px; transition: color .25s; }
 .piat span.on { color: #fff; }
 .avv { margin-left: auto; padding-right: 6px; font-size: var(--s); color: var(--mut); text-align: right; }
-.avv.err { color: #fff; font-weight: 500; }
+.avv.err { margin-left: 0; text-align: left; color: #fff; font-weight: 500; }
+.rig:has(.err) .piat { display: none; }   /* l'avviso prende il posto dei siti */
 
 /* scorrendo resta una riga sola, nello stesso posto */
 .mini { position: absolute; left: 0; right: 0; bottom: 0; width: var(--mini-w); height: var(--mini-h); display: flex; align-items: center; padding: 7px; }
@@ -762,7 +763,6 @@ img.fl { animation: carrello 14s linear both; }
   .avv:not(.err) { display: none; } #mod { width: 216px; }
 }
 @media (min-width: 901px) {
-  .rig:has(.err) .piat { display: none; } .avv.err { margin-left: 0; text-align: left; }   /* l'avviso prende il posto dei siti */
   .s-sala .vel::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .35s var(--glide); background:
     linear-gradient(to right, rgba(7, 9, 14, .45) 0, rgba(7, 9, 14, .45) 30%, rgba(7, 9, 14, 0) 56%),
     linear-gradient(to left, rgba(7, 9, 14, .9) 0, rgba(7, 9, 14, .84) 37%, rgba(7, 9, 14, .4) 52%, rgba(7, 9, 14, 0) 64%); }

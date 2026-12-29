@@ -300,7 +300,7 @@ def check_data(dati: dict):
             ERR.append(f"lo sconto scritto nella pagina è finito il {end}: rifai con --aggiorna")
         elif end and at(end) - now < datetime.timedelta(days=3):
             print(f"ATTENZIONE: nella pagina c'è uno sconto che finisce il {end}: da rifare quel giorno con --aggiorna --live")
-    # i video della vetrina arrivano dal pannello anche da 14 MB: qui ne serve una copia leggera con la copertina, se no la prima schermata resta nera
+    # i video della vetrina arrivano dal pannello anche da 14 MB: qui entrano quando c'è la copia leggera con la copertina (shows in dati.js)
     lite = set(re.findall(r"'([0-9a-f]{8})'", (re.search(r"const LITE = \[([^\]]*)\]", (DOCS / "studio" / "js" / "vetrina.js").read_text(encoding="utf-8")) or [""])[0]))
     known = {m["id"] for m in dati["modelli"]}
     for x in dati["lingue"]["it"]["vetrina"]:
@@ -308,7 +308,7 @@ def check_data(dati: dict):
         if not i or x.get("model") not in known or x.get("mode") != "t2v":
             continue
         if i.group(1) not in lite or not all((DOCS / "studio" / "media" / "vetrina" / (i.group(1) + e)).is_file() for e in (".mp4", ".jpg")):
-            ERR.append(f"vetrina: il film di {x.get('model')} non ha la copia leggera {i.group(1)}.mp4 e .jpg in docs/studio/media/vetrina (e in LITE di vetrina.js)")
+            print(f"ATTENZIONE: il film di {x.get('model')} non entra nella prima scena finché non ha la copia leggera {i.group(1)}.mp4 e .jpg in docs/studio/media/vetrina (e in LITE di vetrina.js)")
 
 
 def studio_open() -> bool:

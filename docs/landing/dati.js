@@ -47,7 +47,9 @@ export function models(list) {
 // HappyWan ha una scheda fissa in Studio, le altre le decide il pannello: qui stanno insieme, nell'ordine del pannello e senza quelle nascoste
 export function shows(list, tools, ms) {
   const T = cleanTools(tools && typeof tools === 'object' ? tools : {}), by = new Map(arr(ms).map((m) => [m.id, m])), hw = by.get('happywan');
-  const l = arr(list).map(cleanShow).filter(Boolean).map(lite).filter((x) => x.video && by.has(x.model))
+  // un film messo in vetrina da solo pesa anche 14 MB: qui entra quando ha la sua copia leggera (lite). Se quelli pronti sono meno di due valgono tutti
+  const all = arr(list).map(cleanShow).filter(Boolean).map(lite).filter((x) => x.video && by.has(x.model)), ready = all.filter((x) => x.lite);
+  const l = (ready.length > 1 ? ready : all)
     .map((x) => ({ id: x.model, n: by.get(x.model).n || x.name, prompt: x.prompt, src: x.cover, poster: x.poster, fresh: x.fresh, m: by.get(x.model), vt: true, bk: 'm:' + x.model }));
   if (hw && !T.hide.has('happywan') && !l.some((x) => x.id === 'happywan')) {
     const md = T.media['hw-ronin'];

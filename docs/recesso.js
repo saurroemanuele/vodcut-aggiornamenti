@@ -15,7 +15,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
   var T = {
     it: {
       rec_bad: 'Qualcosa non va. Riprova, oppure scrivi a business@noonframe.com: vale lo stesso.',
-      rec_rate: 'Troppe richieste da qui. Scrivi a business@noonframe.com: vale lo stesso.', rec_login: 'L’accesso è scaduto. Ricarica la pagina e riprova.',
+      rec_rate: 'Troppe richieste da qui. Scrivi a business@noonframe.com: vale lo stesso.', rec_login: 'L’accesso è scaduto. Ricarica la pagina e riprova, oppure scrivi a business@noonframe.com: vale lo stesso.',
       rec_item: 'Non troviamo più questo pagamento. Torna indietro e scegli «Un altro acquisto».', rec_name: 'Scrivi il tuo nome.',
       rec_email: 'Controlla l’indirizzo email.', rec_pick: 'Scegli un acquisto.', rec_what: 'Scegli che cosa hai comprato.', rec_date: 'Scegli il giorno del pagamento.',
       net: 'Connessione non riuscita. Riprova tra poco: non parte due volte.', busy: 'Invio…', wait: 'Cerco i tuoi pagamenti…',
@@ -28,7 +28,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     en: {
       rec_bad: 'Something went wrong. Try again, or write to business@noonframe.com: it counts just the same.',
       rec_rate: 'Too many requests from here. Write to business@noonframe.com: it counts just the same.',
-      rec_login: 'Your sign-in has expired. Reload the page and try again.', rec_item: 'We can’t find this payment any more. Go back and choose “Another purchase”.',
+      rec_login: 'Your sign-in has expired. Reload the page and try again, or write to business@noonframe.com: it counts just the same.', rec_item: 'We can’t find this payment any more. Go back and choose “Another purchase”.',
       rec_name: 'Write your name.', rec_email: 'Check your email address.', rec_pick: 'Choose a purchase.', rec_what: 'Choose what you bought.',
       rec_date: 'Choose the day you paid.', net: 'Connection failed. Try again in a moment: it won’t be sent twice.', busy: 'Sending…',
       wait: 'Looking for your payments…', noList: 'We couldn’t load your payments: write it here yourself.',
@@ -40,7 +40,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     fr: {
       rec_bad: 'Quelque chose ne va pas. Réessaie, ou écris à business@noonframe.com\u00a0: cela a la même valeur.',
       rec_rate: 'Trop de demandes depuis cette connexion. Écris à business@noonframe.com\u00a0: cela a la même valeur.',
-      rec_login: 'Ta session a expiré. Recharge la page et réessaie.',
+      rec_login: 'Ta session a expiré. Recharge la page et réessaie, ou écris à business@noonframe.com : c’est tout aussi valable.',
       rec_item: 'Nous ne trouvons plus ce paiement. Reviens en arrière et choisis «\u00a0Un autre achat\u00a0».', rec_name: 'Écris ton nom.',
       rec_email: 'Vérifie l’adresse e-mail.', rec_pick: 'Choisis un achat.', rec_what: 'Choisis ce que tu as acheté.', rec_date: 'Choisis le jour du paiement.',
       net: 'La connexion a échoué. Réessaie dans un instant\u00a0: rien ne partira deux fois.', busy: 'Envoi…', wait: 'Recherche de tes paiements…',
@@ -53,7 +53,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     de: {
       rec_bad: 'Da stimmt etwas nicht. Versuch es noch mal oder schreib an business@noonframe.com: Das gilt genauso.',
       rec_rate: 'Zu viele Anfragen von dieser Verbindung. Schreib an business@noonframe.com: Das gilt genauso.',
-      rec_login: 'Deine Anmeldung ist abgelaufen. Lade die Seite neu und versuch es noch mal.',
+      rec_login: 'Deine Anmeldung ist abgelaufen. Lade die Seite neu und versuch es noch mal oder schreib an business@noonframe.com: Das gilt genauso.',
       rec_item: 'Wir finden diese Zahlung nicht mehr. Geh zurück und wähl „Ein anderer Kauf“.', rec_name: 'Gib deinen Namen ein.',
       rec_email: 'Prüf deine E-Mail-Adresse.', rec_pick: 'Wähl einen Kauf aus.', rec_what: 'Wähl aus, was du gekauft hast.', rec_date: 'Wähl den Tag der Zahlung aus.',
       net: 'Verbindung fehlgeschlagen. Versuch es gleich noch mal: Es wird nicht zweimal gesendet.', busy: 'Wird gesendet…', wait: 'Deine Zahlungen werden gesucht…',
@@ -66,7 +66,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     pt: {
       rec_bad: 'Algo deu errado. Tente de novo ou escreva para business@noonframe.com: vale do mesmo jeito.',
       rec_rate: 'Muitos pedidos vindos daqui. Escreva para business@noonframe.com: vale do mesmo jeito.',
-      rec_login: 'Seu login expirou. Recarregue a página e tente de novo.', rec_item: 'Não encontramos mais este pagamento. Volte e escolha “Outra compra”.',
+      rec_login: 'Seu login expirou. Recarregue a página e tente de novo, ou escreva para business@noonframe.com: vale do mesmo jeito.', rec_item: 'Não encontramos mais este pagamento. Volte e escolha “Outra compra”.',
       rec_name: 'Escreva seu nome.', rec_email: 'Confira o endereço de e-mail.', rec_pick: 'Escolha uma compra.', rec_what: 'Escolha o que você comprou.',
       rec_date: 'Escolha o dia do pagamento.', net: 'A conexão falhou. Tente de novo em instantes: não será enviado duas vezes.', busy: 'Enviando…',
       wait: 'Buscando seus pagamentos…', noList: 'Não conseguimos carregar seus pagamentos: informe a compra aqui.',
@@ -78,7 +78,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     es: {
       rec_bad: 'Algo no ha funcionado. Inténtalo de nuevo o escribe a business@noonframe.com: tiene el mismo valor.',
       rec_rate: 'Demasiadas solicitudes desde aquí. Escribe a business@noonframe.com: tiene el mismo valor.',
-      rec_login: 'Tu sesión ha caducado. Recarga la página e inténtalo de nuevo.', rec_item: 'Ya no encontramos este pago. Vuelve atrás y elige «Otra compra».',
+      rec_login: 'Tu sesión ha caducado. Recarga la página e inténtalo de nuevo, o escribe a business@noonframe.com: vale igual.', rec_item: 'Ya no encontramos este pago. Vuelve atrás y elige «Otra compra».',
       rec_name: 'Escribe tu nombre.', rec_email: 'Revisa la dirección de correo.', rec_pick: 'Elige una compra.', rec_what: 'Elige qué has comprado.',
       rec_date: 'Elige el día del pago.', net: 'No se ha podido conectar. Inténtalo de nuevo en un momento: no se envía dos veces.', busy: 'Enviando…',
       wait: 'Buscando tus pagos…', noList: 'No podemos cargar tus pagos: indica tú aquí la compra.',
@@ -182,7 +182,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     function chosen() { var r = list.querySelector('input:checked'); return r ? r.value : ''; }
     function toggle() { hand.hidden = !pick.hidden && chosen() !== 'other'; }
     function byHand(why) {   // niente elenco: si scrive a mano, e si dice perché
-      loading = false; pick.hidden = true; toggle();
+      loading = false; pick.hidden = true; toggle(); say(msg, '');
       $('why').hidden = !why; $('why').textContent = why || '';
     }
     function load() {
@@ -256,7 +256,11 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
     }
     function send() {   // la chiave resta la stessa: se la risposta si perde, riprovare non manda un secondo recesso
       last = V.p; busy = true; ok.disabled = true; say(msg2, T.busy);
-      inTime(token().then(function (at) { return V.p.item && !at ? { j: { message: 'rec_login' } } : rpc('submit_withdrawal', { p: V.p }, at); }), 20000).then(function (o) {
+      // scritta a mano vale anche senza accesso: se l'accesso non si rinnova o viene rifiutato parte lo stesso, con la stessa chiave
+      inTime(inTime(token(), 8000).catch(function (e) { if (V.p.item) throw e; return null; }).then(function (at) {
+        if (V.p.item && !at) return { j: { message: 'rec_login' } };
+        return rpc('submit_withdrawal', { p: V.p }, at).then(function (o) { return o.status === 401 && at && !V.p.item ? rpc('submit_withdrawal', { p: V.p }) : o; });
+      }), 20000).then(function (o) {
         busy = false; ok.disabled = false;
         if (o.ok && o.j.ok && /^REC-[A-Z0-9]{6}$/.test(String(o.j.code))) { done(o.j); return; }
         var k = o.status === 401 ? 'rec_login' : /^rec_[a-z]+$/.test(String(o.j.message)) ? o.j.message : 'rec_bad';

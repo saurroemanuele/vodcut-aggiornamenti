@@ -51,7 +51,7 @@ export function cleanShow(x) {
 const LITE = ['bc85a1db', '54de4333', 'd4a485ee', '2c641d5b'];
 export function lite(x) {
   const id = (/\/([0-9a-f]{8})\.mp4$/.exec(x.cover) || [])[1];
-  return LITE.includes(id) ? { ...x, cover: `${M}vetrina/${id}.mp4`, poster: `${M}vetrina/${id}.jpg` } : x;
+  return LITE.includes(id) ? { ...x, lite: true, cover: `${M}vetrina/${id}.mp4`, poster: `${M}vetrina/${id}.jpg` } : x;
 }
 
 // ------------------------------------------------------------ schede degli Strumenti (public.studio_tools_get)

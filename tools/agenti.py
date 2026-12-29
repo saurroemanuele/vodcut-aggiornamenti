@@ -215,7 +215,7 @@ def page(lg: str) -> str:
 <script src="{r}agenti.js" defer></script>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="{r}index.html"><nf-logo size="30" effect="clip"></nf-logo><span>NoonFrame</span></a><a class="lang" href="{r}{t["other"]}" hreflang="{"en" if lg == "it" else "it"}">{e(t["otherLang"])}</a></div></header>
+<header><div class="wrap"><a class="brand" href="{"/" if lg == "it" else "/en/"}"><nf-logo size="30" effect="clip"></nf-logo><span>NoonFrame</span></a><a class="lang" href="{r}{t["other"]}" hreflang="{"en" if lg == "it" else "it"}">{e(t["otherLang"])}</a></div></header>
 <main class="wrap">
   <div class="hero">
     <h1>{e(t["h1"])}</h1>
