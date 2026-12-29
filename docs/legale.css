@@ -1,0 +1,58 @@
+/* NoonFrame · Termini e informativa, in tutte le lingue: quello che manca a segnala.css, che si carica prima */
+main.doc { grid-template-columns: minmax(0, 236px) minmax(0, 740px); justify-content: space-between; gap: clamp(40px, 7vw, 112px); }
+.doc article { min-width: 0; font-size: 16.5px; line-height: 1.65; overflow-wrap: break-word; }
+.doc h1 { hyphens: manual; }
+.ver { margin-top: 18px; font-size: 14.5px; color: var(--mut); }
+.lead { margin-top: 26px; font-size: 20px; line-height: 1.5; letter-spacing: -.01em; color: var(--ink); text-wrap: pretty; }
+.doc h2 { margin: 56px 0 14px; padding-top: 28px; border-top: 1px solid var(--line); scroll-margin-top: 8px; font: 650 25px/1.2 'Host Grotesk', 'Geist', sans-serif; letter-spacing: -.025em; color: var(--ink); text-wrap: balance; }
+.doc article p { margin-top: 14px; }
+.doc article ul { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.doc article li { position: relative; padding-left: 22px; }
+.doc article li::before { content: ''; position: absolute; left: 2px; top: .72em; width: 5px; height: 5px; border-radius: 50%; background: #46536B; }
+.doc article li > :is(ul, p) { margin-top: 10px; }
+.doc article b { font-weight: 600; color: var(--ink); }
+.doc article a:not(.idx a) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+.doc article a:hover { text-decoration-color: currentColor; }
+.doc code { padding: 1px 6px; border-radius: 6px; background: var(--field); color: var(--ink2); font: .82em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+
+/* tabelle: sul telefono ogni riga diventa un blocco, col nome della colonna sopra ogni valore */
+.tbl { margin-top: 22px; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.5; }
+th, td { padding: 13px 18px 13px 0; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+th { padding-block: 0 11px; border-top: 0; font-size: 13.5px; font-weight: 500; color: var(--mut); }
+td:first-child { font-weight: 550; color: var(--ink); }
+:is(th, td):last-child { padding-right: 0; }
+tbody tr:last-child td { border-bottom: 1px solid var(--line); }
+
+/* in questa pagina: a sinistra sul computer, chiuso sotto il titolo sul telefono (lo riempie legale.js) */
+.idx { position: sticky; top: 32px; max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px); padding-block: 8px; overflow: auto; scrollbar-width: none; -webkit-mask: linear-gradient(transparent, #000 14px calc(100% - 26px), transparent); mask: linear-gradient(transparent, #000 14px calc(100% - 26px), transparent); }
+.idx::-webkit-scrollbar { display: none; }
+.idx summary { display: none; }
+.idx a { display: block; padding: 7px 0; font-size: 14px; line-height: 1.4; color: var(--mut); text-wrap: balance; }
+.idx a:hover, .idx a[aria-current] { color: var(--ink); }
+
+@media (max-width: 900px) {
+  main.doc { display: block; max-width: 748px; }
+  .idx { position: static; max-height: none; margin: 30px 0 -20px; padding: 0; overflow: visible; -webkit-mask: none; mask: none; border-block: 1px solid var(--line); }
+  .idx summary { display: flex; align-items: center; justify-content: space-between; height: 52px; font-size: 15.5px; font-weight: 550; color: var(--ink); cursor: pointer; list-style: none; }
+  .idx summary::-webkit-details-marker { display: none; }
+  .idx summary::after { content: ''; width: 8px; height: 8px; margin-right: 4px; border: solid var(--mut); border-width: 0 1.6px 1.6px 0; transform: translateY(-2px) rotate(45deg); transition: transform .18s ease-out; }
+  .idx [open] summary::after { transform: translateY(2px) rotate(225deg); }
+  .idx nav { padding-bottom: 14px; }
+  .idx + h2 { border-top: 0; }
+  .idx a { padding: 11px 0; font-size: 15.5px; }
+}
+@media (max-width: 640px) {
+  .doc h1:lang(de) { font-size: min(40px, 9vw); }   /* «Datenschutzerklärung» è una parola sola */
+  .doc article { font-size: 16px; line-height: 1.6; }
+  .lead { margin-top: 20px; font-size: 18px; }
+  .doc h2 { margin-top: 44px; padding-top: 24px; font-size: 23px; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  thead { display: none; }
+  tr { padding: 16px 0; border-top: 1px solid var(--line); }
+  tbody tr:last-child { border-bottom: 1px solid var(--line); }
+  td, tbody tr:last-child td { padding: 0; border: 0; }
+  td:first-child { font-size: 16px; }
+  td + td { margin-top: 10px; }
+  td + td::before { content: attr(data-label); display: block; font-size: 13px; color: var(--mut); }
+}

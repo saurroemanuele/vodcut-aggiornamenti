@@ -125,7 +125,7 @@ const SAME = {
   not_ready: 'paused', provider_off: 'paused', moderation_off: 'moderation_down', job: 'gone', asset: 'gone',
   bad_key: 'reload', bad_mode: 'reload', bad_request: 'reload', bad_price: 'reload', consent_version: 'reload', too_large: 'reload',
 };
-const CODES = ['auth', 'blocked', 'rate', 'soon', 'paused', 'busy', 'input_busy', 'provider', 'prompt_short', 'prompt_long',
+const CODES = ['auth', 'blocked', 'rate', 'soon', 'paused', 'busy', 'input_busy', 'provider', 'prompt_short', 'prompt_long', 'prompt_speech',
   'video_short', 'video_long', 'video_small', 'video_big', 'video_shot', 'video_cuts', 'image_small', 'image_big', 'image_ratio',
   'need_video', 'need_image', 'input_gone', 'in_type', 'in_size', 'model', 'cancel_late', 'bad_reason', 'moderation_down', 'studio_down', 'gone',
   'reload', 'upload_failed', 'up_big', 'declare_rights', 'declare_faces',

@@ -16,7 +16,7 @@
 //                                 scheda di tab se c'è, altrimenti dove conviene. Con pick e credits resta il pacchetto detto, se basta
 //   model    {v: id} | {f: id}    il modello di video o di foto con cui fare il conto: chi stava generando ritrova il suo
 // Senza opzioni chi ha già il pacchetto più grande trova le ricariche, tutti gli altri i piani.
-import { t, $, $$, nfmt, eur, dfmt, leftHtml, toast, errText, on, CFG, LANG, LOCALE } from './core.js';
+import { t, $, $$, nfmt, eur, dfmt, leftHtml, toast, errText, on, CFG, LANG, LOCALE, cdn } from './core.js';
 import { esc, ic, mlogo, M, RM, phone, stepFree, spare } from './ui.js';
 import { apHold } from './kit.js';
 import { D, isPaid, planOf, salePlans, allLevels, myLevel, upPlan, yearMonth, yearGain, offerForPlan, offPrice, offSum, offHours, cents, subNow, refresh, waitForChange, clipHour } from './data.js';
@@ -165,9 +165,9 @@ function youHtml() {
 // finestra. La misura è la stessa per tutti, o la più vicina che il modello ha (conti.js): video di 5 secondi a 720p, foto a 2K. Finché i prezzi non arrivano il
 // posto resta vuoto, se non arrivano sparisce.
 // KNOWN: i modelli più noti, nell'ordine in cui si vedono; i nomi qui servono solo a tenere il posto (.gh), quelli che si leggono arrivano dal catalogo.
-// CMP, le righe del confronto: [modello, modo, qualità, secondi]
+// CMP, le righe del confronto: [modello, modo, qualità, secondi, nome se non è fra i KNOWN]. Un modello che non c'è non si vede
 const KNOWN = { happywan: 'HappyWan', 'kling-4': 'Kling 4.0', 'seedance-26': 'Seedance 2.6', 'veo-31-fast': 'Veo 3.1 Fast', 'nano-banana-pro': 'Nano Banana Pro', 'eleven-v4': 'Eleven v4' };
-const CMP = [['happywan', 't2v', '720p', 5], ['kling-4', 't2v', '720p', 5], ['seedance-26', 't2v', '720p', 5], ['nano-banana-pro', 't2i', '2K', 1]];
+const CMP = [['happywan', 't2v', '720p', 5], ['kling-4', 't2v', '720p', 5], ['seedance-26-flash', 't2v', '720p', 5, 'Seedance 2.6 Flash'], ['seedance-26', 't2v', '720p', 5], ['nano-banana-pro', 't2i', '2K', 1]];
 let MODELS = null, asking = false, mTry = 0, mT = 0;   // null = in arrivo, vuoto = non arrivato
 const UNITS = { v: [], f: [] };
 function loadModels() {
@@ -231,7 +231,7 @@ const brush = (s) => `<span class="brl" data-rv aria-hidden="true"><span class="
 // Il numero è il secondo del video in cui le lastre stanno come nella copertina: parte da lì, così quando si muove non fa un salto. Non sta
 // nell'indirizzo («#t=»): non tutti i Safari aprono un video scritto così
 const ART = { starter: 2.67, pro: 1.83, ultimate: 0, packs: 1.33 };
-const cover = (id) => { const g = ART[id] == null ? 'pro' : id, n = `${M}pl-${g}`; return `<div class="py-cv" data-g="${g}" style="background-image:url(${n}.jpg)" aria-hidden="true"><video src="${n}.mp4" data-da="${ART[g]}" poster="${n}.jpg" muted loop playsinline data-ap preload="none" tabindex="-1" aria-hidden="true"></video></div>`; };
+const cover = (id) => { const g = ART[id] == null ? 'pro' : id, n = `${M}pl-${g}`; return `<div class="py-cv" data-g="${g}" style="background-image:url(${n}.jpg)" aria-hidden="true"><video src="${cdn(n + '.mp4')}" data-da="${ART[g]}" poster="${n}.jpg" muted loop playsinline data-ap preload="none" tabindex="-1" aria-hidden="true"></video></div>`; };
 document.addEventListener('loadedmetadata', (e) => { const s = Number(e.target.dataset.da); if (s) e.target.currentTime = s; }, true);
 // sotto c'è la copertina: il video le compare sopra, sfumando, quando ha davvero un fotogramma. Foto e video non hanno mai lo stesso identico tono
 document.addEventListener('playing', ({ target: v }) => { const on = () => v.classList.add('on'); if (v.dataset.da) v.requestVideoFrameCallback ? v.requestVideoFrameCallback(on) : on(); }, true);
@@ -392,7 +392,7 @@ function cmpParts(ps, vs) {
   return {
     top: `<tr><td></td>${ps.map((p, i) => `<th scope="col" data-i="${i}"><b>${esc(p.name)}</b><span>${vs[p.id].mm}<i> ${esc(t('pay.per_month'))}</i></span></th>`).join('')}</tr>`,
     cr: row('', t('pl.r.cr'), '', n(1)),
-    mo: MODELS ? costs().map((c) => row(mlogo(c.m), c.m.name, sub(nfmt(c.c)), n(c.c))).join('') : CMP.map(([id]) => row('<i class="wm"></i>', KNOWN[id], sub('000'), ps.map(() => '0'), true)).join(''),
+    mo: MODELS ? costs().map((c) => row(mlogo(c.m), c.m.name, sub(nfmt(c.c)), n(c.c))).join('') : CMP.map(([id, , , , x]) => row('<i class="wm"></i>', x || KNOWN[id], sub('000'), ps.map(() => '0'), true)).join(''),
     etc: `${row(`<span class="wm">${ic('s-clip', 18)}</span>`, t('pl.r.h'), t('pl.r.hs', { n: nfmt(h) }), n(h))}${open.every((x) => x > 0) && new Set(open).size > 1 ? row('', t('pl.r.open'), '', open.map(nfmt)) : ''}`,
   };
 }

@@ -35,6 +35,7 @@ ROOT = HERE.parents[1]
 DOCS = ROOT / "docs"
 sys.path.insert(0, str(ROOT / "tools"))
 import consenso   # finestra dei cookie (tools/consenso.py)
+import legali     # indirizzi delle pagine legali nelle 6 lingue (tools/legali.py)
 import youtube    # YouTube funziona sul sito? (tools/youtube.py)
 _spec = importlib.util.spec_from_file_location("studio_build", ROOT / "tools" / "studio" / "build.py")
 ST = importlib.util.module_from_spec(_spec)   # lingue, testi, icone e regole: le stesse di Studio
@@ -46,7 +47,7 @@ LANGS, SITE, SB, KEY, ERR = ST.LANGS, ST.SITE, ST.SB, ST.SB_KEY, ST.ERR
 DATI = HERE / "dati.json"
 SUONI = json.loads((HERE / "trailer.json").read_text(encoding="utf-8"))   # il trailer della scena dei suoni: le onde e le parole con i loro secondi
 # i moduli di Studio che servono anche qui: gli stessi file con la stessa impronta, così passando a Studio sono già nel browser
-SHARED = ("core", "ui", "session", "data", "conti", "vetrina", "clip-link", "pacco", "nome", "cliplook")
+SHARED = ("cdn", "core", "ui", "session", "data", "conti", "vetrina", "clip-link", "pacco", "nome", "cliplook")
 FREE_WORDS = ST.FREE_WORDS | {"Twitch", "Kick", "Drive", "ChatGPT", "VS", "Code", "Instagram", "Windows", "Mac", "xattr", "cr", "Applications", "app", "open", "amp", "Creator"}
 # presentazione per i motori di ricerca e per chi condivide il link
 OG = {l: f"/landing/og-{l}.jpg" for l in LANGS}
@@ -164,8 +165,8 @@ class Page:
     def __init__(self, lang: str, T: dict, Z: dict):
         self.lang, self.T, self.Z, self.used = lang, T[lang], Z, set()
         it = lang == "it"
-        self.links = {"privacy": "/privacy.html" if it else "/en/privacy.html", "terms": "/termini.html" if it else "/en/terms.html",
-                      "report": "/segnala.html" if it else "/en/report.html", "withdraw": "/recesso.html" if it else "/en/withdraw.html", "agents": "/agenti.html" if it else "/en/agents.html",
+        self.links = {"privacy": legali.via("privacy", lang), "terms": legali.via("termini", lang), "report": legali.via("segnala", lang),
+                      "withdraw": legali.via("recesso", lang), "agents": "/agenti.html" if it else "/en/agents.html",
                       "studio": ST.path_of(lang), "discord": DISCORD, "instagram": INSTAGRAM, "contact": "mailto:" + MAIL, "win": APP + "Noonframe-Setup.exe", "mac": APP + "NoonFrame-Mac.zip"}
 
     def raw(self, key: str) -> str:
@@ -393,8 +394,10 @@ def sitemap() -> str:
     out = group({l: path_of(l) for l in LANGS}, True)
     if studio_open():   # Studio solo quando è aperto ai motori di ricerca
         out += group({l: ST.path_of(l) for l in LANGS})
-    for it, en in (("/clip.html", "/en/clip.html"), ("/agenti.html", "/en/agents.html"), ("/privacy.html", "/en/privacy.html"), ("/termini.html", "/en/terms.html"), ("/segnala.html", "/en/report.html"), ("/recesso.html", "/en/withdraw.html")):
+    for it, en in (("/clip.html", "/en/clip.html"), ("/agenti.html", "/en/agents.html")):
         out += group({"it": it, "en": en})
+    for p in legali.PAGINE:
+        out += group({l: legali.via(p, l) for l in LANGS})
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<!-- generata da tools/landing/build.py: non modificarla a mano -->\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + out + "</urlset>\n")
 

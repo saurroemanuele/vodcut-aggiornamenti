@@ -121,6 +121,27 @@ export async function logout() {
 
 export const signedIn = () => !!S;
 
+// «Elimina account» (funzione «account», la stessa della pagina clip): chiude l'abbonamento, cancella clip, file, crediti e profilo; finito, si
+// è fuori come dopo «Esci». Se la risposta si perde per strada si chiede al server se l'account c'è ancora: si dice «eliminato» solo quando è vero
+async function there(at) {
+  const r = await fetch(SB + '/auth/v1/user', { headers: { apikey: KEY, Authorization: 'Bearer ' + at } });
+  if (r.ok) return true;
+  const j = await r.json().catch(() => ({}));
+  return j.error_code !== 'user_not_found' && j.code !== 'user_not_found';
+}
+export async function erase() {
+  const at = await token();
+  if (!at) throw Object.assign(new Error('auth'), { auth: true });
+  try {
+    await fn('account', { op: 'delete', confirm: 'ELIMINA' }, { auth: true });
+  } catch (e) {
+    if (!(e.net || e.auth) || await there(at).catch(() => true)) throw e;
+  }
+  LOST = false;
+  save(null);
+  emit('session', null);
+}
+
 // token valido (lo rinnova da solo un minuto e mezzo prima che scada)
 let refreshing = null;
 export function token() {

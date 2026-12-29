@@ -1,5 +1,6 @@
 // NoonFrame Studio · basi comuni: testi nella lingua della pagina, formati, piccoli aiuti per il DOM, messaggi brevi.
 // I testi arrivano dalla pagina (generata da tools/studio/build.py da tools/studio/testi.txt): qui non si scrivono frasi.
+import { CDN, FILES } from './cdn.js';
 
 const read = (id) => { try { return JSON.parse(document.getElementById(id).textContent || 'null'); } catch (e) { return null; } };
 const T = read('nf-t') || {};
@@ -37,6 +38,17 @@ export function dfmt(iso, opts) {
 }
 // giorno e ora come si dicono: «27 dicembre alle 5.01»
 export const dayHour = (x) => { const h = dfmt(x, { hour: 'numeric', minute: '2-digit' }); return t('cl2.when', { d: dfmt(x, { day: 'numeric', month: 'long' }), h: LANG === 'it' ? h.replace(/^0(?=\d)/, '').replace(':', '.') : h }); };
+
+// i video nostri stanno anche nel deposito pubblico di Supabase (tools/media.py), che regge più visite di GitHub Pages: cdn('/studio/media/x.mp4') dà
+// l'indirizzo di là, o quello di qui se di là non c'è. Se di là non risponde, lo stesso video si prende da qui
+export const cdn = (u) => (CDN && FILES[u] ? CDN + FILES[u] + u.slice(u.lastIndexOf('/')) : u);
+if (CDN) document.addEventListener('error', ({ target: v }) => {
+  const s = (v.tagName === 'VIDEO' && v.getAttribute('src')) || '', h = s.slice(CDN.length, CDN.length + 8), run = !v.paused;
+  const u = s.startsWith(CDN) && Object.keys(FILES).find((k) => FILES[k] === h);
+  if (!u) return;
+  v.src = u + (s.includes('#') ? s.slice(s.indexOf('#')) : '');
+  if (run) v.play().catch(() => {});
+}, true);
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));

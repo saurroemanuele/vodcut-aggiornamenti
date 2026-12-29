@@ -2,97 +2,136 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
-<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#07090E">
 <title>Terms of use · NoonFrame</title>
-<link rel="icon" href="../favicon.png">
-<style>
-@font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900; src: url(../fonts/inter-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900; src: url(../fonts/inter-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-:root { --bg: #FFFFFF; --ink: #071D4D; --ink-2: #3D5485; --ink-3: #6E83AE; --line: #DCE8FF; --accent: #1E6BFF; color-scheme: light;
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 var(--font); letter-spacing: -0.012em; -webkit-font-smoothing: antialiased; }
-a { color: var(--accent); }
-.nav { border-bottom: 1px solid var(--line); }
-.wrap { width: min(760px, 100%); margin: 0 auto; padding-inline: 24px; }
-.nav .wrap { height: 64px; display: flex; align-items: center; justify-content: space-between; width: min(1160px, 100%); }
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 21px; letter-spacing: -0.02em; }
-.brand img { width: 32px; height: 32px; }
-nf-logo:not(:defined) { display: inline-block; flex: none; width: 32px; height: 32px; }
-.back { font-size: 15px; text-decoration: none; }
-.right { display: flex; gap: 18px; align-items: center; }
-.lng { font-size: 14px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
-main { padding-block: 56px 80px; }
-h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.05; letter-spacing: -0.03em; margin: 0; }
-.ver { color: var(--ink-3); font-size: 15px; margin: 12px 0 0; }
-.lead { font-size: 21px; line-height: 1.45; color: var(--ink); margin: 28px 0 8px; }
-h2 { font-size: 22px; letter-spacing: -0.02em; margin: 40px 0 10px; }
-p, li { color: var(--ink-2); }
-p { margin: 10px 0; }
-ul { margin: 10px 0; padding-left: 22px; display: grid; gap: 6px; }
-footer { border-top: 1px solid var(--line); padding-block: 28px; font-size: 14px; color: var(--ink-3); }
-footer .wrap { display: flex; flex-wrap: wrap; gap: 20px; width: min(1160px, 100%); }
-footer a { color: var(--ink-3); text-decoration: none; }
-footer a:hover { color: var(--ink); }
-@media (max-width: 640px) { .wrap { padding-inline: 16px; } body { font-size: 16px; } .lead { font-size: 19px; } }
-</style>
-<script>if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location = window.location.href; } catch (e) {} }</script>
-<script src="/noonframe-logo.js" defer></script>
-<script src="/consenso.js?v=005d13fcc0" defer></script>
+<meta name="description" content="The rules for using NoonFrame: Studio, web clips, credits, plans and refunds.">
+<!-- comune -->
+<link rel="canonical" href="https://noonframe.com/en/terms.html">
+<link rel="alternate" hreflang="it" href="https://noonframe.com/termini.html">
+<link rel="alternate" hreflang="en" href="https://noonframe.com/en/terms.html">
+<link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/terms.html">
+<link rel="alternate" hreflang="de" href="https://noonframe.com/de/terms.html">
+<link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/terms.html">
+<link rel="alternate" hreflang="es" href="https://noonframe.com/es/terms.html">
+<link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/terms.html">
+<link rel="icon" href="/favicon.png">
+<link rel="preload" href="/studio/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/segnala.css?v=e29e2eba">
+<link rel="stylesheet" href="/legale.css?v=8b13c485">
+<script src="/legale.js?v=8dcb52d0"></script>
+<script src="/consenso.js?v=b9c980186a" defer></script>
+<!-- /comune -->
 </head>
 <body>
-<header class="nav"><div class="wrap"><a class="brand" href="index.html"><nf-logo size="32" effect="clip"></nf-logo>NoonFrame</a><span class="right"><a class="lng" href="../termini.html">IT</a><a class="back" href="index.html#download">Download NoonFrame</a></span></div></header>
-<main class="wrap">
+<header class="top">
+  <a class="brand" href="/en/"><img src="/studio/media/nf-logo.png" alt="" width="28" height="28"><b>NoonFrame</b></a>
+  <details class="lang"><summary aria-label="Language: English"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.6 2.5 3.9 5.4 3.9 8.6s-1.3 6.1-3.9 8.6c-2.6-2.5-3.9-5.4-3.9-8.6S9.4 5.9 12 3.4z"/></svg>English</summary><nav aria-label="Language"><a href="/termini.html" hreflang="it" lang="it">Italiano</a><a href="/en/terms.html" hreflang="en" lang="en" aria-current="true">English</a><a href="/fr/terms.html" hreflang="fr" lang="fr">Français</a><a href="/de/terms.html" hreflang="de" lang="de">Deutsch</a><a href="/pt/terms.html" hreflang="pt" lang="pt">Português</a><a href="/es/terms.html" hreflang="es" lang="es">Español</a></nav></details>
+</header>
+<main class="doc">
+<aside class="idx"><details><summary>On this page</summary><nav aria-label="On this page"></nav></details></aside>
+<article>
 <h1>Terms of use</h1>
 <p class="ver">Version 1.8 · 29 December 2026</p>
-<p class="lead">NoonFrame (formerly VODcut) is a personal project by Emanuele Saurro (&quot;the author&quot;, &quot;we&quot;, &quot;us&quot;). By installing or using NoonFrame you accept this license. If you don&#x27;t accept it, don&#x27;t install NoonFrame. These terms apply to the app and to this website.</p>
+<p class="lead">NoonFrame (formerly VODcut) is a personal project by Emanuele Saurro (“the author”, “we”, “us”). By using NoonFrame you accept these terms: they apply to this website, to NoonFrame Studio, to the clips page and to the desktop app. If you don’t accept them, don’t use NoonFrame.</p>
 <h2>What you can do</h2>
-<ul><li>Install and use NoonFrame for free, on all your computers. The editor, design tools and every feature that runs on your computer are free; AI features use credits (see below).</li><li>Use it for personal videos and for videos you earn money from (YouTube, sponsors, clients). The videos you create are yours: the author has no rights over them.</li></ul>
-<h2>What you can&#x27;t do</h2>
-<ul><li>Sell, rent or sublicense NoonFrame (or a copy of it).</li><li>Distribute NoonFrame or modified versions without our written permission.</li><li>Remove or change the NoonFrame name, the author&#x27;s name or these license notices.</li><li>Resell or transfer credits, share a subscription with others or get around credit limits.</li><li>Use NoonFrame&#x27;s AI to create content that is illegal, deceptive or that imitates real people without their consent.</li><li>Use NoonFrame to break the law or infringe other people&#x27;s rights. Studying how NoonFrame works and making changes for your own use is allowed, within the limits of copyright law.</li></ul>
+<ul>
+<li>Sign in to NoonFrame Studio and the clips page with a free account. Creating in Studio needs a plan; for web clips a top-up is enough too: see Plans and top-ups.</li>
+<li>Install and use the desktop app for free, on all your computers, for as long as we distribute it. Without a plan, videos exported from the app have some limits, which you see before you export.</li>
+<li>Use NoonFrame for personal videos and for videos you earn money from (YouTube, sponsors, clients). The videos you create are yours: the author has no rights over them.</li>
+</ul>
+<h2>What you can’t do</h2>
+<ul>
+<li>Sell, rent or license NoonFrame (or a copy of it).</li>
+<li>Distribute NoonFrame or modified versions without our written permission.</li>
+<li>Remove or change the NoonFrame name, the author’s name or these license notices.</li>
+<li>Resell or transfer credits, share a subscription with others or get around credit limits.</li>
+<li>Use NoonFrame’s AI to create content that is illegal, deceptive or that imitates real people without their consent.</li>
+<li>Use NoonFrame to break the law or infringe other people’s rights. Studying how NoonFrame works and making changes for your own use is allowed, within the limits of copyright law (Italian Law no. 633/1941, articles 64-bis and following).</li>
+</ul>
 <h2>Ownership</h2>
-<p>NoonFrame (code, graphics, logo and name) belongs to Emanuele Saurro. This license gives you the right to use it, not ownership.</p>
+<p>NoonFrame (code, graphics, logo and name) belongs to Emanuele Saurro. These terms give you the right to use it, not ownership. The names and logos of other companies you see in NoonFrame belong to their owners: NoonFrame is not affiliated with or endorsed by TikTok, Meta, Google, Anthropic, OpenAI, Cursor, Microsoft or the makers of the models available in Studio.</p>
 <h2>Third-party components</h2>
-<p>NoonFrame uses programs and libraries made by others (for example Python, FFmpeg, faster-whisper). They are downloaded from their official sources during installation or on first use. Each one has its own license, which stays in force and takes precedence over this one for that component. The full list is in the list of third-party components in the app (License and information).</p>
+<p>The desktop app uses programs and libraries made by others (for example Python, FFmpeg, faster-whisper). They are downloaded from their official sources during installation or on first use. Each one has its own license, which stays in force and takes precedence over these terms for that component. The full list is in the file COMPONENTI-DI-TERZE-PARTI.txt, which you can also open from the app (License and information).</p>
 <h2>You are responsible for your content</h2>
 <p>You are responsible for the videos, music, images and sounds you use with NoonFrame, and for the videos you publish. In particular:</p>
-<ul><li>only use content that is yours or that you have the right to use;</li><li>when you download a VOD from Twitch, Kick or YouTube, follow those platforms&#x27; rules and only download your own streams, or content you have permission for;</li><li>automatic subtitles can contain mistakes: check them before publishing.</li></ul>
+<ul>
+<li>only use content that is yours or that you have the right to use;</li>
+<li>when you download a VOD from Twitch, Kick or YouTube, follow those platforms’ rules and only download your own streams, or content you have permission for;</li>
+<li>automatic subtitles can contain mistakes: check them before publishing.</li>
+</ul>
 <h2>AI features and credits</h2>
-<p>AI features (for example finding clips in a stream, creating images, voices and AI videos) use credits. The app shows how many credits an action costs before you start it. When you create your account you get some free credits.</p>
-<p>For AI features we send the AI provider only what that feature needs (for example the transcript text, your request or a few frames), not your full videos. If other people appear in the content you use (faces, voices, names), you must have the right to use it, including having it processed by AI. The <a href="privacy.html">Privacy policy</a> explains which data goes to which providers. AI results can contain mistakes: check them before publishing.</p>
-<h2>Web clips</h2><p>On noonframe.com/clip you can paste the link of a public YouTube, Twitch or Kick video, or of a Google Drive file shared with a link: our server downloads it and creates the clips. By pasting a link you confirm that the video is yours or that you have the right to use it to create clips (for example with the creator&#x27;s permission), and you agree to follow the platform&#x27;s rules. Clips stay available for 7 days and can be edited for 3 days: download them before they expire. We may refuse or stop a job that breaks these terms or the rights of others.</p>
+<p>AI features (for example finding clips in a stream, creating images, voices and AI videos) use credits. You see how many credits an action costs before you start it. If you get free credits when you create your account, they only work for the AI features of the desktop app.</p>
+<p>For AI features we send the AI provider only what that feature needs (for example the transcript text, your request or a few frames), not your full videos. If other people appear in the content you use (faces, voices, names), you must have the right to use it, including having it processed by AI. The <a href="/en/privacy.html">Privacy policy</a> explains which data goes to which providers. AI results can contain mistakes: check them before publishing.</p>
+<h2>Web clips</h2>
+<p>On noonframe.com/clip and in NoonFrame Studio you can paste the link of a public video from one of the platforms shown on the page (for example Twitch or Kick), or of a Google Drive file shared with a link, or upload the video yourself: our server takes it and creates the clips. The platforms you can start from may change. By pasting a link or uploading a file you declare that the video is yours or that you have the right to use it to create clips (for example with the creator’s permission), and you agree to follow the platform’s rules. Clips stay available for 7 days and can be edited for 3 days: download them before they expire. We may refuse or stop a job that breaks these terms or the rights of others.</p>
 <h2 id="studio">NoonFrame Studio</h2>
-<p>On noonframe.com/studio you can create videos, images, voices, music and sound effects with AI from a text, or transform videos and photos you upload. You see how many credits a job costs before you start it; if the job fails, the credits come back automatically.</p>
-<ul><li>Only upload videos and photos that are yours or that you have the right to use. Someone else&#x27;s video taken from a social network cannot be reused.</li><li>You may make other people appear only with their permission, and you must be able to prove it. Never minors, never famous people or politicians.</li><li>Do not use the results to deceive, defame or harm anyone, or to make people believe that a real person said or did something. If you publish a result that looks real, even just audio, say that it was made with AI.</li><li>Do not remove the «Generato con AI» (Generated with AI) label from videos that have it, or the digital label saying that a result was made with AI.</li><li>The models belong to other companies and may change or be removed. We do not guarantee that results are unique, error-free or unlike other people&#x27;s content. As far as we are concerned, the results are yours.</li><li>The videos, images and audio you create stay in your space for 7 days, 14 with a subscription: download them before they expire.</li></ul>
-<p>Before every job an automatic check (Claude, Anthropic&#x27;s AI) looks at the text and the files you upload and blocks forbidden content. If it blocks 3 serious requests within 24 hours (real people, famous people or minors), Studio stops for 24 hours on your account: you see the reason and can ask us to check; a person on our team looks at it and, if the check was wrong, lifts the pause. A file showing a minor in a sexual context gets the account blocked at once, and we may report it to the authorities. We may also refuse or stop a job, delete content and suspend the account of anyone who breaks these rules. When we remove your content or suspend your account we write to you with the reason, the rule that was broken and whether the decision was taken by an automatic check or by a person, unless the law or an investigation by the authorities does not allow it. If you think it is a mistake you can reply within 6 months to <a href="mailto:business@noonframe.com">business@noonframe.com</a>: a person on our team reviews the decision. You can also go to a court. For every job we keep a record for 12 months, with a code (NF-…) also written in the result&#x27;s digital label.</p><p>If you find content created with Studio that uses your image without your permission or that is illegal, report it from the page <a href="report.html">noonframe.com/en/report.html</a>, even without an account: we look at it within 24 hours and tell you the outcome. You can also write to <a href="mailto:business@noonframe.com">business@noonframe.com</a>. The <a href="privacy.html#studio">Privacy policy</a> explains which data goes to which providers.</p>
-<h2>AI agents</h2><p>If you have a subscription, you can connect an AI agent (for example Claude or ChatGPT) to your account from noonframe.com/collega. The agent can see your plan, credits and clips, and create or edit clips using your credits. You are responsible for what you ask the agent to do. You can disconnect it at any time from the same page.</p>
-<h2 id="social">Publishing to social networks</h2><p>When available, you will be able to connect your TikTok, Instagram or YouTube accounts and publish or schedule clips from NoonFrame. You do the publishing, with the settings you choose on the publishing screen: you are responsible for what you publish and must follow each platform&#x27;s terms and community rules (for example the TikTok Terms of Service, the Instagram Terms of Use and the YouTube Terms of Service), including the rules on branded content and music. NoonFrame is not affiliated with or endorsed by TikTok, Meta or Google. A post may fail or be delayed because of the platform&#x27;s limits or decisions; if so, we show it in the app. You can disconnect an account at any time.</p><h2>Plans and top-ups</h2>
-<ul><li><b>Plans</b> (Starter, Pro, Ultimate), monthly or yearly: every month you get your plan&#x27;s credits. Monthly credits last until the next renewal and don&#x27;t roll over to the following month.</li><li><b>Top-ups</b>: credit packs with a one-time payment. Top-up credits don&#x27;t expire and stay even if your plan ends.</li><li>Prices and what each plan includes are those shown on the website and in the app at the time of purchase. Prices are in euros and are final: no other costs are added at checkout.</li><li>Some discounts are only for people who have never had a subscription and last a few hours from their first sign-in: the time left is shown next to the price. After that, the full price applies.</li><li>Credits are not money: they can&#x27;t be converted to cash, can&#x27;t be transferred to other accounts and can only be used in NoonFrame.</li></ul>
+<p>On noonframe.com/studio you can create videos, images, voices, music and sound effects with AI from a text, or transform videos and photos you upload. Some features arrive gradually and may not be active on your account yet. You see how many credits a job costs before you start it; if the job fails, the credits come back automatically.</p>
+<ul>
+<li>Only upload videos and photos that are yours or that you have the right to use. Someone else’s video taken from a social network cannot be reused.</li>
+<li>You may make other people appear only with their permission, and you must be able to prove it. Never minors, never famous people or politicians.</li>
+<li>Do not use the results to deceive, defame or harm anyone, or to make people believe that a real person said or did something. If you publish a result that looks real, even just audio, say that it was made with AI.</li>
+<li>Do not remove the “Generato con AI” (Generated with AI) label from videos that have it, or the digital label saying that a result was made with AI.</li>
+<li>The models belong to other companies and may change or be removed. We do not guarantee that results are unique, error-free or unlike other people’s content. As far as we are concerned, the results are yours.</li>
+<li>Music made with Studio is fine for videos you earn from too, but not for film, TV, radio or video games that have earned $500,000 or more. Sound effects are for use inside your own work: you can’t sell or distribute them as standalone files. Neither music nor sound effects may go into sound collections or libraries for others. These are the rules of the companies behind those models.</li>
+<li>The videos, images and audio you create stay in your space for 7 days, 14 with a subscription: download them before they expire.</li>
+</ul>
+<p>Before every job an automatic check (Claude, Anthropic’s AI) looks at the text and the files you upload and blocks forbidden content. If it blocks 3 serious requests within 24 hours (real people, famous people or minors), Studio stops for 24 hours on your account: you see the reason and can ask us to check; a person on our team looks at it and, if the check was wrong, lifts the pause. A file showing a minor in a sexual context gets the account blocked at once, and we may report it to the authorities. We may also refuse or stop a job, delete content and suspend the account of anyone who breaks these rules. When we remove your content or suspend your account we write to you with the reason, the rule that was broken and whether the decision was taken by an automatic check or by a person, unless the law or an investigation by the authorities does not allow it. If you think it is a mistake you can reply within 6 months to <a href="mailto:business@noonframe.com">business@noonframe.com</a>: a person on our team reviews the decision. You can also go to a court. For every job we keep a record for 12 months, with a code (NF-…) also written in the result’s digital label.</p>
+<p>If you find content created with Studio that uses your image without your permission or that is illegal, report it from the page <a href="/en/report.html">noonframe.com/en/report.html</a>, even without an account: we look at it within 24 hours and tell you the outcome. You can also write to <a href="mailto:business@noonframe.com">business@noonframe.com</a>. The <a href="/en/privacy.html#studio">Privacy policy</a> explains which data goes to which providers.</p>
+<h2>AI agents</h2>
+<p>If you have a subscription, you can connect an AI agent (for example Claude or ChatGPT) to your account from noonframe.com/collega. The agent can see your plan, credits and clips, and create or edit clips using your credits. You are responsible for what you ask the agent to do. You can disconnect it at any time from the same page.</p>
+<h2 id="social">Publishing to social networks</h2>
+<p>When available, you will be able to connect your TikTok, Instagram or YouTube accounts and publish or schedule clips from NoonFrame. You do the publishing, with the settings you choose on the publishing screen: you are responsible for what you publish and must follow each platform’s terms and community rules (for example the TikTok Terms of Service, the Instagram Terms of Use and the YouTube Terms of Service), including the rules on branded content and music. NoonFrame is not affiliated with or endorsed by TikTok, Meta or Google. A post may fail or be delayed because of the platform’s limits or decisions; if so, we show it in the app. You can disconnect an account at any time.</p>
+<h2>Plans and top-ups</h2>
+<ul>
+<li><b>Plans</b> (Starter, Pro, Ultimate), monthly or yearly: every month you get your plan’s credits. Monthly credits last until the next renewal and don’t roll over to the following month.</li>
+<li><b>Top-ups</b>: credit packs with a one-time payment. Top-up credits don’t expire and stay even if your plan ends.</li>
+<li>Prices and what each plan includes are those shown on the website and in the app at the time of purchase. Prices are in euros and are final: no other costs are added at checkout.</li>
+<li>Some discounts are only for people who have never had a subscription and last a few hours from their first sign-in: the time left is shown next to the price. After that, the full price applies.</li>
+<li>Credits are not money: they can’t be converted to cash, can’t be transferred to other accounts and can only be used in NoonFrame.</li>
+</ul>
 <h2>Payments</h2>
 <p>Payments are handled by Stripe, a PCI DSS Level 1 certified payment service. The seller is Emanuele Saurro, Via delle Dalie 5, 20089 Rozzano (MI), Italy, VAT no. 13309520966: you receive a receipt by email for every payment. We never see or store your card details.</p>
-<h2>Right of withdrawal</h2><p>Credits are digital content supplied right after payment. When you buy, you expressly ask for the credits to be available immediately and acknowledge that once you start using them you lose the 14-day right of withdrawal (Article 59(1)(o) of the Italian Consumer Code, implementing Article 16(m) of Directive 2011/83/EU). As long as you have not used the credits of a payment, you can still ask for a full refund within 14 days, as described below.</p><p>To withdraw, use the page <a href="withdraw.html">Withdraw from contract here</a>, which you can also find at the bottom of Studio, at the bottom of the clips page and in your account: we email you a receipt right away with what you declared, the date and the time.</p>
+<h2>Right of withdrawal</h2>
+<p>Credits are digital content supplied right after payment. When you buy, you expressly ask for the credits to be available immediately and acknowledge that once you start using them you lose the 14-day right of withdrawal (Article 59(1)(o) of the Italian Consumer Code, implementing Article 16(m) of Directive 2011/83/EU). As long as you have not used the credits of a payment, you can still ask for a full refund within 14 days, as described below.</p>
+<p>To withdraw, use the page <a href="/en/withdraw.html">Withdraw from contract here</a>, which you can also find at the bottom of Studio, at the bottom of the clips page and in your account: we email you a receipt right away with what you declared, the date and the time.</p>
 <h2>Renewal and cancellation</h2>
-<p>Your plan renews automatically at the end of each period (month or year) at the same price until you cancel. If you got a discount on your first month, from the second month you pay the full price you saw when you bought the plan. You can cancel anytime, at no cost, from your profile in the app or on the website (clips page, Top up button, Manage subscription): the plan stays active until the end of the period you already paid for and then doesn&#x27;t renew. If we change the price of a plan, we&#x27;ll tell you before your renewal and you can cancel before the new price applies.</p>
+<p>Your plan renews automatically at the end of each period (month or year) at the same price until you cancel. If you got a discount on your first month, from the second month you pay the full price you saw when you bought the plan. You can cancel anytime, at no cost, with Manage subscription: in NoonFrame Studio from the Account page, on the clips page from the Top up button, in the app from your profile: the plan stays active until the end of the period you already paid for and then doesn’t renew. If we change the price of a plan, we’ll tell you before your renewal and you can cancel before the new price applies.</p>
 <h2>Refunds</h2>
-<ul><li>Within 14 days of a payment (first purchase, renewal or top-up) you can ask for a full refund if you haven&#x27;t used any of the credits from that payment yet.</li><li>If you have already used part of the credits, no refund is due, because the service has already been provided at your request.</li><li>If you made your first purchase before 29 December 2026, you keep the 7-day guarantee in place at that time: if you don&#x27;t like the clips, within 7 days of that purchase we refund it even if you have already used the credits, once only. Purchases from 29 December 2026 don&#x27;t include this guarantee.</li><li>If an AI action fails because of a problem on our side, the credits used come back automatically.</li><li>If we stop offering paid features, we refund the unused part of your plan.</li><li>To ask for a refund within 14 days, use <a href="withdraw.html">Withdraw from contract here</a>. For anything else, write to <a href="mailto:business@noonframe.com">business@noonframe.com</a> from your account email. Your statutory consumer rights always apply.</li></ul>
+<ul>
+<li>Within 14 days of a payment (first purchase, renewal or top-up) you can ask for a full refund if you haven’t used any of the credits from that payment yet.</li>
+<li>If you have already used part of the credits, no refund is due, because the service has already been provided at your request.</li>
+<li>If you made your first purchase before 29 December 2026, you keep the 7-day guarantee in place at that time: if you don’t like the clips, within 7 days of that purchase we refund it even if you have already used the credits, once only. Purchases from 29 December 2026 don’t include this guarantee.</li>
+<li>If an AI action fails because of a problem on our side, the credits used come back automatically.</li>
+<li>If we stop offering paid features, we refund the unused part of your plan.</li>
+<li>To ask for a refund within 14 days, use <a href="/en/withdraw.html">Withdraw from contract here</a>. For anything else, write to <a href="mailto:business@noonframe.com">business@noonframe.com</a> from your account email. Your statutory consumer rights always apply.</li>
+</ul>
 <h2>Account and privacy</h2>
-<p>To use NoonFrame you need a free account, signing in with Google, and you must be at least 14 years old; if you are under 18, you need a parent&#x27;s permission to make purchases. Your account is personal: don&#x27;t share it and don&#x27;t use usernames that imitate other people or brands. We may suspend or close an account that breaks this license or the law. You can delete your account at any time from your profile page. The app processes your videos on your computer and doesn&#x27;t upload them anywhere; with web clips our server downloads the video from the platform. Details are in the <a href="privacy.html">privacy notice</a>.</p>
+<p>To use NoonFrame you need a free account, signing in with Google, and you must be at least 14 years old; if you are under 18, you need a parent’s permission to make purchases. Your account is personal: don’t share it and don’t use usernames that imitate other people or brands. We may suspend or close an account that breaks these terms or the law. You can delete your account at any time, from the Account page in NoonFrame Studio, from the profile menu on the clips page or from the app. The app processes your videos on your computer and doesn’t upload them anywhere; with web clips our server downloads the video from the platform, or you upload it. Details are in the <a href="/en/privacy.html">privacy policy</a>.</p>
 <h2>Updates and support</h2>
-<p>We may release updates, change features or stop developing NoonFrame. We are not required to provide support, but if something doesn&#x27;t work, write to us: we&#x27;ll do our best.</p>
+<p>We may release updates, change features or stop developing NoonFrame. We are not required to provide support, but if something doesn’t work, write to us: we’ll do our best.</p>
 <h2>Warranty</h2>
-<p>NoonFrame&#x27;s free features are provided &quot;as is&quot;. Paid services come with the guarantees required by law. We have tested it carefully, but we don&#x27;t guarantee that it is error-free or fit for every purpose. Always keep a copy of your original videos: NoonFrame doesn&#x27;t modify them, but it&#x27;s a good habit.</p>
+<p>NoonFrame’s free features are provided “as is”. Paid services come with the guarantees required by law. We have tested it carefully, but we don’t guarantee that it is error-free or fit for every purpose. Always keep a copy of your original videos: NoonFrame doesn’t modify them, but it’s a good habit.</p>
 <h2>Liability</h2>
-<p>To the maximum extent permitted by law, the author is not liable for indirect damages or for loss of data, earnings or time related to the use of NoonFrame. This doesn&#x27;t limit liability for wilful misconduct or gross negligence, or the rights that consumer protection laws give you.</p>
-<h2>Termination</h2>
-<p>If you don&#x27;t comply with this license, your right to use NoonFrame ends and we may close your account; in that case remaining credits are not refunded, except where the law requires it. You can stop at any time by uninstalling NoonFrame (Settings &gt; Apps). The videos you have already created remain yours.</p>
+<p>To the maximum extent permitted by law, the author is not liable for indirect damages or for loss of data, earnings or time related to the use of NoonFrame. This doesn’t limit liability for wilful misconduct or gross negligence (Article 1229 of the Italian Civil Code), or the rights that consumer protection laws give you.</p>
+<h2>If you break the terms</h2>
+<p>If you don’t comply with these terms, your right to use NoonFrame ends and we may close your account; in that case remaining credits are not refunded, except where the law requires it. You can stop at any time: cancel your plan, delete your account and, if you use the app, uninstall it (Settings &gt; Apps). The videos you have already created remain yours.</p>
 <h2>Governing law</h2>
-<p>This license is governed by Italian law. If you are a consumer, you keep the protection of the mandatory laws of the country where you live, and you can bring claims in the courts of that country.</p>
+<p>These terms are governed by Italian law. If you are a consumer, you also keep the rights that the law of the country where you live does not allow us to take away, and the competent court is that of the place where you live.</p>
 <h2>Contact</h2>
 <p>Emanuele Saurro <a href="mailto:business@noonframe.com">business@noonframe.com</a></p>
-<p>In case of differences between the Italian and English versions of this license, the Italian version prevails.</p>
+<p>In case of differences between the Italian version and the other languages of these terms, the Italian version prevails.</p>
+</article>
 </main>
-<footer><div class="wrap"><span>© 2026 NoonFrame</span><a href="privacy.html">Privacy</a><a href="terms.html">Terms of use</a><a href="privacy.html#cookie" data-cookie title="Review your cookie choices">Cookies</a><a href="index.html">Home</a></div></footer>
+<footer>
+  <div class="ft">
+    <nav aria-label="Useful links"><a href="/en/terms.html">Terms</a><a href="/en/privacy.html">Privacy</a><a href="/en/privacy.html#cookie" data-cookie title="Review your cookie choices">Cookies</a><a href="mailto:business@noonframe.com">Contact</a></nav>
+    <span class="soc"><a href="https://www.instagram.com/noonframe.tool/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><path d="M16.9 7.1h.01" stroke-width="2.2"/></svg></a><a href="https://discord.gg/5cQvNEBfee" target="_blank" rel="noopener noreferrer" aria-label="Discord"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06c0 .02.01.04.03.06a19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .09.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z"/></svg></a></span>
+  </div>
+  <p class="copy">© 2026 NoonFrame · VAT no. 13309520966</p>
+  <div class="word" id="word" aria-hidden="true"><canvas></canvas></div>
+</footer>
 </body>
 </html>

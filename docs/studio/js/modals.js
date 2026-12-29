@@ -1,5 +1,5 @@
 // NoonFrame Studio · finestre: accesso con Google e foglio di pagamento (i piani e le ricariche stanno in paywall.js).
-import { t, $, $$, el, nfmt, toast, errText, LANG, on, CFG } from './core.js';
+import { t, $, $$, el, nfmt, toast, errText, LANG, on, CFG, cdn } from './core.js';
 import { stepIn, stepOut } from './ui.js';
 import { IN_APP, login, fn, user, preview, framed, sessionLost } from './session.js';
 import { D, refresh, planLabel, offSum, offHours, subNow } from './data.js';
@@ -109,7 +109,7 @@ export function openAuth(mode, route, { say, onGo } = {}) {
   // il video dell'accesso: parte ogni volta dal logo, anche sul telefono; fermo con «meno movimento» o risparmio dati
   const v = $('.auth-media video', m), net = navigator.connection;
   if (v && !matchMedia('(prefers-reduced-motion: reduce)').matches && !(net && net.saveData)) {
-    if (!v.getAttribute('src')) v.src = v.dataset.src; else v.currentTime = 0;
+    if (!v.getAttribute('src')) v.src = cdn(v.dataset.src); else v.currentTime = 0;
     const p = v.play();
     p && p.catch && p.catch(() => {});
   }

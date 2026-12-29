@@ -1,7 +1,7 @@
 // NoonFrame Studio · Clipping, i riquadri 9:16 coi template: sotto la copertina del video scelto, oppure una clip nostra che gira, sopra lo stile
 // disegnato da cliplook.js con le stesse regole del motore: quello che si vede è quello che esce.
 // Ogni riquadro ha un <canvas data-cpv="fonte:id">: la fonte (source) dice cosa disegnare. Si disegnano solo quelli in vista.
-import { t, $$ } from './core.js';
+import { t, $$, cdn } from './core.js';
 import { esc, ic } from './ui.js';
 import { apSet } from './kit.js';
 import { view, shown, font, fonts, hookStyle, drawText, drawSubs, tile, fitTile } from './cliplook.js';
@@ -90,7 +90,7 @@ const bigWords = (s) => K.cutTitle(s).split(/\s+/).filter((w) => w.length > 4).s
 const img = (src, cls = '') => `<img class="cp-i ${cls}" src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
 // una clip nostra: gira da sola quando si vede (data-ap, kit.js). Sotto c'è la sua copertina, e il video le compare sopra (in fondo al file) solo quando
 // ha qualcosa da far vedere: il riquadro non è mai vuoto, e con «meno movimento» resta la copertina
-export const film = (n) => `<img class="cp-i" src="${DIR}${n}.jpg" alt="" decoding="async"><video class="cp-i" src="${DIR}${n}.mp4" muted loop playsinline ${go ? 'data-ap' : 'data-apw'} preload="none" tabindex="-1" aria-hidden="true"></video>`;
+export const film = (n) => `<img class="cp-i" src="${DIR}${n}.jpg" alt="" decoding="async"><video class="cp-i" src="${cdn(`${DIR}${n}.mp4`)}" muted loop playsinline ${go ? 'data-ap' : 'data-apw'} preload="none" tabindex="-1" aria-hidden="true"></video>`;
 // prima le scritte, poi i video: finché i caratteri dei template non ci sono (al massimo un secondo e mezzo) sotto le scritte c'è la copertina e i video
 // (data-apw) aspettano. ready() si chiama anche dalla Home, a pagina ferma (clip.js): chi arriva da lì trova già tutto
 let go = false, wait = null;

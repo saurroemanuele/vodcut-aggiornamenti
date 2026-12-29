@@ -31,6 +31,7 @@ import urllib.parse
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+import legali    # indirizzi delle pagine legali nelle 6 lingue (tools/legali.py)
 import youtube   # YouTube funziona sul sito? (tools/youtube.py)
 DOCS = ROOT / "docs"
 STUDIO = DOCS / "studio"
@@ -159,14 +160,14 @@ class Page:
         self.links = {
             "agents": "/agenti.html" if it else "/en/agents.html",
             "connect": "/collega.html",
-            "privacy": "/privacy.html" if it else "/en/privacy.html",
-            "terms": "/termini.html" if it else "/en/terms.html",
+            "privacy": legali.via("privacy", lang),
+            "terms": legali.via("termini", lang),
             "download": "/#download" if it else "/en/#download",
             "discord": "https://discord.gg/5cQvNEBfee",
             "instagram": "https://www.instagram.com/noonframe.tool/",
             "contact": "mailto:business@noonframe.com",
-            "report": "/segnala.html" if it else "/en/report.html",   # segnalare un contenuto (DSA art. 16): va online insieme a Studio
-            "withdraw": "/recesso.html" if it else "/en/withdraw.html",   # recedere da un acquisto (Codice del consumo, art. 54-bis)
+            "report": legali.via("segnala", lang),   # segnalare un contenuto (DSA art. 16): va online insieme a Studio
+            "withdraw": legali.via("recesso", lang),   # recedere da un acquisto (Codice del consumo, art. 54-bis)
             "help": "#assistenza",   # Centro assistenza dentro Studio (pages.js, helpC)
         }
         self.links["ugc"] = "mailto:business@noonframe.com?subject=" + urllib.parse.quote(self.raw("news.ugc.mail"))

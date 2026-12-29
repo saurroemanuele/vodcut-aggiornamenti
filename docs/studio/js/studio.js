@@ -8,7 +8,7 @@ import { signedIn, logout } from './session.js';
 import { roof } from './dock.js';
 import { openAuth, openPlans, closeModal } from './modals.js';
 import { late, upLabel, plansDD, planLink } from './paywall.js';
-import { openPortal } from './account.js';
+import { openPortal, askErase } from './account.js';
 import { openEdit } from './profile.js';
 import { S, WK, MODES, ROUTES, title, navTitle, TOOL_IC, NAV_IC, keepY, settle, morphIn, frag, glideAll, ringSvg, ringPct, accLabel, planLeft, planPer, credLeft, items, thumb, when, markSeen, FILTERS, stateTxt, apHold } from './kit.js';
 import * as W from './work.js';
@@ -710,6 +710,7 @@ function act(a, x, d, e) {
     case 'portal': closeAcc(false); openPortal(x); return true;
     case 'card': closeAcc(false); openPortal(x, 'sub_card'); return true;
     case 'pedit': openEdit(); return true;
+    case 'erase': askErase(() => go('home')); return true;
     case 'topup': e.preventDefault(); closeAcc(true); closeSheet(false); openPlans({ tab: 'packs', pack: d.pick }); return true;
     case 'up': {
       e.preventDefault(); closeAcc(true); closeSheet(false);

@@ -1,10 +1,10 @@
 // NoonFrame Studio · pagine della proposta 36: Home (Novità, «Cosa creiamo oggi?», Strumenti, Trend, Recenti), Trend, MCP,
 // Libreria con i dettagli a destra, Account, Piani e crediti. Tutto dai dati veri: pannelli del pannello admin, listino,
 // modelli e lavori dell'account. Niente schede finte: quello che non c'è non si mostra.
-import { t, $, $$, nfmt, eur, dfmt, dayHour, leftHtml, CFG, LANG, on, toast } from './core.js';
+import { t, $, $$, nfmt, eur, dfmt, dayHour, leftHtml, CFG, LANG, on, toast, cdn } from './core.js';
 import { esc, ic, vid, LG, GOOGLE, mlogo, M, RM, phone, avHtml, paintAvatars, DSC, goTo, rewrite } from './ui.js';
 import { D, isPaid, planOf, planLabel, upPlan, isTopPlan, myPeriod, yearMonth, offerForPlan, offHours, bestPack, setClipHour } from './data.js';
-import { signedIn, pub, rpc } from './session.js';
+import { signedIn, pub, rpc, preview, framed } from './session.js';
 import { openAuth } from './modals.js';
 import { asApp } from './install.js';
 import { refreshPlans, late, upLabel, renewText } from './paywall.js';
@@ -109,7 +109,7 @@ function upPrice(up) {
   return { off, base, price: off ? off.price : base, per: y ? 'year' : 'month', unit: off && off.months > 1 ? t('s.mo.n', { n: off.months }) : t(off && off.once ? 'pay.first' : 'pay.per_month') };
 }
 function proCard() {
-  const tile = (m) => `<video src="${M}${m}.mp4" poster="${M}${m}.jpg" muted loop playsinline data-ap preload="none" tabindex="-1"></video>`;
+  const tile = (m) => `<video src="${cdn(`${M}${m}.mp4`)}" poster="${M}${m}.jpg" muted loop playsinline data-ap preload="none" tabindex="-1"></video>`;
   const wall = `<span class="pm" aria-hidden="true">${[0, 1, 2].map((c) => { const im = PROWALL.slice(c * 4, c * 4 + 4).map(tile).join(''); return `<span class="pm-c">${im}${im}</span>`; }).join('')}</span>`;
   // il pagamento non è riuscito: prima di vendere altro si sistema la carta
   if (late()) return `<button type="button" class="nwi" data-act="card" aria-label="${esc(`${t('pl.fail')}. ${t('pl.card')}`)}"><span class="nc nc-pro nc-lt">${wall}<span class="nc-ov"></span>
@@ -166,7 +166,7 @@ function paintNews() { setBox($('#nwbox'), newsHtml()); }
 const DOTS = '<i class="dots" aria-hidden="true"></i>';
 const brush = (s) => `<span class="brl" data-rv aria-hidden="true"><span class="brl-p"></span><span class="brl-t">${esc(s)}</span></span>`;
 const nada = () => `<section class="hbox h0 pg0 pg1">${DOTS}<h2>${esc(t('s.empty'))}</h2></section>`;   // un filtro senza niente
-const bgVid = (n) => `<video src="${M}${n}.mp4" poster="${M}${n}.jpg" muted loop playsinline data-ap preload="none" tabindex="-1" aria-hidden="true"></video>`;
+const bgVid = (n) => `<video src="${cdn(`${M}${n}.mp4`)}" poster="${M}${n}.jpg" muted loop playsinline data-ap preload="none" tabindex="-1" aria-hidden="true"></video>`;
 // chi non è entrato (Libreria, Account): una scheda sola grande quanto la pagina, dietro un muro che scorre piano come una Libreria piena.
 // Solo foto e video fatti con Studio: [file, formato, 1 = video che gira]
 const MUR = [
@@ -248,7 +248,7 @@ export function trendsHint() {
   try { const v = localStorage.getItem(TRH); return v == null ? null : v === '1'; } catch (e) { return false; }
 }
 // le anteprime piccole girano sempre anche loro, solo quando si vedono (data-ap, vedi kit.js)
-const trMedia = (x, auto) => (x.video ? `<video src="${esc(x.cover)}"${x.poster ? ` poster="${esc(x.poster)}"` : ''} muted loop playsinline ${auto && !RM() ? 'autoplay preload="auto" data-ap' : `data-ap preload="${x.poster ? 'none' : 'metadata'}"`} aria-hidden="true" tabindex="-1"></video>` : `<img src="${esc(x.cover || x.poster)}" alt="" loading="lazy">`);
+const trMedia = (x, auto) => (x.video ? `<video src="${esc(cdn(x.cover))}"${x.poster ? ` poster="${esc(x.poster)}"` : ''} muted loop playsinline ${auto && !RM() ? 'autoplay preload="auto" data-ap' : `data-ap preload="${x.poster ? 'none' : 'metadata'}"`} aria-hidden="true" tabindex="-1"></video>` : `<img src="${esc(x.cover || x.poster)}" alt="" loading="lazy">`);
 const TRF = ['tutti', 'video', 'foto', 'trasforma'];
 const trIn = (x, f) => f === 'tutti' || (f === 'video' ? x.tool === 'crea' : f === 'foto' ? x.tool === 'foto' : W.TRANS.includes(x.tool));
 // formato di un trend: quello vero del file quando si sa, poi quello chiesto al modello, poi verticale (quasi tutti arrivano dai social)
@@ -381,7 +381,7 @@ async function loadShowcase() {
 // le schede piccole girano sempre, solo quando si vedono (data-ap, vedi kit.js); senza copertina, finché non partono (o con «meno
 // movimento») mostrano il fotogramma a 1,5 secondi invece del primo, che spesso è scuro o ancora fermo (#t: anche Safari sull'iPhone
 // lo carica con preload="metadata")
-const vtMedia = (x, auto) => (x.video ? `<video src="${esc(x.cover)}${x.poster || (auto && !RM()) ? '' : '#t=1.5'}"${x.poster ? ` poster="${esc(x.poster)}"` : ''} muted loop playsinline ${auto && !RM() ? 'autoplay preload="auto" data-ap' : `data-ap preload="${x.poster ? 'none' : 'metadata'}"`} aria-hidden="true" tabindex="-1"></video>` : `<img class="bg" src="${esc(x.cover)}" alt="" loading="lazy">`);
+const vtMedia = (x, auto) => (x.video ? `<video src="${esc(cdn(x.cover))}${x.poster || (auto && !RM()) ? '' : '#t=1.5'}"${x.poster ? ` poster="${esc(x.poster)}"` : ''} muted loop playsinline ${auto && !RM() ? 'autoplay preload="auto" data-ap' : `data-ap preload="${x.poster ? 'none' : 'metadata'}"`} aria-hidden="true" tabindex="-1"></video>` : `<img class="bg" src="${esc(x.cover)}" alt="" loading="lazy">`);
 // larghezze: righe piene da 3 schede; con 2 in più le ultime due a metà riga, con 1 in più le ultime quattro a metà (una sola: tutta la riga).
 // Sul tablet (2 colonne) con un numero dispari l'ultima prende tutta la riga (vodd), così non resta un buco.
 // La stessa regola riempie le righe delle schede fisse sotto la vetrina (rowCls): una scheda da sola prende tutta la riga.
@@ -915,6 +915,7 @@ function accountHtml() {
       <div class="acx-g"><span class="acx-i">${ic('globe', 18)}</span><span class="al">${esc(t('s.lang'))}</span>${dd('lang', `<span>${esc((CFG.langNames || {})[CFG.lang] || CFG.lang)}</span>`, '', 'adl')}</div>
       <button type="button" class="acx-g" data-act="logout"><span class="acx-i">${ic('logout', 18)}</span><span class="al">${esc(t('acc.logout'))}</span></button>
     </div>
+    ${preview() || framed() ? '' : `<button type="button" class="acx-wd acx-del" data-act="erase">${esc(t('acc.del'))}</button>`}
   </div>`;
 }
 
@@ -928,7 +929,7 @@ const HC = [
   ['clip', 's-clip', [['clip', 'clip'], ['lunghezza'], ['modificaclip', 'clip'], ['clipdurata'], ['mcp', 'mcp'], ['mcplimiti', 'connect']]],
   ['problemi', 'retry', [['fallito'], ['bloccato'], ['risultato'], ['pochi', 'piani']]],
   ['sicurezza', 'flag', [['regole', 'terms'], ['etichetta'], ['pausa'], ['segnala'], ['faccia', 'report']]],
-  ['account', 'user', [['google'], ['addestra'], ['profilo', 'account'], ['dati', 'mail'], ['cookie', 'cookie']]],
+  ['account', 'user', [['google'], ['addestra'], ['profilo', 'account'], ['dati', 'mail'], ['cancella', 'account'], ['cookie', 'cookie']]],
 ];
 const HC_GO = {
   piani: () => ['#piani', t('hc.go.piani')], account: () => ['#account', t('hc.go.account')], lib: () => ['#libreria', t('hc.go.lib')],

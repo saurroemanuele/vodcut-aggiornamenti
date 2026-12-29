@@ -169,7 +169,7 @@
     },
   };
   const LANG = (root.lang || 'en').slice(0, 2).toLowerCase(), L = T[LANG] || T.en;
-  const LEGGI = (/^(noonframe\.com|localhost|[\d.]+)$/.test(location.hostname) ? '' : 'https://noonframe.com') + (LANG === 'it' ? '/privacy.html' : '/en/privacy.html');
+  const LEGGI = (/^(noonframe\.com|localhost|[\d.]+)$/.test(location.hostname) ? '' : 'https://noonframe.com') + (LANG === 'it' ? '' : '/' + (T[LANG] ? LANG : 'en')) + '/privacy.html';
 
   // ------------------------------------------------------------ stile: dentro la finestra (shadow DOM), così nessuna pagina lo cambia e lei non cambia le pagine
   const FONT = '@font-face{font-family:"NF Titoli";src:url(/studio/fonts/host-grotesk.woff2) format("woff2");font-weight:300 800;font-display:swap}';

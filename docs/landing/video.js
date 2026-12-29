@@ -3,7 +3,7 @@
 // Un <video> dentro una scena tiene file e copertina in data-src e data-poster (le immagini in data-src): si scaricano solo quando stanno per servire.
 // data-src-t e data-poster-t: quelli del telefono. data-da: il secondo da cui comincia; la copertina sta sul riquadro che lo contiene e il film le affiora
 // sopra quando ha davvero quel fotogramma (non «#t=» nell'indirizzo: non tutti i Safari aprono un video scritto così).
-import { $$ } from '../studio/js/core.js';
+import { $$, cdn } from '../studio/js/core.js';
 import { TEL, still, after } from './base.js';
 
 const MAX = () => (TEL.matches ? 6 : 9);   // quanti insieme
@@ -40,7 +40,7 @@ export function source(v) {
     if (da) v.addEventListener('loadedmetadata', () => { v.currentTime = da; }, { once: true });
     v.addEventListener('playing', () => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(up) : up()), { once: true });
   }
-  v.src = u;
+  v.src = cdn(u);
 }
 function play(v) {
   source(v);

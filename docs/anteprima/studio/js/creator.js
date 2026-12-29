@@ -1,7 +1,7 @@
 // NoonFrame Studio · programma Creator: la pagina #creator (come funziona, firme «Made with NoonFrame» da scaricare, modulo per candidarsi),
 // la targhetta nella barra a sinistra e la voce «Creator» nella testata del telefono. Il codice dei creator (?ref=CODICE) sta in ref.js, lo stile in css/creator.css.
 // La candidatura si salva solo con public.creator_apply: qui si controlla prima, così ogni errore esce accanto al suo campo.
-import { t, $, $$, el, nfmt, CFG, LANG, LOCALE } from './core.js';
+import { t, $, $$, el, nfmt, CFG, LANG, LOCALE, cdn } from './core.js';
 import { esc, ic, vid, M, RM, phone, backShuts, stepIn, stepOut } from './ui.js';
 import { pubTry } from './session.js';
 import { D } from './data.js';
@@ -51,7 +51,7 @@ const inkName = (c) => (c === 'white' ? t('cr.s.white') : t('cr.s.black'));
 
 export function creatorC() {
   fill();
-  const film = (n) => `<span class="crp-vc"><video src="${DIR}${n}.mp4" poster="${DIR}${n}.jpg" muted loop playsinline data-ap preload="none" tabindex="-1" aria-hidden="true"></video><img class="crp-m" data-s="${sig}" src="${sigSrc()}" alt=""></span>`;
+  const film = (n) => `<span class="crp-vc"><video src="${cdn(`${DIR}${n}.mp4`)}" poster="${DIR}${n}.jpg" muted loop playsinline data-ap preload="none" tabindex="-1" aria-hidden="true"></video><img class="crp-m" data-s="${sig}" src="${sigSrc()}" alt=""></span>`;
   return `<div class="crp">
     <section class="crp-hero"><div class="crp-hv" aria-hidden="true">${vid('', true, { src: DIR + 'copertina.mp4', poster: DIR + 'copertina.jpg' })}</div>
       <div class="crp-ht">${heroTitle()}<p>${esc(keep(t('cr.h.p', V)))}</p>
@@ -310,7 +310,7 @@ function openShort() {
     document.body.append(m);
     document.addEventListener('keydown', (e) => { if (!m.hidden && !m.classList.contains('out')) playerKey(m, e); });
   }
-  $('.crv-v', m).innerHTML = playerHtml(`${DIR}corto.mp4`, { poster: `${DIR}corto.jpg`, loop: false });
+  $('.crv-v', m).innerHTML = playerHtml(cdn(`${DIR}corto.mp4`), { poster: `${DIR}corto.jpg`, loop: false });
   const b = $('[data-cr="short"]');
   if (b) b.focus({ preventScroll: true });   // Safari non dà il fuoco al pulsante cliccato: così chiudendo si torna lì
   openModal('crv');
