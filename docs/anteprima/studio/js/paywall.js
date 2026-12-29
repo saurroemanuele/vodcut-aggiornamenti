@@ -19,7 +19,7 @@
 import { t, $, $$, nfmt, eur, dfmt, leftHtml, toast, errText, on, CFG, LANG, LOCALE } from './core.js';
 import { esc, ic, mlogo, M, RM, phone, stepFree, spare } from './ui.js';
 import { apHold } from './kit.js';
-import { D, isPaid, planOf, salePlans, allLevels, myLevel, upPlan, yearMonth, offerForPlan, offPrice, offSum, offHours, cents, subNow, refresh, waitForChange, clipHour } from './data.js';
+import { D, isPaid, planOf, salePlans, allLevels, myLevel, upPlan, yearMonth, yearGain, offerForPlan, offPrice, offSum, offHours, cents, subNow, refresh, waitForChange, clipHour } from './data.js';
 import { fn, hit, counts, preview, framed } from './session.js';
 import * as G from './gen.js';
 import { SIZE, costOf } from './conti.js';
@@ -149,13 +149,6 @@ function view(p, l, per) {
   };
 }
 const all = (ps, k) => ps.flatMap((p) => levels(p).flatMap((l) => ['year', 'month'].map((per) => view(p, l, per)[k])));
-// «2 mesi gratis» dell'annuale, contato dal listino nel caso meno buono; se non sono mesi interi si dice la percentuale
-function yearGain(ps) {
-  const xs = ps.flatMap((p) => p.levels).filter((l) => l.priceYear > 0).map((l) => 12 - l.priceYear / l.price);
-  if (!xs.length) return '';
-  const n = Math.min(...xs), k = Math.floor((n / 12) * 100 + 1e-6);
-  return n + .02 >= 2 ? t('pl.free', { n: Math.floor(n + .02) }) : k > 0 ? `−${k}%` : '';
-}
 const dayOf = (d) => dfmt(d, { day: 'numeric', month: 'long', year: 'numeric' }).replace(/ /g, '\u00A0');   // sempre con l'anno e mai spezzata su due righe
 // «Hai Pro con 4.800 crediti al mese. Si rinnova il 3 novembre 2027 a 439,90 €.» La seconda frase serve anche all'Account
 export function renewText() {
@@ -900,6 +893,17 @@ function askLogin(w, mode) {
   const g = p ? { k: 'plan', id: w.p.id, cr: p.credits, per: w.y ? 'year' : 'month', now: cents(w.now) } : { k: 'pack', id: w.id, now: cents(w.price) };
   closeModal('plans');
   openAuth(mode || 'sign', '#piani', { say, onGo: () => { try { sessionStorage.setItem(GO, JSON.stringify({ ...g, at: Date.now() })); } catch (e) { /* si ritrova la pagina con la scelta fatta */ } } });
+}
+// dalla pagina d'ingresso, con piano, crediti e periodo già scelti (arrivo.js). Chi non è entrato trova subito l'accesso, che ripete la scelta; gli altri la
+// finestra dei piani già lì: un link da solo non apre mai un pagamento
+export async function planLink(o) {
+  if (D.user) { openPlans(o); return; }
+  WANT = o;
+  for (let i = 0; i < 50 && !known(); i++) await wait(150);
+  if (D.user || !$('#plbox') || !planOf(o.pick) || $('.modal:not([hidden])')) return;   // entrato intanto, o andato altrove
+  sync();
+  paint();
+  go(o.pick);
 }
 export async function resumeBuy(fresh, welcome) {
   let g = null;

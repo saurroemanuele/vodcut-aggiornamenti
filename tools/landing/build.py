@@ -41,6 +41,7 @@ LIVE = "--live" in sys.argv
 CHECK = "--check" in sys.argv
 LANGS, SITE, SB, KEY, ERR = ST.LANGS, ST.SITE, ST.SB, ST.SB_KEY, ST.ERR
 DATI = HERE / "dati.json"
+SUONI = json.loads((HERE / "trailer.json").read_text(encoding="utf-8"))   # il trailer della scena dei suoni: le onde e le parole con i loro secondi
 # i moduli di Studio che servono anche qui: gli stessi file con la stessa impronta, così passando a Studio sono già nel browser
 SHARED = ("core", "ui", "session", "data", "conti", "vetrina", "clip-link", "pacco", "nome", "cliplook")
 FREE_WORDS = ST.FREE_WORDS | {"Twitch", "Kick", "Drive", "ChatGPT", "VS", "Code", "Instagram", "Windows", "Mac", "xattr", "cr", "Applications", "app", "open", "amp", "Creator"}
@@ -268,7 +269,7 @@ def check_page(lang: str, out: str):
     """La pagina finita: niente segnaposto rimasti, ogni file che nomina c'è, un solo h1, le ancore dei link vecchi."""
     for x in re.findall(r"\{\{[^}]*\}\}", out):
         ERR.append(f"[{lang}] segnaposto rimasto: {x}")
-    for u in set(re.findall(r'(?:src|href|poster)="(/[^"#?]*)', out)) | {OG[lang]}:
+    for u in set(re.findall(r'(?:src|href|poster)(?:-t)?="(/[^"#?]*)', out)) | {OG[lang]}:
         f = DOCS / u.strip("/")
         if u.startswith("/anteprima/landing") or (LIVE and u in [path_of(l) for l in LANGS]):
             continue
@@ -307,6 +308,7 @@ def render(lang: str, T: dict, tpl: str, tags: str, imap: str, keys: set, z: dic
 
     out = re.sub(r"\{\{(t|h|b|v|z):([\w.@-]+)\}\}", sub, tpl)
     out = out.replace("{{texts}}", P.texts(keys)).replace("{{config}}", P.config()).replace("{{dati}}", js_json(z["dati"]))
+    out = out.replace("{{suoni}}", js_json({**{k: SUONI[k] for k in ("d", "fine", "m", "s")}, **SUONI["lingue"][lang]}))
     check_page(lang, out)
     return out
 

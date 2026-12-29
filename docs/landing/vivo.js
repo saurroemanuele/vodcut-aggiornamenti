@@ -1,9 +1,9 @@
 // NoonFrame · pagina d'ingresso: quello che cambia da solo. Modelli nuovi, ordine, titoli e novità li decide il pannello admin, i prezzi il listino.
 // La pagina arriva già piena (tools/landing/build.py ci scrive i pezzi di pezzi.js coi dati del momento): qui, a pagina ferma, si rileggono i dati
 // e si ridisegna solo il pezzo che è cambiato davvero. Si chiede il minimo e una volta sola, perché con tante visite insieme il database non se ne
-// deve accorgere: tre letture leggere quando la persona si muove, i prezzi quando arriva vicino ai piani, tutti i modelli solo se li guarda.
+// deve accorgere: quattro letture leggere quando la persona si muove (coi prezzi, che si leggono già nella prima schermata), tutti i modelli solo se li guarda.
 import { LANG, $, $$ } from '../studio/js/core.js';
-import { pub, fn } from '../studio/js/session.js';
+import { pub, fn, signedIn } from '../studio/js/session.js';
 import { models, mark } from './dati.js';
 import { live } from './pezzi.js';
 import { watch, drop } from './video.js';
@@ -63,11 +63,11 @@ function near(n, f) {
 // cb riceve i dati ogni volta che cambiano: la barra e la prima scena si aggiornano
 export function start(cb) {
   told = cb;
-  const z = live(X), late = (X.pannelli || []).some((p) => p && p.ends_at && new Date(p.ends_at) <= new Date());
+  const z = live(X), old = (X.pannelli || []).some((p) => p && p.ends_at && new Date(p.ends_at) <= new Date()) ? ['novita'] : [];   // una novità scaduta dopo che la pagina è stata scritta
+  if (signedIn()) old.push('per', 'piani');   // la pagina è scritta per chi arriva: lo sconto del primo mese, a chi è già entrato, lo dice Studio
   for (const n of $$('[data-z]')) {
-    const k = mark(z[n.dataset.z] || '');
-    if (late && n.dataset.z === 'novita') swap(n, z.novita, k); else n.dataset.k = k;   // una novità scaduta dopo che la pagina è stata scritta
+    const x = n.dataset.z, k = mark(z[x] || '');
+    if (old.includes(x)) swap(n, z[x], k); else n.dataset.k = k;
   }
-  soon(refresh);
-  soon(() => { near($('#piani'), prices); near($('#modelli'), needModels); });
+  soon(() => { refresh(); prices(); near($('#modelli'), needModels); });
 }

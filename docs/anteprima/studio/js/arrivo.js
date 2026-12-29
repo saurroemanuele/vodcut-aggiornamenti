@@ -1,6 +1,7 @@
 // NoonFrame Studio · quello che arriva da fuori con un link: la pagina d'ingresso (noonframe.com) o un link copiato.
 //   #inizia  #entra        la finestra per iscriversi o per entrare, sopra la Home (chi è già dentro va alla Home e basta)
 //   #crea/<modello>        lo strumento col modello già scelto (anche foto, voce, musica e sfx)
+//   #piani/<piano>/<crediti>/<month|year>   i piani, già su quello scelto nella pagina d'ingresso
 //   #da=<dati>             {t: strumento, m: modello, p: frase, a: impostazioni, v: il link del video da cui fare le clip, e: 1 = serve entrare}
 // I dati (JSON in base64url) stanno dopo il #, mai nella query: quello che una persona scrive non deve finire nei registri di nessun server.
 // Un link riempie e basta: non fa partire niente e non spende niente, «Genera» e «Crea le clip» restano da premere. Può averlo preparato
@@ -14,6 +15,7 @@ import { pack, unpack } from './pacco.js';
 // W.TEXT_TOOLS si legge al momento e non qui: work.js, modals.js e questo file si importano a vicenda
 const isTool = (x) => W.TEXT_TOOLS.includes(x);
 const ID = /^[a-z0-9][a-z0-9._-]{0,59}$/, KEY = /^[a-z][a-z_]{0,29}$/;
+const PLAN = /^piani\/([a-z][a-z0-9_-]{1,19})\/(\d{1,6})\/(month|year)$/;
 const PMAX = 5000, VMAX = 600;   // la frase più lunga che un modello accetta, e il link di un video
 
 function clean(x) {
@@ -29,11 +31,13 @@ function clean(x) {
 
 // ------------------------------------------------------------ arrivo
 // Legge l'indirizzo, riempie il modulo giusto e lascia l'indirizzo pulito (la frase non resta nella cronologia). Restituisce la finestra
-// da aprire per chi non è ancora entrato ('sign', 'login'), se no ''
+// da aprire: per chi non è ancora entrato 'sign' o 'login', per i piani la scelta da far trovare ({pick, credits, per}, vedi openPlans); se no ''
 export function arrive() {
   const h = location.hash.slice(1);
   const to = (r) => history.replaceState(history.state, '', location.pathname + location.search + '#' + r);
   if (h === 'inizia' || h === 'entra') { to('home'); return signedIn() ? '' : h === 'entra' ? 'login' : 'sign'; }
+  const pl = h.match(PLAN);
+  if (pl) { to('piani'); return { pick: pl[1], credits: Number(pl[2]), per: pl[3] }; }
   const mo = h.match(/^([a-z]{3,8})\/([^/]+)$/);
   if (mo && isTool(mo[1])) {
     if (ID.test(mo[2])) W.put(mo[1], { model: mo[2] });

@@ -96,11 +96,13 @@ function setType(x) {
   paintModel();
   emit('barra', 'tipo');
 }
-// schede e scelte sono due gruppi soli: con le frecce si passa da una voce all'altra
-function group(box, set) {
+// schede e scelte: ogni gruppo è una voce sola, dentro si passa da una all'altra con le frecce
+export function group(box, set) {
   box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) set(b); });
   box.addEventListener('keydown', (e) => {
-    const l = $$('button', box), i = l.indexOf(document.activeElement), to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: l.length - 1 }[e.key];
+    const g = e.target.closest('[role="tablist"], [role="radiogroup"]'), l = g ? $$('button', g) : [], i = l.indexOf(document.activeElement);
+    if (i < 0) return;
+    const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: l.length - 1 }[e.key];
     if (to == null) return;
     e.preventDefault();
     const n = l[(to + l.length) % l.length];
@@ -181,12 +183,12 @@ function send() {
 
 // ------------------------------------------------------------ piena o in una riga
 // In una riga segue la scena: davanti alle clip è già su Clipping, davanti ai modelli su Crea. Aprendola si arriva lì, e quello che era scritto resta
-const NEAR = { clipping: 'clip', clip: 'clip', crea: 'crea', modelli: 'crea' };
-let here = '', held = false, heldY = 0, last = 1e9;
-const near = () => NEAR[here] || S.mode;
+const NEAR = { clipping: 'clip', clip: 'clip', esempi: 'crea', suoni: 'crea', modelli: 'crea' };
+let here = '', held = false, heldY = 0, last = 1e9, tip = null, tipT = 0;
+const near = () => NEAR[here] || S.mode, tipOf = () => (here === 'esempi' ? tip : null);
 export function follow(id) { if (id === here) return; here = id; paintMini(); }
 function paintMini() {
-  const clip = near() === 'clip', tel = TEL.matches, s = clip ? S.link || t(tel ? 'lp.b.link1' : 'cl2.ph') : S.text.trim() || t(tel ? 'lp.b.frase1' : 'lp.b.frase'), n = $('.mini-t span', MINI);
+  const clip = near() === 'clip', tel = TEL.matches, s = clip ? S.link || t(tel ? 'lp.b.link1' : 'cl2.ph') : S.text.trim() || (tipOf() || {}).p || t(tel ? 'lp.b.frase1' : 'lp.b.frase'), n = $('.mini-t span', MINI);
   if (n.textContent !== s) n.textContent = s;
   $('.mini-v', MINI).setAttribute('aria-label', t(clip ? 'cl.go' : 'tr.g.go'));
   for (const b of $$('[data-modo]', MINI)) b.setAttribute('aria-pressed', (b.dataset.modo === 'clip') === clip);
@@ -211,6 +213,29 @@ export function openBar(m, focus) {
   heldY = scrollY;
   place();
   if (focus) field().focus({ preventScroll: true });
+}
+
+// ------------------------------------------------------------ una frase nostra, dalla parete degli esempi o dalle tracce dei suoni
+// entra nella barra col suo strumento e col modello che l'ha fatta davvero
+export function fill(x, id, p) {
+  mine();
+  if (id) S.m[x] = id;
+  P.value = p.slice(0, PMAX);
+  setText(P.value);
+  P.scrollTop = 0;
+  setTool(x);
+  hit('tab', 'lp_esempio');
+  openBar('crea', !TEL.matches);
+}
+// sul computer, davanti alla parete, la riga piccola dice la frase della tessera accesa {t, m, p}: toccandola entra. Chi ha scritto la sua legge sempre la sua
+export function hint(o) {
+  if (TEL.matches) o = null;
+  if ((o && o.p) === (tip && tip.p)) return;
+  tip = o;
+  clearTimeout(tipT);
+  if (MINI.inert || S.text.trim() || here !== 'esempi' || reducedMotion()) { MINI.classList.remove('cambia'); paintMini(); return; }
+  MINI.classList.add('cambia');
+  tipT = setTimeout(() => { paintMini(); MINI.classList.remove('cambia'); }, 180);
 }
 
 // ------------------------------------------------------------ avvio
@@ -255,6 +280,8 @@ export function init(ms, fresh) {
     if (!b) return;
     const m = b.dataset.modo || near();
     if (b.classList.contains('mini-v') && (m === 'clip' ? read(S.link).url : S.text.trim())) { setMode(m); send(); return; }
+    const o = tipOf();
+    if (o && m === 'crea' && !b.dataset.modo && !S.text.trim()) { fill(o.t, o.m, o.p); return; }
     openBar(m, true);
   });
   // tornando indietro da Studio la barra è di nuovo pronta, con quello che c'era scritto

@@ -7,7 +7,7 @@ import { D, isPaid, upPlan, isTopPlan, myPeriod, planLabel } from './data.js';
 import { signedIn, logout } from './session.js';
 import { roof } from './dock.js';
 import { openAuth, openPlans, closeModal } from './modals.js';
-import { late, upLabel, plansDD } from './paywall.js';
+import { late, upLabel, plansDD, planLink } from './paywall.js';
 import { openPortal } from './account.js';
 import { openEdit } from './profile.js';
 import { S, WK, MODES, ROUTES, title, navTitle, TOOL_IC, NAV_IC, keepY, settle, morphIn, frag, glideAll, ringSvg, ringPct, accLabel, planLeft, planPer, credLeft, items, thumb, when, markSeen, FILTERS, stateTxt, apHold } from './kit.js';
@@ -668,7 +668,8 @@ export function render(scroll = true) {
   // il link della finestra dei piani (#plans, anche dopo l'accesso): la pagina dei piani con la finestra aperta
   if (PLAN_ROUTES[raw] && signedIn()) setTimeout(() => openPlans(), 60);
   if (raw === 'app') setTimeout(() => openApp(), 60);   // noonframe.com/app, inquadrato dal computer
-  if (door) setTimeout(() => openAuth(door, '#' + S.r), 60);   // chi arriva da «Inizia gratis», «Accedi» o «Genera» della pagina d'ingresso
+  // chi arriva dalla pagina d'ingresso: da «Inizia gratis», «Accedi» o «Genera», oppure con un piano già scelto
+  if (door) setTimeout(() => (door.pick ? planLink(door) : openAuth(door, '#' + S.r)), 60);
   if (S.focusTa) {
     S.focusTa = false;
     const ta = $('#wpr');

@@ -1,13 +1,13 @@
 // NoonFrame · la pagina d'ingresso di noonframe.com: l'avvio. Ogni scena sta nel suo file e non conosce le altre; qui si mettono in fila e si tiene quello
 // che non è di nessuna: le misure quando cambia la finestra, la lingua, la finestra dei cookie, i numeri delle visite.
 // La pagina la scrive tools/landing/build.py, già piena: anche senza questi script si legge tutto e i link portano in Studio.
-import { CFG, LANG, t, $, $$, on } from '../studio/js/core.js';
+import { CFG, LANG, t, $, on } from '../studio/js/core.js';
 import { signedIn, hit } from '../studio/js/session.js';
 import { esc } from '../studio/js/ui.js';
 import { dots } from '../studio/js/nome.js';
 import { shows } from './dati.js';
 import { TEL, lim } from './base.js';
-import { watch, watchImg } from './video.js';
+import { watch } from './video.js';
 import { X, start, needModels } from './vivo.js';
 import { openMenu } from './menu.js';
 import { mount } from './clip.js';
@@ -16,6 +16,8 @@ import * as Bar from './barra.js';
 import * as Scene from './scene.js';
 import * as Sala from './sala.js';
 import * as Taglio from './taglio.js';
+import * as Esempi from './esempi.js';
+import * as Suoni from './suoni.js';
 import * as Provini from './provini.js';
 import * as Piani from './piani.js';
 
@@ -32,19 +34,6 @@ function slide(y, vh) {
   if (y > a - vh && y < b + vh) ROW.style.transform = `translate3d(${(-wide * lim((y - a) / (b - a))).toFixed(1)}px,0,0)`;
 }
 
-// ------------------------------------------------------------ immagini, voce, musica e SFX: ognuno apre la barra già sul suo strumento
-function shelves() {
-  const see = new IntersectionObserver((es) => { for (const e of es) e.target.classList.toggle('vista', e.isIntersecting); });
-  for (const f of $$('.fes')) { see.observe(f); if ($('img[data-src]', f)) watchImg(f); }
-  $('#crea').addEventListener('click', (e) => {
-    const f = e.target.closest('.fes');
-    if (!f) return;
-    Bar.mine();
-    Bar.setTool(f.dataset.t);
-    Bar.openBar('crea', !TEL.matches);
-  });
-}
-
 // ------------------------------------------------------------ le misure. Sul telefono l'altezza cambia mentre si scorre (le barre del browser): lì conta
 // solo la larghezza
 let W = 0, H = 0;
@@ -57,7 +46,8 @@ function fit() {
   Taglio.resize();
   Sala.resize();
   Bar.refit();
-  Piani.count();
+  Esempi.layout();
+  Suoni.resize();
   // le clip partono, e si spengono, subito dopo le parole: quanto è largo il titolo lo decide la lingua
   if (!TEL.matches) {
     TEXT.selectNodeContents($('.fila-t h2'));
@@ -103,10 +93,11 @@ function boot() {
   Sala.init(X);
   mount(FILA);
   Taglio.init();
+  Esempi.init();
+  Suoni.init();
   Provini.init();
   Piani.init(X);
   watch(MAIN);
-  shelves();
   Scene.each(slide);
   Scene.init();
   fit();
@@ -117,7 +108,7 @@ function boot() {
   // col carattere giusto le altezze cambiano di qualche punto: solo allora si va dove dice l'indirizzo
   document.fonts.ready.then(() => { W = 0; fit(); if (location.hash.length > 1) Scene.jump(location.hash.slice(1), false); });
   on('barra', (x) => { if (x === 'menu') needModels(); });
-  MAIN.addEventListener('click', (e) => { if (e.target.closest('[data-prova]')) Bar.openBar('clip', true); });
+  MAIN.addEventListener('click', (e) => { if (e.target.closest('[data-prova]')) Bar.openBar('clip', true); if (e.target.closest('.off')) Piani.monthly(); });
   dots($('.ft-w'));
   language();
   cookies();

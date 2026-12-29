@@ -2,7 +2,7 @@
 // Ospite: listino pubblico (funzione pay, op catalog: solo piani e ricariche, niente offerte).
 // Con l'accesso: funzione ai, op catalog (saldo, piano e listino con le offerte valide per te).
 // Niente numeri inventati: se un dato non c'è, la pagina non lo mostra.
-import { LANG, emit } from './core.js';
+import { LANG, emit, t } from './core.js';
 import { fn, rpc, signedIn, user } from './session.js';
 
 export const D = {
@@ -229,6 +229,13 @@ export function planLabel() {
 
 // quanto costa al mese pagando l'anno, arrotondato al centesimo come sul listino
 export const yearMonth = (y) => (y > 0 ? Math.round((y / 12) * 100 + 1e-6) / 100 : 0);
+// «2 mesi gratis» dell'annuale, contato dal listino nel caso meno buono; se non sono mesi interi si dice la percentuale
+export function yearGain(ps) {
+  const xs = ps.flatMap((p) => p.levels).filter((l) => l.priceYear > 0).map((l) => 12 - l.priceYear / l.price);
+  if (!xs.length) return '';
+  const n = Math.min(...xs), k = Math.floor((n / 12) * 100 + 1e-6);
+  return n + .02 >= 2 ? t('pl.free', { n: Math.floor(n + .02) }) : k > 0 ? `−${k}%` : '';
+}
 // piani in vendita (niente Gratis), dal più economico. Conta il pacchetto più piccolo: per il tuo piano il listino manda in «price»
 // quello del pacchetto che hai, e un Pro con tanti crediti finirebbe dopo Ultimate
 export const salePlans = () => D.plans.filter((p) => p.price > 0).sort((a, b) => (a.levels[0].price || a.price) - (b.levels[0].price || b.price));
