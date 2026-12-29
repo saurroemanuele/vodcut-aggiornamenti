@@ -1,5 +1,5 @@
 {
- "quando": "2026-12-29T11:48Z",
+ "quando": "2026-12-29T13:21Z",
  "modelli": [
   {
    "id": "happywan",
@@ -834,6 +834,30 @@
    ]
   },
   {
+   "id": "muse-image-2",
+   "n": "Muse Image 2",
+   "t": "foto",
+   "c": "Meta",
+   "l": "meta",
+   "p": [
+    3,
+    "img"
+   ],
+   "a": [
+    "1:1",
+    "9:16",
+    "16:9",
+    "4:5",
+    "3:4",
+    "4:3"
+   ],
+   "u": [
+    3,
+    1,
+    "2K"
+   ]
+  },
+  {
    "id": "nano-banana-pro",
    "n": "Nano Banana Pro",
    "t": "foto",
@@ -1491,6 +1515,24 @@
   "it": {
    "vetrina": [
     {
+     "id": "70a6ca8a-47a7-4c3e-bbdd-e1f7c239fccc",
+     "mode": "t2v",
+     "name": "Seedance 2.6 Flash",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/70a6ca8a-47a7-4c3e-bbdd-e1f7c239fccc/dba68f51.mp4",
+     "fresh": true,
+     "model": "seedance-26-flash",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Blockbuster fantasy epico: un colossale drago nero, con crepe di brace incandescente tra le squame, sbuca da un temporale e si getta in picchiata su un castello di montagna. Scatena un fiume di fuoco sui bastioni mentre gli stendardi bruciano e i fulmini lampeggiano alle sue spalle. La camera vola accanto al drago in una picchiata veloce, vento e cenere sfrecciano davanti all’obiettivo, poi il drago atterra sulla torre più alta e ruggisce dritto verso la camera. Colori cupi da cinema, pioggia e braci, squame dettagliatissime, nuvole di tempesta volumetriche, soggetto al centro, intensità da trailer."
+    },
+    {
      "id": "fca922da-6501-434c-aded-715452928c05",
      "mode": "t2v",
      "name": "Kling 4.5",
@@ -1542,23 +1584,6 @@
      },
      "poster": null,
      "prompt": "Scena da videogioco platform 3D coloratissimo: un piccolo robot rotondo con grandi occhi luminosi corre tra isole sospese in alto nel cielo, fa un doppio salto sopra una trappola rotante, afferra una stella dorata scintillante ed esplode in una pioggia di coriandoli e brillantini. La camera lo segue fluida da dietro e di lato come in un platform moderno da console, poi gli gira davanti per la posa della vittoria. Colori vivaci e saturi, materiali morbidi come giocattoli, animazione elastica e giocosa, cascate e nuvole sullo sfondo, soggetto al centro, allegro e appagante, niente interfaccia né scritte."
-    },
-    {
-     "id": "1bba5f90-2098-4fe9-9ad0-8d975aae88e7",
-     "mode": "t2v",
-     "name": "MiniMax H3 Max",
-     "tool": "video",
-     "type": "video",
-     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/1bba5f90-2098-4fe9-9ad0-8d975aae88e7/2c641d5b.mp4",
-     "fresh": true,
-     "model": "minimax-h3-max",
-     "params": {
-      "duration": 5,
-      "resolution": "768p",
-      "aspect_ratio": "16:9"
-     },
-     "poster": null,
-     "prompt": "Inseguimento cyberpunk a tutta velocità: un pilota con una giacca luminosa sfreccia su una moto futuristica al neon in una megalopoli bagnata dalla pioggia, di notte, zigzagando tra auto volanti e cartelloni olografici altissimi senza scritte. La moto lascia lunghe scie di luce rossa e solleva muri d’acqua. Una camera bassa in stile FPV sfiora l’asfalto bagnato subito dietro la ruota, poi la moto derapa di traverso verso l’obiettivo al rallentatore. Riflessi ovunque, neon viola e rossi, look cinematografico ispirato agli anime, mosso di velocità, soggetto al centro, adrenalina pura."
     }
    ],
    "pannelli": [
@@ -1763,11 +1788,29 @@
       "fullPrice": 79.99
      }
     ],
-    "clip_per_hour": 240
+    "clip_per_hour": 150
    }
   },
   "en": {
    "vetrina": [
+    {
+     "id": "70a6ca8a-47a7-4c3e-bbdd-e1f7c239fccc",
+     "mode": "t2v",
+     "name": "Seedance 2.6 Flash",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/70a6ca8a-47a7-4c3e-bbdd-e1f7c239fccc/dba68f51.mp4",
+     "fresh": true,
+     "model": "seedance-26-flash",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Epic fantasy blockbuster: a colossal black dragon with glowing ember cracks between its scales bursts out of a thunderstorm and dives toward a mountain castle. It unleashes a river of fire across the battlements as banners burn and lightning flashes behind it. The camera flies alongside the dragon in a fast dive, wind and ash rushing past the lens, then the dragon lands on the tallest tower and roars straight at the camera. Dark cinematic color grade, rain and embers, ultra-detailed scales, volumetric storm clouds, main subject centered, movie-trailer intensity."
+    },
     {
      "id": "fca922da-6501-434c-aded-715452928c05",
      "mode": "t2v",
@@ -1820,23 +1863,6 @@
      },
      "poster": null,
      "prompt": "Vibrant 3D platformer game scene: a small round robot hero with big glowing eyes dashes across floating islands high in the sky, double-jumps over a spinning trap, grabs a shining golden star and bursts into a shower of confetti and sparkles. The camera follows smoothly from behind and to the side like a modern console platformer, then swoops around to the front for the victory pose. Bright saturated colors, soft toy-like materials, playful bouncy animation, waterfalls and clouds in the background, main subject centered, joyful and satisfying, no HUD, no text."
-    },
-    {
-     "id": "1bba5f90-2098-4fe9-9ad0-8d975aae88e7",
-     "mode": "t2v",
-     "name": "MiniMax H3 Max",
-     "tool": "video",
-     "type": "video",
-     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/1bba5f90-2098-4fe9-9ad0-8d975aae88e7/2c641d5b.mp4",
-     "fresh": true,
-     "model": "minimax-h3-max",
-     "params": {
-      "duration": 5,
-      "resolution": "768p",
-      "aspect_ratio": "16:9"
-     },
-     "poster": null,
-     "prompt": "Cyberpunk chase at full speed: a rider in a glowing jacket races a futuristic neon motorcycle through a rain-soaked megacity at night, weaving between flying cars and towering holographic billboards with no text. The bike leaves long red light trails and throws up sheets of water. A low FPV-style camera skims the wet asphalt right behind the rear wheel, then the bike power-slides sideways toward the lens in slow motion. Reflections everywhere, purple and red neon, cinematic anime-inspired look, motion blur, main subject centered, pure adrenaline."
     }
    ],
    "pannelli": [
@@ -2041,11 +2067,29 @@
       "fullPrice": 79.99
      }
     ],
-    "clip_per_hour": 240
+    "clip_per_hour": 150
    }
   },
   "fr": {
    "vetrina": [
+    {
+     "id": "70a6ca8a-47a7-4c3e-bbdd-e1f7c239fccc",
+     "mode": "t2v",
+     "name": "Seedance 2.6 Flash",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/70a6ca8a-47a7-4c3e-bbdd-e1f7c239fccc/dba68f51.mp4",
+     "fresh": true,
+     "model": "seedance-26-flash",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Blockbuster de fantasy épique : un dragon noir colossal, aux fissures de braise incandescente entre les écailles, surgit d’un orage et plonge vers un château de montagne. Il déverse un fleuve de feu sur les remparts tandis que les bannières brûlent et que les éclairs zèbrent le ciel derrière lui. La caméra vole à ses côtés dans un piqué rapide, vent et cendres filant devant l’objectif, puis le dragon se pose sur la plus haute tour et rugit droit vers la caméra. Étalonnage sombre de cinéma, pluie et braises, écailles ultra détaillées, nuages d’orage volumétriques, sujet au centre, intensité de bande-annonce."
+    },
     {
      "id": "fca922da-6501-434c-aded-715452928c05",
      "mode": "t2v",
@@ -2098,23 +2142,6 @@
      },
      "poster": null,
      "prompt": "Scène de jeu de plateforme 3D éclatante : un petit robot rond aux grands yeux lumineux file à travers des îles flottantes haut dans le ciel, enchaîne un double saut au-dessus d’un piège rotatif, attrape une étoile dorée scintillante et éclate en une pluie de confettis et de paillettes. La caméra le suit en douceur, de derrière et de côté, comme dans un jeu de plateforme moderne sur console, puis passe devant lui pour la pose de victoire. Couleurs vives et saturées, matières douces comme des jouets, animation rebondissante et joueuse, cascades et nuages en arrière-plan, sujet au centre, joyeux et satisfaisant, sans interface ni texte."
-    },
-    {
-     "id": "1bba5f90-2098-4fe9-9ad0-8d975aae88e7",
-     "mode": "t2v",
-     "name": "MiniMax H3 Max",
-     "tool": "video",
-     "type": "video",
-     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/1bba5f90-2098-4fe9-9ad0-8d975aae88e7/2c641d5b.mp4",
-     "fresh": true,
-     "model": "minimax-h3-max",
-     "params": {
-      "duration": 5,
-      "resolution": "768p",
-      "aspect_ratio": "16:9"
-     },
-     "poster": null,
-     "prompt": "Course-poursuite cyberpunk à pleine vitesse : un pilote en veste lumineuse fonce sur une moto futuriste néon à travers une mégapole trempée de pluie, la nuit, en se faufilant entre des voitures volantes et d’immenses panneaux holographiques sans texte. La moto laisse de longues traînées de lumière rouge et soulève des gerbes d’eau. Une caméra basse façon FPV rase l’asphalte mouillé juste derrière la roue arrière, puis la moto dérape de travers vers l’objectif au ralenti. Reflets partout, néons violets et rouges, allure cinématographique inspirée des anime, flou de mouvement, sujet au centre, adrénaline pure."
     }
    ],
    "pannelli": [
@@ -2319,11 +2346,29 @@
       "fullPrice": 79.99
      }
     ],
-    "clip_per_hour": 240
+    "clip_per_hour": 150
    }
   },
   "de": {
    "vetrina": [
+    {
+     "id": "70a6ca8a-47a7-4c3e-bbdd-e1f7c239fccc",
+     "mode": "t2v",
+     "name": "Seedance 2.6 Flash",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/70a6ca8a-47a7-4c3e-bbdd-e1f7c239fccc/dba68f51.mp4",
+     "fresh": true,
+     "model": "seedance-26-flash",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Epischer Fantasy-Blockbuster: Ein kolossaler schwarzer Drache mit glühenden Glutrissen zwischen den Schuppen bricht aus einem Gewitter hervor und stürzt sich auf eine Bergburg. Er speit einen Feuerstrom über die Zinnen, Banner brennen, und hinter ihm zucken Blitze. Die Kamera fliegt im schnellen Sturzflug neben dem Drachen, Wind und Asche rasen an der Linse vorbei, dann landet der Drache auf dem höchsten Turm und brüllt direkt in die Kamera. Düsteres Kino-Grading, Regen und Glut, extrem detaillierte Schuppen, volumetrische Gewitterwolken, Figur in der Bildmitte, Trailer-Intensität."
+    },
     {
      "id": "fca922da-6501-434c-aded-715452928c05",
      "mode": "t2v",
@@ -2376,23 +2421,6 @@
      },
      "poster": null,
      "prompt": "Knallbunte Szene aus einem 3D-Plattformspiel: Ein kleiner runder Roboterheld mit großen leuchtenden Augen flitzt über schwebende Inseln hoch am Himmel, springt doppelt über eine rotierende Falle, schnappt sich einen glänzenden goldenen Stern und zerplatzt in einem Regen aus Konfetti und Glitzer. Die Kamera folgt ihm geschmeidig von hinten und seitlich wie in einem modernen Konsolen-Plattformspiel und schwenkt dann für die Siegerpose nach vorn. Leuchtende, satte Farben, weiche Materialien wie Spielzeug, verspielte federnde Animation, Wasserfälle und Wolken im Hintergrund, Figur in der Bildmitte, fröhlich und befriedigend, kein HUD, keine Schrift."
-    },
-    {
-     "id": "1bba5f90-2098-4fe9-9ad0-8d975aae88e7",
-     "mode": "t2v",
-     "name": "MiniMax H3 Max",
-     "tool": "video",
-     "type": "video",
-     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/1bba5f90-2098-4fe9-9ad0-8d975aae88e7/2c641d5b.mp4",
-     "fresh": true,
-     "model": "minimax-h3-max",
-     "params": {
-      "duration": 5,
-      "resolution": "768p",
-      "aspect_ratio": "16:9"
-     },
-     "poster": null,
-     "prompt": "Cyberpunk-Verfolgungsjagd mit Vollgas: Ein Fahrer in leuchtender Jacke rast nachts auf einem futuristischen Neon-Motorrad durch eine regennasse Megastadt und schlängelt sich zwischen fliegenden Autos und riesigen holografischen Werbetafeln ohne Schrift hindurch. Das Motorrad zieht lange rote Lichtspuren und wirbelt Wasserfontänen auf. Eine tiefe Kamera im FPV-Stil gleitet direkt hinter dem Hinterrad über den nassen Asphalt, dann driftet das Motorrad in Zeitlupe quer auf die Linse zu. Überall Reflexe, Neon in Lila und Rot, filmischer Anime-Look, Bewegungsunschärfe, Figur in der Bildmitte, pures Adrenalin."
     }
    ],
    "pannelli": [
@@ -2597,11 +2625,29 @@
       "fullPrice": 79.99
      }
     ],
-    "clip_per_hour": 240
+    "clip_per_hour": 150
    }
   },
   "pt": {
    "vetrina": [
+    {
+     "id": "70a6ca8a-47a7-4c3e-bbdd-e1f7c239fccc",
+     "mode": "t2v",
+     "name": "Seedance 2.6 Flash",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/70a6ca8a-47a7-4c3e-bbdd-e1f7c239fccc/dba68f51.mp4",
+     "fresh": true,
+     "model": "seedance-26-flash",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Blockbuster épico de fantasia: um colossal dragão negro, com rachaduras de brasa incandescente entre as escamas, irrompe de uma tempestade e mergulha em direção a um castelo na montanha. Ele solta um rio de fogo sobre as muralhas enquanto os estandartes queimam e os relâmpagos brilham atrás dele. A câmera voa ao lado do dragão num mergulho rápido, vento e cinzas passando pela lente, depois o dragão pousa na torre mais alta e ruge direto para a câmera. Cores escuras de cinema, chuva e brasas, escamas ultradetalhadas, nuvens de tempestade volumétricas, personagem no centro, intensidade de trailer."
+    },
     {
      "id": "fca922da-6501-434c-aded-715452928c05",
      "mode": "t2v",
@@ -2654,23 +2700,6 @@
      },
      "poster": null,
      "prompt": "Cena colorida de jogo de plataforma 3D: um pequeno robô redondo de olhos grandes e brilhantes corre por ilhas flutuantes no alto do céu, dá um pulo duplo sobre uma armadilha giratória, pega uma estrela dourada reluzente e explode numa chuva de confete e brilhos. A câmera o segue suavemente por trás e de lado, como num jogo de plataforma moderno de console, depois gira para a frente na pose da vitória. Cores vivas e saturadas, materiais macios como brinquedos, animação elástica e divertida, cachoeiras e nuvens ao fundo, personagem no centro, alegre e satisfatório, sem interface nem textos."
-    },
-    {
-     "id": "1bba5f90-2098-4fe9-9ad0-8d975aae88e7",
-     "mode": "t2v",
-     "name": "MiniMax H3 Max",
-     "tool": "video",
-     "type": "video",
-     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/1bba5f90-2098-4fe9-9ad0-8d975aae88e7/2c641d5b.mp4",
-     "fresh": true,
-     "model": "minimax-h3-max",
-     "params": {
-      "duration": 5,
-      "resolution": "768p",
-      "aspect_ratio": "16:9"
-     },
-     "poster": null,
-     "prompt": "Perseguição cyberpunk a toda velocidade: um piloto de jaqueta luminosa acelera uma moto futurista de neon por uma megacidade encharcada de chuva à noite, costurando entre carros voadores e enormes painéis holográficos sem letras. A moto deixa longos rastros de luz vermelha e levanta paredes de água. Uma câmera baixa no estilo FPV passa rente ao asfalto molhado logo atrás da roda traseira, depois a moto derrapa de lado em direção à lente em câmera lenta. Reflexos por toda parte, neon roxo e vermelho, visual cinematográfico inspirado em anime, desfoque de movimento, personagem no centro, pura adrenalina."
     }
    ],
    "pannelli": [
@@ -2875,11 +2904,29 @@
       "fullPrice": 79.99
      }
     ],
-    "clip_per_hour": 240
+    "clip_per_hour": 150
    }
   },
   "es": {
    "vetrina": [
+    {
+     "id": "70a6ca8a-47a7-4c3e-bbdd-e1f7c239fccc",
+     "mode": "t2v",
+     "name": "Seedance 2.6 Flash",
+     "tool": "video",
+     "type": "video",
+     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/70a6ca8a-47a7-4c3e-bbdd-e1f7c239fccc/dba68f51.mp4",
+     "fresh": true,
+     "model": "seedance-26-flash",
+     "params": {
+      "audio": false,
+      "duration": 5,
+      "resolution": "720p",
+      "aspect_ratio": "16:9"
+     },
+     "poster": null,
+     "prompt": "Superproducción épica de fantasía: un colosal dragón negro, con grietas de brasa incandescente entre las escamas, surge de una tormenta y se lanza en picado hacia un castillo en la montaña. Desata un río de fuego sobre las murallas mientras arden los estandartes y los relámpagos destellan a su espalda. La cámara vuela junto al dragón en un picado rápido, con viento y ceniza pasando ante el objetivo, y luego el dragón se posa en la torre más alta y ruge directo a la cámara. Etalonaje oscuro de cine, lluvia y brasas, escamas ultradetalladas, nubes de tormenta volumétricas, protagonista en el centro, intensidad de tráiler."
+    },
     {
      "id": "fca922da-6501-434c-aded-715452928c05",
      "mode": "t2v",
@@ -2932,23 +2979,6 @@
      },
      "poster": null,
      "prompt": "Escena colorida de juego de plataformas 3D: un pequeño robot redondo de grandes ojos brillantes corre por islas flotantes en lo alto del cielo, hace un doble salto sobre una trampa giratoria, atrapa una estrella dorada reluciente y estalla en una lluvia de confeti y destellos. La cámara lo sigue con suavidad desde atrás y de lado, como en un juego de plataformas moderno de consola, y luego gira al frente para la pose de victoria. Colores vivos y saturados, materiales suaves como juguetes, animación elástica y juguetona, cascadas y nubes al fondo, protagonista en el centro, alegre y satisfactorio, sin interfaz ni textos."
-    },
-    {
-     "id": "1bba5f90-2098-4fe9-9ad0-8d975aae88e7",
-     "mode": "t2v",
-     "name": "MiniMax H3 Max",
-     "tool": "video",
-     "type": "video",
-     "cover": "https://jhoidpugjjvvkjccyrxg.supabase.co/storage/v1/object/public/trend/vetrina/1bba5f90-2098-4fe9-9ad0-8d975aae88e7/2c641d5b.mp4",
-     "fresh": true,
-     "model": "minimax-h3-max",
-     "params": {
-      "duration": 5,
-      "resolution": "768p",
-      "aspect_ratio": "16:9"
-     },
-     "poster": null,
-     "prompt": "Persecución cyberpunk a toda velocidad: un piloto con una chaqueta luminosa acelera una moto futurista de neón por una megaciudad empapada por la lluvia de noche, zigzagueando entre coches voladores y enormes carteles holográficos sin letras. La moto deja largas estelas de luz roja y levanta cortinas de agua. Una cámara baja estilo FPV roza el asfalto mojado justo detrás de la rueda trasera y luego la moto derrapa de lado hacia el objetivo a cámara lenta. Reflejos por todas partes, neón morado y rojo, estética cinematográfica inspirada en el anime, desenfoque de movimiento, protagonista en el centro, adrenalina pura."
     }
    ],
    "pannelli": [
@@ -3153,7 +3183,7 @@
       "fullPrice": 79.99
      }
     ],
-    "clip_per_hour": 240
+    "clip_per_hour": 150
    }
   }
  }
