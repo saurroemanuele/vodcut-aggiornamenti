@@ -1,23 +1,394 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- generata da tools/landing/build.py: non modificarla a mano -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://noonframe.com/</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/"/>
   </url>
   <url>
     <loc>https://noonframe.com/en/</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/"/>
   </url>
-  <url><loc>https://noonframe.com/privacy.html</loc><lastmod>2026-10-05</lastmod></url>
-  <url><loc>https://noonframe.com/termini.html</loc><lastmod>2026-10-05</lastmod></url>
-  <url><loc>https://noonframe.com/en/privacy.html</loc><lastmod>2026-10-05</lastmod></url>
-  <url><loc>https://noonframe.com/en/terms.html</loc><lastmod>2026-10-05</lastmod></url>
-  <url><loc>https://noonframe.com/agenti.html</loc><lastmod>2026-10-30</lastmod></url>
-  <url><loc>https://noonframe.com/en/agents.html</loc><lastmod>2026-10-30</lastmod></url>
+  <url>
+    <loc>https://noonframe.com/fr/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/de/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/pt/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/es/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/studio/</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/studio/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/studio/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/studio/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/studio/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/studio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/studio/"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/en/studio/</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/studio/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/studio/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/studio/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/studio/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/studio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/studio/"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/fr/studio/</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/studio/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/studio/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/studio/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/studio/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/studio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/studio/"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/de/studio/</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/studio/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/studio/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/studio/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/studio/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/studio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/studio/"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/pt/studio/</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/studio/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/studio/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/studio/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/studio/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/studio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/studio/"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/es/studio/</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/studio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/studio/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/studio/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/studio/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/studio/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/studio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/studio/"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/clip.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/clip.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/clip.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/clip.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/en/clip.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/clip.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/clip.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/clip.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/agenti.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/agenti.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/agents.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/agents.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/en/agents.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/agenti.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/agents.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/agents.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/termini.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/termini.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/terms.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/en/terms.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/termini.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/terms.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/fr/terms.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/termini.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/terms.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/de/terms.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/termini.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/terms.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/pt/terms.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/termini.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/terms.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/es/terms.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/termini.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/terms.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/en/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/fr/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/de/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/pt/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/es/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/segnala.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/segnala.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/report.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/report.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/report.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/report.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/report.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/report.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/en/report.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/segnala.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/report.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/report.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/report.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/report.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/report.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/report.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/fr/report.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/segnala.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/report.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/report.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/report.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/report.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/report.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/report.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/de/report.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/segnala.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/report.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/report.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/report.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/report.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/report.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/report.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/pt/report.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/segnala.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/report.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/report.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/report.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/report.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/report.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/report.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/es/report.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/segnala.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/report.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/report.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/report.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/report.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/report.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/report.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/recesso.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/recesso.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/withdraw.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/en/withdraw.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/recesso.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/withdraw.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/fr/withdraw.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/recesso.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/withdraw.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/de/withdraw.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/recesso.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/withdraw.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/pt/withdraw.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/recesso.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/withdraw.html"/>
+  </url>
+  <url>
+    <loc>https://noonframe.com/es/withdraw.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://noonframe.com/recesso.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noonframe.com/en/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noonframe.com/fr/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noonframe.com/de/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noonframe.com/pt/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://noonframe.com/es/withdraw.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noonframe.com/en/withdraw.html"/>
+  </url>
 </urlset>

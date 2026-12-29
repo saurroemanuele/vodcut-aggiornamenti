@@ -1,5 +1,5 @@
 {
- "quando": "2026-12-29T04:31Z",
+ "quando": "2026-12-29T11:48Z",
  "modelli": [
   {
    "id": "happywan",
@@ -60,6 +60,27 @@
    ],
    "u": [
     540,
+    5,
+    "720p"
+   ]
+  },
+  {
+   "id": "seedance-26-flash",
+   "n": "Seedance 2.6 Flash",
+   "t": "crea",
+   "c": "ByteDance",
+   "l": "bytedance",
+   "p": [
+    45,
+    "s"
+   ],
+   "a": [
+    "9:16",
+    "16:9",
+    "1:1"
+   ],
+   "u": [
+    225,
     5,
     "720p"
    ]
@@ -187,27 +208,6 @@
     70,
     5,
     "768p"
-   ]
-  },
-  {
-   "id": "ray-32",
-   "n": "Ray 3.2",
-   "t": "crea",
-   "c": "Luma",
-   "l": "luma",
-   "p": [
-    22,
-    "s"
-   ],
-   "a": [
-    "9:16",
-    "16:9",
-    "1:1"
-   ],
-   "u": [
-    220,
-    5,
-    "720p"
    ]
   },
   {
@@ -1645,14 +1645,14 @@
       "levels": [
        {
         "credits": 1200,
-        "price_eur": 11.99,
-        "price_year_eur": 119.9
+        "price_eur": 13.99,
+        "price_year_eur": 139.9
        }
       ],
       "monthly": 1200,
       "tagline": "Per iniziare",
-      "price_eur": 11.99,
-      "price_year_eur": 119.9
+      "price_eur": 13.99,
+      "price_year_eur": 139.9
      },
      {
       "id": "pro",
@@ -1667,14 +1667,24 @@
       "levels": [
        {
         "credits": 3200,
-        "price_eur": 29.99,
-        "price_year_eur": 299.9
+        "price_eur": 34.99,
+        "price_year_eur": 349.9
+       },
+       {
+        "credits": 4800,
+        "price_eur": 49.99,
+        "price_year_eur": 499.9
+       },
+       {
+        "credits": 6400,
+        "price_eur": 64.99,
+        "price_year_eur": 649.9
        }
       ],
       "monthly": 3200,
       "tagline": "Per chi pubblica ogni settimana",
-      "price_eur": 29.99,
-      "price_year_eur": 299.9
+      "price_eur": 34.99,
+      "price_year_eur": 349.9
      },
      {
       "id": "ultimate",
@@ -1689,58 +1699,68 @@
       "levels": [
        {
         "credits": 8000,
-        "price_eur": 69.99,
-        "price_year_eur": 699.9
+        "price_eur": 79.99,
+        "price_year_eur": 799.9
+       },
+       {
+        "credits": 12000,
+        "price_eur": 117.99,
+        "price_year_eur": 1179.9
+       },
+       {
+        "credits": 20000,
+        "price_eur": 189.99,
+        "price_year_eur": 1899.9
        }
       ],
       "monthly": 8000,
       "tagline": "Per chi crea ogni giorno",
-      "price_eur": 69.99,
-      "price_year_eur": 699.9
+      "price_eur": 79.99,
+      "price_year_eur": 799.9
      }
     ],
     "offers": [
      {
-      "id": "32e52bf8-894b-4e1d-88cf-ff847ef16c93",
+      "id": "2545bd67-d350-414f-83e4-ca79546edffd",
       "kind": "plan",
       "plan": "starter",
-      "badge": "−25%",
-      "hours": null,
-      "price": 8.99,
-      "title": "Starter a 8,99 € il primo mese",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−14%",
+      "hours": 6,
+      "price": 11.99,
+      "title": "Starter a 11,99 € il primo mese",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Poi 11,99 €/mese. Disdici quando vuoi.",
-      "fullPrice": 11.99
+      "subtitle": "Poi 13,99 € al mese",
+      "fullPrice": 13.99
      },
      {
-      "id": "60740da2-c108-42e3-91f6-6c635e7ad5a2",
+      "id": "ee756f17-a55a-4b09-94fa-f00f67c7f1ba",
       "kind": "plan",
       "plan": "pro",
-      "badge": "−20%",
-      "hours": null,
-      "price": 23.99,
-      "title": "Pro a 23,99 € il primo mese",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−14%",
+      "hours": 6,
+      "price": 29.99,
+      "title": "Pro a 29,99 € il primo mese",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Poi 29,99 €/mese. Disdici quando vuoi.",
-      "fullPrice": 29.99
+      "subtitle": "Poi 34,99 € al mese",
+      "fullPrice": 34.99
      },
      {
-      "id": "a6279a8d-d482-45fd-9eae-9b4acc32b79a",
+      "id": "c0149316-993b-46bd-ba2a-850024854d89",
       "kind": "plan",
       "plan": "ultimate",
-      "badge": "−20%",
-      "hours": null,
-      "price": 55.99,
-      "title": "Ultimate a 55,99 € il primo mese",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−13%",
+      "hours": 6,
+      "price": 69.99,
+      "title": "Ultimate a 69,99 € il primo mese",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Poi 69,99 €/mese. Disdici quando vuoi.",
-      "fullPrice": 69.99
+      "subtitle": "Poi 79,99 € al mese",
+      "fullPrice": 79.99
      }
     ],
     "clip_per_hour": 240
@@ -1903,14 +1923,14 @@
       "levels": [
        {
         "credits": 1200,
-        "price_eur": 11.99,
-        "price_year_eur": 119.9
+        "price_eur": 13.99,
+        "price_year_eur": 139.9
        }
       ],
       "monthly": 1200,
       "tagline": "To get started",
-      "price_eur": 11.99,
-      "price_year_eur": 119.9
+      "price_eur": 13.99,
+      "price_year_eur": 139.9
      },
      {
       "id": "pro",
@@ -1925,14 +1945,24 @@
       "levels": [
        {
         "credits": 3200,
-        "price_eur": 29.99,
-        "price_year_eur": 299.9
+        "price_eur": 34.99,
+        "price_year_eur": 349.9
+       },
+       {
+        "credits": 4800,
+        "price_eur": 49.99,
+        "price_year_eur": 499.9
+       },
+       {
+        "credits": 6400,
+        "price_eur": 64.99,
+        "price_year_eur": 649.9
        }
       ],
       "monthly": 3200,
       "tagline": "For weekly creators",
-      "price_eur": 29.99,
-      "price_year_eur": 299.9
+      "price_eur": 34.99,
+      "price_year_eur": 349.9
      },
      {
       "id": "ultimate",
@@ -1947,58 +1977,68 @@
       "levels": [
        {
         "credits": 8000,
-        "price_eur": 69.99,
-        "price_year_eur": 699.9
+        "price_eur": 79.99,
+        "price_year_eur": 799.9
+       },
+       {
+        "credits": 12000,
+        "price_eur": 117.99,
+        "price_year_eur": 1179.9
+       },
+       {
+        "credits": 20000,
+        "price_eur": 189.99,
+        "price_year_eur": 1899.9
        }
       ],
       "monthly": 8000,
       "tagline": "For daily creators",
-      "price_eur": 69.99,
-      "price_year_eur": 699.9
+      "price_eur": 79.99,
+      "price_year_eur": 799.9
      }
     ],
     "offers": [
      {
-      "id": "32e52bf8-894b-4e1d-88cf-ff847ef16c93",
+      "id": "2545bd67-d350-414f-83e4-ca79546edffd",
       "kind": "plan",
       "plan": "starter",
-      "badge": "−25%",
-      "hours": null,
-      "price": 8.99,
-      "title": "Starter for €8.99 the first month",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−14%",
+      "hours": 6,
+      "price": 11.99,
+      "title": "Starter for €11.99 your first month",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Then €11.99/month. Cancel anytime.",
-      "fullPrice": 11.99
+      "subtitle": "Then €13.99 a month",
+      "fullPrice": 13.99
      },
      {
-      "id": "60740da2-c108-42e3-91f6-6c635e7ad5a2",
+      "id": "ee756f17-a55a-4b09-94fa-f00f67c7f1ba",
       "kind": "plan",
       "plan": "pro",
-      "badge": "−20%",
-      "hours": null,
-      "price": 23.99,
-      "title": "Pro for €23.99 the first month",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−14%",
+      "hours": 6,
+      "price": 29.99,
+      "title": "Pro for €29.99 your first month",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Then €29.99/month. Cancel anytime.",
-      "fullPrice": 29.99
+      "subtitle": "Then €34.99 a month",
+      "fullPrice": 34.99
      },
      {
-      "id": "a6279a8d-d482-45fd-9eae-9b4acc32b79a",
+      "id": "c0149316-993b-46bd-ba2a-850024854d89",
       "kind": "plan",
       "plan": "ultimate",
-      "badge": "−20%",
-      "hours": null,
-      "price": 55.99,
-      "title": "Ultimate for €55.99 the first month",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−13%",
+      "hours": 6,
+      "price": 69.99,
+      "title": "Ultimate for €69.99 your first month",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Then €69.99/month. Cancel anytime.",
-      "fullPrice": 69.99
+      "subtitle": "Then €79.99 a month",
+      "fullPrice": 79.99
      }
     ],
     "clip_per_hour": 240
@@ -2161,14 +2201,14 @@
       "levels": [
        {
         "credits": 1200,
-        "price_eur": 11.99,
-        "price_year_eur": 119.9
+        "price_eur": 13.99,
+        "price_year_eur": 139.9
        }
       ],
       "monthly": 1200,
       "tagline": "Pour commencer",
-      "price_eur": 11.99,
-      "price_year_eur": 119.9
+      "price_eur": 13.99,
+      "price_year_eur": 139.9
      },
      {
       "id": "pro",
@@ -2183,14 +2223,24 @@
       "levels": [
        {
         "credits": 3200,
-        "price_eur": 29.99,
-        "price_year_eur": 299.9
+        "price_eur": 34.99,
+        "price_year_eur": 349.9
+       },
+       {
+        "credits": 4800,
+        "price_eur": 49.99,
+        "price_year_eur": 499.9
+       },
+       {
+        "credits": 6400,
+        "price_eur": 64.99,
+        "price_year_eur": 649.9
        }
       ],
       "monthly": 3200,
       "tagline": "Pour publier chaque semaine",
-      "price_eur": 29.99,
-      "price_year_eur": 299.9
+      "price_eur": 34.99,
+      "price_year_eur": 349.9
      },
      {
       "id": "ultimate",
@@ -2205,58 +2255,68 @@
       "levels": [
        {
         "credits": 8000,
-        "price_eur": 69.99,
-        "price_year_eur": 699.9
+        "price_eur": 79.99,
+        "price_year_eur": 799.9
+       },
+       {
+        "credits": 12000,
+        "price_eur": 117.99,
+        "price_year_eur": 1179.9
+       },
+       {
+        "credits": 20000,
+        "price_eur": 189.99,
+        "price_year_eur": 1899.9
        }
       ],
       "monthly": 8000,
       "tagline": "Pour créer chaque jour",
-      "price_eur": 69.99,
-      "price_year_eur": 699.9
+      "price_eur": 79.99,
+      "price_year_eur": 799.9
      }
     ],
     "offers": [
      {
-      "id": "32e52bf8-894b-4e1d-88cf-ff847ef16c93",
+      "id": "2545bd67-d350-414f-83e4-ca79546edffd",
       "kind": "plan",
       "plan": "starter",
-      "badge": "−25%",
-      "hours": null,
-      "price": 8.99,
-      "title": "Starter à 8,99 € le premier mois",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−14%",
+      "hours": 6,
+      "price": 11.99,
+      "title": "Starter à 11,99 € le premier mois",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Puis 11,99 €/mois. Résilie quand tu veux.",
-      "fullPrice": 11.99
+      "subtitle": "Puis 13,99 € par mois",
+      "fullPrice": 13.99
      },
      {
-      "id": "60740da2-c108-42e3-91f6-6c635e7ad5a2",
+      "id": "ee756f17-a55a-4b09-94fa-f00f67c7f1ba",
       "kind": "plan",
       "plan": "pro",
-      "badge": "−20%",
-      "hours": null,
-      "price": 23.99,
-      "title": "Pro à 23,99 € le premier mois",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−14%",
+      "hours": 6,
+      "price": 29.99,
+      "title": "Pro à 29,99 € le premier mois",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Puis 29,99 €/mois. Résilie quand tu veux.",
-      "fullPrice": 29.99
+      "subtitle": "Puis 34,99 € par mois",
+      "fullPrice": 34.99
      },
      {
-      "id": "a6279a8d-d482-45fd-9eae-9b4acc32b79a",
+      "id": "c0149316-993b-46bd-ba2a-850024854d89",
       "kind": "plan",
       "plan": "ultimate",
-      "badge": "−20%",
-      "hours": null,
-      "price": 55.99,
-      "title": "Ultimate à 55,99 € le premier mois",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−13%",
+      "hours": 6,
+      "price": 69.99,
+      "title": "Ultimate à 69,99 € le premier mois",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Puis 69,99 €/mois. Résilie quand tu veux.",
-      "fullPrice": 69.99
+      "subtitle": "Puis 79,99 € par mois",
+      "fullPrice": 79.99
      }
     ],
     "clip_per_hour": 240
@@ -2419,14 +2479,14 @@
       "levels": [
        {
         "credits": 1200,
-        "price_eur": 11.99,
-        "price_year_eur": 119.9
+        "price_eur": 13.99,
+        "price_year_eur": 139.9
        }
       ],
       "monthly": 1200,
       "tagline": "Für den Einstieg",
-      "price_eur": 11.99,
-      "price_year_eur": 119.9
+      "price_eur": 13.99,
+      "price_year_eur": 139.9
      },
      {
       "id": "pro",
@@ -2441,14 +2501,24 @@
       "levels": [
        {
         "credits": 3200,
-        "price_eur": 29.99,
-        "price_year_eur": 299.9
+        "price_eur": 34.99,
+        "price_year_eur": 349.9
+       },
+       {
+        "credits": 4800,
+        "price_eur": 49.99,
+        "price_year_eur": 499.9
+       },
+       {
+        "credits": 6400,
+        "price_eur": 64.99,
+        "price_year_eur": 649.9
        }
       ],
       "monthly": 3200,
       "tagline": "Für alle, die jede Woche posten",
-      "price_eur": 29.99,
-      "price_year_eur": 299.9
+      "price_eur": 34.99,
+      "price_year_eur": 349.9
      },
      {
       "id": "ultimate",
@@ -2463,58 +2533,68 @@
       "levels": [
        {
         "credits": 8000,
-        "price_eur": 69.99,
-        "price_year_eur": 699.9
+        "price_eur": 79.99,
+        "price_year_eur": 799.9
+       },
+       {
+        "credits": 12000,
+        "price_eur": 117.99,
+        "price_year_eur": 1179.9
+       },
+       {
+        "credits": 20000,
+        "price_eur": 189.99,
+        "price_year_eur": 1899.9
        }
       ],
       "monthly": 8000,
       "tagline": "Für alle, die jeden Tag posten",
-      "price_eur": 69.99,
-      "price_year_eur": 699.9
+      "price_eur": 79.99,
+      "price_year_eur": 799.9
      }
     ],
     "offers": [
      {
-      "id": "32e52bf8-894b-4e1d-88cf-ff847ef16c93",
+      "id": "2545bd67-d350-414f-83e4-ca79546edffd",
       "kind": "plan",
       "plan": "starter",
-      "badge": "−25%",
-      "hours": null,
-      "price": 8.99,
-      "title": "Starter für 8,99 € im ersten Monat",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−14%",
+      "hours": 6,
+      "price": 11.99,
+      "title": "Starter für 11,99 € im ersten Monat",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Danach 11,99 €/Monat. Jederzeit kündbar.",
-      "fullPrice": 11.99
+      "subtitle": "Danach 13,99 € pro Monat",
+      "fullPrice": 13.99
      },
      {
-      "id": "60740da2-c108-42e3-91f6-6c635e7ad5a2",
+      "id": "ee756f17-a55a-4b09-94fa-f00f67c7f1ba",
       "kind": "plan",
       "plan": "pro",
-      "badge": "−20%",
-      "hours": null,
-      "price": 23.99,
-      "title": "Pro für 23,99 € im ersten Monat",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−14%",
+      "hours": 6,
+      "price": 29.99,
+      "title": "Pro für 29,99 € im ersten Monat",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Danach 29,99 €/Monat. Jederzeit kündbar.",
-      "fullPrice": 29.99
+      "subtitle": "Danach 34,99 € pro Monat",
+      "fullPrice": 34.99
      },
      {
-      "id": "a6279a8d-d482-45fd-9eae-9b4acc32b79a",
+      "id": "c0149316-993b-46bd-ba2a-850024854d89",
       "kind": "plan",
       "plan": "ultimate",
-      "badge": "−20%",
-      "hours": null,
-      "price": 55.99,
-      "title": "Ultimate für 55,99 € im ersten Monat",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−13%",
+      "hours": 6,
+      "price": 69.99,
+      "title": "Ultimate für 69,99 € im ersten Monat",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Danach 69,99 €/Monat. Jederzeit kündbar.",
-      "fullPrice": 69.99
+      "subtitle": "Danach 79,99 € pro Monat",
+      "fullPrice": 79.99
      }
     ],
     "clip_per_hour": 240
@@ -2677,14 +2757,14 @@
       "levels": [
        {
         "credits": 1200,
-        "price_eur": 11.99,
-        "price_year_eur": 119.9
+        "price_eur": 13.99,
+        "price_year_eur": 139.9
        }
       ],
       "monthly": 1200,
       "tagline": "Para começar",
-      "price_eur": 11.99,
-      "price_year_eur": 119.9
+      "price_eur": 13.99,
+      "price_year_eur": 139.9
      },
      {
       "id": "pro",
@@ -2699,14 +2779,24 @@
       "levels": [
        {
         "credits": 3200,
-        "price_eur": 29.99,
-        "price_year_eur": 299.9
+        "price_eur": 34.99,
+        "price_year_eur": 349.9
+       },
+       {
+        "credits": 4800,
+        "price_eur": 49.99,
+        "price_year_eur": 499.9
+       },
+       {
+        "credits": 6400,
+        "price_eur": 64.99,
+        "price_year_eur": 649.9
        }
       ],
       "monthly": 3200,
       "tagline": "Para quem publica toda semana",
-      "price_eur": 29.99,
-      "price_year_eur": 299.9
+      "price_eur": 34.99,
+      "price_year_eur": 349.9
      },
      {
       "id": "ultimate",
@@ -2721,58 +2811,68 @@
       "levels": [
        {
         "credits": 8000,
-        "price_eur": 69.99,
-        "price_year_eur": 699.9
+        "price_eur": 79.99,
+        "price_year_eur": 799.9
+       },
+       {
+        "credits": 12000,
+        "price_eur": 117.99,
+        "price_year_eur": 1179.9
+       },
+       {
+        "credits": 20000,
+        "price_eur": 189.99,
+        "price_year_eur": 1899.9
        }
       ],
       "monthly": 8000,
       "tagline": "Para quem cria todo dia",
-      "price_eur": 69.99,
-      "price_year_eur": 699.9
+      "price_eur": 79.99,
+      "price_year_eur": 799.9
      }
     ],
     "offers": [
      {
-      "id": "32e52bf8-894b-4e1d-88cf-ff847ef16c93",
+      "id": "2545bd67-d350-414f-83e4-ca79546edffd",
       "kind": "plan",
       "plan": "starter",
-      "badge": "−25%",
-      "hours": null,
-      "price": 8.99,
-      "title": "Starter por 8,99 € no primeiro mês",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−14%",
+      "hours": 6,
+      "price": 11.99,
+      "title": "Starter por 11,99 € no primeiro mês",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Depois 11,99 €/mês. Cancele quando quiser.",
-      "fullPrice": 11.99
+      "subtitle": "Depois 13,99 € por mês",
+      "fullPrice": 13.99
      },
      {
-      "id": "60740da2-c108-42e3-91f6-6c635e7ad5a2",
+      "id": "ee756f17-a55a-4b09-94fa-f00f67c7f1ba",
       "kind": "plan",
       "plan": "pro",
-      "badge": "−20%",
-      "hours": null,
-      "price": 23.99,
-      "title": "Pro por 23,99 € no primeiro mês",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−14%",
+      "hours": 6,
+      "price": 29.99,
+      "title": "Pro por 29,99 € no primeiro mês",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Depois 29,99 €/mês. Cancele quando quiser.",
-      "fullPrice": 29.99
+      "subtitle": "Depois 34,99 € por mês",
+      "fullPrice": 34.99
      },
      {
-      "id": "a6279a8d-d482-45fd-9eae-9b4acc32b79a",
+      "id": "c0149316-993b-46bd-ba2a-850024854d89",
       "kind": "plan",
       "plan": "ultimate",
-      "badge": "−20%",
-      "hours": null,
-      "price": 55.99,
-      "title": "Ultimate por 55,99 € no primeiro mês",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−13%",
+      "hours": 6,
+      "price": 69.99,
+      "title": "Ultimate por 69,99 € no primeiro mês",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Depois 69,99 €/mês. Cancele quando quiser.",
-      "fullPrice": 69.99
+      "subtitle": "Depois 79,99 € por mês",
+      "fullPrice": 79.99
      }
     ],
     "clip_per_hour": 240
@@ -2935,14 +3035,14 @@
       "levels": [
        {
         "credits": 1200,
-        "price_eur": 11.99,
-        "price_year_eur": 119.9
+        "price_eur": 13.99,
+        "price_year_eur": 139.9
        }
       ],
       "monthly": 1200,
       "tagline": "Para empezar",
-      "price_eur": 11.99,
-      "price_year_eur": 119.9
+      "price_eur": 13.99,
+      "price_year_eur": 139.9
      },
      {
       "id": "pro",
@@ -2957,14 +3057,24 @@
       "levels": [
        {
         "credits": 3200,
-        "price_eur": 29.99,
-        "price_year_eur": 299.9
+        "price_eur": 34.99,
+        "price_year_eur": 349.9
+       },
+       {
+        "credits": 4800,
+        "price_eur": 49.99,
+        "price_year_eur": 499.9
+       },
+       {
+        "credits": 6400,
+        "price_eur": 64.99,
+        "price_year_eur": 649.9
        }
       ],
       "monthly": 3200,
       "tagline": "Para publicar cada semana",
-      "price_eur": 29.99,
-      "price_year_eur": 299.9
+      "price_eur": 34.99,
+      "price_year_eur": 349.9
      },
      {
       "id": "ultimate",
@@ -2979,58 +3089,68 @@
       "levels": [
        {
         "credits": 8000,
-        "price_eur": 69.99,
-        "price_year_eur": 699.9
+        "price_eur": 79.99,
+        "price_year_eur": 799.9
+       },
+       {
+        "credits": 12000,
+        "price_eur": 117.99,
+        "price_year_eur": 1179.9
+       },
+       {
+        "credits": 20000,
+        "price_eur": 189.99,
+        "price_year_eur": 1899.9
        }
       ],
       "monthly": 8000,
       "tagline": "Para crear cada día",
-      "price_eur": 69.99,
-      "price_year_eur": 699.9
+      "price_eur": 79.99,
+      "price_year_eur": 799.9
      }
     ],
     "offers": [
      {
-      "id": "32e52bf8-894b-4e1d-88cf-ff847ef16c93",
+      "id": "2545bd67-d350-414f-83e4-ca79546edffd",
       "kind": "plan",
       "plan": "starter",
-      "badge": "−25%",
-      "hours": null,
-      "price": 8.99,
-      "title": "Starter a 8,99 € el primer mes",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−14%",
+      "hours": 6,
+      "price": 11.99,
+      "title": "Starter por 11,99 € el primer mes",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Después 11,99 €/mes. Cancela cuando quieras.",
-      "fullPrice": 11.99
+      "subtitle": "Después 13,99 € al mes",
+      "fullPrice": 13.99
      },
      {
-      "id": "60740da2-c108-42e3-91f6-6c635e7ad5a2",
+      "id": "ee756f17-a55a-4b09-94fa-f00f67c7f1ba",
       "kind": "plan",
       "plan": "pro",
-      "badge": "−20%",
-      "hours": null,
-      "price": 23.99,
-      "title": "Pro a 23,99 € el primer mes",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−14%",
+      "hours": 6,
+      "price": 29.99,
+      "title": "Pro por 29,99 € el primer mes",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Después 29,99 €/mes. Cancela cuando quieras.",
-      "fullPrice": 29.99
+      "subtitle": "Después 34,99 € al mes",
+      "fullPrice": 34.99
      },
      {
-      "id": "a6279a8d-d482-45fd-9eae-9b4acc32b79a",
+      "id": "c0149316-993b-46bd-ba2a-850024854d89",
       "kind": "plan",
       "plan": "ultimate",
-      "badge": "−20%",
-      "hours": null,
-      "price": 55.99,
-      "title": "Ultimate a 55,99 € el primer mes",
-      "endsAt": "2026-12-31T22:59:00+00:00",
+      "badge": "−13%",
+      "hours": 6,
+      "price": 69.99,
+      "title": "Ultimate por 69,99 € el primer mes",
+      "endsAt": null,
       "months": 1,
       "credits": null,
-      "subtitle": "Después 69,99 €/mes. Cancela cuando quieras.",
-      "fullPrice": 69.99
+      "subtitle": "Después 79,99 € al mes",
+      "fullPrice": 79.99
      }
     ],
     "clip_per_hour": 240

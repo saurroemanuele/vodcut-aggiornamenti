@@ -21,6 +21,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "landing2.src.html")
 LIVE = "--live" in sys.argv
+if LIVE:
+    sys.exit("La landing la fa tools/landing/build.py --live (dal 29 dicembre 2026): questo resta solo per l'anteprima di quella vecchia")
 DL = "https://github.com/saurroemanuele/vodcut-aggiornamenti/releases/latest/download/"
 FN = "https://jhoidpugjjvvkjccyrxg.supabase.co/functions/v1/"
 BADGES = "/badges/"
