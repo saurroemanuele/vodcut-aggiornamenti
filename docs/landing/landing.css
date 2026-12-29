@@ -14,7 +14,7 @@
   --m: max(16px, 3.17vw, calc((100vw - 1560px) / 2));
   --xl: clamp(40px, calc(3.2vw + 28px), 92px); --l: clamp(24px, calc(1.55vw + 17px), 48px); --md: 17px; --s: 15px; --xs: 12.5px;
   --out: cubic-bezier(.16, 1, .3, 1); --glide: cubic-bezier(.3, .7, .2, 1);
-  --svh: 100vh; --giu: 0px; --tst: 68px;
+  --vh: 1vh; --svh: calc(100 * var(--vh)); --giu: 0px; --tst: 68px;
   --bar-h: 130px; --bar-b: 20px; --bar: calc(var(--bar-h) + var(--bar-b)); --mini-h: 60px; --sotto: calc(var(--mini-h) + var(--bar-b));
   --dis: 26vh;
   --disp: 'Host Grotesk', 'Geist', system-ui, sans-serif;
@@ -22,7 +22,9 @@
   --ck: 0px; --nf-dock: var(--bar); --nf-sx: var(--m); --nf-dx: var(--m); --nf-max: none; --nf-largo: 750px;
 }
 /* --giu: quanto si allunga lo schermo del telefono quando le barre del browser si ritirano */
-@supports (height: 100svh) { :root { --svh: 100svh; --giu: calc(100lvh - 100svh); } }
+/* --vh: un centesimo dell'altezza con cui è disegnata la pagina. Sul telefono scene.js la ferma in punti: in certi browser dell'iPhone (quello dentro Facebook, Edge, Firefox)
+   anche 100vh cambia quando le barre si ritirano, e ogni scena alta uno schermo spostava tutte quelle dopo. Nelle altezze delle scene mai «vh» da solo */
+@supports (height: 100svh) { :root { --svh: calc(100svh + 100 * var(--vh) - 100vh); --giu: calc(100lvh - 100svh); } }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--bg); -webkit-text-size-adjust: 100%; scrollbar-width: thin; scrollbar-color: rgba(127, 140, 170, .35) transparent; }
@@ -90,7 +92,7 @@ symbol .p { fill: currentColor; stroke: none; }
 main { position: relative; }
 .sc { position: sticky; top: var(--top, 0px); background: var(--bg); }
 .sc + .sc { margin-top: var(--ten, 18vh); }
-.sc-in { position: relative; min-height: 100vh; overflow: hidden; overflow: clip; }
+.sc-in { position: relative; min-height: calc(100 * var(--vh)); overflow: hidden; overflow: clip; }
 .sc + .sc::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 15vh; pointer-events: none;
   background: linear-gradient(to top, var(--bg) 0, rgba(7, 9, 14, .84) 22%, rgba(7, 9, 14, .55) 44%, rgba(7, 9, 14, .26) 66%, rgba(7, 9, 14, .08) 84%, rgba(7, 9, 14, 0)); }
 .sc.giu > .sc-in { opacity: 0; }
@@ -263,11 +265,11 @@ img.fl { animation: carrello 14s linear both; }
 
 /* ------------------------------------------------------------ 2 · il taglio, campo largo */
 .s-taglio { --ten: 0px; }
-.s-taglio .sc-in { height: 100vh; min-height: 560px; }
+.s-taglio .sc-in { height: calc(100 * var(--vh)); min-height: 560px; }
 .tg-f video { position: absolute; left: 0; top: 0; width: 960px; height: 540px; max-width: none; transform-origin: 0 0; }
 /* il velo con le inquadrature e le loro scritte: un disegno solo (taglio.js) */
 .tg-b { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; }
-.tg-t { position: absolute; z-index: 3; left: 0; right: 0; top: calc(50vh - 46px); transform: translateY(-50%); text-align: center; pointer-events: none; }
+.tg-t { position: absolute; z-index: 3; left: 0; right: 0; top: calc(50 * var(--vh) - 46px); transform: translateY(-50%); text-align: center; pointer-events: none; }
 .tg-t h2 { max-width: 5.6em; margin: 0 auto; }
 /* persone e scene create con l'AI che sembrano vere: lo dice una riga piccola, una per scena */
 .fai { font-size: 13px; line-height: 1.4; color: var(--mut); }
@@ -289,7 +291,7 @@ img.fl { animation: carrello 14s linear both; }
 .fila:focus-visible { outline-offset: -3px; }
 
 /* ------------------------------------------------------------ 4 · la parete degli esempi: tre righe che vanno e vengono (esempi.js) */
-.s-ese { --ten: 62vh; --alt: max(100vh, 560px); --v: calc((var(--alt) - 50px - var(--sotto) - 6px - 8px) / 3); }
+.s-ese { --ten: 62vh; --alt: max(100 * var(--vh), 560px); --v: calc((var(--alt) - 50px - var(--sotto) - 6px - 8px) / 3); }
 /* la prima riga passa sotto la testata e l'ultima sotto la barra: sono più alte di quel tanto */
 .s-ese .sc-in { display: grid; height: var(--alt); grid-template: "a a" calc(var(--v) + 50px) "t b" var(--v) "c c" calc(var(--v) + var(--sotto) + 6px) / auto minmax(0, 1fr); gap: 4px; }
 .pa-t { grid-area: t; align-self: center; padding: 0 clamp(28px, 3.4vw, 64px) 0 var(--m); }
@@ -370,7 +372,7 @@ img.fl { animation: carrello 14s linear both; }
 /* ------------------------------------------------------------ 7 · MCP */
 .s-mcp { --mw: min(100vw, 122vh); }
 .s-mcp .sc-in { display: flex; flex-direction: column; justify-content: center; padding: 0 var(--m) calc(var(--sotto) + 18px); text-align: center; }
-.mcp-f { position: relative; width: min(100%, 122vh); margin: 0 auto; aspect-ratio: 1152 / 840;
+.mcp-f { position: relative; width: min(100%, 122 * var(--vh)); margin: 0 auto; aspect-ratio: 1152 / 840;
   --ov: linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent), radial-gradient(ellipse 68% 38% at 50% 35%, #000 44%, rgba(0, 0, 0, .84) 58%, rgba(0, 0, 0, .5) 73%, rgba(0, 0, 0, .18) 87%, transparent 100%); -webkit-mask-image: var(--ov); mask-image: var(--ov); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .mcp-f video { width: 100%; height: 100%; object-fit: cover; }
 .mcp-f::after { content: ''; position: absolute; inset: 0 -1px; background:
@@ -471,7 +473,7 @@ img.fl { animation: carrello 14s linear both; }
 .dom-s h2 { position: absolute; z-index: 1; left: var(--m); bottom: calc(var(--sotto) + 36px); }
 .dom { align-self: center; padding: calc(var(--tst) + 6px) var(--m) calc(var(--sotto) + 14px) 12px; }
 .fq { border-top: 1px solid var(--line); interpolate-size: allow-keywords; }
-.fq summary { position: relative; display: flex; align-items: center; min-height: clamp(54px, 8.4vh, 66px); padding: 10px 44px 10px 0; font: 600 18px/1.25 var(--disp); letter-spacing: -.02em; cursor: pointer; list-style: none; }
+.fq summary { position: relative; display: flex; align-items: center; min-height: clamp(54px, calc(8.4 * var(--vh)), 66px); padding: 10px 44px 10px 0; font: 600 18px/1.25 var(--disp); letter-spacing: -.02em; cursor: pointer; list-style: none; }
 .fq summary::-webkit-details-marker { display: none; }
 .fq summary::before, .fq summary::after { content: ''; position: absolute; right: 4px; top: 50%; width: 15px; height: 1.8px; margin-top: -.9px; border-radius: 2px; background: var(--mut); transition: transform .4s var(--out), background .2s; }
 .fq summary::after { transform: rotate(90deg); }
@@ -575,7 +577,7 @@ img.fl { animation: carrello 14s linear both; }
   .tst-b::after { content: ''; position: absolute; inset: -4px; }
   .tst::before, .s-sala .vel::before { height: 130px; }
   .tst::after { height: 104px; }
-  .sc + .sc { margin-top: var(--tent, 9vh); }
+  .sc + .sc { margin-top: var(--tent, calc(9 * var(--vh))); }
   .sc + .sc::before { height: 13vh; }
 
   .dock-w { padding: 0 12px calc(var(--bar-b) + env(safe-area-inset-bottom)); }
@@ -639,8 +641,8 @@ img.fl { animation: carrello 14s linear both; }
   .tg-m i { position: absolute; left: 0; top: 0; width: 31.6%; height: 100%; border: 2px solid #fff; transition: transform .6s var(--out); }
   .ond-tg { left: calc(var(--m) + 98px + 12px); right: var(--m); height: 55px; bottom: calc(var(--sotto) + var(--giu) + 20px); }
 
-  .s-fila { --tent: 9vh; }
-  .s-fila .sc-in { height: auto; min-height: 100vh; display: grid; grid-template-rows: auto minmax(280px, 1fr); padding: calc(var(--tst) + 10px) 0 calc(var(--sotto) + var(--giu) + 16px); }
+  .s-fila { --tent: calc(9 * var(--vh)); }
+  .s-fila .sc-in { height: auto; min-height: calc(100 * var(--vh)); display: grid; grid-template-rows: auto minmax(280px, 1fr); padding: calc(var(--tst) + 10px) 0 calc(var(--sotto) + var(--giu) + 16px); }
   .fila-t { position: static; width: auto; transform: none; padding: 0 var(--m); margin-bottom: 8px; }
   .fila-t .frec { margin-top: 4px; }
   .fila { position: relative; inset: auto; min-height: 0; max-height: 1060px; overflow: auto hidden; scroll-snap-type: x proximity; scroll-padding: 0 var(--m); scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -683,7 +685,7 @@ img.fl { animation: carrello 14s linear both; }
   .sc.s-suo, .sc.s-mcp, .sc.s-pia, .sc.s-nov, .sc.s-dom { position: relative; top: auto; }
   .sc.s-prov, .sc.s-pia, .sc.s-nov, .sc.s-dom, .sc.s-fine { --tent: 0px; }
   .sc.s-pia::before, .sc.s-nov::before, .sc.s-dom::before, .sc.s-fine::before { content: none; }
-  .s-suo .sc-in { height: calc(100vh - 44px); min-height: 0; }
+  .s-suo .sc-in { height: calc(100 * var(--vh) - 44px); min-height: 0; }
   .s-mcp .sc-in, .s-pia .sc-in, .s-nov .sc-in, .s-dom .sc-in { min-height: 0; }
 
   .s-mcp { --mw: 100vw; }
@@ -707,11 +709,11 @@ img.fl { animation: carrello 14s linear both; }
   .pz-h { margin-top: 12px; padding-bottom: 6px; } .pz-r li { font-size: 14px; } .pz-o small { font-size: 12.5px; }
 
   .s-nov .sc-in { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); padding-bottom: 20px; }
-  .nv { min-height: calc((100vh - var(--sotto) - 18px) / 2); padding-bottom: 18px; }
+  .nv { min-height: calc((100 * var(--vh) - var(--sotto) - 18px) / 2); padding-bottom: 18px; }
   .nv .frec { margin-top: 2px; }
 
   .s-dom .sc-in { display: block; padding-bottom: 48px; }
-  .dom-s { height: 38vh; min-height: 230px; }
+  .dom-s { height: calc(38 * var(--vh)); min-height: 230px; }
   .dom-s h2 { bottom: 14px; }
   .dom-s::after { background: linear-gradient(to top, var(--bg) 0, rgba(7, 9, 14, .78) 24%, rgba(7, 9, 14, .24) 56%, rgba(7, 9, 14, 0) 76%); }
   .dom { padding: 0 var(--m); }

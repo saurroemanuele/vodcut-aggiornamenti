@@ -319,6 +319,21 @@ export function refreshPlans() {
   paint();
 }
 matchMedia('(max-width: 760px)').addEventListener('change', () => { refreshPlans(); drawPlans(); });
+// nei browser dentro le app (Instagram, Facebook) la finestra cresce mentre si scorre: 100svh cambia e le regole «schermo basso» di paywall.css si spengono sotto
+// il dito, che scorre mentre quello che c'è sotto resta quasi fermo. Da telefono la pagina tiene le misure di partenza finché non si gira o non si torna in cima
+const LOW = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch (e) { return []; } })
+  .filter((r) => r.media && /max-width: 760px\).*-height/.test(r.media.mediaText) && /\.py/.test(r.cssText)).map((r) => [r.media, r.media.mediaText]);
+const RULER = document.body.appendChild(Object.assign(document.createElement('i'), { style: 'position:fixed;top:0;width:0;height:100vh;height:100svh;visibility:hidden' }));
+let heldW = 0;
+const hold = () => {
+  const R = document.documentElement;
+  if (R.clientWidth === heldW && scrollY > 2 && $('.py-t') && $('#plans').hidden) return;
+  heldW = R.clientWidth;
+  R.style.setProperty('--svh', `${RULER.offsetHeight}px`);
+  for (const [m, q] of LOW) m.mediaText = matchMedia(q).matches ? '(max-width: 760px)' : 'not all';
+};
+hold();
+addEventListener('resize', hold);
 const titleOf = (tab) => t(tab === 'packs' ? 'pop.topup' : own() ? 'pay.title_up' : 'pay.title'), blue = (s) => esc(s).replace(/\[(.+?)\]/, '<i>$1</i>');
 const ttOf = (tab) => `style="--tt:${(long(titleOf(tab)) * 1.02).toFixed(1)}"`;   // quanto è lungo, in em
 function html() {
