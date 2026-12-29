@@ -349,7 +349,7 @@ function onClick(e) {
   const sh = tg.closest('[data-bsh]');
   if (sh && OPEN && !sh.disabled) {
     const s = W.share(OPEN.tool), k = sh.dataset.bsh === 'protect' ? 'protect' : 'public';
-    s[k] = !s[k];
+    if (k === 'public') W.setPublic(OPEN.tool, !s.public); else s[k] = !s[k];
     sh.setAttribute('aria-checked', String(s[k]));
     W.saveSoon();
     API.paintFoot(OPEN.tool);

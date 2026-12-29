@@ -59,10 +59,19 @@ const qOf = (id) => (Q[id] || (Q[id] = { q: null, key: '', err: null, busy: fals
 // ambientazione) il lavoro non può mai essere pubblico: lo dice l'interfaccia e il server lo forza comunque.
 export const SH = { on: false, def: false };
 export const usesFiles = (tool) => !isText(tool) || refMode(tool);
+// chi spegne «Pubblico» non se lo ritrova acceso: il no resta in questo browser e vale per tutti gli strumenti (lo dicono i Termini, #pubblico)
+const NOPUB = 'nf.bar.nopub';
+const noPub = () => store.get('localStorage', NOPUB) === 1;
 export function share(tool) {
   const f = form(tool);
-  if (!f.share) f.share = { public: SH.def, protect: false };
+  if (!f.share) f.share = { public: SH.def && !noPub(), protect: false };
   return f.share;
+}
+export function setPublic(tool, on) {
+  share(tool).public = !!on;
+  if (!on) for (const id of IDS) if (F[id] && F[id].share) F[id].share.public = false;
+  store.set('localStorage', NOPUB, on ? 0 : 1);
+  saveSoon();
 }
 // «Risultati»: 1 o 2, solo Video e Immagini. Con 2 Genera fa due partenze di fila con chiavi diverse. Quanti lavori possono stare aperti
 // insieme lo dice il server (campo max di jobs, 2 se manca; oltre risponde «busy»): se non c'è posto per due il 2 si spegne e conta 1
@@ -790,7 +799,7 @@ function restoreForm(tool) {
   if (x.look && typeof x.look === 'object') f.look = x.look;
   if (x.lookC && typeof x.lookC === 'object') f.lookC = x.lookC;
   if (typeof x.prompt === 'string' && !f.prompt) f.prompt = x.prompt;
-  if (x.share && typeof x.share === 'object' && !f.share) f.share = { public: x.share.public === true, protect: x.share.protect === true };
+  if (x.share && typeof x.share === 'object' && !f.share) f.share = { public: x.share.public === true && !noPub(), protect: x.share.protect === true };
   if (x.n === 2 && runsOn(tool) && !f.n) f.n = 2;
   putBack(tool, { video: x.video, image: x.image, refs: x.refs, cast: x.cast });
   note('form', tool);

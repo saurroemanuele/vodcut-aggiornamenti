@@ -8,6 +8,8 @@ import { D } from './data.js';
 import { openModal } from './modals.js';
 import { playerHtml, mountPlayer, playerKey } from './player.js';
 import * as REF from './ref.js';
+import * as AREA from './creator-area.js';
+import { repaint } from './studio.js';
 
 // ------------------------------------------------------------ regole del programma: solo qui (sono quelle del database, tabella aff_partners)
 const PCT = 15, MONTHS = 12, HOLD = 30, DISC = 10, MINF = 2000;
@@ -49,17 +51,20 @@ function sigHtml() {
 const sigName = (s) => ({ signature: t('cr.s.signature'), logo: t('cr.s.logo'), brush: t('cr.s.brush'), stamp: t('cr.s.stamp') }[s]);
 const inkName = (c) => (c === 'white' ? t('cr.s.white') : t('cr.s.black'));
 
+const signSec = (film) => `<section class="crp-2 crp-v"><div class="crp-tx"><h2>${esc(t('cr.v.t'))}</h2><p>${esc(keep(t('cr.v.1')))}</p><p>${bold(keep(t('cr.v.2')))}</p></div>
+      <div class="crp-r"><div class="crp-vs ${ink}">${FILMS.map(film).join('')}</div>${sigHtml()}</div></section>`;
 export function creatorC() {
   fill();
   const film = (n) => `<span class="crp-vc"><video src="${cdn(`${DIR}${n}.mp4`)}" poster="${DIR}${n}.jpg" muted loop playsinline data-ap preload="none" tabindex="-1" aria-hidden="true"></video><img class="crp-m" data-s="${sig}" src="${sigSrc()}" alt=""></span>`;
-  return `<div class="crp">
+  // chi è già nel programma: la sua area, poi le firme da mettere sui video
+  if (AREA.mine()) return `<div class="crp crm">${AREA.areaC()}${signSec(film)}</div>`;
+  return `<div class="crp${AREA.asking() ? ' ask' : ''}">
     <section class="crp-hero"><div class="crp-hv" aria-hidden="true">${vid('', true, { src: DIR + 'copertina.mp4', poster: DIR + 'copertina.jpg' })}</div>
       <div class="crp-ht">${heroTitle()}<p>${esc(keep(t('cr.h.p', V)))}</p>
         <div class="crp-ha"><button type="button" class="crp-go" data-cr="form">${esc(t('cr.apply'))}${ic('arrow', 17, 2.1).replace('class="i"', 'class="i dn"')}</button><button type="button" class="crp-pl" data-cr="short"><svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true"><path fill="currentColor" d="M1.2 1.3v11.4c0 .8.9 1.3 1.6.9l9.3-5.7c.7-.4.7-1.4 0-1.8L2.8.4C2.1 0 1.2.5 1.2 1.3Z"/></svg>${esc(t('cr.short'))}<small class="num">0:${SHORT}</small></button></div><small class="crp-hn">${esc(keep(t('cr.h.n', V)))}</small></div>
     </section>
     <section class="crp-ns">${numBox(perc(PCT), ring(), t('cr.n1.t'), keep(t('cr.n1.p', V)))}${numBox('−' + perc(DISC), under(), t('cr.n2.t'), keep(t('cr.n2.p', V)))}</section>
-    <section class="crp-2 crp-v"><div class="crp-tx"><h2>${esc(t('cr.v.t'))}</h2><p>${esc(keep(t('cr.v.1')))}</p><p>${bold(keep(t('cr.v.2')))}</p></div>
-      <div class="crp-r"><div class="crp-vs ${ink}">${FILMS.map(film).join('')}</div>${sigHtml()}</div></section>
+    ${signSec(film)}
     <section class="crp-2 crp-f${sent ? ' done' : ''}" id="crp-f"><div class="crp-tx"><div id="crp-ft">${formTx()}</div>
         <div class="crp-ph" aria-hidden="true">${[1, 2, 3].map((n) => `<img src="${DIR}foto-${n}.jpg" width="456" height="380" alt="" loading="lazy">`).join('')}</div></div>
       <div class="crp-r" id="crp-fr">${sent ? doneHtml() : formHtml()}</div></section>
@@ -90,7 +95,7 @@ const URLA = 'type="text" inputmode="url" autocapitalize="none" autocorrect="off
 const pick0 = (k) => `<button type="button" class="crf-in crf-s" id="crf-${k}" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="crf-l-${k} crf-${k}"${inv(k)}>${pickIn(k)}</button>`;
 const pickIn = (k) => { const v = pickText(k); return `<span class="crf-v${v ? '' : ' no'}">${esc(v || t('cr.ph.pick'))}</span>${ic('chev', 16, 2)}`; };
 function formHtml() {
-  const link = `<a href="${esc(CFG.links.privacy)}#creator" target="_blank" rel="noopener">${esc(t('cr.agree.l'))}</a>`;
+  const link = `<a href="${esc(CFG.links.privacy)}#creator" target="_blank" rel="noopener">${esc(t('cr.agree.l'))}</a>`, rules = `<a href="${esc(CFG.links.terms)}#creator" target="_blank" rel="noopener">${esc(t('cr.agree.r'))}</a>`;
   return `<form class="crf" novalidate autocomplete="on"${busy ? ' aria-busy="true"' : ''}>
     ${row('name', t('cr.l.name'), inp('name', 'type="text" autocomplete="given-name" maxlength="80" enterkeyhint="next"'), 'h')}${row('surname', t('cr.l.surname'), inp('surname', 'type="text" autocomplete="family-name" maxlength="80" enterkeyhint="next"'), 'h')}
     ${row('email', t('cr.l.email'), inp('email', 'type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" enterkeyhint="next"'))}
@@ -99,7 +104,7 @@ function formHtml() {
     ${row('video', t('cr.l.video'), inp('video', `${URLA} autocomplete="off" maxlength="600" placeholder="${HTTPS}" enterkeyhint="next"`))}
     ${row('idea', t('cr.l.idea'), `<textarea class="crf-in" id="crf-idea" name="idea" rows="4" maxlength="1000" placeholder="${esc(t('cr.ph.idea'))}"${inv('idea')}>${esc(F.idea)}</textarea>`)}
     <div class="crf-x" aria-hidden="true"><label>Site<input type="text" name="site" tabindex="-1" autocomplete="off" value="${esc(F.site)}"></label></div>
-    <div class="crf-f crf-ck${err.agree ? ' bad' : ''}" data-f="agree"><label><input type="checkbox" id="crf-agree" name="agree"${F.agree ? ' checked' : ''}${inv('agree')}><span class="crf-b">${ic('check', 14, 2.6)}</span><span>${esc(t('cr.agree', { link: '\u0001' })).replace('\u0001', link)}</span></label>${errP('agree')}</div>
+    <div class="crf-f crf-ck${err.agree ? ' bad' : ''}" data-f="agree"><label><input type="checkbox" id="crf-agree" name="agree"${F.agree ? ' checked' : ''}${inv('agree')}><span class="crf-b">${ic('check', 14, 2.6)}</span><span>${esc(t('cr.agree', { link: '\u0001', rules: '\u0002' })).replace('\u0001', link).replace('\u0002', rules)}</span></label>${errP('agree')}</div>
     <div class="crf-a"><button type="submit" class="crp-go"${busy ? ' aria-disabled="true"' : ''}>${sendIn()}</button><p class="crf-m" role="status">${esc(fail)}</p></div>
   </form>`;
 }
@@ -320,11 +325,17 @@ function openShort() {
 }
 
 // ------------------------------------------------------------ dopo il disegno: ascoltatori solo sulla pagina, se ne vanno con lei
+let drawn = 0;
 export function afterPaint(r) {
   open = ''; at = -1; shown = [];
   const root = $('.crp');
   if (r !== 'creator' || !root) return;
   root.addEventListener('click', onClick);
+  if (AREA.mine()) { AREA.wire(root); if (Date.now() - drawn > 5000) AREA.refresh(); drawn = Date.now(); } else {
+    AREA.load((yes) => { const x = $('.crp'); if (yes && x) { drawn = Date.now(); repaint('center'); } else if (x) x.classList.remove('ask'); });
+    root.classList.toggle('ask', AREA.asking());
+    if (AREA.asking()) setTimeout(() => root.classList.remove('ask'), 900);
+  }
   root.addEventListener('input', onInput);
   root.addEventListener('change', onInput);
   root.addEventListener('focusout', onBlur);
