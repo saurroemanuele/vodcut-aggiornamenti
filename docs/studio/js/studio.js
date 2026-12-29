@@ -843,7 +843,6 @@ function onKey(e) {
     return;
   }
   const tg = e.target;
-  if (TL.key(e)) return;   // @ e Tab completa il nome di un personaggio
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && tg.closest('.cmp, .tp-l') && !S.win) {
     e.preventDefault();
     const b = $(phone() ? '#mact .go' : '#cf .go') || $('#cf .go');

@@ -1,6 +1,6 @@
 // NoonFrame Studio · pagine degli strumenti della proposta 36 (comandi a sinistra, i tuoi lavori ed esempi a destra) e il riquadro
 // «Cosa creiamo oggi?» della Home. Tutto sopra work.js: modelli veri, parametri del modello scelto, prezzo del server, file nel nostro storage.
-import { t, $, $$, nfmt, hasT } from './core.js';
+import { t, $, nfmt, hasT } from './core.js';
 import { esc, ic, mlogo, makerOf, RM, phone, isUp, backShuts, rewrite, still } from './ui.js';
 import { D } from './data.js';
 import { signedIn } from './session.js';
@@ -26,30 +26,35 @@ export function init(api) {
   backShuts([() => isUp('mnc'), () => MN.closePanel(false)]);   // il pannello di una foto sta sopra la barra della Home: «indietro» chiude prima lui
   DK.init({ fit: B.fitPr, glide: glideAll, moved: () => { api.placeDD(); B.placePop(); MN.place(); } });   // barra della Home sempre visibile in basso (dock.js)
   on('work', (e) => onWork(e || {}));
-  // file trascinati su un riquadro di caricamento
-  const files = (e) => !!(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
-  document.addEventListener('dragover', (e) => { const s = e.target.closest && e.target.closest('[data-up]'); if (s && files(e)) { e.preventDefault(); s.classList.add('drag'); } });
-  document.addEventListener('dragleave', (e) => { const s = e.target.closest && e.target.closest('[data-up]'); if (s) s.classList.remove('drag'); });
-  document.addEventListener('drop', (e) => {
-    const s = e.target.closest && e.target.closest('[data-up]');
-    if (!s || !isTool(cur()) || !files(e)) return;
-    e.preventDefault(); s.classList.remove('drag');
-    const list = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
-    if (!list.length) return;
-    if (s.dataset.up === 'hnew') MN.addHome(cur(), list); else W.addFiles(cur(), s.dataset.up, list);
-  });
-  // selettore dei file chiuso senza scegliere: il personaggio appena creato, ancora vuoto, se ne va
-  document.addEventListener('cancel', (e) => {
-    if (!e.target || e.target.id !== 'fin' || !pick) return;
-    const p = pick;
-    pick = null;
-    const x = p.fresh ? W.charOf(p.tool, p.fresh) : null;
-    if (x && !x.imgs.length && !x.name.trim()) { W.removeChar(p.tool, p.fresh); API.refocus('[data-up="cnew"]'); }
-  }, true);
+  dropFiles();
   const mact = $('#mact'); if (mact) mact.addEventListener('click', whyNot);
   document.addEventListener('visibilitychange', askModels);
   addEventListener('online', askModels);
-  MN.init({ pick: pickFile, cards: paintCards });   // foto nella barra della Home, menzioni @ e nomi in blu (mention.js)
+  MN.init({ pick: pickFile, typed: promptChanged });   // foto di riferimento nella casella del testo, menzioni @ e nomi in blu (mention.js)
+}
+// File trascinati: su un riquadro di caricamento, oppure ovunque sulla pagina dove c'è la casella che prende le foto di riferimento. Quello che si trascina
+// da qui dentro (una miniatura, un risultato) vale solo lasciandolo nella casella, se no un trascinamento per sbaglio la riempirebbe
+function dropFiles() {
+  let lit = null, off = 0, inner = false;
+  const files = (e) => !!(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
+  const light = (s) => { clearTimeout(off); if (s === lit) return; if (lit) lit.classList.remove('drag'); lit = s; if (s) s.classList.add('drag'); };
+  const where = (e) => {
+    const s = e.target.closest && e.target.closest('[data-up]'), b = MN.dropBox();
+    if (s && s.dataset.up !== 'hnew') return s;
+    return b && (!inner || b.contains(e.target)) ? b : null;
+  };
+  document.addEventListener('dragstart', () => { inner = true; }, true);
+  document.addEventListener('dragend', () => { inner = false; light(null); }, true);
+  document.addEventListener('dragover', (e) => { if (!files(e)) return; const s = where(e); if (s) e.preventDefault(); light(s); });
+  document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) { clearTimeout(off); off = setTimeout(() => light(null), 400); } });   // uscita dalla finestra
+  document.addEventListener('drop', (e) => {
+    const s = files(e) ? where(e) : null, list = s && isTool(cur()) ? Array.from(e.dataTransfer.files || []) : [];
+    light(null);
+    if (!s || !isTool(cur())) return;
+    e.preventDefault();
+    if (!list.length) return;
+    if (s.dataset.up) W.addFiles(cur(), s.dataset.up, list); else MN.add(cur(), list, 'drop');
+  });
 }
 
 // ------------------------------------------------------------ guscio della pagina di uno strumento (anche il clipping lo usa)
@@ -203,10 +208,11 @@ function footInner(tool, home) {
   let left = home ? `<span class="cmp-q${AUD.includes(tool) ? ' cq-a' : ''}${W.form(tool).prompt.trim() ? '' : ' cq-0'}">${AUD.includes(tool) ? audSeg(tool) : ''}${quick(tool)}</span>` : say ? `<span class="meta need ${g.err && !g.cost ? 'err' : ''}">${esc(g.need)}</span>` : `<span class="meta"><span class="num">${esc(summary(tool))}</span></span>`;
   const more = home ? '' : B.moreBtn(tool);
   if (more) left = `<span class="bar-row">${left}${more}</span>`;
-  const noteTxt = g.err && typeof g.err === 'string' ? g.err : home && g.need && !g.wait && !g.hint && !g.stale ? g.need : '';
+  const noteTxt = g.err && typeof g.err === 'string' ? g.err : home && g.need && !g.wait && !g.hint && !g.stale ? g.need : home ? trimmed(tool) : '';
   const ai = !home && W.spec(tool).label === true ? t('tr.label.note') : '';
   const red = !!g.err && !g.info;
-  const nt = noteTxt ? `<p class="tp-n${red ? ' err' : ''}"${red ? ' role="alert"' : ''}>${ic('info', 13)}${esc(noteTxt)}</p>` : '';
+  const tip = home && !noteTxt && (!g.need || g.wait) ? MN.tip(tool) : '';   // nella Home il consiglio sulle foto sta qui, quando non c'è altro da dire
+  const nt = noteTxt ? `<p class="tp-n${red ? ' err' : ''}"${red ? ' role="alert"' : ''}>${ic('info', 13)}${esc(noteTxt)}</p>` : tip ? `<p class="tp-n tip">${ic('info', 13)}${tip}</p>` : '';
   return `${left}<span class="sp"></span>${btn}${nt || (ai ? `<p class="tp-n">${ic('info', 13)}${esc(ai)}</p>` : '')}`;
 }
 let goIdle = null;   // «Genera» si spegne mentre parte e mentre arriva il prezzo: riacceso riprende il fuoco, se intanto non si è fatto altro (still in ui.js)
@@ -242,18 +248,18 @@ function whyNot() {
   if (!g.off || g.wait || !g.need) return;
   whyOf = tool + g.need;
   paintFoot(tool);
-  const ta = $('#wpr') || $('#tp'), blank = [...$$('[data-cname]')].find((x) => W.nameErr(tool, W.charOf(tool, x.dataset.cname) || { name: '' }));
-  const to = { text: ta, name: blank || $('#cast'), cast: $('#cast'), files: $('#tps'), rights: $('#tprights') }[g.at];
+  const ta = $('#wpr') || $('#tp'), hat = $('#hatw'), to = { text: ta, cast: hat && hat.closest('.win-pr'), files: $('#tps'), rights: $('#tprights') }[g.at];
   if (!to) return;
-  if (to === ta || to === blank) to.focus({ preventScroll: true });
+  if (to === ta) to.focus({ preventScroll: true });
   to.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' });
-  if (to === ta || to === blank) return;
+  if (to === ta) return;
   to.classList.remove('hey'); void to.offsetWidth; to.classList.add('hey');
 }
 
 // ------------------------------------------------------------ «Cosa creiamo oggi?» (Home)
 const ph = (tool) => {
-  const k = W.TOOLS[tool].k;
+  const k = W.TOOLS[tool].k, h = MN.hello(tool);
+  if (h) return h;
   if (k === 'tts' && W.paramList(tool).some((p) => p.k === 'voice_b')) return t('tr.ph.dlg', { nl: '\n' });
   return t('tr.ph.' + k);
 };
@@ -270,8 +276,8 @@ export function composer() {
   const k = S.hk, f = W.form(k), g = grpOf(k);
   if (AUD.includes(k)) lastAud = k;
   const rail = HG.map((x) => { const lab = esc(t(x.l)); return `<button type="button" class="kb" data-hk="${x.g === 'audio' ? lastAud : x.hk}" aria-pressed="${x.g === g}" aria-label="${lab}" title="${lab}">${ic(x.ic, 16)}</button>`; }).join('');
-  return `<div class="cmpw"><div class="kr" role="group" aria-label="${esc(t('home.modes'))}">${rail}</div><div class="cmp"${MN.dropAttr(k)}>${MN.trayHtml(k)}
-    ${MN.box(`<textarea id="pr" rows="2" aria-label="${esc(t('tr.prompt.' + W.TOOLS[k].k))}" placeholder="${esc(MN.placeholder(k) || ph(k))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>`)}
+  return `<div class="cmpw"><div class="kr" role="group" aria-label="${esc(t('home.modes'))}">${rail}</div><div class="cmp">${MN.trayHtml(k)}
+    ${MN.box(`<textarea id="pr" rows="2" aria-label="${esc(t('tr.prompt.' + W.TOOLS[k].k))}" placeholder="${esc(ph(k))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>`)}
     <div class="cmp-f" id="cf" data-ctx="cf">${footInner(k, true)}</div>${B.grip()}</div></div>`;
 }
 function paintComposer() {
@@ -281,6 +287,7 @@ function paintComposer() {
   c.outerHTML = composer();
   DK.paint();
   MN.sync();
+  MN.place();
   glideAll();
   if (had) { const ta = $('#pr'); ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }
 }
@@ -296,10 +303,11 @@ function countHtml(tool) {
   const extra = x ? `<span class="pr-x" title="${esc(t('s.pr.long.why', { free: nfmt(W.LONG_FREE), step: nfmt(W.LONG_STEP) }))}">${esc(t(x > 1 ? 's.pr.long' : 's.pr.long1', { n: x }))}</span>` : '';
   return `<span class="num${n > max ? ' over' : ''}" id="wcc">${extra}${nfmt(n)} / ${nfmt(max)}</span>`;
 }
-const prbHtml = (tool) => chipsHtml(tool) + countHtml(tool);
+const prbHtml = (tool) => MN.hintHtml(tool) + countHtml(tool);
 // la casella cresce con il testo fino a meta' schermo circa, poi scorre
 function grow(ta) {
   if (!ta) return;
+  if (ta.id === 'wpr' && W.REFS[S.r]) ta.rows = W.hasCast(S.r) ? 4 : 6;   // con le foto sotto il testo c'è una riga in più: la casella resta alta uguale
   ta.style.height = 'auto';
   const max = ta.id === 'pr' ? DK.prMax(ta) : Math.max(220, Math.round(innerHeight * 0.6));
   const h = ta.scrollHeight + 2;
@@ -307,141 +315,67 @@ function grow(ta) {
   ta.style.overflowY = h > max ? 'auto' : 'hidden';
 }
 function promptBox(tool) {
-  const f = W.form(tool);
-  return `<div class="ps"><div class="win-pr">${MN.box(`<textarea id="wpr" rows="6" aria-label="${esc(t('tr.prompt.' + W.TOOLS[tool].k))}" placeholder="${esc(ph(tool))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>`)}
-    <div class="pr-b" id="tpup">${prbHtml(tool)}</div></div></div>`;
+  const f = W.form(tool), refs = !!W.REFS[tool];
+  return `<div class="ps"><div class="win-pr">${refs ? MN.trayHtml(tool) : ''}${MN.box(`<textarea id="wpr" rows="6" aria-label="${esc(t('tr.prompt.' + W.TOOLS[tool].k))}" placeholder="${esc(ph(tool))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>`)}
+    <div class="pr-b" id="tpup">${prbHtml(tool)}</div></div>${refs ? `<div id="castnote">${notesHtml(tool)}</div>` : ''}</div>`;
 }
+// quello che decide modello e scelte: finché è uguale, aggiungendo o togliendo foto non si ridisegnano
+const setKey = (tool) => { const m = W.model(tool); return [m && m.id, W.modeOf(tool), W.form(tool).model].join('|'); };
 function textLeft(tool) {
-  if (!W.REFS[tool]) return `<div id="tpm">${modelBlock(tool)}</div>${promptBox(tool)}<div id="winset">${winSet(tool)}</div>`;
-  return `<div id="tpm">${modelBlock(tool)}</div>${promptBox(tool)}<div id="cast">${castHtml(tool)}</div><div id="winset">${winSet(tool)}</div>${W.hasCast(tool) ? `<div class="ps" id="tprights">${rightsHtml(tool)}</div>` : ''}`;
+  // i diritti sulle foto subito sotto la casella dove stanno: in fondo alle impostazioni non si vedevano
+  return `<div id="tpm">${modelBlock(tool)}</div>${promptBox(tool)}${W.REFS[tool] ? `<div class="ps ps-ck" id="tprights"${W.hasCast(tool) ? '' : ' hidden'}>${rightsHtml(tool)}</div>` : ''}<div id="winset" data-k="${esc(setKey(tool))}">${winSet(tool)}</div>`;
 }
 
-// ------------------------------------------------------------ personaggi e ambientazione (Video e Foto)
-// Ogni personaggio: un nome da scrivere nel testo, la foto del viso e fino a 2 angolazioni, «Principale» (c'è sempre).
-// Fino a 4 foto dell'ambientazione. Il server mette accanto a ogni nome le foto di quel personaggio.
-const tidyN = (v) => String(v || '').trim().replace(/\s+/g, ' ');
-function ctile(s, warn) {
-  const pop = s.shown ? '' : ' pop';
-  s.shown = true;
-  const busy = s.status === 'up' || s.status === 'check', w = warn.has(s);
-  return `<span class="ct ${s.status}${pop}${w ? ' warn' : ''}">${s.url ? `<img src="${esc(s.url)}" alt="">` : ''}${busy ? `<i class="rg-w" role="status" aria-label="${esc(t('s.up.check'))}"></i>` : ''}${s.status === 'bad' || w ? `<i class="rg-x" title="${esc(s.err || '')}">${ic('info', 14)}</i>` : ''}<button type="button" class="rm" data-rm="${s.uid}" aria-label="${esc(t('tr.del'))}">${ic('x', 11, 2.4)}</button></span>`;
-}
-function charErr(tool, x) {
-  const e = W.nameErr(tool, x), bad = x.imgs.find((s) => s.status === 'bad');
-  return e === 'bad' ? t('s.cast.name.bad') : e === 'twice' ? t('s.cast.name.twice') : bad ? bad.err || t('js.err') : '';
-}
-function charHtml(tool, x, i, use, warn) {
-  const main = x.imgs[0], up = `c:${x.id}`;
-  const lead = main ? ctile(main, warn) : `<button type="button" class="ct add lead" data-up="${up}" aria-label="${esc(t('s.cast.photo'))}" title="${esc(t('s.cast.photo'))}">${ic('upload', 16)}<small>${esc(t('s.cast.photo.s'))}</small></button>`;
-  const more = x.imgs.slice(1).map((s) => ctile(s, warn)).join('')
-    + (main && x.imgs.length < W.CAST.per_char ? `<button type="button" class="chr-ad" data-up="${up}" title="${esc(t('s.cast.angle'))}">${ic('plus', 12, 2.2)}${esc(t('s.cast.angle.s'))}</button>` : '');
-  return `<div class="chr${use[i] ? ' in' : ''}" data-up="${up}" data-cid="${x.id}"><div class="chr-l">${lead}</div>
-    <div class="chr-r"><div class="chr-t"><label class="chr-n"><span aria-hidden="true">@</span><input type="text" data-cname="${x.id}" value="${esc(x.name)}" maxlength="24" placeholder="${esc(t('s.cast.name.ph'))}" aria-label="${esc(t('s.cast.name'))}" autocomplete="off" spellcheck="false"></label><button type="button" class="chr-m" data-cmain="${x.id}" aria-pressed="${!!x.main}">${ic('star', 13)}${esc(t('s.cast.main'))}</button><button type="button" class="chr-x" data-cdel="${x.id}" aria-label="${esc(t('s.cast.del'))}" title="${esc(t('s.cast.del'))}">${ic('x', 12, 2.2)}</button></div>
-    ${more ? `<div class="chr-a">${more}</div>` : ''}<p class="chr-e" role="alert">${esc(charErr(tool, x))}</p></div></div>`;
+// ------------------------------------------------------------ foto di riferimento (Video e Foto): la fila sta nella casella del testo (mention.js),
+// qui le righe sotto la casella e quello che cambia quando le foto cambiano
+// il modello scelto ne prende meno: quante ne usa e quali altre foto restano fuori (dal preventivo)
+function trimmed(tool) {
+  const m = W.model(tool), q = W.refMode(tool) ? W.quoteNow(tool) : null, c = q && q.cast, n = Number(c && c.trimmed) || 0, a = Number(c && c.images) || 0;
+  if (!m || !n || !a) return '';
+  const l = Array.isArray(c.left) ? c.left : [];
+  return t(l.length ? 's.cast.trim.n' : 's.cast.trim', { model: m.name, a, b: a + n, names: l.map((x) => '@' + x).join(', ') });
 }
 function notesHtml(tool) {
   if (!W.refMode(tool)) return '';
-  const c = W.form(tool).cast, m = W.model(tool), q = W.quoteNow(tool), cs = W.inSpec(tool).cast || {}, use = W.castUse(tool), out = [];
-  const off = c.chars.filter((x, i) => !use[i] && tidyN(x.name) && !W.nameErr(tool, x)).map((x) => tidyN(x.name));
-  if (off.length) out.push(['warn', t(off.length > 1 ? 's.cast.off.n' : 's.cast.off', { names: off.join(', ') })]);
-  const iss = W.castIssues(tool)[0];
+  const m = W.model(tool), bad = W.castSlots(W.form(tool).cast).find((s) => s.status === 'bad'), iss = W.castIssues(tool)[0], few = trimmed(tool), pi = W.refPerImg(tool), out = [];
+  if (bad) out.push(['err', bad.err || t('js.err')]);
   if (iss) out.push(['err', t('s.cast.img', { model: m ? m.name : '', why: t('tr.e.' + iss.code, { min: iss.min, max: iss.max }) })]);
-  if (m && c.scene.length && cs.scene != null && Number(cs.scene) === 0) out.push(['warn', t('s.cast.noscene', { model: m.name })]);
-  else if (m && q && q.cast && Number(q.cast.trimmed) > 0) out.push(['warn', t('s.cast.trim', { n: q.cast.trimmed, model: m.name })]);
-  const pi = W.refPerImg(tool);
+  if (few) out.push(['warn', few]);
   if (m && pi) out.push(['', t(m.refRate.free ? 's.cast.rate.free' : 's.cast.rate', { n: nfmt(pi), free: m.refRate.free, model: m.name })]);
   return out.map(([k, x]) => `<p class="cst-n ${k}">${ic('info', 13)}<span>${esc(x)}</span></p>`).join('');
 }
-function castHtml(tool) {
-  if (!W.castOn(tool)) return '';
-  const c = W.form(tool).cast;
-  if (!c.chars.length && !c.scene.length) {
-    return `<div class="ps cst"><div class="pl">${esc(t('s.cast.t'))}<span>${esc(t('cl.opt'))}</span></div>
-      <div class="cst0"><button type="button" class="cst-a" data-up="cnew">${ic('user', 17)}<span>${esc(t('s.cast.add'))}</span></button><button type="button" class="cst-a" data-up="scene">${ic('foto', 17)}<span>${esc(t('s.cast.scene'))}</span></button></div>
-      <p class="cst-h">${esc(t('s.cast.how'))}</p></div>`;
+function paintNotes(tool) { const b = $('#castnote'); if (b && S.r === tool) b.innerHTML = notesHtml(tool); }
+// la casella dei diritti c'è solo con le foto; la frase cambia se dentro si vede qualcuno
+function paintRights(tool) {
+  const b = $('#tprights'), h = b ? rightsHtml(tool) : '';
+  if (!b || S.r !== tool) return;
+  b.hidden = W.REFS[tool] ? !W.hasCast(tool) : false;
+  if (b.__h !== h) { b.__h = h; rewrite(b, h)(); }
+}
+// il consiglio sotto il testo: la prima foto che il testo non spiega ancora
+function paintHint(tool) {
+  const b = $('#tpup');
+  if (!b || S.r !== tool) return;
+  const old = b.querySelector('.hat-h'), now = MN.hintHtml(tool);
+  if (old && now) { if (old.__h !== now) { old.insertAdjacentHTML('afterend', now); const x = old.nextElementSibling; x.__h = now; old.remove(); } } else if (old) old.remove(); else if (now) b.insertAdjacentHTML('afterbegin', now);
+}
+// foto aggiunte, tolte, controllate o cambiate di nome: la fila, le righe che ne parlano e, se il modello adesso è un altro, lui con le sue scelte.
+// Il testo che si sta scrivendo non si tocca
+function paintRefs(tool) {
+  if (!W.REFS[tool] || tool !== cur()) return;
+  MN.paintTray(tool);
+  MN.paintHello(ph(tool));
+  if (S.r !== 'home') {
+    const w = $('#winset'), k = setKey(tool);
+    if (w && w.dataset.k !== k) { w.dataset.k = k; rewrite($('#tpm'), modelBlock(tool))(); rewrite(w, winSet(tool))(); glideAll(); }
+    paintRights(tool);
+    paintHint(tool);
+    paintNotes(tool);
+    grow($('#wpr'));
   }
-  const use = W.castUse(tool), warn = new Set(W.castIssues(tool).map((x) => x.s));
-  const sc = c.scene.map((s) => ctile(s, warn)).join('') + (c.scene.length < W.CAST.scene ? `<button type="button" class="ct add" data-up="scene" aria-label="${esc(t('s.cast.scene'))}" title="${esc(t('s.cast.scene'))}">${ic('plus', 16)}</button>` : '');
-  const scBad = c.scene.find((s) => s.status === 'bad');
-  return `<div class="ps cst"><div class="pl">${esc(t('s.cast.chars'))}<span class="num">${c.chars.length}/${W.CAST.chars}</span></div>
-    <div class="chrs">${c.chars.map((x, i) => charHtml(tool, x, i, use, warn)).join('')}${c.chars.length < W.CAST.chars ? `<button type="button" class="cst-more" data-up="cnew"><span class="cst-mi">${ic('plus', 15)}</span>${esc(t(c.chars.length ? 's.cast.add.more' : 's.cast.add'))}</button>` : ''}</div>
-    <p class="cst-h">${esc(t('s.cast.how'))}</p></div>
-    <div class="ps cst"><div class="pl">${esc(t('s.cast.scene.t'))}<span class="num">${c.scene.length}/${W.CAST.scene}</span></div>
-    <div class="cst-sc" data-up="scene">${sc}</div>${scBad ? `<p class="chr-e" role="alert">${esc(scBad.err || t('js.err'))}</p>` : ''}
-    <div id="castnote">${notesHtml(tool)}</div></div>`;
+  MN.sync();
 }
-// la parola che si sta scrivendo dopo una @ (per completare il nome), null se non c'è
-function atTok() {
-  const ta = $('#wpr');
-  if (!ta || document.activeElement !== ta || ta.selectionStart !== ta.selectionEnd) return null;
-  const m = /(?:^|[^\p{L}\p{N}_@])@([\p{L}\p{N}'’.-]{0,24})$/u.exec(ta.value.slice(0, ta.selectionStart));
-  return m ? m[1].toLocaleLowerCase('it') : null;
-}
-function castNames(tool) {
-  return W.form(tool).cast.chars.map((x, i) => ({ x, i, n: tidyN(x.name) })).filter((o) => o.n && !W.nameErr(tool, o.x));
-}
-function chipsHtml(tool) {
-  if (!W.refMode(tool)) return '';
-  const list = castNames(tool);
-  if (!list.length) return '';
-  const named = W.named(tool), tok = atTok(), sx = tool === 'foto' ? '.i' : '';
-  return `<div class="ccs" role="group" aria-label="${esc(t('s.cast.chips'))}">${list.map((o) => {
-    const on = named.has(o.i), hit = tok != null && o.n.toLocaleLowerCase('it').startsWith(tok);
-    return `<button type="button" class="cc${on ? ' on' : o.x.main ? ' cc-st' : ''}${hit ? ' hit' : ''}" data-cins="${o.x.id}" title="${esc(t(on ? 's.cast.chip.on' + sx : o.x.main ? 's.cast.chip.main' + sx : 's.cast.chip.add'))}">${on ? ic('check', 11, 2.6) : o.x.main ? ic('star', 11, 2) : '<span aria-hidden="true">@</span>'}${esc(o.n)}</button>`;
-  }).join('')}</div>`;
-}
-function paintChips(tool) { const b = $('#tpup'); if (b && W.REFS[tool] && S.r === tool) b.innerHTML = prbHtml(tool); }
-function paintNotes(tool) { const b = $('#castnote'); if (b && W.REFS[tool] && S.r === tool) b.innerHTML = notesHtml(tool); }
-// nome scritto o principale cambiato: solo errori, stato «nel video», targhette e note (il campo resta dov'è)
-function paintCards(tool) {
-  if (!W.REFS[tool] || S.r !== tool) return;
-  const c = W.form(tool).cast, use = W.castUse(tool);
-  c.chars.forEach((x, i) => {
-    const card = $(`.chr[data-cid="${x.id}"]`);
-    if (!card) return;
-    card.classList.toggle('in', !!use[i]);
-    const e = $('.chr-e', card); if (e) e.textContent = charErr(tool, x);
-    const mb = $('.chr-m', card); if (mb) mb.setAttribute('aria-pressed', String(!!x.main));
-  });
-  paintChips(tool);
-  paintNotes(tool);
-}
-// foto caricate, tolte, personaggi aggiunti: il riquadro di nuovo (il campo del nome resta col cursore dov'era);
-// quando i personaggi compaiono o spariscono cambia anche il modello (solo quelli che li sanno usare): tutta la colonna
-function paintCast(tool) {
-  if (!W.REFS[tool] || S.r !== tool) return;
-  if (!!$('#tprights') !== W.hasCast(tool)) { paintLeft(tool); return; }
-  const box = $('#cast');
-  if (!box) return;
-  const a = document.activeElement, cn = a && a.dataset ? a.dataset.cname : '', sel = cn ? [a.selectionStart, a.selectionEnd] : null;
-  box.innerHTML = castHtml(tool);
-  if (cn) { const x = $(`[data-cname="${cn}"]`); if (x) { x.focus({ preventScroll: true }); if (sel) x.setSelectionRange(sel[0], sel[1]); } }
-  const rg = $('#tprights'); if (rg) rg.innerHTML = rightsHtml(tool);
-  paintChips(tool);
-}
-// un nome nel testo: al posto della @ che si sta scrivendo, oppure dove c'è il cursore
-function insertName(tool, x, replaceTok) {
-  const ta = $('#wpr'), n = x ? tidyN(x.name) : '';
-  if (!ta || !n) return;
-  const v = ta.value;
-  let a = ta.selectionStart != null ? ta.selectionStart : v.length, b = ta.selectionEnd != null ? ta.selectionEnd : v.length;
-  if (document.activeElement !== ta && !replaceTok) { a = v.length; b = v.length; }
-  if (replaceTok) { const m = /@[\p{L}\p{N}'’.-]{0,24}$/u.exec(v.slice(0, a)); if (m) a -= m[0].length; }
-  const pre = v.slice(0, a), post = v.slice(b);
-  const ins = (pre && !/\s$/.test(pre) ? ' ' : '') + '@' + n + (post && /^\s/.test(post) ? '' : ' ');
-  const max = W.promptMax(tool);
-  if ((pre + ins + post).length > max) return;
-  ta.value = pre + ins + post;
-  const at = (pre + ins).length;
-  ta.focus({ preventScroll: true });
-  ta.setSelectionRange(at, at);
-  W.form(tool).prompt = ta.value;
-  W.saveSoon();
-  W.requote(tool);
-  promptChanged(tool);
-}
-// @ e Tab (o Invio) completava il nome del personaggio: dal 25 dic lo fa la lista delle menzioni di mention.js (in cattura, prima di Esc)
-export function key() { return false; }
+
 // Trasforma: i file, il modello, le scelte, la frase, la casella dei diritti
 function slotHtml(tool, name, s, sp) {
   const kind = name === 'video' ? 'video' : 'image';
@@ -507,14 +441,15 @@ function paintLeft(tool) {
   if (S.r !== tool) return;
   const box = $('.tp-s');
   if (!box) return;
-  const a = document.activeElement, id = a && a.id, cn = a && a.dataset ? a.dataset.cname : '', sel = a && a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null, top = box.scrollTop;
+  const a = document.activeElement, id = a && a.id, sel = a && a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null, top = box.scrollTop;
   box.innerHTML = leftHtml(tool);
   grow($('#wpr') || $('#tp'));
   MN.sync();
   box.scrollTop = top;
-  const back = id && (id === 'wpr' || id === 'tp') ? $('#' + id) : cn ? $(`[data-cname="${cn}"]`) : null;
+  const back = id && (id === 'wpr' || id === 'tp') ? $('#' + id) : null;
   if (back) { back.focus({ preventScroll: true }); if (sel) back.setSelectionRange(sel[0], sel[1]); }
   paintFoot(tool);
+  MN.place();
   glideAll();
 }
 
@@ -591,19 +526,18 @@ function onWork(e) {
   }
   if (e.part === 'list') return;
   if (!tool || tool !== c) { if (e.part === 'go' && !tool) paintFoot(c); return; }
-  if (e.part === 'go') { paintFoot(tool); paintNotes(tool); return; }
+  if (e.part === 'go') { paintFoot(tool); if (W.REFS[tool]) { MN.paintTray(tool); paintNotes(tool); paintRights(tool); } return; }
   if (e.part === 'slots' || e.part === 'progress') {
     if (S.r === tool && TRANS.includes(tool)) {
       const s = $('#tps'); if (s) rewrite(s, slotsHtml(tool))(true);
       const rg = $('#tprights'); if (rg && e.part === 'slots') rg.innerHTML = rightsHtml(tool);
     }
-    if (e.part === 'slots') paintCast(tool);
-    if (e.part === 'slots') paintFoot(tool);
+    if (e.part === 'slots') { paintRefs(tool); paintFoot(tool); }
     return;
   }
   if (e.part === 'form') paintLeft(tool);
 }
-// solo il contatore (le targhette dei personaggi le ridisegna paintChips): cambia scrivendo e con le scelte di Aspetto
+// solo il contatore: cambia scrivendo e con le scelte di Aspetto
 function paintCount(tool) {
   const b = $('#tpup');
   if (!b || S.r !== tool) return;
@@ -613,22 +547,23 @@ function paintCount(tool) {
 function promptChanged(tool) {
   const ta = S.r === 'home' ? $('#pr') : $('#wpr') || $('#tp');
   paintCount(tool);
+  if (W.REFS[tool]) paintHint(tool);
   grow(ta);
   MN.sync();
   MN.seeCaret(ta);
-  if (W.refMode(tool)) paintCards(tool);
+  if (W.REFS[tool]) MN.paintTray(tool);   // sotto le miniature il nome diventa blu appena il testo lo usa
   paintFoot(tool);
 }
 
 // ------------------------------------------------------------ clic, selettori, campi
 let pick = null;
-function pickFile(tool, name, fresh) {
+function pickFile(tool, name) {
   if (!W.canPick(tool)) return;
   const fin = $('#fin');
   if (!fin) return;
-  pick = { tool, name, fresh: fresh || '' };
+  pick = { tool, name };
   fin.accept = name === 'video' ? G.ACCEPT.video : G.ACCEPT.image;
-  fin.multiple = name === 'refs' || name === 'scene' || name === 'hnew' || name.startsWith('c:');
+  fin.multiple = name === 'refs' || name === 'hnew' || name.startsWith('r:');
   fin.value = '';
   fin.click();
 }
@@ -651,18 +586,6 @@ export function click(x, d, e) {
   }
   if (!isTool(S.r) && S.r !== 'home') return false;
   const tool = cur();
-  if (d.up === 'cnew') {
-    e.preventDefault();
-    const nc = W.addChar(tool);
-    if (!nc) return true;
-    const inp = $(`[data-cname="${nc.id}"]`);
-    if (inp) inp.focus({ preventScroll: true });
-    pickFile(tool, 'c:' + nc.id, String(nc.id));
-    return true;
-  }
-  if (d.cdel) { W.removeChar(tool, d.cdel); return true; }
-  if (d.cmain) { W.setCharMain(tool, d.cmain, x.getAttribute('aria-pressed') !== 'true'); paintCards(tool); return true; }
-  if (d.cins) { insertName(tool, W.charOf(tool, d.cins), false); return true; }
   if (d.up) { e.preventDefault(); if (d.again) { const s = W.slotsOf(W.form(tool)).find((z) => String(z.uid) === d.again); if (s) W.removeSlot(tool, s); } pickFile(tool, d.up); return true; }
   if (d.rm) { const s = W.slotsOf(W.form(tool)).find((z) => String(z.uid) === d.rm); if (s) W.removeSlot(tool, s); return true; }
   if (d.mo) { W.setModel(tool, d.mo); paintLeft(tool); API.refocus(`[data-mo="${d.mo}"]`); return true; }
@@ -688,13 +611,6 @@ export function input(x) {
     promptChanged(tool);
     return true;
   }
-  if (x.dataset && x.dataset.cname) {
-    const tool = cur();
-    if (!W.REFS[tool]) return true;
-    W.setCharName(tool, x.dataset.cname, x.value);
-    paintCards(tool);
-    return true;
-  }
   if (x.dataset && x.dataset.lkc) { W.setLook(x.dataset.lkc, x.value, true); paintCount('crea'); return true; }
   return false;
 }
@@ -703,7 +619,7 @@ export function change(x) {
   if (x.id === 'fin' && pick) {
     const files = Array.from(x.files || []), p = pick;
     pick = null; x.value = '';
-    if (files.length) { if (p.name === 'hnew') MN.addHome(p.tool, files); else W.addFiles(p.tool, p.name, files); }
+    if (files.length) { if (p.name === 'hnew') MN.add(p.tool, files, 'pick'); else W.addFiles(p.tool, p.name, files); }
     return true;
   }
   return false;

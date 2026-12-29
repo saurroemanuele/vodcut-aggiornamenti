@@ -9,11 +9,13 @@ const call = (op, body, auth = true) => fn('gen', { op, lang: LANG, ...(body || 
 
 // ---- modelli (con i prezzi e chi può usarli): una richiesta per stato dell'accesso
 let modelsP = null, modelsFor = '';
+let refsV = 2;   // il riquadro delle foto che capisce il server (campo refs dell'elenco dei modelli): 2 = personaggi e foto col nome, 1 = quello di prima
+export const refs = () => refsV;
 export function models(force) {
   const who = signedIn() ? 'in' : 'out';
   if (!force && modelsP && modelsFor === who) return modelsP;
   modelsFor = who;
-  const p = call('models', {}, signedIn()).then((j) => (Array.isArray(j.models) ? j.models : []).map((m) => (m && typeof m.name === 'string' ? { ...m, name: mname(m.name) } : m)));
+  const p = call('models', {}, signedIn()).then((j) => { refsV = Number(j.refs) || 1; return j; }).then((j) => (Array.isArray(j.models) ? j.models : []).map((m) => (m && typeof m.name === 'string' ? { ...m, name: mname(m.name) } : m)));
   modelsP = p;
   p.catch(() => { if (modelsP === p) modelsP = null; });   // se non arriva, la prossima volta si richiede
   return p;
@@ -123,14 +125,15 @@ const SAME = {
   ref_small: 'image_small', ref_big: 'image_big', ref_ratio: 'image_ratio', input: 'input_gone', input_meta: 'input_gone',
   provider_down: 'provider', provider_params: 'provider', provider_reply: 'provider', input_link: 'provider',
   not_ready: 'paused', provider_off: 'paused', moderation_off: 'moderation_down', job: 'gone', asset: 'gone',
+  scene_many: 'photos_many',
   bad_key: 'reload', bad_mode: 'reload', bad_request: 'reload', bad_price: 'reload', consent_version: 'reload', too_large: 'reload',
 };
 const CODES = ['auth', 'blocked', 'rate', 'free_full', 'soon', 'paused', 'busy', 'input_busy', 'provider', 'prompt_short', 'prompt_long', 'prompt_speech',
   'video_short', 'video_long', 'video_small', 'video_big', 'video_shot', 'video_cuts', 'image_small', 'image_big', 'image_ratio',
   'need_video', 'need_image', 'input_gone', 'in_type', 'in_size', 'model', 'cancel_late', 'bad_reason', 'moderation_down', 'studio_down', 'gone',
   'reload', 'upload_failed', 'up_big', 'declare_rights', 'declare_faces',
-  // personaggi e ambientazione
-  'cast_many', 'scene_many', 'cast_name', 'cast_twice', 'cast_same', 'cast_photo', 'cast_photos', 'cast_unused', 'need_refs'];
+  // foto di riferimento
+  'cast_many', 'photos_many', 'cast_name', 'cast_twice', 'cast_same', 'cast_photo', 'cast_photos', 'cast_unused', 'need_refs'];
 const MOD = ['minori', 'sesso', 'persone_reali', 'violenza', 'odio', 'autolesionismo', 'illegale', 'inganno', 'sicurezza'];
 export function errMsg(e) {
   if (!e) return t('js.err');

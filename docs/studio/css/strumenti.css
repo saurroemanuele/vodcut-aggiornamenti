@@ -23,8 +23,6 @@
 /* primissima apertura: coi modelli arrivano anche i riquadri dei file e le impostazioni. Finché non ci sono, quello che sta più giù non si mostra,
    altrimenti scendeva di colpo (sul telefono ci pensa la regola più sotto) */
 .tp-l:has(.sk-w) #winset ~ .ps { visibility: hidden; }
-/* pannello stretto (tablet, finestre piccole): «Aggiungi l'ambientazione» usciva dal suo pulsante */
-@media (min-width: 761px) and (max-width: 1040px) { .tp-l .cst-a { padding: 0 8px; gap: 7px; font-size: 12px; } }
 /* nome del modello lungo in un pannello stretto (Eleven Sound Effects v3): «di ElevenLabs» va a capo e non si vede, invece di tagliare il nome */
 .tp-l .mdd:not(.sk) .mm { flex-wrap: wrap; row-gap: 12px; height: 20px; line-height: 20px; overflow: hidden; }
 /* un altro modello al posto di quello scelto, finché ci sono le foto: il perché sta sotto il nome, e il campo resta alto uguale */
