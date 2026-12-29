@@ -302,7 +302,7 @@ export const levelFor = (need) => allLevels().find((l) => l.credits >= need) || 
 
 // crediti per un'ora di video nelle clip: quello che dice il server (funzione webclip, che risponde solo a chi è entrato, oppure il listino
 // quando lo manderà). Finché non arriva, per esempio a un ospite, vale il prezzo di oggi della pagina delle clip
-const CLIP_HOUR = 240;
+const CLIP_HOUR = 150;
 let clipFn = () => 0;
 export const setClipHour = (f) => { clipFn = f; };
 export const clipHour = () => Number(clipFn()) || D.clipHour || CLIP_HOUR;

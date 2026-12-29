@@ -4,7 +4,7 @@
 // La pagina (studio.js) ascolta l'evento 'work' e ridisegna solo il pezzo che è cambiato.
 import { t, $, el, nfmt, dfmt, dayHour, toast, svg, ICON, CFG, emit, LANG } from './core.js';
 import { pause } from './ui.js';
-import { D, refresh, allLevels } from './data.js';
+import { D, refresh, allLevels, isPaid } from './data.js';
 import { openModal, closeModal, openAuth, openPlans, confirmBox } from './modals.js';
 import * as G from './gen.js';
 import { sessionLost } from './session.js';
@@ -175,7 +175,7 @@ export function load(tool) {
 
 // chi può usare un modello dipende dal piano, e l'elenco arriva una volta sola: se il piano cambia a pagina aperta (appena pagato, o finito) si
 // richiede. Finché non arriva vale il piano nuovo, così dopo il pagamento il pulsante è subito «Genera»
-const RANK = { starter: 1, pro: 2, ultimate: 3 };
+const RANK = { free: 0, starter: 1, pro: 2, ultimate: 3 };
 export function planMoved(tool) {
   const p = D.user && D.acct ? D.acct.plan || 'free' : '', was = V.plan;
   if (!p || p === was) return;
@@ -186,7 +186,7 @@ export function planMoved(tool) {
   G.forgetModels();
   load(tool);
 }
-const shut = (x) => (V.moved ? (RANK[V.plan] || 0) < (RANK[x.minPlan] || 1) : !!x.locked);
+const shut = (x) => (V.moved ? (RANK[V.plan] || 0) < (RANK[x.minPlan] ?? 1) : !!x.locked);
 
 // ------------------------------------------------------------ modelli e regole del modello scelto
 export const mById = (id) => (V.models || []).find((m) => m.id === id) || null;
@@ -216,11 +216,14 @@ export function toolModels(tool) {
   const list = TOOLS[tool].models ? TOOLS[tool].models.map(mById) : (V.models || []).filter((m) => !TR_MODELS.includes(m.id));
   return list.filter((m) => usable(m, mode));
 }
+// chi non ha un piano parte da un modello di immagini che i suoi pochi crediti pagano, non dal più caro in cima all'elenco
+const LIGHT = ['muse-image-2', 'muse-image', 'flux-31-fast-img'];
+const light = (ms) => (isPaid() ? null : LIGHT.map((id) => ms.find((m) => m.id === id && m.ready && !shut(m))).find(Boolean) || null);
 // il modello scelto non sa fare questo modo (non accetta ancora le foto): il più vicino è dello stesso produttore, meglio se della stessa fascia
 function near(ms, id) {
   const on = ms.filter((m) => m.ready && !m.soon), xs = on.length ? on : ms;   // uno in pausa solo se non c'è altro
   const o = mById(id), mk = (m) => ((m.params || {}).info || {}).maker, same = o && mk(o) ? xs.filter((m) => mk(m) === mk(o)) : [];
-  return same.find((m) => m.tier === o.tier) || same[0] || xs[0] || null;
+  return same.find((m) => m.tier === o.tier) || same[0] || (o ? null : light(xs)) || xs[0] || null;
 }
 export function model(tool) {
   const ms = toolModels(tool), id = form(tool).model;
@@ -968,6 +971,8 @@ async function start(tool) {
         return;
       }
       if (e.code === 'plan') { unlock(tool, d.minPlan).act(); return; }
+      // chi non ha un piano ha finito le immagini di oggi: glielo si dice, e i piani si aprono da soli
+      if (['free_full', 'rate_day'].includes(e.code) && !isPaid()) { toast(G.errMsg(e)); unlock(tool, 'starter').act(); return; }
       if (e.code === 'input_gone') { dropGone(tool, goKey(tool)); toast(G.errMsg(e)); return; }
       if (e.code === 'paused_user') { setPause({ until: d.until, asked: !!d.asked }); openPause(); return; }
       if (e.code === 'prompt_blocked' && d.until) setPause({ until: d.until, asked: false });
