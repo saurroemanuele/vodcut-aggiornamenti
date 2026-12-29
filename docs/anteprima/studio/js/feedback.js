@@ -119,7 +119,9 @@ function show(r) {
   }
   stars.addEventListener('mouseleave', () => hover(0));
   stars.addEventListener('focusout', (e) => { if (!stars.contains(e.relatedTarget)) hover(0); });
-  const ta = el('textarea', { class: 'fbk-ta', id: 'fbk-c', rows: '3', maxlength: '1000', placeholder: tx.more });
+  // col dito il campo è stretto: a vista la frase senza la parentesi finale («facoltativo»), che resta nell'etichetta per i lettori di schermo
+  const slim = matchMedia('(max-width: 560px), (pointer: coarse)').matches;
+  const ta = el('textarea', { class: 'fbk-ta', id: 'fbk-c', rows: slim ? '1' : '3', maxlength: '1000', placeholder: slim ? tx.more.replace(/\s*[(（][^()（）]*[)）]\s*$/, '') || tx.more : tx.more });
   // Invio manda, Maiuscolo + Invio va a capo
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(ta, 'invio'); } });
   const send = el('button', { class: 'fbk-send', type: 'button', text: tx.send, onclick: () => submit(ta) });
