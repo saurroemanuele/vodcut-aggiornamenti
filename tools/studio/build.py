@@ -21,8 +21,10 @@ import base64
 import hashlib
 import html
 import json
+import os
 import pathlib
 import re
+import subprocess
 import sys
 import urllib.parse
 
@@ -549,6 +551,18 @@ def main():
         print("scritto", dest.relative_to(ROOT))
     write_app(DOCS, T)
     print(f"Fatto: {len(T['it'])} testi in {len(LANGS)} lingue.")
+    check_landing()
+
+
+def check_landing():
+    """La pagina d'ingresso (tools/landing/build.py) usa testi e file di Studio: se qui cambia qualcosa, si controlla subito e si rifà nello stesso commit."""
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "landing" / "build.py"), "--check"], capture_output=True, text=True, encoding="utf-8",
+                       env={**os.environ, "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"})
+    if r.returncode:
+        print("la pagina d'ingresso non passa i controlli:\n" + (r.stdout + r.stderr)[-3000:])
+        sys.exit(1)
+    if "/landing/landing.js" in (DOCS / "index.html").read_text(encoding="utf-8"):
+        print("Adesso rifai anche la pagina d'ingresso: python tools/landing/build.py --aggiorna --live")
 
 
 def write_app(docs: pathlib.Path, T: dict):

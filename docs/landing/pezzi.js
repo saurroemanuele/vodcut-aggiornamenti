@@ -13,14 +13,17 @@ export const L = '/landing/media/';
 // il nome di ogni strumento, quello delle pagine di Studio
 export const NAME = { crea: 'nav.video', foto: 'nav.images', voce: 'tr.tts.short', musica: 'tr.music.short', sfx: 's.sfx' };
 
-// ------------------------------------------------------------ immagini e suoni nostri, ognuno con la frase da cui è nato
+// ------------------------------------------------------------ immagini e suoni nostri
+// Sulla pagina si legge in breve quello che si vede (p); nella barra entra la frase intera che l'ha creato davvero, tradotta (lp.v.*, v: il suo nome):
+// chi la usa ottiene qualcosa che ci somiglia. Quella della supercar non è stata tenuta, e lì vale la descrizione
+export const whole = (v, p) => (v === 'supercar' ? t(p) : t('lp.v.' + v));
 // Un modello, un'immagine fatta davvero da lui: se il modello non c'è più, la sua riga non si vede. po: il punto da tenere in vista sul computer
 const FOTO = [
-  { m: 'nano-banana-3', i: L + 'nano-banana-3', w: 1, p: 'lp.x.nb', po: '50% 30%' },
-  { m: 'nano-banana-pro', i: M + 'ex-fulmini', p: 's.ex.foto.8', po: '70% 30%', pt: '74% 40%' },
-  { m: 'seedream-55', i: L + 'seedream-55', w: 1, p: 'lp.x.sd', po: '50% 40%' },
-  { m: 'flux-31-img', i: L + 'flux-31-img', w: 1, p: 'lp.x.fx', po: '50% 40%' },
-  { m: 'kling-image-4', i: L + 'kling-image-4', w: 1, p: 'lp.x.kl', po: '50% 40%' },
+  { m: 'nano-banana-3', i: L + 'nano-banana-3', w: 1, v: 'nuvole', p: 'lp.x.nb', po: '50% 30%' },
+  { m: 'nano-banana-pro', i: M + 'ex-fulmini', v: 'fulmini', p: 's.ex.foto.8', po: '70% 30%', pt: '74% 40%' },
+  { m: 'seedream-55', i: L + 'seedream-55', w: 1, v: 'pioggia', p: 'lp.x.sd', po: '50% 40%' },
+  { m: 'flux-31-img', i: L + 'flux-31-img', w: 1, v: 'titano', p: 'lp.x.fx', po: '50% 40%' },
+  { m: 'kling-image-4', i: L + 'kling-image-4', w: 1, v: 'campo', p: 'lp.x.kl', po: '50% 40%' },
 ];
 const SUONI = [
   { t: 'voce', v: M + 'mu-voce', p: 's.ex.voce.4', po: '70% 30%', pt: '66% 30%' },
@@ -30,11 +33,12 @@ const SUONI = [
 
 // ------------------------------------------------------------ dai dati a quello che si vede
 const byId = (d) => new Map((d.modelli || []).map((m) => [m.id, m]));
-// il programma della prima scena: {m: modello, t: strumento, html: nome a due colori, f: {v, p} video o {i, it} immagine, x: la frase, fresh}
+// il programma della prima scena: {m: modello, t: strumento, html: nome a due colori, f: {v, p} video o {i, it} immagine, x: la frase, g: come si legge
+// in breve nella barra, fresh}
 export function rows(d, kind) {
   const by = byId(d);
   if (kind === 'foto') {
-    return FOTO.filter((o) => by.has(o.m)).map((o) => ({ m: o.m, t: 'foto', html: titleHtml(by.get(o.m).n), x: t(o.p), f: { i: o.i + (o.w ? '.webp' : '.jpg'), it: o.i + (o.w ? '-t.webp' : '.jpg'), po: o.po, pt: o.pt } }));
+    return FOTO.filter((o) => by.has(o.m)).map((o) => ({ m: o.m, t: 'foto', html: titleHtml(by.get(o.m).n), x: whole(o.v, o.p), g: t(o.p), f: { i: o.i + (o.w ? '.webp' : '.jpg'), it: o.i + (o.w ? '-t.webp' : '.jpg'), po: o.po, pt: o.pt } }));
   }
   if (kind === 'audio') return SUONI.map((o) => ({ t: o.t, html: esc(t(NAME[o.t])), x: t(o.p), f: { v: o.v + '.mp4', p: o.v + '.jpg', po: o.po, pt: o.pt } }));
   return shows(d.vetrina, d.strumenti, d.modelli).slice(0, 8)
@@ -42,8 +46,8 @@ export function rows(d, kind) {
 }
 export const progHtml = (l) => l.map((r, i) => `<button type="button" class="pr" data-i="${i}" aria-pressed="false"><span class="pr-n">${r.html}<b></b></span></button>`).join('');
 
-// ------------------------------------------------------------ la parete: video e immagini nostri, ognuno con la frase da cui è nato e il modello che l'ha
-// fatto davvero (senza il suo modello una tessera non c'è). [file, modello, chiave della frase, larghezza / altezza, 1 = immagine]
+// ------------------------------------------------------------ la parete: video e immagini nostri, ognuno con quello che si vede e il modello che l'ha
+// fatto davvero (senza il suo modello una tessera non c'è). [file, modello, chiave della descrizione, larghezza / altezza, 1 = immagine]
 const PARETE = [
   [['drago', 'happywan', 's.ex.crea.5', 640 / 360], ['oro', 'nano-banana-pro', 's.ex.foto.9', 452 / 560, 1], ['colosso', 'kling-4', 'lp.x.col', 640 / 360], ['spadaccina', 'nano-banana-pro', 's.ex.foto.12', 1, 1],
     ['anelli', 'flux-31', 'lp.x.anl', 640 / 352], ['campo', 'kling-image-4', 'lp.x.kl', 992 / 560, 1], ['mente', 'happywan', 's.ex.crea.4', 640 / 360]],
@@ -56,7 +60,7 @@ function wall(d, i) {
   const by = byId(d);
   return PARETE[i].filter((x) => by.has(x[1])).map(([f, m, p, r, img], n) => {
     const u = `${L}parete/${f}`, o = by.get(m);
-    return `<button type="button" class="te${r < 1 ? ' st' : ''}" data-m="${esc(m)}" data-t="${img ? 'foto' : 'crea'}" style="--r:${r.toFixed(4)}"${n ? ' tabindex="-1"' : ''}>`
+    return `<button type="button" class="te${r < 1 ? ' st' : ''}" data-m="${esc(m)}" data-t="${img ? 'foto' : 'crea'}" data-v="${f}" data-p="${p}" style="--r:${r.toFixed(4)}"${n ? ' tabindex="-1"' : ''}>`
       + (img ? `<img data-src="${u}.webp" alt="">` : `<video data-src="${u}.mp4" data-poster="${u}.jpg" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>`)
       + `<span class="te-t"><span class="te-p">${esc(t(p))}</span><span class="te-n">${mlogo(o.l)}<span>${esc(o.n)}</span></span></span></button>`;
   }).join('');
@@ -76,7 +80,7 @@ function prov(d) {
   const film = (s) => `<button type="button" class="pv film" data-m="${esc(s.id)}" data-t="crea"><video data-src="${esc(s.src)}"${s.poster ? ` data-poster="${esc(s.poster)}"` : ''} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>${mlogo(s.m.l)}<span class="pv-n">${titleHtml(s.n, s.blue)}</span></button>`;
   const one = (m) => `<button type="button" class="pv" data-m="${esc(m.id)}" data-t="${m.t}">${mlogo(m.l)}<span class="pv-n">${esc(m.n)}</span></button>`;
   const head = esc(t('lp.mo.t', { n: fmt(ms.length) })).replace(/(\S+)$/, '<i>$1</i>');
-  return `<div class="prov-t"><h2 class="xl">${head}</h2><div class="prov-f" role="group" aria-label="${esc(t('lp.mo.solo'))}">${TOOLS.filter(n).map((x) => `<button type="button" data-f="${x}" aria-pressed="false">${esc(t(NAME[x]))}<b>${n(x)}</b></button>`).join('')}</div></div>`
+  return `<div class="prov-t"><h2 class="xl">${head}</h2><div class="prov-f" role="group" aria-label="${esc(t('lp.mo.solo'))}">${TOOLS.filter(n).map((x) => `<button type="button" data-f="${x}" aria-pressed="false">${esc(t(NAME[x]))} <b>${n(x)}</b></button>`).join('')}</div></div>`
     + `<div class="prov-x"><div class="prov" role="group" aria-label="${esc(t('menu.models'))}"><span class="pv-s" aria-hidden="true"></span>${sh.map(film).join('')}${ms.filter((m) => !on.has(m.id)).map(one).join('')}</div></div>`;
 }
 
@@ -126,12 +130,12 @@ function offer() {
   const p = l.length ? Math.min(...l) : Math.min(...ps.map((x) => x.levels[0].price));
   return `<span>${slot(l.length ? (h ? 'lp.of.h' : 'lp.of.m') : 'lp.of.p', 'p', `<b class="num">${esc(eur(p))}</b>`, { h: h ? h.hours : 0 })}</span>${ic('arrow', 19)}`;
 }
-// sotto le schede: come funziona lo sconto a ore (non a chi è già entrato), le ricariche per chi vuole solo le clip, la disdetta
+// sotto le schede: come funziona lo sconto a ore, le ricariche per chi vuole solo le clip, IVA e rinnovo (devono stare vicino ai prezzi)
 function note() {
   const h = offHours(), pk = D.packs.map((p) => p.price).filter((x) => x > 0), out = [];
-  if (h) out.push(`<span class="so">${esc(t('pl.hours', { n: h.hours }))}.</span>`);
+  if (h) out.push(`<span class="so">${esc(t('lp.pi.ore', { n: h.hours }))}</span>`);
   if (pk.length) out.push(`<span>${esc(t('lp.pi.ric', { p: eur(Math.min(...pk)) }))}</span>`);
-  out.push(`<span>${esc(t('pay.cancel'))}.</span>`, `<a href="${esc(CFG.links.studio)}#piani">${esc(t('hc.go.piani'))}</a>`);
+  out.push(`<span>${esc(t('lp.pi.iva'))}</span>`, `<a href="${esc(CFG.links.studio)}#piani">${esc(t('hc.go.piani'))}</a>`);
   return out.join(' ');
 }
 
@@ -143,7 +147,7 @@ function novita(d) {
     if (!title || !link) return '';
     const url = link[0] === '#' ? CFG.links.studio + link : link, out = extLink(url), at = ` style="object-position:${POINT[p.kind] || '50% 50%'}"`;
     return `<a class="nv" href="${esc(url)}"${out ? ' target="_blank" rel="noopener"' : ''}><span class="nv-m">${m.img ? `<img src="${esc(m.img)}" alt="" loading="lazy" decoding="async"${at}>`
-      : `<video data-src="${esc(m.src)}"${m.poster ? ` data-poster="${esc(m.poster)}"` : ''} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"${at}></video>`}</span><h3>${esc(title)}</h3><span class="frec"><span>${esc(s('cta') || t('tr.open'))}</span>${ic(out ? 'ext' : 'arrow', 22)}</span></a>`;
+      : `<video data-src="${esc(m.src)}"${m.poster ? ` data-poster="${esc(m.poster)}"` : ''} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"${at}></video>`}</span><h3>${esc(title)}</h3><span class="frec"><span>${esc(s('cta') || t('tr.open'))}</span>${ic(out ? 'ext' : 'arrow', 22)}</span>${p.kind === 'creators' ? `<span class="fai">${esc(t('lp.es'))}</span>` : ''}</a>`;
   }).join('');
 }
 
@@ -156,7 +160,7 @@ const tela = (d) => { const r = rows(d, 'video')[0]; return r && r.f.p ? `<img c
 
 // le icone che la pagina scrive da sola: gli stessi disegni di Studio, una volta sola in cima, e <use href="#i-…"> dove servono
 const PEN = '<path d="M4.4 6.6h9.4M4.4 12h6M4.4 17.4h3.8"/><path class="f" d="m10.9 16.9 7-7 2.3 2.3-7 7-2.9.6Z"/><path d="m10.9 16.9 7-7a1.63 1.63 0 0 1 2.3 2.3l-7 7-2.9.6Z"/>';
-const icons = () => [['crea', PEN], ...['s-clip', 's-video', 's-img', 's-voce', 's-ig', 'arrow', 'chev', 'upload', 'x', 'globe', 'copy'].map((k) => [k, I[k]]), ['play', '<path class="p" d="M8.4 5.6v12.8c0 .5.55.8.97.53l10-6.4a.63.63 0 0 0 0-1.06l-10-6.4a.63.63 0 0 0-.97.53Z"/>'], ['stop', '<rect class="p" x="7" y="7" width="10" height="10" rx="1.8"/>']]
+const icons = () => [['crea', PEN], ...['s-clip', 's-video', 's-img', 's-voce', 's-ig', 'arrow', 'chev', 'upload', 'x', 'globe', 'copy'].map((k) => [k, I[k]]), ['play', '<path class="p" d="M8.4 5.6v12.8c0 .5.55.8.97.53l10-6.4a.63.63 0 0 0 0-1.06l-10-6.4a.63.63 0 0 0-.97.53Z"/>'], ['stop', '<rect class="p" x="7" y="7" width="10" height="10" rx="1.8"/>'], ['torna', '<path d="M4 9h10a5.5 5.5 0 0 1 0 11H9"/><path d="M8 5 4 9l4 4"/>']]
   .map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${d}</symbol>`).join('');
 const plats = () => SOURCES.map((p) => `<span data-p="${p}">${platLogo(p, 16)}${p === 'drive' ? 'Google Drive' : esc(PLAT[p])}</span>`).join('');
 const pickHtml = (m) => (m ? `${mlogo(m.l)}<span class="mod-n">${esc(m.n)}</span>` : '<span class="mod-n"></span>');

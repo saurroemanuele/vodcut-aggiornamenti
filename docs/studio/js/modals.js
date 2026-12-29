@@ -99,7 +99,9 @@ export function openAuth(mode, route, { say, onGo } = {}) {
   const o = say ? null : offSum(), oh = offHours();
   perk('credits', D.welcome && !say ? t('auth.perk.credits', { n: nfmt(D.welcome) }) : '');
   perk('offer', o && oh ? t('auth.perk.hours', { n: o.pct, h: oh.hours }) : o ? t(!o.once ? 'auth.perk.off' : o.same ? 'auth.perk.offer' : 'auth.perk.offerup', { n: o.pct }) : '');
+  // dentro TikTok e Instagram Google non fa entrare: il pulsante grande copia il link, quello di Google resta sotto, più piccolo
   $('#inapp', m).hidden = !IN_APP;
+  $('.auth', m).classList.toggle('dentro', IN_APP);
   const g = $('#google', m);
   g.disabled = false;
   $('[data-o="google"]', g).textContent = t('auth.google');

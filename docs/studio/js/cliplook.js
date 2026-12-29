@@ -9,6 +9,16 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
 /* ---------------------------------------------------------------- caratteri: gli stessi file dell'app, ridotti. Si scaricano solo quando servono */
+// Safari prima del 16 non ha roundRect: lo stesso rettangolo, disegnato con gli archi
+if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+  const k = Math.max(0, Math.min(Array.isArray(r) ? r[0] : r || 0, w / 2, h / 2));
+  this.moveTo(x + k, y);
+  this.arcTo(x + w, y, x + w, y + h, k);
+  this.arcTo(x + w, y + h, x, y + h, k);
+  this.arcTo(x, y + h, x, y, k);
+  this.arcTo(x, y, x + w, y, k);
+  this.closePath();
+};
 export const FONTS = {
   Montserrat: [[800, 'montserrat-800'], [900, 'montserrat-900']],
   Poppins: [[700, 'poppins-700']],

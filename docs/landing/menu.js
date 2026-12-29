@@ -1,11 +1,15 @@
 // NoonFrame · pagina d'ingresso: un menu solo, per i modelli e per la lingua. Sul computer si apre accanto al suo pulsante, dalla parte dove c'è
 // posto; sul telefono è un foglio che sale dal basso. Si usa anche solo con la tastiera.
-// Qui non ci sono frasi: chi lo apre dà titolo e voci già pronte.
+// Titolo e voci li dà già pronti chi lo apre.
+import { t } from '../studio/js/core.js';
+import { backShuts, stepIn, stepOut } from '../studio/js/ui.js';
 import { TEL as PH } from './base.js';
 
 let M = null;   // {b: il pulsante, n: il nodo, back: il fondo scuro, sheet: è un foglio}
 
 export const menuOpen = () => !!M;
+// sotto il foglio la pagina c'è ancora: finché è aperto non si raggiunge né col dito né con la tastiera
+const below = (on) => { document.documentElement.classList.toggle('lk', on); for (const x of document.querySelectorAll('.tst, main, .ft')) x.inert = on; };
 export function closeMenu(focus) {
   if (!M) return;
   const { b, n, back } = M;
@@ -16,10 +20,13 @@ export function closeMenu(focus) {
   removeEventListener('scroll', moved, true);
   document.removeEventListener('pointerdown', outside, true);
   n.classList.add('out');
-  if (back) { back.classList.add('out'); document.documentElement.classList.remove('lk'); }
+  if (back) { back.classList.add('out'); below(false); }
   setTimeout(() => { n.remove(); if (back) back.remove(); }, 220);
   if (focus) b.focus({ preventScroll: true });
+  stepOut();
 }
+// sul telefono «indietro» chiude il foglio, non la pagina
+backShuts([() => !!M && M.sheet, () => closeMenu(true)]);
 const shut = () => { if (!M || !M.sheet || !PH.matches) closeMenu(); };
 const moved = (e) => { if (M && !M.sheet && !M.n.contains(e.target)) place(); };
 const outside = (e) => { if (M && !M.n.contains(e.target) && !M.b.contains(e.target)) closeMenu(); };
@@ -52,14 +59,16 @@ export function openMenu(b, { title, groups, cur, pick, wide }) {
   list.setAttribute('aria-label', title);
   let back = null;
   if (sheet) {
-    back = document.createElement('div');
-    back.className = 'mnu-bg';
+    back = Object.assign(document.createElement('button'), { type: 'button', className: 'mnu-bg' });
+    back.setAttribute('aria-label', t('a11y.close'));
     back.addEventListener('click', () => closeMenu(true));
     document.body.append(back);
-    document.documentElement.classList.add('lk');   // sotto il foglio la pagina non scorre
+    n.setAttribute('role', 'dialog');
+    n.setAttribute('aria-label', title);
   }
   document.body.append(n);
   M = { b, n, back, sheet };
+  if (sheet) below(true);
   b.setAttribute('aria-expanded', 'true');
   b.setAttribute('aria-controls', 'mnu');
   let at = Math.max(0, all.findIndex((o) => o.v === cur));
@@ -96,4 +105,5 @@ export function openMenu(b, { title, groups, cur, pick, wide }) {
   addEventListener('scroll', moved, true);
   document.addEventListener('pointerdown', outside, true);
   list.focus({ preventScroll: true });
+  if (sheet) stepIn();
 }

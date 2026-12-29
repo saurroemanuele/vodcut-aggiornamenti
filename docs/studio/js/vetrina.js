@@ -43,7 +43,7 @@ export function cleanShow(x) {
   if (!x || typeof x !== 'object' || typeof x.model !== 'string' || x.mode !== 't2v') return null;
   const cover = okMedia(x.cover) ? x.cover : '', poster = okMedia(x.poster) ? x.poster : '';
   if (!cover) return null;
-  return { id: String(x.id || ''), model: x.model.slice(0, 60), name: typeof x.name === 'string' ? x.name.slice(0, 60) : x.model, prompt: typeof x.prompt === 'string' ? x.prompt.slice(0, 600) : '',
+  return { id: String(x.id || ''), model: x.model.slice(0, 60), name: typeof x.name === 'string' ? x.name.slice(0, 60) : x.model, prompt: typeof x.prompt === 'string' ? x.prompt.slice(0, 2000) : '',
     cover, poster, video: x.type !== 'image' && /\.(mp4|webm)(\?|$)/i.test(cover), fresh: x.fresh === true };
 }
 // i video della vetrina arrivano come li ha fatti il modello, anche 14 MB per 5 secondi: di questi nel sito c'è una copia leggera con la sua copertina

@@ -10,7 +10,7 @@ import { CUT, Wave, cutAt } from './clip.js';
 const SC = $('#clipping'), BOX = $('.sc-in', SC), V = $('.tg-f video', SC), C = $('.tg-b', SC), G = C.getContext('2d'), wave = new Wave($('.ond-tg', SC)), MAP = $('.tg-m i', SC);
 const W0 = 960, H0 = 540;             // il video, nelle sue misure
 // l'inquadratura di ogni momento, in quelle misure: [x, y, largo, alto]; cx: chi parla, al centro sul telefono. Il terzo ha due persone, una per volta
-const Q = [{ a: [702, 68, 171, 304], cx: 787 }, { a: [106, 68, 171, 304], cx: 187 }, { a: [70, 104, 232, 206], b: [670, 88, 232, 206], cx: 187, cx2: 787 }];
+const Q = [{ a: [670, 68, 171, 304], cx: 787 }, { a: [106, 68, 171, 304], cx: 187 }, { a: [70, 104, 232, 206], b: [670, 88, 232, 206], cx: 187, cx2: 787 }];
 const LOOK = lookOf('intervista'), STYLE = hookStyle(LOOK.hook), SUBS = { ...LOOK.subs, sizeV: .052 };
 const EDGE = 24;                       // quanto resta fra l'inquadratura e il bordo dello schermo
 const PART = 5 / 9;                    // nel terzo, a che punto comincia a parlare la seconda persona
@@ -32,11 +32,14 @@ export function resize() {
   const W = SC.clientWidth, H = BOX.clientHeight, s = Math.max(W / W0, H / H0), k = dpr();
   wave.size();
   if (Z.W === W && Z.H === H && Z.k === k) return;
-  Z = { W, H, s, k, x: (W - W0 * s) / 2, y: (H - H0 * s) * .3, tall: W / H < 1.15 };
+  const y = (H - H0 * s) * .3;
+  Z = { W, H, s, k, y, x: (W - W0 * s) / 2, tall: W / H < 1.15, top: ($('.tst').offsetHeight + 8 - y) / s, low: ($('.ond-tg', SC).offsetTop - 10 - y) / s };
   C.width = Math.round(W * k);
   C.height = Math.round(H * k);
-  pan = null; was = ''; heads = [];
+  a = b = pan = null; was = ''; heads = [];
 }
+// su una finestra bassa l'inquadratura si stringe quanto basta per stare fra la testata e la linea del tempo
+const fit = ([x, y, w, h]) => { const f = lim((Z.low - Z.top) / h, .3); return [x + w * (1 - f) / 2, lim(y, Z.top, Math.max(Z.top, Z.low - h * f)), w * f, h * f]; };
 const sub = (T, u, box) => {
   const [i, k] = word(T, u), [x, y, w, h] = box, H = w * 16 / 9;   // le lettere sono grandi come in una clip larga così
   G.save();
@@ -65,10 +68,11 @@ function draw(dt) {
     MAP.style.transform = `translateX(${(-pan / Z.s / W0 / wide * 100).toFixed(2)}%)`;
     G.setTransform(Z.k, 0, 0, Z.k, 0, 0);
     G.clearRect(0, 0, Z.W, Z.H);
-    sub(T, v, [0, Z.H * .1, Z.W, Z.H * .5]);
+    sub(T, v, [0, Z.H * (Z.H < 620 ? .05 : .1), Z.W, Z.H * .5]);
     return;
   }
-  const A = z.a, B = z.b || z.a;
+  // nel secondo momento chi parla si sposta: l'inquadratura lo segue
+  const A = fit(q === 1 ? [s < 4.25 ? 62 : 106, 68, 171, 304] : z.a), B = z.b ? fit(z.b) : A;
   if (!a || still) { a = [...A]; b = [...B]; }
   for (let i = 0; i < 4; i++) { a[i] += (A[i] - a[i]) * e; b[i] += (B[i] - b[i]) * e; }
   // su uno schermo meno largo del video l'inquadratura accesa resta tutta in vista: è il film che si sposta quel tanto
@@ -90,7 +94,7 @@ function draw(dt) {
   if (Math.abs(one[0] - two[0]) > 3) G.strokeRect(...two);
   if (q < 2) {
     const im = head(q, one[2]), f = Math.min(1, .9 * one[2] / (im.width / Z.k)), w = im.width / Z.k * f, h = im.height / Z.k * f;
-    G.drawImage(im, one[0] + (one[2] - w) / 2, one[1] + one[3] * .07, w, h);
+    G.drawImage(im, one[0] + (one[2] - w) / 2, one[1] + one[3] * .03, w, h);
   }
   sub(T, v, second ? two : one);
 }

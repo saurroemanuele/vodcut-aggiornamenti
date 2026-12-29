@@ -145,6 +145,9 @@ body[data-cp] .fbk { --fbk-bg: #0D1017; }
 .cp-vl { margin-left: auto; display: flex; align-items: center; gap: 13px; color: var(--mut2); }
 .cp-vl:only-child { margin: 0 auto; gap: 26px; color: var(--mut); }
 .cp-vf[disabled] { color: var(--mut2); cursor: default; }
+/* chi arriva da «Scegli un file» della pagina d'ingresso lo trova acceso */
+.cp-vf.qui:not([disabled]) { color: #fff; }
+.cp-vf.qui:not([disabled]) i { color: #fff; background: rgba(47, 107, 255, .22); box-shadow: inset 0 0 0 1px var(--tblue); }
 .cp-vf[disabled] i { color: var(--mut2); }
 .cp-ve { flex: 1; min-width: 0; margin: 0; font-size: 12px; line-height: 15px; color: #FFB4A8; text-wrap: pretty; }
 .cp-ve.soft { color: var(--ink2); }

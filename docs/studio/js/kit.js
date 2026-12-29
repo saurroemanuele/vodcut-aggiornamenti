@@ -38,7 +38,7 @@ export const S = {
   trf: 'tutti',
   win: false, pv: null,
   mg: null,
-  focusTa: false,
+  focusTa: false, focusFile: false,   // chi arriva dalla pagina d'ingresso: il cursore nella frase, o «un file» in evidenza
   hc: '', hcq: '',        // Centro assistenza: domanda aperta (#assistenza/<id>) e ricerca
   seen: {},              // lavori già visti (niente «nuovo» dopo il primo disegno)
 };

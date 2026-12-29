@@ -1,11 +1,12 @@
 // NoonFrame · pagina d'ingresso: la parete degli esempi. Tre righe di video e immagini nostri che vanno e vengono piano; ogni tanto una tessera si accende e
-// si legge la frase da cui è nata (sul telefono sotto al titolo, sul computer anche nella barra). Toccandola la frase entra nella barra col suo modello.
+// si legge che cos'è (sul telefono sotto al titolo, sul computer anche nella barra). Toccandola entra nella barra la frase intera che l'ha creata, col suo modello.
 // Le righe si muovono da sole finché nessuno le prende in mano: da lì scorrono col dito, con la rotella o con le frecce.
 import { $, $$, on, reducedMotion } from '../studio/js/core.js';
 import { TEL, lim, still } from './base.js';
 import { seen } from './scene.js';
 import { watchImg } from './video.js';
 import { fill, hint } from './barra.js';
+import { whole } from './pezzi.js';
 
 const SC = $('#esempi'), SAY = $('.pa-f', SC), SPEED = 22, EACH = 3400;   // punti al secondo, e quanto resta accesa una tessera
 // r: la finestra della riga, n: quello che ci scorre dentro, k: a che punto è del suo giro (0–1), back: sta tornando, a: il movimento, mine: è in mano alla persona
@@ -47,7 +48,7 @@ function light(te) {
   lit = te;
   if (te) te.classList.add('on');
   const p = te ? $('.te-p', te).textContent : '';
-  hint(te ? { t: te.dataset.t, m: te.dataset.m, p } : null);
+  hint(te ? { t: te.dataset.t, m: te.dataset.m, p, v: whole(te.dataset.v, te.dataset.p) } : null);
   if (!TEL.matches || !te) return;
   clearTimeout(sayT);
   if (reducedMotion() || !SAY.textContent) { SAY.textContent = p; return; }
@@ -80,7 +81,7 @@ export function init() {
   on('scena', (e) => { if (e.s !== SC) return; run(); if (e.on) wait = setTimeout(next, 900); else { clearTimeout(wait); light(null); } });
   document.addEventListener('visibilitychange', () => { run(); if (!document.hidden) next(); });
 
-  SC.addEventListener('click', (e) => { const te = e.target.closest('.te'); if (te) fill(te.dataset.t, te.dataset.m, $('.te-p', te).textContent); });
+  SC.addEventListener('click', (e) => { const te = e.target.closest('.te'); if (te) fill(te.dataset.t, te.dataset.m, whole(te.dataset.v, te.dataset.p)); });
   // col puntatore sopra una riga si ferma, e si legge la frase di quella tessera
   SC.addEventListener('pointerover', (e) => {
     if (e.pointerType !== 'mouse') return;

@@ -747,6 +747,8 @@ function go(id) {
   keep(v);
   if (!D.user) askLogin(v); else if (v.kind === 'buy') buy(v); else ask(v);
 }
+// il piano scelto, per il link che si copia da dentro TikTok e Instagram (arrivo.js)
+export const chosen = () => (C.plan && C.lv[C.plan] > 0 ? { plan: C.plan, credits: C.lv[C.plan], per: C.per === 'month' ? 'month' : 'year' } : null);
 const keep = (v) => { C.plan = v.p.id; C.lv[v.p.id] = v.l.credits; C.per = v.y ? 'year' : 'month'; save(); };
 // senza abbonamento: dritti al foglio di pagamento. Prima si rilegge il listino (al massimo due secondi e mezzo): se intanto l'abbonamento è nato altrove
 // (un'altra scheda, il telefono, l'app) quello che si paga è un cambio, e va prima confermato. fresh dice la stessa cosa al server: se un abbonamento c'è

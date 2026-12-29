@@ -11,7 +11,7 @@ import { add, forget, plan } from './video.js';
 import { Wave, cutAt, mount, restart } from './clip.js';
 
 const SALA = $('#sala'), TELA = $('.tela', SALA), PROG = $('.prog', SALA), USC = $('.usc', SALA), T1 = $('#titolo'), T2 = $('#titolo-fine');
-const POD = { v: L + 'podcast.mp4', p: L + 'podcast.jpg', po: '50% 20%', pt: '50% 0' };
+const POD = { v: L + 'podcast.mp4', p: L + 'podcast.jpg', po: '50% 60%', pt: '50% 0' };
 const EACH = 7;                       // quanto resta un'immagine, in secondi: un video dura quanto dura
 // R: le righe del programma, I: quella accesa, EX: l'esempio che copre il film mentre si scrive, asked: la riga toccata adesso
 let X = {}, R = [], I = -1, EX = '', kind = '', mode = 'crea', asked = -1, sig = '';
@@ -29,14 +29,18 @@ function make(f) {
 const gone = (n) => { if (n.tagName === 'VIDEO') { forget(n); n.pause(); n.removeAttribute('src'); n.load(); } n.remove(); };
 function show(f, then) {
   const moving = !!f.v && !still(), k = ++turn, was = [...TELA.children];
-  if (!moving && f.v && !f.p) return;               // un video senza copertina, con «meno movimento»: resta quello che c'è
+  if (!moving && f.v && !f.p) {                     // un video senza copertina, con «meno movimento»: resta quello che c'è, o la prima riga che ce l'ha
+    const o = was.length ? null : R.find((r) => r.f.p || r.f.i);
+    if (o) show(o.f);
+    return;
+  }
   const n = !moving ? new Image() : ready && ready.f === f ? ready.n : make(f);
   ready = null;
+  const next = () => { if (k === turn && then) then(); };
   n.className = 'fl';
   n.style.objectPosition = (TEL.matches && f.pt) || f.po || '';
   if (moving) {
     n.loop = !then;
-    const next = () => { if (k === turn && then) then(); };
     n.addEventListener('ended', next);
     n.addEventListener('error', () => setTimeout(next, 5000));   // un film che non arriva non ferma il programma
   } else { n.alt = ''; n.src = f.v ? f.p : TEL.matches ? f.it : f.i; }
@@ -52,7 +56,11 @@ function show(f, then) {
     n.classList.add('viva');
     setTimeout(() => was.forEach(gone), reducedMotion() ? 0 : 1100);
   };
-  if (moving) { add(n, { pri: 1 }); if (n.readyState > 1) live(); else { n.addEventListener('loadeddata', live); setTimeout(live, was.length ? 900 : 60); } } else n.decode().then(live, live);
+  if (moving) { add(n, { pri: 1 }); if (n.readyState > 1) live(); else {
+    n.addEventListener('loadeddata', live);
+    // senza copertina (un modello appena messo in vetrina) sotto resta il film di prima, finché questo non è pronto
+    if (f.p || !was.length) setTimeout(live, was.length ? 900 : 60); else setTimeout(() => { if (!up) next(); }, 8000);
+  } } else n.decode().then(live, live);
   plan();
 }
 
@@ -129,7 +137,7 @@ function go(i) {
   EX = '';
   light(i);
   tune(r.t, r.m);
-  ghost(r.x);
+  ghost(r.x, r.g);
   show(r.f, R.length > 1 && !S.mine ? () => go((I + 1) % R.length) : null);
 }
 // il film dopo si prepara mentre gira questo: il cambio arriva già in moto
@@ -172,7 +180,7 @@ function sync() {
   if (x) like(x);
   else if (i >= 0 && (back || i === asked || (!S.text.trim() && (i !== I || EX)))) go(i);
   else if (i >= 0) { I = i; light(i); }
-  else if (back) { I = 0; light(-1); ghost(R[0].x); show(R[0].f); }   // non è nel programma: il primo film, senza righe accese
+  else if (back && R.length) { I = 0; light(-1); ghost(R[0].x, R[0].g); show(R[0].f); }   // non è nel programma: il primo film, senza righe accese
   else light(-1);
   asked = -1;
 }

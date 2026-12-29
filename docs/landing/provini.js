@@ -29,12 +29,12 @@ export function layout() {
   const all = $$('.pv', P), films = all.filter((n) => n.classList.contains('film')), tel = TEL.matches;
   $$('i', P).forEach((n) => n.parentNode === P && n.remove());
   // sul telefono i modelli degli altri strumenti non ci sono, sul computer si spengono e il foglio resta fermo
-  for (const n of all) { const no = !!only && n.dataset.t !== only; n.classList.toggle('no', no && !tel); n.hidden = no && tel; }
+  for (const n of all) { const no = !!only && n.dataset.t !== only; n.classList.toggle('no', no && !tel); n.hidden = no && tel; n.inert = no; }
   for (const b of $$('[data-f]', BOX)) b.setAttribute('aria-pressed', b.dataset.f === only);
   const st = BOX.style, on = films.filter((n) => !n.hidden);
   let at, rest;
   if (tel) {
-    const cells = all.filter((n) => !n.hidden).length + on.length * 3, high = innerHeight - 246, R = Math.min(9, Math.max(2, Math.min(Math.round(high / 82), Math.ceil(cells / 4))));
+    const cells = all.filter((n) => !n.hidden).length + on.length * 3, high = document.documentElement.clientHeight - 246, R = Math.min(9, Math.max(2, Math.min(Math.round(high / 82), Math.ceil(cells / 4))));
     at = spots(PHONE(R), on.length, 40, R, 0);
     P.classList.remove('basse');
     st.setProperty('--righe', R);
@@ -59,7 +59,7 @@ export function init() {
   BOX.addEventListener('click', (e) => {
     const f = e.target.closest('[data-f]'), p = e.target.closest('.pv');
     if (f) { only = only === f.dataset.f ? '' : f.dataset.f; layout(); if (TEL.matches) $('.prov-x', BOX).scrollLeft = 0; return; }
-    if (p) { setModel(p.dataset.m); openBar('crea'); }
+    if (p) { setModel(p.dataset.m); openBar('crea', !TEL.matches); }
   });
   BOX.addEventListener('pezzo', layout);
   // la luce del tavolo segue il puntatore: i loghi vicini si accendono

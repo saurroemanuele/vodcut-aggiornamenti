@@ -1,5 +1,5 @@
 {
- "quando": "2026-12-28T21:36Z",
+ "quando": "2026-12-29T04:31Z",
  "modelli": [
   {
    "id": "happywan",
@@ -883,7 +883,7 @@
   },
   {
    "id": "flux-31-img",
-   "n": "FLUX.3.1",
+   "n": "Flux 3.1 Image",
    "t": "foto",
    "c": "Black Forest Labs",
    "l": "flux",
@@ -907,7 +907,7 @@
   },
   {
    "id": "flux-3-img",
-   "n": "FLUX.3",
+   "n": "Flux 3 Image",
    "t": "foto",
    "c": "Black Forest Labs",
    "l": "flux",
@@ -1191,7 +1191,7 @@
   },
   {
    "id": "flux-31-fast-img",
-   "n": "FLUX.3.1 Fast",
+   "n": "Flux 3.1 Fast Image",
    "t": "foto",
    "c": "Black Forest Labs",
    "l": "flux",
@@ -1215,7 +1215,7 @@
   },
   {
    "id": "flux-3-klein",
-   "n": "FLUX.3 Klein",
+   "n": "Flux 3 Klein",
    "t": "foto",
    "c": "Black Forest Labs",
    "l": "flux",

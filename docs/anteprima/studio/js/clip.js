@@ -165,7 +165,7 @@ function srcHtml() {
     : C.lost && file ? `<p class="cp-ve soft"><span>${esc(t('cl2.lost', { f: C.lost }))}</span></p>` : '';
   const logos = `<span class="cp-vl" role="img" aria-label="${esc(t(K.SOURCES.includes('youtube') ? 's.cl.src' : 's.cl.src0'))}">${K.SOURCES.map((p) => K.platLogo(p, file ? 17 : 21)).join('')}</span>`;
   return `<div class="cp-vb"><div class="cp-lnk"><span aria-hidden="true">${ic('link', 17)}</span><input id="cl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="${esc(t('cl.link'))}" aria-invalid="${!!C.estErr}" placeholder="${esc(t('cl2.ph'))}" value="${esc(C.raw)}">${btn ? `<button type="button" class="btn" data-act="${btn[0]}">${esc(t(btn[1]))}</button>` : ''}</div>
-    <div class="cp-vm">${file ? `<button type="button" class="cp-vf" data-act="cp-file" aria-label="${esc(t('cl2.file.aria'))}" ${known() ? '' : 'disabled'}><i>${ic('upload', 16, 1.9)}</i><span>${esc(t('cl2.file.pick'))}</span></button>` : ''}${say || logos}</div></div>`;
+    <div class="cp-vm">${file ? `<button type="button" class="cp-vf${S.focusFile ? ' qui' : ''}" data-act="cp-file" aria-label="${esc(t('cl2.file.aria'))}" ${known() ? '' : 'disabled'}><i>${ic('upload', 16, 1.9)}</i><span>${esc(t('cl2.file.pick'))}</span></button>` : ''}${say || logos}</div></div>`;
 }
 const swap = (k) => `<button type="button" class="cp-vx" data-act="cp-clear">${esc(t(k))}</button>`;
 const platOf = (u) => (/twitch/.test(u) ? 'twitch' : /kick/.test(u) ? 'kick' : /drive\.google/.test(u) ? 'drive' : 'youtube');
@@ -467,7 +467,7 @@ export function click(x, d, e) {
     case 'cl-del': Z.askRemove(d.id, () => { if (S.lib.sel === 'c:' + d.id) S.lib.sel = ''; if (C.open && V.id === d.id) API.go('clip', true); }); return true;
     case 'cp-new': API.go('clip'); return true;
     case 'cp-clear': K.clearVideo(); { const f = $('#cl'); if (f && !phone()) f.focus({ preventScroll: true }); } return true;
-    case 'cp-file': pickInput().click(); return true;
+    case 'cp-file': S.focusFile = false; x.classList.remove('qui'); pickInput().click(); return true;
     case 'cp-again': K.retryFile(); return true;
     case 'cp-reread': K.retryLink(); return true;
     case 'cp-tpl': K.pick(d.id); { const v = W.viewOf('w:' + d.id); if (v) v.restart(); } paint(); return true;

@@ -11,6 +11,7 @@ import { signedIn } from './session.js';
 import * as W from './work.js';
 import * as K from './clip-core.js';
 import { pack, unpack } from './pacco.js';
+import { chosen } from './paywall.js';
 
 // W.TEXT_TOOLS si legge al momento e non qui: work.js, modals.js e questo file si importano a vicenda
 const isTool = (x) => W.TEXT_TOOLS.includes(x);
@@ -19,7 +20,7 @@ const PLAN = /^piani\/([a-z][a-z0-9_-]{1,19})\/(\d{1,6})\/(month|year)$/;
 const PMAX = 5000, VMAX = 600;   // la frase più lunga che un modello accetta, e il link di un video
 
 function clean(x) {
-  const out = { t: isTool(x.t) || x.t === 'clip' ? x.t : '', m: typeof x.m === 'string' && ID.test(x.m) ? x.m : '', p: '', a: {}, v: '', e: x.e === 1 };
+  const out = { t: isTool(x.t) || x.t === 'clip' ? x.t : '', m: typeof x.m === 'string' && ID.test(x.m) ? x.m : '', p: '', a: {}, v: '', e: x.e === 1 || x.e === 2 ? x.e : 0 };
   if (!out.t) return null;
   if (typeof x.p === 'string') out.p = x.p.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').slice(0, PMAX);
   if (typeof x.v === 'string') out.v = x.v.trim().slice(0, VMAX);
@@ -38,6 +39,7 @@ export function arrive() {
   if (h === 'inizia' || h === 'entra') { to('home'); return signedIn() ? '' : h === 'entra' ? 'login' : 'sign'; }
   const pl = h.match(PLAN);
   if (pl) { to('piani'); return { pick: pl[1], credits: Number(pl[2]), per: pl[3] }; }
+  if (h === 'clip/file') { to('clip'); S.focusFile = true; return ''; }   // «Scegli un file» della pagina d'ingresso
   const mo = h.match(/^([a-z]{3,8})\/([^/]+)$/);
   if (mo && isTool(mo[1])) {
     if (ID.test(mo[2])) W.put(mo[1], { model: mo[2] });
@@ -49,7 +51,7 @@ export function arrive() {
   if (!d) { to('home'); return ''; }
   if (d.t === 'clip') { if (d.v) K.putLink(d.v); } else { W.put(d.t, { model: d.m, params: d.a, prompt: d.p }); S.focusTa = !!d.p; }
   to(d.t);
-  return d.e && !signedIn() ? 'sign' : '';
+  return d.e && !signedIn() ? (d.e === 2 ? 'login' : 'sign') : '';
 }
 
 // ------------------------------------------------------------ partenza
@@ -58,6 +60,7 @@ export function arrive() {
 export function carry() {
   const r = location.hash.slice(1).split('/')[0], tool = isTool(r) || r === 'clip' ? r : S.r === 'home' && isTool(S.hk) ? S.hk : '';
   if (tool === 'clip') { const v = K.link(); return v ? '#da=' + pack({ t: 'clip', v, e: 1 }) : '#clip'; }
+  if (r === 'piani') { const c = chosen(); return c ? `#piani/${c.plan}/${c.credits}/${c.per}` : '#piani'; }
   if (!tool) return r ? '#' + r : '';
   const f = W.form(tool);
   if (!f.prompt && !f.model) return '#' + tool;

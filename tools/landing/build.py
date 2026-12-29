@@ -13,6 +13,9 @@ quello che si decide dal pannello sono le stesse di Studio (docs/studio/js/vetri
 La pagina è tools/landing/page.html: {{t:chiave}} = testo tradotto, {{h:chiave}} = titolo con la parte blu fra *asterischi*, {{b:nome}} = blocco fatto
 qui sotto, {{z:nome}} = pezzo di pezzi.js, {{v:nome}} = valore. I testi suoi stanno in tools/landing/testi.txt (chiavi lp.*), gli altri sono quelli di
 Studio (tools/studio/testi.txt). Se un controllo non passa, il generatore si ferma e non scrive niente.
+
+Quando cambia il listino (prezzi, sconti) la pagina si rifà con --aggiorna --live e si pubblica: i prezzi sono già scritti dentro. Con --live il
+generatore si ferma se la fotografia dei dati ha più di 24 ore o se uno sconto che c'è scritto è già finito.
 """
 import base64
 import concurrent.futures
@@ -150,7 +153,7 @@ def head_js() -> str:
             "if(/^[A-Z0-9]{3,20}$/.test(c)){if(location.hostname==='noonframe.com'&&" + consenso.CONTA + ")"
             "try{fetch(" + json.dumps(SB + "/functions/v1/affiliate?n=1&c=") + "+c,{keepalive:true,credentials:'omit'}).catch(function(){})}catch(e){}"
             "go(p(w)+'studio/?ref='+c);return}"
-            + ("if(location.pathname!=='/'||/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|discord|lighthouse|pagespeed/i.test(navigator.userAgent))return;"
+            + ("if(location.pathname!=='/'||/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|discord|lighthouse|pagespeed|google-inspection|googleother|google-read-aloud/i.test(navigator.userAgent))return;"
                "try{var s=localStorage.getItem('nuvora.lang');if(L.indexOf(s)>=0)w=s}catch(e){}"
                "if(w!=='it')go(p(w)+location.search+location.hash)" if LIVE else "")
             + "})()")
@@ -162,7 +165,7 @@ class Page:
         self.lang, self.T, self.Z, self.used = lang, T[lang], Z, set()
         it = lang == "it"
         self.links = {"privacy": "/privacy.html" if it else "/en/privacy.html", "terms": "/termini.html" if it else "/en/terms.html",
-                      "report": "/segnala.html" if it else "/en/report.html", "agents": "/agenti.html" if it else "/en/agents.html",
+                      "report": "/segnala.html" if it else "/en/report.html", "withdraw": "/recesso.html" if it else "/en/withdraw.html", "agents": "/agenti.html" if it else "/en/agents.html",
                       "studio": ST.path_of(lang), "discord": DISCORD, "instagram": INSTAGRAM, "contact": "mailto:" + MAIL, "win": APP + "Noonframe-Setup.exe", "mac": APP + "NoonFrame-Mac.zip"}
 
     def raw(self, key: str) -> str:
@@ -254,6 +257,63 @@ def js_keys(T: dict) -> set:
     return keys
 
 
+def check_imports():
+    """Ogni nome che uno script della pagina importa c'è davvero nel file da cui arriva: cambiando un modulo di Studio la landing non si rompe in silenzio."""
+    seen = {}
+    def exports(f: pathlib.Path) -> set:
+        if f not in seen:
+            src = f.read_text(encoding="utf-8")
+            out = set(re.findall(r"^export (?:async )?(?:function\*?|class) ([\w$]+)", src, flags=re.M))
+            for d in re.findall(r"^export (?:const|let|var) (.+)", src, flags=re.M):
+                out.update(re.findall(r"(?:^|, )([\w$]+) = ", d) + re.findall(r"^([\w$]+)", d))
+            for d in re.findall(r"^export \{([^}]+)\}", src, flags=re.M):
+                out.update(x.split(" as ")[-1].strip() for x in d.split(",") if x.strip())
+            seen[f] = out
+        return seen[f]
+    for f in sorted((DOCS / "landing").glob("*.js")):
+        for names, path in re.findall(r"^import \{([^}]+)\} from '([^']+)'", f.read_text(encoding="utf-8"), flags=re.M):
+            src = (f.parent / path).resolve()
+            if not src.is_file():
+                ERR.append(f"{f.name}: importa {path}, che non c'è")
+                continue
+            for n in names.split(","):
+                n = n.split(" as ")[0].strip()
+                if n and n not in exports(src):
+                    ERR.append(f"{f.name}: {path} non ha più «{n}»")
+            if src.parent.name == "js" and src.stem not in SHARED:
+                ERR.append(f"{f.name}: {path} non è fra i file di Studio della landing (SHARED)")
+
+
+def check_data(dati: dict):
+    """Prima di pubblicare: i prezzi e gli sconti scritti nella pagina sono quelli di adesso, e i film della vetrina hanno la loro copia leggera."""
+    now, at = datetime.datetime.now(datetime.timezone.utc), lambda s: datetime.datetime.fromisoformat(re.sub(r"Z$", "+00:00", s))
+    if now - at(dati["quando"]) > datetime.timedelta(hours=24):
+        ERR.append(f"la fotografia dei dati è del {dati['quando']}: rifai con --aggiorna")
+    for o in dati["lingue"]["it"]["listino"].get("offers") or []:
+        end = o.get("endsAt")
+        if end and at(end) <= now:
+            ERR.append(f"lo sconto scritto nella pagina è finito il {end}: rifai con --aggiorna")
+        elif end and at(end) - now < datetime.timedelta(days=3):
+            print(f"ATTENZIONE: nella pagina c'è uno sconto che finisce il {end}: da rifare quel giorno con --aggiorna --live")
+    # i video della vetrina arrivano dal pannello anche da 14 MB: qui ne serve una copia leggera con la copertina, se no la prima schermata resta nera
+    lite = set(re.findall(r"'([0-9a-f]{8})'", (re.search(r"const LITE = \[([^\]]*)\]", (DOCS / "studio" / "js" / "vetrina.js").read_text(encoding="utf-8")) or [""])[0]))
+    known = {m["id"] for m in dati["modelli"]}
+    for x in dati["lingue"]["it"]["vetrina"]:
+        i = re.search(r"/([0-9a-f]{8})\.mp4", str(x.get("cover") or ""))
+        if not i or x.get("model") not in known or x.get("mode") != "t2v":
+            continue
+        if i.group(1) not in lite or not all((DOCS / "studio" / "media" / "vetrina" / (i.group(1) + e)).is_file() for e in (".mp4", ".jpg")):
+            ERR.append(f"vetrina: il film di {x.get('model')} non ha la copia leggera {i.group(1)}.mp4 e .jpg in docs/studio/media/vetrina (e in LITE di vetrina.js)")
+
+
+def studio_open() -> bool:
+    """Studio si trova su Google? Lo dicono le sei pagine già generate, non il modello."""
+    hid = {l: "noindex" in (DOCS / ST.path_of(l).strip("/") / "index.html").read_text(encoding="utf-8")[:6000] for l in LANGS}
+    if len(set(hid.values())) > 1:
+        ERR.append("Studio è nascosto a Google solo in alcune lingue: rifai tools/studio/build.py")
+    return not any(hid.values())
+
+
 def check_template(tpl: str):
     body = re.sub(r"<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->", " ", tpl, flags=re.S)
     body = re.sub(r"\{\{[^}]+\}\}", " ", body)
@@ -327,13 +387,13 @@ LOGHI = loghi()
 
 def sitemap() -> str:
     day = datetime.date.today().isoformat()
-    def group(paths: dict) -> str:
+    def group(paths: dict, mine: bool = False) -> str:   # la data solo per le pagine che fa questo generatore: delle altre non sa quando sono cambiate
         alt = "".join(f'\n    <xhtml:link rel="alternate" hreflang="{l}" href="{SITE}{p}"/>' for l, p in paths.items()) + f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{paths["en"]}"/>'
-        return "".join(f"  <url>\n    <loc>{SITE}{p}</loc>\n    <lastmod>{day}</lastmod>{alt}\n  </url>\n" for p in paths.values())
-    out = group({l: path_of(l) for l in LANGS})
-    if "noindex" not in (ROOT / "tools" / "studio" / "page.html").read_text(encoding="utf-8"):   # Studio solo quando è aperto ai motori di ricerca
+        return "".join(f"  <url>\n    <loc>{SITE}{p}</loc>" + (f"\n    <lastmod>{day}</lastmod>" if mine else "") + f"{alt}\n  </url>\n" for p in paths.values())
+    out = group({l: path_of(l) for l in LANGS}, True)
+    if studio_open():   # Studio solo quando è aperto ai motori di ricerca
         out += group({l: ST.path_of(l) for l in LANGS})
-    for it, en in (("/clip.html", "/en/clip.html"), ("/agenti.html", "/en/agents.html"), ("/privacy.html", "/en/privacy.html"), ("/termini.html", "/en/terms.html"), ("/segnala.html", "/en/report.html")):
+    for it, en in (("/clip.html", "/en/clip.html"), ("/agenti.html", "/en/agents.html"), ("/privacy.html", "/en/privacy.html"), ("/termini.html", "/en/terms.html"), ("/segnala.html", "/en/report.html"), ("/recesso.html", "/en/withdraw.html")):
         out += group({"it": it, "en": en})
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<!-- generata da tools/landing/build.py: non modificarla a mano -->\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + out + "</urlset>\n")
@@ -344,7 +404,11 @@ def main():
         refresh_data()
     T, tpl, dati = load_texts(), (HERE / "page.html").read_text(encoding="utf-8"), json.loads(DATI.read_text(encoding="utf-8"))
     check_template(tpl)
+    check_imports()
     keys = js_keys(T)
+    if LIVE:
+        check_data(dati)
+        print("Studio aperto a Google" if studio_open() else "Studio nascosto a Google (noindex)")
     tags, imap = assets()
     stop()
     def one(lang: str) -> dict:

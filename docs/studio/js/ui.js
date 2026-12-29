@@ -232,8 +232,9 @@ export function logoKey(m) {
   if (hit) return hit[1];
   return LOGO_MAKER[makerOf(m)] || '';
 }
-// nel listino un modello ha un pezzo di nome in italiano: si mostra quello vero
-export const mname = (s) => String(s).replace(/ Dialoghi$/, ' Dialogue');
+// nel listino un modello ha un pezzo di nome in italiano: si mostra quello vero. Flux 3 e 3.1 sono due modelli con lo stesso nome, uno per i video e uno per
+// le immagini: in un elenco solo si devono distinguere
+export const mname = (s) => String(s).replace(/ Dialoghi$/, ' Dialogue').replace(/^FLUX\.(\d(?:\.\d)?)( Fast)?$/, 'Flux $1$2 Image').replace(/^FLUX\.(?=\d)/, 'Flux ');
 export const makerOf = (m) => String((m && m.params && m.params.info && m.params.info.maker) || '');
 export function mlogo(m) {
   const k = typeof m === 'string' ? m : logoKey(m);

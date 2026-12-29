@@ -1,13 +1,13 @@
 // NoonFrame · la pagina d'ingresso di noonframe.com: l'avvio. Ogni scena sta nel suo file e non conosce le altre; qui si mettono in fila e si tiene quello
 // che non è di nessuna: le misure quando cambia la finestra, la lingua, la finestra dei cookie, i numeri delle visite.
 // La pagina la scrive tools/landing/build.py, già piena: anche senza questi script si legge tutto e i link portano in Studio.
-import { CFG, LANG, t, $, on } from '../studio/js/core.js';
+import { CFG, LANG, t, $, $$, on } from '../studio/js/core.js';
 import { signedIn, hit } from '../studio/js/session.js';
-import { esc } from '../studio/js/ui.js';
+import { esc, goTo } from '../studio/js/ui.js';
 import { dots } from '../studio/js/nome.js';
 import { shows } from './dati.js';
-import { TEL, lim } from './base.js';
-import { watch } from './video.js';
+import { TEL, lim, halt } from './base.js';
+import { watch, plan } from './video.js';
 import { X, start, needModels } from './vivo.js';
 import { openMenu } from './menu.js';
 import { mount } from './clip.js';
@@ -61,7 +61,12 @@ function fit() {
 // c'è, titolo e programma della prima scena le fanno posto
 function cookies() {
   let n = null;
-  const set = () => { ROOT.style.setProperty('--ck', `${n && n.isConnected ? Math.max(0, Math.round(innerHeight - n.getBoundingClientRect().top)) : 0}px`); Sala.resize(); };
+  const set = () => {
+    const k = n && n.isConnected ? Math.max(0, Math.round(innerHeight - n.getBoundingClientRect().top)) : 0;
+    ROOT.style.setProperty('--ck', `${k}px`);
+    ROOT.classList.toggle('ck-alta', TEL.matches && k > innerHeight - 236);   // su uno schermo piccolo prende quasi tutto: il titolo aspetta
+    Sala.resize();
+  };
   const size = new ResizeObserver(set);
   new MutationObserver(() => {
     const k = $('#nf-consenso');
@@ -81,9 +86,21 @@ function language() {
       if (l === LANG) return;
       try { localStorage.setItem('nuvora.lang', l); } catch (e) { /* vale per questa volta */ }
       const CK = window.NFConsenso;
-      location.href = CK ? CK.codice.porta(CFG.langs[l]) : CFG.langs[l];
+      goTo((CK ? CK.codice.porta(CFG.langs[l]) : CFG.langs[l]) + Bar.carry());
     },
   }));
+}
+
+// ------------------------------------------------------------ «Ferma i video», dal piede e dal primo salto: vale per questa visita
+function pause() {
+  const all = $$('[data-fermo]');
+  for (const b of all) b.addEventListener('click', () => {
+    const off = halt();
+    for (const n of all) n.textContent = t(off ? 'lp.p.via' : 'lp.p.stop');
+    ROOT.classList.toggle('fermi', off);
+    plan();
+    Esempi.layout();
+  });
 }
 
 function boot() {
@@ -101,15 +118,19 @@ function boot() {
   Scene.each(slide);
   Scene.init();
   fit();
+  Bar.bring();
 
   let wait = 0;
   addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(fit, 140); });
   NEWS.addEventListener('pezzo', () => { NEWS.hidden = !$('.nv', NEWS); Scene.measure(); });
   // col carattere giusto le altezze cambiano di qualche punto: solo allora si va dove dice l'indirizzo
-  document.fonts.ready.then(() => { W = 0; fit(); if (location.hash.length > 1) Scene.jump(location.hash.slice(1), false); });
+  let mine = false;   // chi nel frattempo ha già cominciato a scorrere non viene spostato
+  for (const k of ['wheel', 'touchmove', 'keydown']) addEventListener(k, () => { mine = true; }, { passive: true, once: true });
+  document.fonts.ready.then(() => { W = 0; fit(); if (location.hash.length > 1 && !mine) Scene.jump(location.hash.slice(1), false); });
   on('barra', (x) => { if (x === 'menu') needModels(); });
   MAIN.addEventListener('click', (e) => { if (e.target.closest('[data-prova]')) Bar.openBar('clip', true); if (e.target.closest('.off')) Piani.monthly(); });
   dots($('.ft-w'));
+  pause();
   language();
   cookies();
   sheet();

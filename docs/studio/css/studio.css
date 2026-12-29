@@ -1825,9 +1825,12 @@ body:is([data-r="piani"], .cp-ed, [data-cp="stile"]) .fbk { display: none; }
 .perks:not(:has(.perk:not([hidden]))), .auth.login .perks { display: none; }
 .perk { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--ink2); }
 .perk[hidden] { display: none; }
+.pk-t { text-wrap: balance; }
 .pk-i { flex: none; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: var(--accs); color: var(--accl); }
 .inapp { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: rgba(255, 181, 71, .08); box-shadow: inset 0 0 0 1px rgba(255, 181, 71, .28); font-size: 13px; line-height: 1.45; color: var(--ink2); }
 .inapp p { margin: 0; }
+.auth.dentro .inapp { gap: 14px; align-items: stretch; padding: 0; background: none; box-shadow: none; font-size: 14px; }
+.auth.dentro .inapp .btn { width: 100%; height: 46px; border-radius: 12px; background: #fff; color: #0B0E15; font-size: 14.5px; font-weight: 600; }
 .auth-go { display: flex; flex-direction: column; gap: 12px; }
 .b-google { width: 100%; height: 46px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 18px; border-radius: 12px; background: #fff; color: #0B0E15; font-size: 14.5px; font-weight: 600;
   box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .08), 0 10px 26px -14px rgba(0, 0, 0, .7); transition: background .15s, transform .15s; }
@@ -1836,6 +1839,7 @@ body:is([data-r="piani"], .cp-ed, [data-cp="stile"]) .fbk { display: none; }
 .b-google:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 .b-google:disabled { cursor: progress; opacity: .72; }
 .b-google svg { flex: none; display: block; }
+.auth.dentro .b-google { height: 42px; background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--mut); font-size: 13.5px; }
 .auth-legal { margin: 0; font-size: 12px; line-height: 1.55; color: var(--mut2); text-wrap: pretty; }
 .auth-legal a { color: var(--ink2); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .28); text-underline-offset: 2px; }
 .auth-legal a:hover { text-decoration-color: currentColor; }

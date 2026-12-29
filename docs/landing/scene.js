@@ -9,7 +9,8 @@ const HEAD = $('.tst'), MAIN = $('main');
 // l'altezza intera dello schermo, quella con le barre del browser ritirate: innerHeight sul telefono cambia mentre si scorre
 const PROBE = document.body.appendChild(Object.assign(document.createElement('i'), { className: 'sonda' }));
 const STEPS = [];
-let L = [], end = 0, queued = 0;   // L: {s, box: quello che c'è dentro, y, h, film: comincia con una dissolvenza, still: non arretra, on: si vede}
+let spot = null, wide = 0;   // la scena che si vede e quanta ne è passata, con la larghezza di quando si è misurato: girando il telefono si torna lì
+let L = [], end = 0, queued = 0;   // L: {s, box: quello che c'è dentro, y, h, film: comincia con una dissolvenza, still: non arretra, flow: scorre come una pagina normale, on: si vede}
 
 export const seen = (s) => L.some((o) => o.s === s && o.on);
 export const each = (f) => { STEPS.push(f); };       // f(y, altezza della finestra) a ogni passo
@@ -17,18 +18,22 @@ export const span = (s) => { const i = L.findIndex((o) => o.s === s); return i <
 
 // i posti veri: prima si legge tutto, poi si scrive
 export function measure() {
-  const vh = PROBE.offsetHeight, was = L, l = scenes(), m = l.map((s) => [s.offsetHeight, parseFloat(getComputedStyle(s).marginTop) || 0]);
+  const vh = PROBE.offsetHeight, at = wide && wide !== ROOT.clientWidth ? spot : null, was = L, l = scenes(), m = l.map((s) => { const c = getComputedStyle(s); return [s.offsetHeight, parseFloat(c.marginTop) || 0, c.position !== 'sticky']; });
   let y = MAIN.offsetTop;
   L = l.map((s, i) => {
     const o = was.find((x) => x.s === s) || { s, box: $('.sc-in', s), film: 'film' in s.dataset, still: 'ferma' in s.dataset };
     y += i ? m[i][1] : 0;
     o.y = y;
     o.h = m[i][0];
+    o.flow = m[i][2];
     y += o.h;
     return o;
   });
   end = y;
   for (const o of L) { const v = `${Math.min(0, vh - o.h)}px`; if (o.top !== v) { o.top = v; o.s.style.setProperty('--top', v); } }
+  wide = ROOT.clientWidth;
+  const o = at && L.find((x) => x.s === at.s);
+  if (o) scrollTo({ top: o.y + at.f * o.h, behavior: 'instant' });
   step();
 }
 
@@ -45,14 +50,15 @@ export function step() {
     if (o.on !== on) { o.on = on; emit('scena', { s: o.s, on }); if (on) wake(); }
     if (!on && o.dark === undefined) continue;
     // le luci si abbassano: quando la prossima è quasi in cima la scena di prima è spenta, così nessuna scritta resta sospesa sopra un film
-    const dark = !n ? 1 : n.film ? lim((c / vh - .2) / .4) : lim((c / vh - .1) / .34);
+    const dark = !n || o.flow ? 1 : n.film ? lim((c / vh - .2) / .4) : lim((c / vh - .1) / .34);
     if (o.dark !== dark) { o.dark = dark; o.box.style.opacity = dark < 1 ? dark.toFixed(3) : ''; }
     // e mentre la prossima le passa sopra arretra appena
-    const back = flat || !n || o.still ? 0 : lim(1 - c / vh);
+    const back = flat || !n || o.still || o.flow ? 0 : lim(1 - c / vh);
     if (o.back !== back) { o.back = back; o.box.style.transform = back > 0 && back < 1 ? `translate3d(0,${(-back * vh * .07).toFixed(1)}px,0)` : ''; }
   }
   for (const f of STEPS) f(y, vh);
-  const o = L[now], n = L[now + 1], tall = o.h > vh + 8;
+  const o = L[now], n = L[now + 1], tall = o.flow || o.h > vh + 8;
+  if (wide === ROOT.clientWidth) spot = { s: o.s, f: (y - o.y) / o.h };
   HEAD.classList.toggle('nuda', (!now && S.mode === 'clip') || !(o.film || (n && n.film && n.y - y < vh * .3)));
   HEAD.classList.toggle('forte', now > 0 && now < U && tall && y > o.y + 8);
   HEAD.classList.toggle('esce', now === U && $('h2', o.s).getBoundingClientRect().top < HEAD.offsetHeight + 6);
@@ -68,13 +74,14 @@ export function jump(id, smooth = true) {
   if (id === 'barra') { openBar(null, true); return true; }
   const o = L.find((x) => x.s.id === id);
   if (!o) return false;
-  const go = (how) => scrollTo({ top: o.y, behavior: how });
+  // con la tastiera si continua dalla scena in cui si è arrivati: il fuoco va sul suo titolo
+  const go = (how) => scrollTo({ top: o.y, behavior: how }), land = () => { const h = $('h1, h2', o.s); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
   clearTimeout(going);
-  if (!smooth || reducedMotion()) go('instant');
-  else if (Math.abs(o.y - scrollY) < innerHeight * 1.7) go('smooth');
+  if (!smooth || reducedMotion()) { go('instant'); land(); }
+  else if (Math.abs(o.y - scrollY) < innerHeight * 1.7) { go('smooth'); going = setTimeout(land, 700); }
   else {
     ROOT.classList.add('salto');
-    going = setTimeout(() => { go('instant'); step(); going = setTimeout(() => ROOT.classList.remove('salto'), 90); }, 230);
+    going = setTimeout(() => { go('instant'); step(); land(); going = setTimeout(() => ROOT.classList.remove('salto'), 90); }, 230);
   }
   return true;
 }
@@ -96,5 +103,5 @@ export function init() {
     if (b.top > c - 60 || b.bottom > innerHeight - 90 || b.top < 70) scrollTo({ top: lim(o.y + (b.top - s.getBoundingClientRect().top) - innerHeight * .45, o.y, o.y + Math.max(0, o.h - innerHeight)), behavior: 'instant' });
   });
   // una scena che cambia altezza (una domanda che si apre, le novità arrivate dal pannello) sposta tutte quelle dopo
-  new ResizeObserver(() => { if (Math.abs(MAIN.offsetHeight - (end - MAIN.offsetTop)) > 1) measure(); }).observe(MAIN);
+  new ResizeObserver(() => { if (wide === ROOT.clientWidth && Math.abs(MAIN.offsetHeight - (end - MAIN.offsetTop)) > 1) measure(); }).observe(MAIN);
 }

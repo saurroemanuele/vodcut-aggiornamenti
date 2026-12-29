@@ -15,10 +15,12 @@
 {{b:ld}}
 <script src="/noonframe-logo.js" defer></script>
 {{b:assets}}
+<noscript><style>video, img:not([src]), .dock-w { display: none }</style></noscript>
 </head>
 <body>
 <svg class="sr" aria-hidden="true" focusable="false">{{z:icone}}</svg>
 <a class="salta" href="#barra">{{t:lp.h.salta}}</a>
+<button type="button" class="salta" data-fermo>{{t:lp.p.stop}}</button>
 
 <header class="tst">
   <a class="tst-l" href="#sala" aria-label="{{t:lp.h.su}}"><nf-logo size="24" effect="clip"></nf-logo><b>NoonFrame</b></a>
@@ -48,7 +50,7 @@
         <div class="pan" role="tabpanel" id="p-crea" aria-labelledby="t-crea">
           <label class="sr" for="frase">{{t:lp.b.desc}}</label>
           <textarea id="frase" rows="2" maxlength="5000" spellcheck="false" placeholder="{{t:lp.b.desc}}"></textarea>
-          <button type="button" class="su" id="usa"><span class="su-t">{{t:lp.b.usa}}</span><svg class="i su-x" width="18" height="18" aria-hidden="true"><use href="#i-x"/></svg></button>
+          <button type="button" class="usa" id="usa"><span class="usa-t">{{t:lp.b.usa}}</span><svg class="i usa-x" width="18" height="18" aria-hidden="true"><use href="#i-x"/></svg><svg class="i usa-r" width="18" height="18" aria-hidden="true"><use href="#i-torna"/></svg></button>
           <div class="rig">
             <div class="tipi" role="radiogroup" aria-label="{{t:lp.b.esce}}">
               <button type="button" role="radio" aria-checked="true" data-tipo="video" aria-label="{{t:nav.video}}"><svg class="i" width="21" height="21" aria-hidden="true"><use href="#i-s-video"/></svg><span>{{t:nav.video}}</span></button>
@@ -63,7 +65,7 @@
         <div class="pan" role="tabpanel" id="p-clip" aria-labelledby="t-clip" inert>
           <label class="sr" for="link">{{t:cl.link}}</label>
           <input id="link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="{{t:cl2.ph}}" aria-describedby="avv">
-          <a class="su" id="file" href="{{v:studio}}#clip"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-upload"/></svg><span class="su-t">{{t:lp.b.file}}</span></a>
+          <a class="usa" id="file" href="{{v:studio}}#clip/file"><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-upload"/></svg><span class="usa-t">{{t:lp.b.file}}</span></a>
           <div class="rig">
             <div class="piat">{{z:piat}}</div>
             <p class="avv" id="avv" role="status"></p>
@@ -87,7 +89,7 @@
       <div class="tela" aria-hidden="true">{{z:tela}}</div>
       <div class="vel" aria-hidden="true"></div>
       <div class="sala-g">
-        <div class="sala-k"><a class="off so" href="#piani" data-z="off">{{z:off}}</a><p class="es" aria-hidden="true">{{t:lp.es}}</p></div>
+        <div class="sala-k"><a class="off so" href="#piani" data-z="off">{{z:off}}</a><p class="es">{{t:lp.es}}</p></div>
         <h1 class="xl" id="titolo"><span class="r1">{{t:lp.t.crea}}</span> <span class="r2">{{t:lp.t.o.crea}}</span></h1>
       </div>
       <div class="prog" role="group" aria-label="{{t:lp.pr.video}}">{{z:prog}}</div>
@@ -101,7 +103,7 @@
     <div class="sc-in">
       <div class="tg-f" aria-hidden="true"><video data-src="/landing/media/podcast.mp4" data-poster="/landing/media/podcast.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div>
       <canvas class="tg-b" aria-hidden="true"></canvas>
-      <h2 class="xl">{{h:lp.tg.t}}</h2>
+      <div class="tg-t"><h2 class="xl">{{h:lp.tg.t}}</h2><p class="fai">{{t:lp.es}}</p></div>
       <div class="tg-m" aria-hidden="true"><img src="/landing/media/podcast.jpg" alt="" loading="lazy" decoding="async"><i></i></div>
       <div class="ond ond-tg" aria-hidden="true"><canvas></canvas></div>
     </div>
@@ -113,12 +115,13 @@
       <div class="fila-t">
         <h2 class="xl">{{h:lp.fi.t}}</h2>
         <button type="button" class="frec" data-prova><span>{{t:lp.fi.prova}}</span><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <p class="fai">{{t:lp.es.n}}</p>
       </div>
       <div class="fila" role="group" aria-label="{{t:lp.fi.es}}"><div class="fila-n">{{z:fila}}</div></div>
     </div>
   </section>
 
-  <!-- 4 · La parete: video e immagini nostri, ognuno con la frase da cui è nato. Toccandone uno la frase entra nella barra -->
+  <!-- 4 · La parete: video e immagini nostri, ognuno con quello che si vede. Toccandone uno entra nella barra la frase intera che l’ha creato -->
   <section class="sc s-ese" id="esempi">
     <div class="sc-in">
       <div class="pa-t"><h2 class="xl" id="ese-t">{{h:lp.es.t}}</h2><p class="pa-f" aria-hidden="true"></p></div>
@@ -178,7 +181,7 @@
   </section>
 
   <!-- 9 · Novità dal pannello: senza nessuna, la scena non c'è -->
-  <section class="sc s-nov" id="novita" data-film>
+  <section class="sc s-nov" id="novita">
     <h2 class="sr">{{t:news.label}}</h2>
     <div class="sc-in" data-z="novita">{{z:novita}}</div>
   </section>
@@ -192,9 +195,9 @@
   </section>
 
   <!-- 11 · Chiusura: di nuovo la sala, con la barra piena -->
-  <section class="sc s-fine" id="fine" data-film>
+  <section class="sc s-fine" id="fine">
     <div class="sc-in">
-      <div class="fine-f" aria-hidden="true"><video data-src="/studio/media/hw-drago.mp4" data-poster="/studio/media/hw-drago.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div>
+      <div class="fine-f" aria-hidden="true"><video data-src="/studio/media/hw-drago.mp4" data-src-t="/studio/media/hw-samurai.mp4" data-poster="/studio/media/hw-drago.jpg" data-poster-t="/studio/media/hw-samurai.jpg" muted loop playsinline preload="none" tabindex="-1"></video></div>
       <div class="vel" aria-hidden="true"></div>
       <h2 class="xl" id="titolo-fine"><span class="r1">{{t:lp.e.crea}}</span> <span class="r2">{{t:lp.e.o.crea}}</span></h2>
     </div>
@@ -208,8 +211,8 @@
       <a href="{{v:studio}}#crea">{{t:nav.video}}</a><a href="{{v:studio}}#foto">{{t:nav.images}}</a><a href="{{v:studio}}#voce">{{t:nav.audio}}</a><a href="{{v:studio}}#clip">{{t:s.clip}}</a><a href="{{v:studio}}#mcp">{{t:nav.mcp}}</a><a href="{{v:studio}}#piani">{{t:lp.h.piani}}</a><a href="{{v:studio}}#creator">Creator</a><a href="{{v:contact}}">{{t:foot.contact}}</a>
     </div></nav>
     <div class="ft-e">
-      <span class="ft-c">© {{v:anno}} NoonFrame</span>
-      <span class="ft-lg"><a href="{{v:terms}}">{{t:foot.terms}}</a><a href="{{v:privacy}}">{{t:foot.privacy}}</a>{{z:cookie}}<a href="{{v:report}}">{{t:foot.report}}</a></span>
+      <span class="ft-c">© {{v:anno}} NoonFrame · {{t:lp.iva}}</span>
+      <span class="ft-lg"><a href="{{v:terms}}">{{t:foot.terms}}</a><a href="{{v:privacy}}">{{t:foot.privacy}}</a>{{z:cookie}}<a href="{{v:report}}">{{t:foot.report}}</a><a href="{{v:withdraw}}">{{t:foot.withdraw}}</a><button type="button" data-fermo>{{t:lp.p.stop}}</button></span>
       <span class="ft-x">
         <span class="ft-s"><a href="{{v:instagram}}" target="_blank" rel="noopener" aria-label="Instagram"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-s-ig"/></svg></a><a href="{{v:discord}}" target="_blank" rel="noopener" aria-label="Discord">{{z:dsc}}</a></span>
         <button type="button" class="ft-l" aria-haspopup="listbox" aria-expanded="false" aria-label="{{t:s.lang}}: {{v:lang_name}}"><svg class="i" width="17" height="17" aria-hidden="true"><use href="#i-globe"/></svg><span>{{v:lang_name}}</span></button>
@@ -223,10 +226,11 @@
 <dialog class="fgl" id="download" aria-labelledby="fgl-t">
   <div class="fgl-b">
     <button type="button" class="fgl-x" data-x aria-label="{{t:a11y.close}}"><svg class="i" width="20" height="20" aria-hidden="true"><use href="#i-x"/></svg></button>
-    <h2 id="fgl-t">{{t:lp.app.t}}</h2>
+    <h2 id="fgl-t" tabindex="-1">{{t:lp.app.t}}</h2>
     <p>{{t:lp.app.s}}</p>
-    <div class="fgl-r"><a class="fgl-d" href="{{v:win}}">Windows</a><p>{{t:lp.app.win.s}}</p></div>
-    <div class="fgl-r" id="scarica-m"><a class="fgl-d" href="{{v:mac}}">Mac</a><p>{{t:lp.app.mac.s}}</p>
+    <p class="fgl-t">{{t:lp.app.pc}}</p>
+    <div class="fgl-r"><a class="fgl-d" href="{{v:win}}" data-dl="win">Windows</a><p>{{t:lp.app.win.s}}</p></div>
+    <div class="fgl-r" id="scarica-m"><a class="fgl-d" href="{{v:mac}}" data-dl="mac">Mac</a><p>{{t:lp.app.mac.s}}</p>
       <div class="fgl-c"><code>xattr -cr /Applications/NoonFrame.app &amp;&amp; open /Applications/NoonFrame.app</code><button type="button" data-copy aria-label="{{t:s.copy}}"><svg class="i" width="19" height="19" aria-hidden="true"><use href="#i-copy"/></svg></button><span data-say role="status"></span></div>
     </div>
   </div>
