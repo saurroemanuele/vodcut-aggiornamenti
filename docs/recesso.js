@@ -84,12 +84,14 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       wait: 'Buscando tus pagos…', noList: 'No podemos cargar tus pagos: indica tú aquí la compra.',
       none: 'En los últimos 14 días no hay pagos en esta cuenta. Si has hecho alguno, indícalo aquí.', other: 'Otra compra', pack: 'Recarga',
       packOf: 'Recarga de {n} créditos', change: 'Cambio a {p}', year: '{p}, anual', used: 'créditos ya usados', sent: 'ya enviado, {c}', buy: 'Compra',
-      paid: 'Pagado el', name: 'Nombre', mail: 'Email', code: 'Código', at: 'Recibido el', rome: '{d}, {h}\u00a0(hora\u00a0italiana)', done: 'Desistimiento recibido',
+      paid: 'Pagado el', name: 'Nombre', mail: 'Correo', code: 'Código', at: 'Recibido el', rome: '{d}, {h}\u00a0(hora\u00a0italiana)', done: 'Desistimiento recibido',
       doneP: 'El justificante va de camino a {e}. Si no lo ves, mira en spam.',
     },
   }[L];
   var FIELD = { rec_name: 'name', rec_email: 'email', rec_pick: 'list', rec_what: 'what', rec_date: 'on' };   // gli errori che si scrivono sotto un campo
 
+  // la stessa regola del database (submit_withdrawal)
+  var EMAIL = /^[a-z0-9!#$%&'*+\/=?^_`~-]+(\.[a-z0-9!#$%&'*+\/=?^_`~-]+)*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/;
   function $(id) { return document.getElementById(id); }
   function fill(s, o) { return s.replace(/\{(\w+)\}/g, function (_, k) { return o[k]; }); }
   function clean(s) { return String(s || '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -132,7 +134,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
 
   document.addEventListener('DOMContentLoaded', function () {
     var form = $('form'), msg = $('msg'), msg2 = $('msg2'), pick = $('pick'), list = $('list'), hand = $('hand'), ok = $('ok');
-    var items = [], loading = false, V = null, shown = 0, busy = false, sent = false;   // V = quello che si manda; shown = quando è uscito il riepilogo
+    var items = [], loading = false, V = null, last = null, shown = 0, busy = false, sent = false;   // V = quello che si manda; last = l'ultimo mandato; shown = quando è uscito il riepilogo
 
     // ---- messaggi: sotto il campo, oppure sotto il pulsante del passo in cui si è
     function say(n, t, bad) {   // l'indirizzo email si può toccare
@@ -219,8 +221,10 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       if (!x && !w) { err('rec_what'); return; }
       if (!x && (!on || on < $('on').min || on > $('on').max)) { err('rec_date'); return; }
       if (p.name.length < 2) { err('rec_name'); return; }
-      if (!/^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(p.email)) { err('rec_email'); return; }
+      if (!EMAIL.test(p.email)) { err('rec_email'); return; }
       if (x) p.item = it; else { p.what = w.value; p.on = on; }
+      // gli stessi dati dell'ultimo invio tengono la stessa chiave: se quell'invio era arrivato, passare da «Modifica» non ne manda un altro
+      if (last && ['lang', 'name', 'email', 'item', 'what', 'on'].every(function (k) { return last[k] === p[k]; })) p.key = last.key;
       wipe();
       V = { p: p, label: x ? label(x) : PLAN[w.value] || T.pack, day: day(x ? x.at : on) };
       sum(rows());
@@ -251,7 +255,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       $('h').focus({ preventScroll: true });
     }
     function send() {   // la chiave resta la stessa: se la risposta si perde, riprovare non manda un secondo recesso
-      busy = true; ok.disabled = true; say(msg2, T.busy);
+      last = V.p; busy = true; ok.disabled = true; say(msg2, T.busy);
       inTime(token().then(function (at) { return V.p.item && !at ? { j: { message: 'rec_login' } } : rpc('submit_withdrawal', { p: V.p }, at); }), 20000).then(function (o) {
         busy = false; ok.disabled = false;
         if (o.ok && o.j.ok && /^REC-[A-Z0-9]{6}$/.test(String(o.j.code))) { done(o.j); return; }

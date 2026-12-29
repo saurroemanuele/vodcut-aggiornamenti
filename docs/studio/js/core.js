@@ -42,13 +42,14 @@ export const dayHour = (x) => { const h = dfmt(x, { hour: 'numeric', minute: '2-
 // i video nostri stanno anche nel deposito pubblico di Supabase (tools/media.py), che regge più visite di GitHub Pages: cdn('/studio/media/x.mp4') dà
 // l'indirizzo di là, o quello di qui se di là non c'è. Se di là non risponde, lo stesso video si prende da qui
 export const cdn = (u) => (CDN && FILES[u] ? CDN + FILES[u] + u.slice(u.lastIndexOf('/')) : u);
-if (CDN) document.addEventListener('error', ({ target: v }) => {
-  const s = (v.tagName === 'VIDEO' && v.getAttribute('src')) || '', h = s.slice(CDN.length, CDN.length + 8), run = !v.paused;
-  const u = s.startsWith(CDN) && Object.keys(FILES).find((k) => FILES[k] === h);
+export function home(v) {
+  const s = (CDN && v.tagName === 'VIDEO' && v.getAttribute('src')) || '', h = s.slice(CDN.length, CDN.length + 8), run = !v.paused;
+  const u = s && s.startsWith(CDN) && Object.keys(FILES).find((k) => FILES[k] === h);
   if (!u) return;
   v.src = u + (s.includes('#') ? s.slice(s.indexOf('#')) : '');
   if (run) v.play().catch(() => {});
-}, true);
+}
+if (CDN) document.addEventListener('error', (e) => home(e.target), true);
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));

@@ -47,27 +47,37 @@ function light(te) {
   if (lit) lit.classList.remove('on');
   lit = te;
   if (te) te.classList.add('on');
-  const p = te ? $('.te-p', te).textContent : '';
+  const p = te ? $('.te-p', te).textContent : '', read = p.replace(/-(?=\S)/g, '-\u2060');   // read: come si legge sotto il titolo, senza andare a capo dopo un trattino
   hint(te ? { t: te.dataset.t, m: te.dataset.m, p, v: whole(te.dataset.v, te.dataset.p) } : null);
   if (!TEL.matches || !te) return;
   clearTimeout(sayT);
-  if (reducedMotion() || !SAY.textContent) { SAY.textContent = p; return; }
-  SAY.classList.add('via');
-  sayT = setTimeout(() => { SAY.textContent = p; SAY.classList.remove('via'); }, 200);
+  if (reducedMotion() || !SAY.textContent) { SAY.textContent = read; return; }
+  SAY.classList.add('muta');
+  sayT = setTimeout(() => { SAY.textContent = read; SAY.classList.remove('muta'); }, 200);
 }
-// la prossima: una riga alla volta, fra le tessere che si vedono intere e sono larghe abbastanza da leggerci una frase quella accesa meno di recente
+// la prossima: una riga alla volta, fra le tessere larghe abbastanza da leggerci una frase quella accesa meno di recente. Meglio se si vede intera e se il
+// nome del modello resta dentro finché è accesa
 function next() {
   clearTimeout(wait);
-  if (!seen(SC) || document.hidden) return;
+  if (!seen(SC) || document.hidden || $('.te:focus-visible', SC)) return;   // con la tastiera su una tessera resta accesa quella
+  let best = null;   // la tessera, e quante righe più avanti sta
   for (let k = 0; k < ROWS.length && !over; k++) {
     const o = ROWS[(turn + k) % ROWS.length], b = o.r.getBoundingClientRect(), mid = (b.left + b.right) / 2, dis = (n) => { const x = n.getBoundingClientRect(); return Math.abs((x.left + x.right) / 2 - mid); };
-    const l = $$('.te', o.r).filter((n) => { const x = n.getBoundingClientRect(); return n !== lit && x.left > b.left - 6 && x.right < b.right + 6 && x.width > (TEL.matches ? 60 : 200); });
+    const cut = (n) => { const x = n.getBoundingClientRect(); return Math.max(0, b.left - x.left, x.right - b.right) / x.width; };
+    const l = $$('.te', o.r).filter((n) => n !== lit && n.offsetWidth > (TEL.matches ? 60 : 200) && cut(n) < .34);
     if (!l.length) continue;
-    const te = l.sort((a, c) => (a._at || 0) - (c._at || 0) || dis(a) - dis(c))[0];
-    te._at = ++count;
-    turn = (turn + k + 1) % ROWS.length;
-    light(te);
-    break;
+    // go: di quanto si sposta la riga finché la tessera è accesa. _out: di quanto uscirebbe il nome, più 1 se la tessera non si vede intera. Con 0 va bene,
+    // se no si guarda la riga dopo
+    const go = o.a ? (where(o), o.back ? 1 : -1) * SPEED * EACH / 1000 : 0;
+    for (const n of l) { const q = $('.te-n', n); n._out = Math.max(0, b.left - q.getBoundingClientRect().left - Math.min(go, 0), q.lastElementChild.getBoundingClientRect().right + Math.max(go, 0) - b.right) + (cut(n) > .03 ? 1 : 0); }
+    const te = l.sort((a, c) => a._out - c._out || (a._at || 0) - (c._at || 0) || dis(a) - dis(c))[0];
+    if (!best || te._out < best[0]._out) best = [te, k];
+    if (!te._out) break;
+  }
+  if (best) {
+    best[0]._at = ++count;
+    turn = (turn + best[1] + 1) % ROWS.length;
+    light(best[0]);
   }
   if (!still()) wait = setTimeout(next, EACH);
 }
@@ -112,6 +122,7 @@ export function init() {
     o.r.scrollLeft = te.offsetLeft - (o.r.clientWidth - te.offsetWidth) / 2;
     light(te);
   });
+  SC.addEventListener('focusout', () => { clearTimeout(wait); wait = setTimeout(next, 1600); });
   SC.addEventListener('keydown', (e) => {
     const te = e.target.closest('.te');
     if (!te) return;

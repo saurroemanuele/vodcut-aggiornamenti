@@ -37,6 +37,7 @@ T = {
             "Quanti crediti mi restano?",
             "Nella clip 2 metti i sottotitoli al centro e togli il titolo.",
             "Rifai le clip di questo video, solo i momenti più divertenti.",
+            "Crea un video di 5 secondi con un drago che vola sopra una città di notte.",
         ],
         "canH": "Può", "cantH": "Non può",
         "can": [
@@ -44,6 +45,8 @@ T = {
             "Leggere un link di Twitch, Kick" + (", YouTube" if youtube.SITO else "") + " o Google Drive e dirti quanto costa",
             "Creare le clip, seguirle e mostrarti titoli e video",
             "Modificare una clip: impaginazione, titolo, sottotitoli, inizio e fine",
+            "Creare video, immagini, voci, musica ed effetti sonori in Studio con i tuoi crediti",
+            "Vedere quello che hai creato in Studio, con il testo che hai scritto",
         ],
         "cant": [
             "Vedere i file del tuo computer",
@@ -52,8 +55,8 @@ T = {
         ],
         "youH": "Decidi tu",
         "you": [
-            "L'agente ti dice sempre quanto costa un video prima di crearne le clip.",
-            "Le clip costano gli stessi crediti delle clip dal web.",
+            "L'agente ti dice sempre quanto costa prima di creare qualcosa.",
+            "Costa gli stessi crediti che spendi facendolo da solo sul sito.",
             "Scolleghi un agente quando vuoi da <a href=\"collega.html\">noonframe.com/collega.html</a>.",
         ],
         "faqH": "Domande",
@@ -61,7 +64,6 @@ T = {
             ("Serve un abbonamento?", "Sì. Gli agenti AI sono per gli abbonati Starter, Pro e Ultimate. <a href=\"clip.html?compra=plan-starter\">Scegli un piano</a>."),
             ("Funziona anche dal telefono?", "Sì. Collegalo una volta dal sito di Claude e lo usi anche dall'app di Claude sul telefono."),
             ("Dice che serve l'autenticazione?", "Ricollega NoonFrame dal tuo agente (in Claude Code con <code>/mcp</code>) e accedi di nuovo."),
-            ("Le clip dell'app sul computer?", "Per ora l'agente usa le clip dal web. L'app NoonFrame sul computer resta gratis e funziona come sempre."),
         ],
         "foot": [("privacy.html", "Privacy"), ("termini.html", "Termini d'uso"), ("index.html", "Home")],
     },
@@ -88,6 +90,7 @@ T = {
             "How many credits do I have left?",
             "In clip 2 put the subtitles in the middle and remove the title.",
             "Redo the clips of this video, only the funniest moments.",
+            "Make a 5-second video of a dragon flying over a city at night.",
         ],
         "canH": "It can", "cantH": "It can't",
         "can": [
@@ -95,6 +98,8 @@ T = {
             "Read a Twitch, Kick" + (", YouTube" if youtube.SITO else "") + " or Google Drive link and tell you the cost",
             "Make the clips, follow them and show you titles and videos",
             "Edit a clip: layout, title, subtitles, start and end",
+            "Create videos, images, voices, music and sound effects in Studio with your credits",
+            "See what you made in Studio, with the text you wrote",
         ],
         "cant": [
             "See the files on your computer",
@@ -103,8 +108,8 @@ T = {
         ],
         "youH": "You decide",
         "you": [
-            "Your agent always tells you what a video costs before making clips.",
-            "Clips cost the same credits as web clips.",
+            "Your agent always tells you the cost before making anything.",
+            "It costs the same credits as doing it yourself on the site.",
             "Disconnect an agent anytime from <a href=\"../collega.html?lang=en\">noonframe.com/collega.html</a>.",
         ],
         "faqH": "Questions",
@@ -112,7 +117,6 @@ T = {
             ("Do I need a subscription?", "Yes. AI agents are for Starter, Pro and Ultimate subscribers. <a href=\"clip.html?compra=plan-starter\">Pick a plan</a>."),
             ("Does it work on my phone?", "Yes. Connect it once on the Claude website and use it from the Claude app on your phone too."),
             ("It says authentication is needed?", "Reconnect NoonFrame from your agent (in Claude Code with <code>/mcp</code>) and sign in again."),
-            ("What about clips in the desktop app?", "For now your agent uses web clips. The NoonFrame desktop app stays free and works as always."),
         ],
         "foot": [("privacy.html", "Privacy"), ("terms.html", "Terms"), ("index.html", "Home")],
     },

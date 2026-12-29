@@ -35,3 +35,4 @@ button.link:hover:not(:disabled) { background: none; color: var(--ink); }
 .sent .sum div:last-child { border-bottom: 0; }
 @media (max-width: 560px) { .sum div { grid-template-columns: 86px minmax(0, 1fr); gap: 12px; } }
 @media (max-width: 360px) { .four .opt { gap: 9px; padding-inline: 11px; white-space: nowrap; } }
+@media (max-width: 340px) { .four .opt { gap: 7px; padding-inline: 10px 6px; font-size: 14px; } }

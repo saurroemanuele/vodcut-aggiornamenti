@@ -4,7 +4,7 @@
 import { t, $, $$, nfmt, dfmt, CFG, SEARCH, on, emit, toast, saveData } from './core.js';
 import { esc, ic, DSC, MAC, RM, MQ, M, vid, phone, viewY, tabbed, rewrite, avHtml, paintAvatars, onEmptyTap, legalHtml, isUp, backShuts, stepIn, stepOut, stepTo, stepFree, stepOff, goTo } from './ui.js';
 import { D, isPaid, upPlan, isTopPlan, myPeriod, planLabel } from './data.js';
-import { signedIn, logout } from './session.js';
+import { signedIn, logout, erased } from './session.js';
 import { roof } from './dock.js';
 import { openAuth, openPlans, closeModal } from './modals.js';
 import { late, upLabel, plansDD, planLink } from './paywall.js';
@@ -933,5 +933,6 @@ export function initStudio() {
     notify({ key: 'f:' + (job && job.id), t: t(job && job.status === 'cancelled' ? 'tr.job.cancelled' : 'tr.job.failed'), s: job && job.status !== 'cancelled' ? failMsg(job) : navTitle(tool), i: NAV_IC[tool], bad: 1, sel: 'f:' + (job && job.id) });
   });
   render(false);
+  if (erased) toast(t('acc.del.done'));
 }
 void emit; void thumb; void dfmt;

@@ -144,7 +144,11 @@ def assets() -> tuple[str, str]:
 #   lingua        solo da noonframe.com senza lingua: quella scelta l'ultima volta, se no quella del browser. Mai per i motori di ricerca e per chi
 #                 fa l'anteprima di un link: devono trovare la pagina che hanno chiesto
 def head_js() -> str:
-    return ("(function(){try{if((JSON.parse(localStorage.getItem('nf.sess'))||{}).rt)document.documentElement.classList.add('in')}catch(e){}"
+    # il primo pezzo ricorda l'ultimo tocco sulla barra finché landing.js non è pronto: lui lo rifà. Se intanto si torna a scrivere, non vale più
+    return ("(function(d,w){function no(){if(w.nfTocco)w.nfTocco.removeAttribute('aria-busy');w.nfTocco=null}"
+            "d.addEventListener('click',function(e){var b=!w.nfPronta&&e.target.closest&&e.target.closest('#barra button');if(b){e.preventDefault();no();w.nfTocco=b;b.setAttribute('aria-busy','true')}},true);"
+            "d.addEventListener('input',function(){if(!w.nfPronta)no()},true)})(document,window);"
+            "(function(){try{if((JSON.parse(localStorage.getItem('nf.sess'))||{}).rt)document.documentElement.classList.add('in')}catch(e){}"
             "if(window.top!==window.self)return;"
             "var L=" + js_json(LANGS) + ",q=new URLSearchParams(location.search),w='',i,c=(q.get('via')||'').trim().toUpperCase(),"
             "b=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']).map(function(x){return String(x).slice(0,2).toLowerCase()});"

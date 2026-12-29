@@ -13,6 +13,16 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) { /* niente */ } },
 };
 
+// l'account è stato appena eliminato da questa scheda: nel browser non resta niente di suo, tranne la scelta sui cookie. Si pulisce anche alla ripartenza,
+// prima che qualcuno legga: chiudendosi, la pagina di prima può avere riscritto le bozze
+const GONE = 'nf-erased';
+function wipe() {
+  for (const get of [() => localStorage, () => sessionStorage]) {
+    try { const m = get(); Object.keys(m).forEach((k) => { if (/^nf[.-]/.test(k) && k !== 'nf.consenso') m.removeItem(k); }); } catch (e) { /* senza memoria non c'è niente da togliere */ }
+  }
+}
+export const erased = (() => { try { if (!sessionStorage.getItem(GONE)) return false; } catch (e) { return false; } wipe(); return true; })();
+
 let S = valid(store.get(SESS));
 function valid(s) { return s && typeof s.at === 'string' && typeof s.rt === 'string' && Number(s.exp) > 0 ? s : null; }
 // nell'anteprima del pannello admin la sessione è solo in memoria: niente localStorage
@@ -121,25 +131,30 @@ export async function logout() {
 
 export const signedIn = () => !!S;
 
-// «Elimina account» (funzione «account», la stessa della pagina clip): chiude l'abbonamento, cancella clip, file, crediti e profilo; finito, si
-// è fuori come dopo «Esci». Se la risposta si perde per strada si chiede al server se l'account c'è ancora: si dice «eliminato» solo quando è vero
+// «Elimina account» (funzione «account», la stessa della pagina clip): chiude l'abbonamento, cancella clip, file, crediti e profilo; finito, si toglie
+// tutto anche da questo browser e la pagina riparte da capo. Se la risposta non è un sì (persa per strada, server lento) si chiede al server se
+// l'account c'è ancora: si dice «eliminato» solo quando è vero, e «non ci siamo riusciti» solo quando c'è ancora
 async function there(at) {
   const r = await fetch(SB + '/auth/v1/user', { headers: { apikey: KEY, Authorization: 'Bearer ' + at } });
   if (r.ok) return true;
   const j = await r.json().catch(() => ({}));
   return j.error_code !== 'user_not_found' && j.code !== 'user_not_found';
 }
-export async function erase() {
+let erasing = null;
+export const erase = () => erasing || (erasing = eraseNow().finally(() => { erasing = null; }));
+async function eraseNow() {
   const at = await token();
   if (!at) throw Object.assign(new Error('auth'), { auth: true });
   try {
     await fn('account', { op: 'delete', confirm: 'ELIMINA' }, { auth: true });
   } catch (e) {
-    if (!(e.net || e.auth) || await there(at).catch(() => true)) throw e;
+    if (await there(at).catch(() => true)) throw e;
   }
   LOST = false;
   save(null);
-  emit('session', null);
+  wipe();
+  try { sessionStorage.setItem(GONE, '1'); location.replace(location.pathname); await new Promise((ok) => setTimeout(ok, 6000)); } catch (e) { /* senza memoria si resta su questa pagina */ }
+  emit('session', null);   // qui si arriva solo se la pagina non è ripartita
 }
 
 // token valido (lo rinnova da solo un minuto e mezzo prima che scada)

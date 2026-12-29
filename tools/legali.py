@@ -172,7 +172,10 @@ def traduci(s: str, D: dict, lang: str, manca: list) -> str:
     """La pagina inglese con le frasi di un'altra lingua."""
     for a, b, k in reversed(frasi_di(s)):
         if k in D:
-            s = s[:a] + D[k] + s[b:]
+            v = D[k]
+            if lang == "de" and s[a - 1] != '"' and not s[:a].endswith("<title>"):   # «E-Mail» non si spezza al trattino
+                v = re.sub(r"E-Mail(?![^<]*>)", '<span class="nb">E-Mail</span>', v)
+            s = s[:a] + v + s[b:]
         elif (lang, k) not in manca:
             manca.append((lang, k))
     s = s.replace('<html lang="en">', f'<html lang="{lang}">')
@@ -217,6 +220,9 @@ def main() -> int:
         err.append(f"[{lang}] da tradurre: {html.unescape(k)[:120]}")
     if len(manca) > 40:
         err.append(f"... e altre {len(manca) - 40} frasi")
+    if err and not check:   # una traduzione che manca lascerebbe la frase inglese in mezzo alla pagina: non si scrive niente
+        print("\n".join(err) + "\nNiente scritto: prima vanno sistemate queste frasi.")
+        return 1
     for nome, s in fatte.items():
         q = os.path.join(DOCS, *nome.split("/"))
         ora = legge(nome) if os.path.exists(q) else ""

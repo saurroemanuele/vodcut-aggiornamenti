@@ -143,6 +143,7 @@ video[data-da].on { opacity: 1; }
 .usa { grid-area: s; position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; font-weight: 500; font-size: var(--s); color: var(--ink2); cursor: pointer; transition: border-color .2s, color .2s; }
 .usa:hover { border-color: rgba(255, 255, 255, .3); color: #fff; }
 .usa-t { white-space: nowrap; }
+.dock [aria-busy] { opacity: .55; }
 .usa-x, .usa-r { display: none; }
 /* in fondo alla pagina si chiede la propria: niente frase da prendere */
 .dock.sua #usa:not(.togli):not(.torna) { visibility: hidden; }
@@ -185,12 +186,14 @@ video[data-da].on { opacity: 1; }
 .fl.viva { opacity: 1; }
 img.fl { animation: carrello 14s linear both; }
 @keyframes carrello { from { transform: scale(1); } to { transform: scale(1.09); } }
-/* --sale: quanto sale il titolo per fare posto alla finestra dei cookie. La sfumatura sale con lui */
+/* --sale: quanto sale il titolo per fare posto alla finestra dei cookie. La sfumatura sale con lui. Quella da sinistra tiene leggibili le parole su ogni film;
+   con Clipping ce n'è già un'altra (sotto) e questa serve solo quando il titolo sale (--sin) */
 .vel { --sale: max(0px, calc(var(--ck) - var(--bar) - 4px)); background:
   linear-gradient(to top, var(--bg) 0, rgba(7, 9, 14, .92) 14%, rgba(7, 9, 14, .64) 32%, rgba(7, 9, 14, .24) 52%, rgba(7, 9, 14, 0) 70%),
-  linear-gradient(to right, rgba(7, 9, 14, .72) 0, rgba(7, 9, 14, .5) 26%, rgba(7, 9, 14, 0) 52%) 0 0 / 100% calc(var(--sale) * 99) no-repeat,
+  linear-gradient(to right, rgba(7, 9, 14, .72) 0, rgba(7, 9, 14, .5) 26%, rgba(7, 9, 14, 0) 52%) 0 0 / 100% var(--sin, 100%) no-repeat,
   linear-gradient(to left, rgba(7, 9, 14, .66) 0, rgba(7, 9, 14, .4) 18%, rgba(7, 9, 14, 0) 46%);
   transition: opacity .6s var(--glide); }
+.s-sala[data-modo="clip"] .vel { --sin: calc(var(--sale) * 99); }
 /* con Clipping la sfumatura della testata sta sotto le clip: sopra sporcherebbe i loro titoli bianchi */
 .s-sala .vel::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 172px; opacity: 0; transition: opacity .35s var(--glide); background: linear-gradient(to bottom, rgba(7, 9, 14, .86) 0, rgba(7, 9, 14, .7) 24%, rgba(7, 9, 14, .42) 48%, rgba(7, 9, 14, .16) 74%, rgba(7, 9, 14, 0)); }
 .s-sala[data-modo="clip"] .vel::before { opacity: 1; }
@@ -375,6 +378,7 @@ img.fl { animation: carrello 14s linear both; }
   .mcp-t { margin: 0; }
   .ass { justify-content: flex-start; gap: 16px 30px; }
 }
+@media (min-width: 901px) { html:lang(fr) .mcp-t h2 { font-size: min(var(--xl), max(46px, 4.85vw)); } }
 
 /* ------------------------------------------------------------ 8 · i piani: tre schede coi nostri vetri. Periodo e crediti cambiano solo le scritte (piani.js) */
 .s-pia .sc-in { padding: calc(var(--tst) + 14px) var(--m) 36px; }
@@ -583,7 +587,7 @@ img.fl { animation: carrello 14s linear both; }
 
   /* la sala: film in alto, titolo e programma sotto, barra */
   .tela { inset: 0 0 auto; height: calc(var(--svh) - var(--bar) - 78px); }
-  .vel { --sale: max(0px, calc(var(--ck) + 4px - var(--bar))); --su: calc(var(--bar) + var(--sale)); background: linear-gradient(to top, var(--bg) calc(var(--su) + 60px), rgba(7, 9, 14, .84) calc(var(--su) + 108px), rgba(7, 9, 14, .42) calc(var(--su) + 176px), rgba(7, 9, 14, 0) calc(var(--su) + 290px)); }
+  .vel { --sale: max(0px, calc(var(--ck) + 4px - var(--bar))); --su: calc(var(--bar) + var(--sale)); background: linear-gradient(to top, var(--bg) calc(var(--su) + 80px), rgba(7, 9, 14, .86) calc(var(--su) + 124px), rgba(7, 9, 14, .66) calc(var(--su) + 186px), rgba(7, 9, 14, 0) calc(var(--su) + 300px)); }
   .sala-k { margin-bottom: 4px; } .off { display: block; padding: 6px 0; line-height: 1.4; pointer-events: auto; position: relative; } .off .i { display: inline-block; vertical-align: -4px; margin-left: 6px; } .off::after { content: ''; position: absolute; inset: -6px 0; }
   .sala-g { --su: calc(var(--bar) + 60px); z-index: 1; right: var(--m); max-width: none; pointer-events: none; transform: translateY(min(0px, calc(var(--bar) - var(--ck) - 4px))); }
   .prog, .prog.lunga { --su: calc(var(--bar) + 6px); left: 0; right: 0; height: 48px; transform: translateY(min(0px, calc(var(--bar) - var(--ck) - 4px))); display: flex; align-items: center; gap: 24px; padding: 0 var(--m); overflow: auto hidden; overscroll-behavior-x: contain; max-height: none; -webkit-mask-image: none; mask-image: none; }
@@ -609,6 +613,7 @@ img.fl { animation: carrello 14s linear both; }
   .s-taglio { --tent: 0px; }
   .tg-t { top: auto; bottom: calc(var(--sotto) + var(--giu) + 88px); transform: none; text-align: left; padding: 0 var(--m); }
   .tg-t h2 { max-width: none; margin: 0; }
+  html:lang(pt) .tg-t h2 { font-size: min(var(--xl), calc((100vw - 2 * var(--m)) / 9.2)); } html:lang(es) .tg-t h2 { font-size: min(var(--xl), calc((100vw - 2 * var(--m)) / 8.6)); }
   .tg-t .fai { margin-top: 6px; } .fila-t .fai { margin: 0 0 2px; }
   .s-taglio .sc-in::before { height: 60%; background: linear-gradient(to top, var(--bg) 20%, rgba(7, 9, 14, .8) 42%, rgba(7, 9, 14, .3) 70%, rgba(7, 9, 14, 0)); }
   .tg-m { display: block; position: absolute; left: var(--m); bottom: calc(var(--sotto) + var(--giu) + 20px); width: 98px; height: 55px; }
@@ -634,7 +639,7 @@ img.fl { animation: carrello 14s linear both; }
   .pa.r1 { --h: calc(var(--v) + 40px); } .pa.r3 { --h: var(--v); }
   .pa-t { align-self: center; padding: 0 var(--m); }
   .pa-f { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; height: 5.4em; margin-top: 12px; font-size: var(--s); line-height: 1.35; color: var(--ink2); transition: opacity .2s; }
-  .pa-f.via { opacity: 0; }
+  .pa-f.muta { opacity: 0; }
   .te-t, .r3 .te-t { padding: 34px 10px 10px; } .te-p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
   .s-suo .vel { background: linear-gradient(to top, var(--bg) calc(var(--sotto) + var(--giu) + 10px), rgba(7, 9, 14, .9) calc(var(--sotto) + var(--giu) + 170px), rgba(7, 9, 14, .5) calc(var(--sotto) + var(--giu) + 290px), rgba(7, 9, 14, 0) calc(var(--sotto) + var(--giu) + 420px)); }
@@ -663,10 +668,11 @@ img.fl { animation: carrello 14s linear both; }
   .s-suo .sc-in { height: calc(100vh - 44px); min-height: 0; }
   .s-mcp .sc-in, .s-pia .sc-in, .s-nov .sc-in, .s-dom .sc-in { min-height: 0; }
 
-  .s-mcp { --mw: 116vw; }
+  .s-mcp { --mw: 100vw; }
   .s-mcp .sc-in { padding-top: calc(var(--tst) - 10px); padding-bottom: 40px; }
-  .mcp-f { width: 116vw; margin-left: calc(50% - 58vw); }
-  .mcp-t { margin-top: -23vw; }
+  .mcp-f { width: 100vw; margin-left: calc(50% - 50vw); -webkit-mask-image: none; mask-image: none; }
+  .mcp-f::after { background: linear-gradient(to bottom, var(--bg) 0, rgba(7, 9, 14, 0) 7%), linear-gradient(to bottom, rgba(7, 9, 14, 0) 72%, var(--bg) 92%); }
+  .mcp-t { margin-top: -12vw; }
   .ass { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 16px 34px; margin: 22px 0 12px; }
 
   .s-pia .sc-in { padding: calc(var(--tst) + 10px) var(--m) 48px; }
@@ -722,6 +728,7 @@ img.fl { animation: carrello 14s linear both; }
 @media (max-width: 379px) { .bar .mod { font-size: 12px; } .mini > button[data-modo] { padding: 0 7px; gap: 5px; } .mini .mini-t { padding: 0 2px 0 8px; font-size: 13.5px; letter-spacing: -.01em; } }
 @media (max-width: 359px) {
   .off { font-size: 13.5px; letter-spacing: -.015em; } .pz-m { width: 50%; } .pz-p b { font-size: 38px; }
+  .pz-per button { min-width: 0; height: auto; min-height: 54px; padding: 8px 8px 9px 0; justify-content: flex-start; } .pz-per small { white-space: normal; text-align: left; line-height: 1.25; }
   .bar .mod { justify-content: center; padding: 0; } .bar .mod .mod-n { display: none; } #p-clip { grid-template-columns: minmax(0, 1fr) 116px; } #file .i { display: none; } #link::placeholder { font-size: 14px; } .avv.err { right: 138px; } .mini > button[data-modo] { padding: 0; min-width: 44px; } .mini > button[data-modo] span { display: none; } .tst-l b { display: none; } .tst-l { min-width: 44px; }
 }
 @media (min-width: 640px) and (max-width: 900px) {
@@ -798,9 +805,11 @@ img.fl { animation: carrello 14s linear both; }
 @media (max-height: 500px) and (min-width: 560px) and (max-width: 900px) {
   .sc .xl { font-size: min(var(--xl), 38px); }
   .s-taglio .sc-in, .s-suo .sc-in, .s-fine .sc-in { min-height: 0; }
-  .suo-h { flex-direction: row; align-items: center; gap: 24px; } .suo-t { width: auto; }
+  .suo-h { flex-direction: row; align-items: flex-end; gap: 24px; } .suo-t { width: auto; }
   .nv { min-height: 300px; }
 }
+/* finestre bassissime (telefono in orizzontale, zoom al 200%): le tre onde si stringono, così il titolo non finisce dietro la testata */
+@media (max-height: 370px) and (min-width: 560px) { .sala-k { display: none; } .suo-h { margin-bottom: 8px; } .suo-x { height: 108px; } .trk { height: 36px; } }
 /* la finestra dei cookie con le scelte aperte prende quasi tutto lo schermo del telefono: titolo e programma si fanno da parte (landing.js) */
 .ck-alta .sala-g, .ck-alta .prog { opacity: 0; }
 

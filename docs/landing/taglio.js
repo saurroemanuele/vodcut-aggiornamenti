@@ -7,7 +7,7 @@ import { dpr, lim, beat, wake } from './base.js';
 import { seen } from './scene.js';
 import { CUT, Wave, cutAt } from './clip.js';
 
-const SC = $('#clipping'), BOX = $('.sc-in', SC), V = $('.tg-f video', SC), C = $('.tg-b', SC), G = C.getContext('2d'), wave = new Wave($('.ond-tg', SC)), MAP = $('.tg-m i', SC);
+const SC = $('#clipping'), BOX = $('.sc-in', SC), TIT = $('.tg-t', SC), V = $('.tg-f video', SC), C = $('.tg-b', SC), G = C.getContext('2d'), wave = new Wave($('.ond-tg', SC)), MAP = $('.tg-m i', SC);
 const W0 = 960, H0 = 540;             // il video, nelle sue misure
 // l'inquadratura di ogni momento, in quelle misure: [x, y, largo, alto]; cx: chi parla, al centro sul telefono. Il terzo ha due persone, una per volta
 const Q = [{ a: [670, 68, 171, 304], cx: 787 }, { a: [106, 68, 171, 304], cx: 187 }, { a: [70, 104, 232, 206], b: [670, 88, 232, 206], cx: 187, cx2: 787 }];
@@ -29,11 +29,11 @@ function word(T, u) {
   return [i, k];
 }
 export function resize() {
-  const W = SC.clientWidth, H = BOX.clientHeight, s = Math.max(W / W0, H / H0), k = dpr();
+  const W = SC.clientWidth, H = BOX.clientHeight, s = Math.max(W / W0, H / H0), k = dpr(), up = TIT.offsetTop;
   wave.size();
-  if (Z.W === W && Z.H === H && Z.k === k) return;
+  if (Z.W === W && Z.H === H && Z.k === k && Z.up === up) return;
   const y = (H - H0 * s) * .3;
-  Z = { W, H, s, k, y, x: (W - W0 * s) / 2, tall: W / H < 1.15, top: ($('.tst').offsetHeight + 8 - y) / s, low: ($('.ond-tg', SC).offsetTop - 10 - y) / s };
+  Z = { W, H, s, k, y, up, x: (W - W0 * s) / 2, tall: W / H < 1.15, top: ($('.tst').offsetHeight + 8 - y) / s, low: ($('.ond-tg', SC).offsetTop - 10 - y) / s };
   C.width = Math.round(W * k);
   C.height = Math.round(H * k);
   a = b = pan = null; was = ''; heads = [];
@@ -68,7 +68,7 @@ function draw(dt) {
     MAP.style.transform = `translateX(${(-pan / Z.s / W0 / wide * 100).toFixed(2)}%)`;
     G.setTransform(Z.k, 0, 0, Z.k, 0, 0);
     G.clearRect(0, 0, Z.W, Z.H);
-    sub(T, v, [0, Z.H * (Z.H < 620 ? .05 : .1), Z.W, Z.H * .5]);
+    sub(T, v, [0, Math.min(Z.H * (Z.H < 620 ? .05 : .1), Z.up - 10 - Z.H * .45), Z.W, Z.H * .5]);   // sempre sopra il titolo, anche quando va su tre righe
     return;
   }
   // nel secondo momento chi parla si sposta: l'inquadratura lo segue

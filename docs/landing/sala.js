@@ -1,7 +1,7 @@
 // NoonFrame · pagina d'ingresso: la prima scena, la sala. Un film alla volta a tutto schermo, fatto dal modello che si legge nel programma, e la sua
 // frase che si scrive da sola nella barra. Finché nessuno tocca niente i modelli nuovi si danno il cambio; poi comanda chi sta davanti: sceglie un
 // modello, scrive la sua frase (e la legge in grande al posto del titolo) o passa a Clipping, e sullo schermo c'è il video lungo con le sue clip.
-import { t, $, $$, on, reducedMotion, cdn } from '../studio/js/core.js';
+import { t, $, $$, on, reducedMotion, cdn, home } from '../studio/js/core.js';
 import { M, esc } from '../studio/js/ui.js';
 import { S, tool, mine, setModel, setTool, ghost, tune } from './barra.js';
 import { L, rows, progHtml } from './pezzi.js';
@@ -23,6 +23,7 @@ function make(f) {
   Object.assign(n, { muted: true, defaultMuted: true, playsInline: true, preload: 'auto', tabIndex: -1 });
   n.setAttribute('playsinline', '');
   if (f.p) n.poster = f.p;
+  n.addEventListener('error', () => home(n));        // fuori dalla pagina il suo errore non arriva al documento
   n.src = cdn(f.v);
   return n;
 }
@@ -42,7 +43,9 @@ function show(f, then) {
   if (moving) {
     n.loop = !then;
     n.addEventListener('ended', next);
-    n.addEventListener('error', () => setTimeout(next, 5000));   // un film che non arriva non ferma il programma
+    const bad = () => setTimeout(() => { if (n.error) next(); }, 5000);   // un film che non arriva non ferma il programma
+    n.addEventListener('error', bad);
+    if (n.error) bad();
   } else { n.alt = ''; n.src = f.v ? f.p : TEL.matches ? f.it : f.i; }
   TELA.append(n);
   film = n;

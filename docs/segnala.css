@@ -27,7 +27,8 @@ a:focus-visible, button:focus-visible, input:is([type=radio], [type=checkbox]):f
 main { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6.5vw, 96px); align-items: start; padding-top: clamp(24px, 4vw, 56px); }
 .side { position: sticky; top: 40px; display: grid; gap: clamp(32px, 4vw, 52px); }
 h1 { font: 700 clamp(40px, 5vw, 64px)/1 'Host Grotesk', 'Geist', sans-serif; letter-spacing: -.04em; color: var(--ink); text-wrap: balance; outline: none; }
-#lead { margin-top: 20px; max-width: 30em; font-size: 17px; text-wrap: pretty; }
+#lead { margin-top: 20px; max-width: 30em; font-size: 17px; text-wrap: pretty; overflow-wrap: anywhere; }
+.nb { white-space: nowrap; }
 .next h2 { font-size: 14px; font-weight: 500; color: var(--mut); }
 .next ol { margin-top: 12px; list-style: none; counter-reset: n; }
 .next li { position: relative; display: grid; gap: 1px; padding: 14px 0 14px 36px; border-top: 1px solid var(--line); font-size: 15px; color: var(--mut); counter-increment: n; }

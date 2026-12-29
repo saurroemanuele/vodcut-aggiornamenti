@@ -141,6 +141,11 @@ function boot() {
   hit('view');
   new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); hit('tab', 'lp_piani'); } }, { threshold: .2 }).observe($('#piani'));
   document.addEventListener('click', (e) => { const a = e.target.closest('a[href$="#inizia"]'); if (a) hit('tab', 'lp_inizia'); });
+
+  // con la rete lenta la barra si vede prima che gli script siano pronti: il tocco dato intanto (lo ricorda lo script in testa alla pagina) si rifà adesso
+  window.nfPronta = true;
+  const early = window.nfTocco;
+  if (early) { early.removeAttribute('aria-busy'); early.click(); }
 }
 // chi arriva dal link di un creator, o da un'altra lingua, sta già andando altrove (lo script in testa alla pagina)
 if (!window.NF_VIA) boot();

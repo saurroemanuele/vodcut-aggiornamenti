@@ -45,7 +45,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       td_what_long: '2\u202f000 caractères au maximum.', td_agree: 'Coche la confirmation pour envoyer le signalement.',
       td_rate_mail: 'Cette adresse e-mail a déjà envoyé 3 signalements aujourd’hui. Pour ajouter quelque chose, écris à business@noonframe.com.',
       net: 'La connexion a échoué. Réessaie dans un instant.', busy: 'Envoi…', done: 'Signalement envoyé',
-      doneP: 'Le code du signalement est {c}. Nous t’avons envoyé une confirmation par e-mail (si tu ne la vois pas, regarde dans tes spams). Nous examinons ton signalement sous 24 heures.',
+      doneP: 'Le code du signalement est {c}. Nous t’avons envoyé une confirmation par e-mail, en anglais (si tu ne la vois pas, regarde dans tes spams). Nous examinons ton signalement sous 24 heures.',
       doneM: 'Le code du signalement est {c}. Nous examinons ton signalement tout de suite. Sans e-mail, nous ne pouvons pas te répondre\u00a0: pour ajouter quelque chose, écris à business@noonframe.com en indiquant le code.',
     },
     de: {
@@ -57,7 +57,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       td_agree: 'Setz das Häkchen bei der Bestätigung, um die Meldung zu senden.',
       td_rate_mail: 'Von dieser E-Mail-Adresse sind heute schon 3 Meldungen eingegangen. Wenn du etwas ergänzen möchtest, schreib an business@noonframe.com.',
       net: 'Verbindung fehlgeschlagen. Versuch es gleich noch mal.', busy: 'Wird gesendet…', done: 'Meldung gesendet',
-      doneP: 'Der Code deiner Meldung ist {c}. Wir haben dir eine Bestätigung per E-Mail geschickt (wenn du sie nicht siehst, schau in den Spam-Ordner). Wir sehen uns die Meldung innerhalb von 24 Stunden an.',
+      doneP: 'Der Code deiner Meldung ist {c}. Wir haben dir eine Bestätigung auf Englisch per E-Mail geschickt (wenn du sie nicht siehst, schau in den Spam-Ordner). Wir sehen uns die Meldung innerhalb von 24 Stunden an.',
       doneM: 'Der Code deiner Meldung ist {c}. Wir sehen sie uns sofort an. Ohne E-Mail können wir dir nicht antworten: Wenn du etwas ergänzen möchtest, schreib an business@noonframe.com und gib den Code an.',
     },
     pt: {
@@ -68,7 +68,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       td_what: 'Conte um pouco mais (pelo menos 10 caracteres).', td_what_long: 'No máximo 2.000 caracteres.', td_agree: 'Marque a confirmação para enviar a denúncia.',
       td_rate_mail: 'Deste e-mail já chegaram 3 denúncias hoje. Para acrescentar algo, escreva para business@noonframe.com.',
       net: 'A conexão falhou. Tente de novo em instantes.', busy: 'Enviando…', done: 'Denúncia enviada',
-      doneP: 'O código da denúncia é {c}. Enviamos uma confirmação por e-mail (se não aparecer, olhe no spam). Vamos analisar em até 24 horas.',
+      doneP: 'O código da denúncia é {c}. Enviamos uma confirmação por e-mail, em inglês (se não aparecer, olhe no spam). Vamos analisar em até 24 horas.',
       doneM: 'O código da denúncia é {c}. Vamos analisar agora mesmo. Sem um e-mail não podemos responder a você: para acrescentar algo, escreva para business@noonframe.com informando o código.',
     },
     es: {
@@ -80,7 +80,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       td_what_long: 'Como máximo 2.000 caracteres.', td_agree: 'Marca la confirmación para enviar la denuncia.',
       td_rate_mail: 'Desde este correo ya han llegado 3 denuncias hoy. Para añadir algo, escribe a business@noonframe.com.',
       net: 'No se ha podido conectar. Inténtalo de nuevo en un momento.', busy: 'Enviando…', done: 'Denuncia enviada',
-      doneP: 'El código de la denuncia es {c}. Te hemos enviado una confirmación por correo (si no la ves, mira en spam). Revisamos la denuncia en un plazo de 24 horas.',
+      doneP: 'El código de la denuncia es {c}. Te hemos enviado una confirmación por correo, en inglés (si no la ves, mira en spam). Revisamos la denuncia en un plazo de 24 horas.',
       doneM: 'El código de la denuncia es {c}. La revisamos de inmediato. Sin un correo no podemos responderte: para añadir algo, escribe a business@noonframe.com e indica el código.',
     },
   }[L];

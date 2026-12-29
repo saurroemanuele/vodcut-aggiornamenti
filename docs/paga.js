@@ -95,7 +95,7 @@
       test_cards: 'Testkarten: 4242 klappt, 3184 fragt die Bank, 0002 abgelehnt, 9995 keine Deckung. Code NOON20.' },
     pt: { payment: 'Pagamento', total_today: 'Total hoje', have_code: 'Tem um código de desconto?', code_ph: 'Código de desconto', apply: 'Aplicar', code_bad: 'Este código não existe ou expirou', code_off: 'Este preço já tem desconto: os códigos não se acumulam.',
       by_stripe: 'Pagamento processado pela Stripe', no_card_data: 'Os dados do cartão não passam pelos servidores da NoonFrame.', or_card: 'ou pague com cartão',
-      terms: 'Aceito os Termos de uso. Peço os créditos agora e sei que, depois de usados, perco o direito de arrependimento de 14 dias, que se exerce aqui.', terms_link: 'Termos de uso', wd_link: 'se exerce aqui',
+      terms: 'Aceito os Termos de uso. Peço os créditos agora e sei que, depois de usados, perco o direito de arrependimento (retratação) de 14 dias, que se exerce aqui.', terms_link: 'Termos de uso', wd_link: 'se exerce aqui',
       pay_x: 'Pagar {p}', renews_auto: 'Renova automaticamente · cancele quando quiser', one_time: 'Pagamento único', sub_monthly: 'Assinatura mensal', sub_yearly: 'Assinatura anual', topup: 'Recarga',
       renews: 'Depois {p} por mês a partir de {date}. Cancele quando quiser em Conta: fica ativa até o fim do período.', renews_y: 'Depois {p} por ano a partir de {date}. Cancele quando quiser em Conta: fica ativa até o fim do período.',
       every: 'Pague uma vez por ano, créditos todo mês.', welcome_studio: 'A assinatura está ativa. Os créditos chegam todo mês e valem para vídeos, imagens, áudio e clipes.', added_studio: 'Você já pode usá-los em vídeos, imagens, áudio e clipes. Eles não expiram.', added_clip: 'Você já pode usá-los em clipes. Eles não expiram.', back_studio: 'Voltar ao Studio',
@@ -159,6 +159,7 @@
   var isPlan = P.kind === 'plan' || P.kind === 'plan_offer';
   var yearly = P.period === 'year';
   document.documentElement.lang = LANG;
+  document.title = 'NoonFrame · ' + T[LANG].payment;
   document.documentElement.dataset.theme = P.theme === 'light' ? 'light' : 'dark';
   if (P.app === 'studio') document.documentElement.dataset.app = 'studio';
   if (!embed) document.body.classList.add('top');
