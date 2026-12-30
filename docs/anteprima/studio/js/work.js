@@ -49,14 +49,14 @@ let UID = 0;
 const note = (part, tool) => emit('work', { part, tool: tool || '' });
 
 export function form(id) {
-  if (!F[id]) F[id] = { model: '', params: {}, prompt: '', look: {}, lookC: {}, video: null, image: null, refs: [], rights: false, cast: { chars: [], scene: [] } };
+  if (!F[id]) F[id] = { model: '', params: {}, prompt: '', look: {}, lookC: {}, video: null, image: null, refs: [], rights: false, cast: [] };
   return F[id];
 }
 const qOf = (id) => (Q[id] || (Q[id] = { q: null, key: '', err: null, busy: false, seq: 0, t: 0, goErr: null, sending: false }));
 
 // «Pubblico» e «Proteggi la copia» (contratto «condivisi»): bar.js legge public.studio_share_get e accende SH.on.
-// Spento (o lettura non riuscita): niente interruttori e niente `share` nel start. Con file caricati (Trasforma, personaggi,
-// ambientazione) il lavoro non può mai essere pubblico: lo dice l'interfaccia e il server lo forza comunque.
+// Spento (o lettura non riuscita): niente interruttori e niente `share` nel start. Con file caricati (Trasforma, foto di
+// riferimento) il lavoro non può mai essere pubblico: lo dice l'interfaccia e il server lo forza comunque.
 export const SH = { on: false, def: false };
 export const usesFiles = (tool) => !isText(tool) || refMode(tool);
 // chi spegne «Pubblico» non se lo ritrova acceso: il no resta in questo browser e vale per tutti gli strumenti (lo dicono i Termini, #pubblico)
@@ -100,6 +100,8 @@ function savedForms() {
   const x = store.get('sessionStorage', SS);
   return x && x.f && typeof x.f === 'object' && (!x.u || x.u === (D.user ? D.user.id : '')) ? x.f : {};
 }
+const rid = (s) => (s && s.status === 'ready' && s.id ? s.id : null);
+const packCast = (f) => f.cast.map((x) => ({ kind: x.kind, name: x.name, set: !!x.set, imgs: x.imgs.map(rid).filter(Boolean) })).filter((x) => x.imgs.length);
 function saveForms() {
   const was = savedForms(), out = {};
   for (const id of IDS) {
@@ -107,10 +109,8 @@ function saveForms() {
     // uno strumento non ancora riaperto in questa visita: resta quello che c'era
     if (was[id] && !V.restored[id] && !(f && f.prompt)) { out[id] = was[id]; continue; }
     if (!f) continue;
-    const rid = (s) => (s && s.status === 'ready' && s.id ? s.id : null);
-    const c = f.cast;
     out[id] = { model: f.model, params: f.params, prompt: f.prompt, look: f.look, lookC: f.lookC, video: rid(f.video), image: rid(f.image), refs: f.refs.map(rid).filter(Boolean),
-      cast: { chars: c.chars.map((x) => ({ name: x.name, main: !!x.main, imgs: x.imgs.map(rid).filter(Boolean) })), scene: c.scene.map(rid).filter(Boolean) },
+      cast: packCast(f),
       share: f.share || null, n: f.n === 2 ? 2 : 1 };
   }
   store.set('sessionStorage', SS, { u: D.user ? D.user.id : '', f: out });
@@ -132,7 +132,7 @@ export function reset() {
   const stay = sessionLost();
   for (const id of IDS) if (F[id]) {
     slotsOf(F[id]).forEach(dropSlot);
-    if (stay) Object.assign(F[id], { video: null, image: null, refs: [], rights: false, cast: { chars: [], scene: [] } }); else delete F[id];
+    if (stay) Object.assign(F[id], { video: null, image: null, refs: [], rights: false, cast: [] }); else delete F[id];
   }
   for (const id of Object.keys(Q)) delete Q[id];
   clearTimeout(V.pollT); clearTimeout(saveT);
@@ -154,6 +154,7 @@ function keepModels(who, list) {
 }
 export function load(tool) {
   const who = D.user ? D.user.id : '';
+  if (tool) V.want = tool;   // la Home chiede l'elenco due volte, la prima senza dire per cosa: quando arriva si riprende il modulo di chi l'ha chiesto per ultimo
   if ((!V.models || V.mFor !== who || V.mOld) && !V.mBusy) {
     if (!V.models || V.mFor !== who) {
       const c = oldModels(who);
@@ -165,7 +166,7 @@ export function load(tool) {
     const at = V.plan, run = V.mRun, old = () => run !== V.mRun;   // old: intanto si è usciti o entrati, questa risposta è di prima
     G.models().then((list) => { if (old()) return; V.models = list; V.mFor = who; V.mErr = null; V.mOld = V.moved = !!at && at !== V.plan; if (!V.mOld) keepModels(who, list); })
       .catch((e) => { if (!old()) V.mErr = e; })
-      .finally(() => { if (old()) return; V.mBusy = false; if (tool) restoreForm(tool); note('models'); if (V.moved && !V.mErr) load(tool); else if (tool) requote(tool); });
+      .finally(() => { if (old()) return; const k = V.want; V.mBusy = false; if (k) restoreForm(k); note('models'); if (V.moved && !V.mErr) load(k); else if (k) requote(k); });
   } else if (tool && V.models) { restoreForm(tool); requote(tool); }
   // dopo un errore non si riprova a ogni ridisegno (la pagina chiamava il server di continuo e l'errore non si vedeva mai): solo dopo
   // 20 secondi, oppure con «Riprova»
@@ -193,14 +194,14 @@ export const mById = (id) => (V.models || []).find((m) => m.id === id) || null;
 const TR_MODELS = IDS.filter((x) => TOOLS[x].models).flatMap((x) => TOOLS[x].models);
 // i modi che gen sa far girare: quelli con i loro parametri (gli altri non si mostrano)
 const usable = (m, mode) => !!(m && m.modes && m.modes.includes(mode) && m.params && m.params[mode]);
-// personaggi e ambientazione (Video e Foto): il riquadro c'è solo se almeno un modello li sa usare; con un personaggio o una foto
-// dell'ambientazione il modo diventa r2v (Video) o i2i (Foto): stesso testo, e accanto a ogni nome le foto di quel personaggio
-export const REF = 'r2v';
+// foto di riferimento (Video e Foto): il riquadro c'è solo se almeno un modello le sa usare; con una foto il modo diventa r2v (Video) o i2i (Foto).
+// Un elenco solo, e ogni foto ha un nome da richiamare nel testo con la @: { id, kind, name, set, imgs }. kind 'c' = personaggio (resta uguale in tutto
+// il video, fino a 3 viste), 'p' = qualsiasi altra foto; set = lo ha deciso chi la guarda. Mai un elemento senza foto né senza nome
 export const REFS = { crea: 'r2v', foto: 'i2i' };
-export const CAST = { chars: 4, per_char: 3, scene: 4 };   // gli stessi limiti del server (CAST_MAX in gen)
+export const CAST = { chars: 4, per_char: 3, photos: 10, scene: 4 };   // gli stessi limiti del server (CAST_MAX in gen)
 export const refModels = (tool) => (REFS[tool] ? (V.models || []).filter((m) => !TR_MODELS.includes(m.id) && usable(m, REFS[tool])) : []);
 export const castOn = (tool) => !!REFS[tool] && refModels(tool).length > 0;
-export function hasCast(tool) { const c = form(tool).cast; return castOn(tool) && (c.chars.length > 0 || c.scene.length > 0); }
+export const hasCast = (tool) => castOn(tool) && form(tool).cast.length > 0;
 export const modeOf = (tool) => (hasCast(tool) ? REFS[tool] : TOOLS[tool].mode);
 export const refMode = (tool) => !!REFS[tool] && modeOf(tool) === REFS[tool];
 // crediti per ogni foto in più del modello scelto: un numero, oppure uno per risoluzione (Krea)
@@ -387,7 +388,7 @@ export function longCr(tool) {
 }
 function usedSlots(tool) {
   const f = form(tool), sp = inSpec(tool), out = [];
-  if (refMode(tool)) return castSlots(f.cast).filter((s) => s.status !== 'bad');
+  if (refMode(tool)) return castSlots(f.cast);
   if (sp.video && f.video) out.push(f.video);
   if (sp.image && f.image) out.push(f.image);
   if (sp.refs) out.push(...f.refs.filter((s) => s.status !== 'bad'));
@@ -396,8 +397,10 @@ function usedSlots(tool) {
 function inputsBody(tool) {
   const f = form(tool), sp = inSpec(tool), o = {};
   if (refMode(tool)) {
-    const ok = (s) => s.status === 'ready' && s.id, c = f.cast;
-    return { chars: c.chars.map((x) => ({ name: tidyName(x.name), main: !!x.main, imgs: x.imgs.filter(ok).map((s) => s.id) })), scene: c.scene.filter(ok).map((s) => s.id) };
+    const ids = (x) => x.imgs.map(rid).filter(Boolean), of = (k) => f.cast.filter((x) => x.kind === k && ids(x).length);
+    const chars = of('c').map((x) => ({ name: x.name, main: true, imgs: ids(x) })), ps = of('p');
+    // un server di prima non conosce le foto col nome: gliele si dà come le sapeva usare
+    return G.refs() > 1 ? { chars, photos: ps.map((x) => ({ name: x.name, img: ids(x)[0] })), scene: [] } : { chars, scene: ps.map((x) => ids(x)[0]) };
   }
   if (sp.video && f.video && f.video.status === 'ready') o.video = f.video.id;
   if (sp.image && f.image && f.image.status === 'ready') o.image = f.image.id;
@@ -409,14 +412,10 @@ export function missing(tool) {
   if (BACK[tool]) return 'wait';
   const f = form(tool), sp = inSpec(tool);
   if (refMode(tool)) {
-    const c = f.cast;
-    if (castSlots(c).some((s) => s.status === 'up' || s.status === 'check')) return 'wait';
-    if (c.chars.some((x) => !x.imgs.some((s) => s.status === 'ready'))) return 'cast_photo';
-    if (c.chars.some((x) => nameErr(tool, x) === 'empty')) return 'cast_name';
-    if (c.chars.some((x) => nameErr(tool, x))) return 'cast_fix';
-    if (!c.chars.length && !c.scene.some((s) => s.status === 'ready')) return 'cast_photo';
-    if (castIssues(tool).length) return 'cast_img';
-    return '';
+    const ss = castSlots(f.cast);
+    if (ss.some((s) => s.status === 'up' || s.status === 'check')) return 'wait';
+    if (ss.some((s) => s.status === 'bad')) return 'cast_bad';
+    return castIssues(tool).length ? 'cast_img' : '';
   }
   if (sp.video && (!f.video || f.video.status === 'bad')) return 'video';
   if (sp.image && (!f.image || f.image.status === 'bad')) return 'image';
@@ -428,8 +427,9 @@ export function missing(tool) {
   return '';
 }
 const kChars = (tool) => (byChars(tool) ? Math.max(1, Math.ceil(form(tool).prompt.trim().length / 1000)) : 0);
-// con i personaggi conta anche chi è nominato nel testo (cambia quante foto vanno al modello), non ogni lettera scritta
-const qKey = (tool) => JSON.stringify([model(tool) && model(tool).id, modeOf(tool), params(tool), inputsBody(tool), kChars(tool), longCr(tool), refMode(tool) ? [...named(tool)].sort() : 0]);
+// quando le foto sono più di quante ne prende il modello conta anche quali sono nel testo (entrano prima loro), non ogni lettera scritta
+const tight = (tool) => refMode(tool) && (count(tool) > refTotal(tool) || form(tool).cast.length > 7);
+const qKey = (tool) => JSON.stringify([model(tool) && model(tool).id, modeOf(tool), params(tool), inputsBody(tool), kChars(tool), longCr(tool), tight(tool) ? [...named(tool)].sort() : 0]);
 const goKey = (tool) => qKey(tool) + '|' + fullPrompt(tool) + '|' + (SH.on ? JSON.stringify(share(tool)) : '');
 export function requote(tool) {
   const s = qOf(tool);
@@ -494,7 +494,7 @@ function unlock(tool, min) {
 // chi non è mai entrato crea l'account, chi ha la sessione scaduta rientra e riprende
 const signIn = (tool) => openAuth(sessionLost() ? 'login' : 'sign', '#' + tool);
 // { need: frase al posto del riepilogo, cost, dim: il prezzo è l'ultimo che si sapeva, act, off, wait, err, more,
-//   at: dove si sistema quello che manca (text, name, cast, files, rights), per portarci chi tocca il pulsante spento sul telefono }
+//   at: dove si sistema quello che manca (text, cast, files, rights), per portarci chi tocca il pulsante spento sul telefono }
 export function goState(tool) {
   const g = gate(tool), n = runs(tool), s = qOf(tool);
   // chi può generare vede sempre un prezzo accanto a «Genera», anche quando è spento: l'ultimo di quel modello, più chiaro, o un trattino finché non si
@@ -510,10 +510,10 @@ export function goState(tool) {
   const pz = pauseOn();
   if (pz) return { need: pzWhen(pz.until), label: t('s.go.why'), act: openPause };
   const miss = missing(tool);
-  const CAST_NEED = { cast_photo: 's.cast.need.photo', cast_name: 's.cast.need.name', cast_fix: 's.cast.need.fix', cast_img: 's.cast.need.img' };
+  const CAST_NEED = { cast_bad: 's.ref.need.bad', cast_img: 's.cast.need.img' };
   if (miss) return { need: t(miss === 'wait' ? 'tr.go.need.wait' : CAST_NEED[miss] || 'tr.go.need.' + TOOLS[tool].k), off: true, hint: miss === 'wait' || CAST_NEED[miss] ? '' : 'f',
     ...last,
-    at: miss === 'wait' ? '' : miss === 'cast_name' || miss === 'cast_fix' ? 'name' : CAST_NEED[miss] ? 'cast' : 'files' };
+    at: miss === 'wait' ? '' : CAST_NEED[miss] ? 'cast' : 'files' };
   if (s.sending) return { need: t('tr.go.sending'), off: true, wait: true, ...last };
   const q = quoteNow(tool);
   if (s.err && s.key === qKey(tool)) return { need: G.errMsg(s.err), off: true, err: true, ...slot };
@@ -532,11 +532,7 @@ export function goState(tool) {
   if (isText(tool)) {
     if (f.prompt.trim().length < 3) return { cost: q.credits * n, need: t('tr.go.prompt.' + TOOLS[tool].k), off: true, hint: 'p', at: 'text' };
     if (f.prompt.length > promptMax(tool)) return { cost: q.credits * n, need: overMsg(tool), off: true, at: 'text' };
-    if (refMode(tool)) {
-      // come il server: con dei personaggi almeno uno deve essere principale o nominato nel testo
-      if (f.cast.chars.length && !castUse(tool).some(Boolean)) return { cost: q.credits * n, need: t('s.cast.need.who'), off: true, at: 'text' };
-      if (!f.rights) return { cost: q.credits * n, need: t('s.go.rights'), off: true, at: 'rights' };
-    }
+    if (refMode(tool) && !f.rights) return { cost: q.credits * n, need: t('s.go.rights'), off: true, at: 'rights' };
     return { cost: q.credits * n, act: () => start(tool), err: goErr };
   }
   if (promptMin(tool) > 0 && f.prompt.trim().length < Math.max(3, promptMin(tool))) return { cost: q.credits * n, need: t('tr.go.prompt'), off: true, hint: 'p', at: 'text' };
@@ -547,7 +543,7 @@ export function goState(tool) {
 
 // ------------------------------------------------------------ file
 const trSlots = (f) => [f.video, f.image, ...f.refs].filter(Boolean);
-export const castSlots = (c) => [...c.chars.flatMap((x) => x.imgs), ...c.scene];
+export const castSlots = (c) => c.flatMap((x) => x.imgs);
 export const slotsOf = (f) => [...trSlots(f), ...castSlots(f.cast)];
 function alive(tool, s) { const f = F[tool]; return !!f && slotsOf(f).includes(s); }
 function changed(tool) {
@@ -568,20 +564,7 @@ export function addFiles(tool, name, list) {
   const f = form(tool);
   if (name === 'refs' && !refsSpec(tool)) return;
   let files = list;
-  if (name === 'scene' || name === 'cnew' || name.startsWith('c:')) {
-    if (!castOn(tool)) return;
-    let dest = name, room;
-    if (name === 'cnew') { const x = addChar(tool); if (!x) return; dest = 'c:' + x.id; }
-    if (dest === 'scene') room = CAST.scene - f.cast.scene.length;
-    else { const x = charOf(tool, dest.slice(2)); if (!x) return; room = CAST.per_char - x.imgs.length; }
-    const max = dest === 'scene' ? CAST.scene : CAST.per_char;
-    if (room <= 0) { toast(t(dest === 'scene' ? 's.cast.max.scene' : 's.cast.max.photos', { max })); return; }
-    if (files.length > room) toast(t(dest === 'scene' ? 's.cast.max.scene' : 's.cast.max.photos', { max }));
-    const was = hasCast(tool);
-    for (const file of files.slice(0, room)) upload(tool, dest, file);
-    if (!was) castStarted(tool);
-    return;
-  }
+  if (name.startsWith('r:')) { addViews(tool, name.slice(2), files); return; }
   if (name === 'refs') {
     const room = refsMax(tool) - f.refs.length;
     if (room <= 0) { toast(t('tr.e.refs_max', { max: refsMax(tool) })); return; }
@@ -606,8 +589,7 @@ async function upload(tool, name, file) {
   const kind = name === 'video' ? 'video' : 'image';
   const s = { uid: ++UID, kind, status: 'up', pct: 0, url: '', err: '', tag: '', meta: null, people: null, id: '', w: 0, h: 0, exp: '', ctrl: new AbortController() };
   if (name === 'refs') f.refs.push(s);
-  else if (name === 'scene') f.cast.scene.push(s);
-  else if (name.startsWith('c:')) { const x = charOf(tool, name.slice(2)); if (!x) return; x.imgs.push(s); }
+  else if (name.startsWith('r:')) { const x = refOf(tool, name.slice(2)); if (!x) return; x.imgs.push(s); }
   else { if (f[name]) dropSlot(f[name]); f[name] = s; }
   changed(tool);
   const bad = (msg, tag) => { if (!alive(tool, s)) return; s.status = 'bad'; s.err = msg; s.tag = tag || ''; changed(tool); };
@@ -637,6 +619,7 @@ async function upload(tool, name, file) {
     if (r.duration) s.dur = Number(r.duration);
     if (r.width) { s.w = Number(r.width); s.h = Number(r.height) || 0; }
     s.exp = r.expires || '';
+    guess(tool, s);
     saveForms();
     changed(tool);
   } catch (e) {
@@ -656,110 +639,127 @@ export function removeSlot(tool, s) {
   if (f.video === s) f.video = null;
   if (f.image === s) f.image = null;
   f.refs = f.refs.filter((x) => x !== s);
-  f.cast.scene = f.cast.scene.filter((x) => x !== s);
-  f.cast.chars.forEach((x) => { x.imgs = x.imgs.filter((y) => y !== s); });
+  f.cast.forEach((x) => { x.imgs = x.imgs.filter((y) => y !== s); });
+  f.cast = f.cast.filter((x) => x.imgs.length);
   saveForms();
   changed(tool);
 }
 
-// ------------------------------------------------------------ personaggi e ambientazione
-let castT = 0;
-const tidyName = (v) => String(v || '').trim().replace(/\s+/g, ' ');
-// come il server (readCast): una lettera all'inizio, al massimo 24 caratteri, niente nomi che sembrano segnaposto
+// ------------------------------------------------------------ foto di riferimento
+export const refOf = (tool, id) => form(tool).cast.find((x) => String(x.id) === String(id)) || null;
+const many = (c, k) => c.filter((x) => x.kind === k).length;
+const pMax = () => (G.refs() > 1 ? CAST.photos : CAST.scene);
+export const count = (tool) => castSlots(form(tool).cast).length;
+// quante foto prende in tutto il modello che le userebbe (quello scelto, o il più vicino che le accetta), e quante viste di un personaggio
+export const refModel = (tool) => { const ms = refModels(tool), id = form(tool).model; return ms.find((m) => m.id === id) || near(ms, id); };
+const refSpec = (tool) => { const m = refModel(tool); return (m && (m.params[REFS[tool]].input || {}).cast) || {}; };
+export const refTotal = (tool) => Math.max(1, Number(refSpec(tool).total) || 16);
+export const views = (tool) => Math.max(1, Math.min(CAST.per_char, Number(refSpec(tool).per_char) || CAST.per_char));
+export const room = (tool) => Math.max(0, Math.min(pMax() - many(form(tool).cast, 'p'), refTotal(tool) - count(tool)));
+// i nomi, come il server (readCast): una lettera all'inizio, al massimo 24 caratteri, niente nomi che sembrano segnaposto. Quelli che dà la pagina
+// (foto1, foto2…) vanno bene: il modello riceve solo il numero della foto
+const AUTO = LANG === 'en' || LANG === 'fr' ? 'photo' : 'foto', AUTO_RE = /^(foto|photo)\s?\d{1,2}$/iu;
 const NAME_RE = /^\p{L}[\p{L}\p{N} '’.-]{0,23}$/u;
-const NAME_TOKEN = /^(image|immagine|imagen|element|elemento|character|personaggio|video|audio|foto|photo)\s*\d*$/iu;
-export const charOf = (tool, id) => form(tool).cast.chars.find((x) => String(x.id) === String(id)) || null;
-export function nameErr(tool, x) {
-  const n = tidyName(x.name);
+const NAME_TOKEN = /^(image|immagine|imagen|figure|element|elemento|character|personaggio|video|audio|foto|photo)\s*\d*$/iu;
+const tidyName = (v) => String(v || '').trim().replace(/^@+/, '').trim().replace(/\s+/g, ' ');
+const lowN = (s) => String(s).toLocaleLowerCase('it');
+export const isAuto = (x) => AUTO_RE.test(x.name);
+const freeName = (c) => { for (let n = 1; ; n++) if (!c.some((x) => lowN(x.name).replace(/\s/g, '') === AUTO + n)) return AUTO + n; };
+export function nameErr(tool, x, v) {
+  const n = tidyName(v);
   if (!n) return 'empty';
-  if (!NAME_RE.test(n) || NAME_TOKEN.test(n)) return 'bad';
-  const k = n.toLocaleLowerCase('it');
-  return form(tool).cast.chars.some((y) => y !== x && tidyName(y.name).toLocaleLowerCase('it') === k) ? 'twice' : '';
+  if (!NAME_RE.test(n) || (NAME_TOKEN.test(n) && !AUTO_RE.test(n))) return 'bad';
+  return form(tool).cast.some((y) => y !== x && lowN(y.name) === lowN(n)) ? 'twice' : '';
 }
-// i personaggi nominati nel testo, come li trova il server: il nome intero, anche con la @ davanti, prima i nomi più lunghi
+// dove sono i nomi in un testo, come li trova il server: il nome intero, prima i più lunghi; un personaggio anche senza la @, le altre foto solo con la @
 const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-export const nameRe = (name) => new RegExp(`(?<![\\p{L}\\p{N}_@])@?${reEsc(name).replace(/ /g, '\\s+')}(?![\\p{L}\\p{N}_])`, 'giu');
-export function named(tool) {
-  const c = form(tool).cast, out = new Set();
-  let text = fullPrompt(tool);
-  const names = c.chars.map((x) => (nameErr(tool, x) ? '' : tidyName(x.name)));
-  for (const i of names.map((_, i) => i).sort((a, b) => names[b].length - names[a].length)) {
-    if (!names[i]) continue;
-    text = text.replace(nameRe(names[i]), () => { out.add(i); return '\u0000'; });
+export function marks(tool, v) {
+  const out = [], c = form(tool).cast.slice().sort((a, b) => b.name.length - a.name.length)
+    .map((x) => [x, new RegExp(`(?<![\\p{L}\\p{N}_@])@${x.kind === 'c' ? '?' : ''}${reEsc(x.name).replace(/ /g, '\\s+')}(?![\\p{L}\\p{N}_])`, 'giu')]);
+  // un nome trovato diventa un vuoto lungo uguale (il segnaposto del server): così si vede anche quello attaccato, «@foto2@foto1»
+  let s = String(v || ''), was = null;
+  for (let n = 0; n < c.length && was !== s; n++) {
+    was = s;
+    for (const [x, re] of c) s = s.replace(re, (m, a) => { out.push({ a, b: a + m.length, x }); return '\0'.repeat(m.length); });
   }
+  return out.sort((p, q) => p.a - q.a);
+}
+export const named = (tool) => new Set(marks(tool, fullPrompt(tool)).map((m) => m.x.id));
+// le foto (non i personaggi, che ci sono sempre) che il testo non spiega ancora
+export const unsaid = (tool) => { const n = named(tool); return form(tool).cast.filter((x) => x.kind === 'p' && !n.has(x.id)); };
+// foto nuove: ognuna entra con un nome suo (foto1, foto2…; la prima con quello chiesto, se è libero), poi la si tocca per dire cos'è. Restituisce quelle entrate
+export function addRefs(tool, files, name) {
+  if (!castOn(tool)) return [];
+  const c = form(tool).cast, was = hasCast(tool), n = room(tool), out = [];
+  if (files.length > n) {
+    const m = refModel(tool), full = refTotal(tool) - count(tool) <= pMax() - many(c, 'p');
+    toast(full ? t('s.ref.full', { model: m ? m.name : '', max: refTotal(tool), n: files.length - n }) : t('tr.e.photos_many', { max: pMax() }));
+  }
+  for (const file of files.slice(0, n)) {
+    const x = { id: ++UID, kind: 'p', name: name && !out.length && !nameErr(tool, null, name) ? tidyName(name) : freeName(c), set: false, imgs: [] };
+    c.push(x);
+    out.push(x);
+    upload(tool, 'r:' + x.id, file);
+  }
+  if (!was && out.length) castStarted(tool);
   return out;
 }
-// chi entra nel video: i principali e i nominati
-export function castUse(tool) { const n = named(tool); return form(tool).cast.chars.map((x, i) => !!x.main || n.has(i)); }
-export function addChar(tool) {
-  if (!canPick(tool) || !castOn(tool)) return null;
-  const c = form(tool).cast;
-  if (c.chars.length >= CAST.chars) { toast(t('s.cast.max.chars', { max: CAST.chars })); return null; }
-  const was = hasCast(tool);
-  // il primo personaggio è il protagonista: c'è anche se non si scrive il suo nome
-  const x = { id: ++UID, name: '', main: c.chars.length === 0, imgs: [] };
-  c.chars.push(x);
-  if (!was) castStarted(tool);
-  changed(tool);
-  return x;
+// un'altra vista dello stesso personaggio (di lato, a figura intera)
+function addViews(tool, id, files) {
+  const x = refOf(tool, id);
+  if (!x || !castOn(tool)) return;
+  const max = views(tool), n = Math.max(0, Math.min(max - x.imgs.length, refTotal(tool) - count(tool))), m = refModel(tool);
+  if (files.length > n) toast(max - x.imgs.length <= n ? t('s.cast.max.photos', { max }) : t('s.ref.full', { model: m ? m.name : '', max: refTotal(tool), n: files.length - n }));
+  for (const file of files.slice(0, n)) upload(tool, 'r:' + id, file);
 }
-export function removeChar(tool, id) {
-  const c = form(tool).cast, x = charOf(tool, id);
-  if (!x) return;
-  x.imgs.forEach(dropSlot);
-  c.chars = c.chars.filter((y) => y !== x);
-  saveForms();
-  changed(tool);
+// una foto dove si vede una persona sola è un personaggio, finché non lo decide chi la guarda
+function guess(tool, s) {
+  const c = form(tool).cast, x = c.find((y) => y.imgs[0] === s);
+  if (x && x.kind === 'p' && !x.set && s.people === 'one' && many(c, 'c') < CAST.chars) x.kind = 'c';
 }
-export function setCharName(tool, id, v) {
-  const x = charOf(tool, id);
-  if (!x) return;
-  x.name = String(v || '').slice(0, 24);
-  saveSoon();
-  clearTimeout(castT);
-  castT = setTimeout(() => requote(tool), 300);
-  note('go', tool);
-}
-export function setCharMain(tool, id, v) {
-  const x = charOf(tool, id);
-  if (!x) return;
-  x.main = !!v;
-  saveSoon();
-  requote(tool);
-  note('go', tool);
-}
-// Home (mention.js): una foto passa da personaggio ad ambientazione e viceversa nello stesso modulo della pagina dello strumento.
-// I file restano quelli già caricati (anche a metà caricamento); i limiti sono gli stessi
-export function charToScene(tool, id) {
-  const c = form(tool).cast, x = charOf(tool, id);
-  if (!x || !x.imgs.length || !castOn(tool)) return false;
-  if (c.scene.length + x.imgs.length > CAST.scene) { toast(t('s.cast.max.scene', { max: CAST.scene })); return false; }
-  c.scene.push(...x.imgs);
-  c.chars = c.chars.filter((y) => y !== x);
+export function setKind(tool, id, k) {
+  const c = form(tool).cast, x = refOf(tool, id);
+  if (!x) return false;
+  if (x.kind !== k) {
+    if (k === 'c' && many(c, 'c') >= CAST.chars) { toast(t('s.cast.max.chars', { max: CAST.chars })); return false; }
+    if (k === 'p' && many(c, 'p') + x.imgs.length > pMax()) { toast(t('tr.e.photos_many', { max: pMax() })); return false; }
+    x.kind = k;
+    // solo un personaggio ha più viste: diventato una foto qualsiasi, le altre sono foto per conto loro
+    if (k === 'p') x.imgs.splice(1).forEach((s, i) => c.splice(c.indexOf(x) + 1 + i, 0, { id: ++UID, kind: 'p', name: freeName(c), set: true, imgs: [s] }));
+  }
+  x.set = true;
   changed(tool);
   return true;
 }
-export function sceneToChar(tool, s) {
-  const c = form(tool).cast;
-  if (!castOn(tool) || !c.scene.includes(s)) return null;
-  if (c.chars.length >= CAST.chars) { toast(t('s.cast.max.chars', { max: CAST.chars })); return null; }
-  const x = { id: ++UID, name: '', main: c.chars.length === 0, imgs: [s] };
-  c.scene = c.scene.filter((y) => y !== s);
-  c.chars.push(x);
+// il nome nuovo, se va bene ('' = fatto): dove nel testo c'era quello di prima si scrive questo
+export function rename(tool, id, v) {
+  const f = form(tool), x = refOf(tool, id), n = tidyName(v);
+  if (!x) return '';
+  const e = nameErr(tool, x, n);
+  if (e || n === x.name) return e;
+  for (const m of marks(tool, f.prompt).filter((o) => o.x === x).reverse()) f.prompt = f.prompt.slice(0, m.a) + (f.prompt[m.a] === '@' ? '@' : '') + n + f.prompt.slice(m.b);
+  x.name = n;
   changed(tool);
-  return x;
+  return '';
 }
-// con i personaggi si usano solo i modelli che li sanno usare: se quello scelto non li usa, lo si dice una volta
+export function removeRef(tool, id) {
+  const f = form(tool), x = refOf(tool, id);
+  if (!x) return;
+  x.imgs.forEach(dropSlot);
+  f.cast = f.cast.filter((y) => y !== x);
+  saveForms();
+  changed(tool);
+}
+// con le foto si usano solo i modelli che le accettano: se quello scelto non le prende, lo si dice una volta
 function castStarted(tool) {
-  const m = mById(form(tool).model), next = near(refModels(tool), form(tool).model);
+  const m = mById(form(tool).model), next = refModel(tool);
   if (m && next && !usable(m, REFS[tool])) toast(t('s.cast.model', { old: m.name, new: next.name }));
 }
 // foto che non vanno bene per il modello scelto (misure del modello: lato minimo, forma)
 export function castIssues(tool) {
-  const cs = inSpec(tool).cast || {}, out = [], c = form(tool).cast;
-  // solo le foto che il modello può usare (il server controlla quelle che gli manda): niente luogo se non lo usa, angolazioni nel limite
-  const per = Math.max(1, Number(cs.per_char || CAST.per_char)), sc = cs.scene == null ? CAST.scene : Number(cs.scene);
-  for (const s of [...c.chars.flatMap((x) => x.imgs.slice(0, per)), ...c.scene.slice(0, Math.max(0, sc))]) {
+  const cs = inSpec(tool).cast || {}, out = [], per = Math.max(1, Number(cs.per_char || CAST.per_char));
+  // le viste oltre quelle che prende il modello non partono, e il server non le guarda
+  for (const s of form(tool).cast.flatMap((x) => x.imgs.slice(0, per))) {
     if (s.status !== 'ready' || !s.w || !s.h) continue;
     const ar = s.w / s.h;
     if (cs.min_px && Math.min(s.w, s.h) < cs.min_px) out.push({ s, code: 'image_small', min: cs.min_px });
@@ -824,9 +824,17 @@ export function put(tool, { model: id, params: a, prompt }) {
 // partirebbe (e si pagherebbe) un video senza i suoi personaggi. Si alza subito, prima di ridisegnare: chi chiama ridisegna dopo
 const BACK = {};
 async function putBack(tool, ins) {
-  const c = ins.cast || {}, some = !!(ins.video || ins.image || [ins.refs, c.chars, c.scene].some((a) => Array.isArray(a) && a.length));
+  const some = !!(ins.video || ins.image || (Array.isArray(ins.refs) && ins.refs.length) || castIn(ins.cast).length);
   if (some) BACK[tool] = (BACK[tool] || 0) + 1;
   try { return await refill(tool, ins); } finally { if (some) BACK[tool]--; changed(tool); }
+}
+// le foto salvate, in un elenco solo qualunque sia la forma: quella di adesso, il modulo di prima ({ chars, scene }) e un lavoro ({ chars, photos, scene })
+function castIn(c) {
+  const arr = (a) => (Array.isArray(a) ? a.filter((x) => x && typeof x === 'object') : []), ids = (a) => (Array.isArray(a) ? a : []);
+  if (Array.isArray(c)) return arr(c).map((x) => ({ kind: x.kind === 'c' ? 'c' : 'p', name: x.name, set: x.set === true, ids: ids(x.imgs) }));
+  const o = c && typeof c === 'object' ? c : {};
+  return [...arr(o.chars).map((x) => ({ kind: 'c', name: x.name, set: true, ids: ids(x.imgs) })),
+    ...arr(o.photos).map((x) => ({ kind: 'p', name: x.name, set: true, ids: [x.img] })), ...ids(o.scene).map((id) => ({ kind: 'p', name: '', set: true, ids: [id] }))];
 }
 async function refill(tool, ins) {
   const f = form(tool);
@@ -843,17 +851,16 @@ async function refill(tool, ins) {
   if (ins.video && !f.video) f.video = await one(ins.video, 'video');
   if (ins.image && !f.image) f.image = await one(ins.image, 'image');
   if (Array.isArray(ins.refs)) for (const id of ins.refs.slice(0, 4)) { if (f.refs.some((s) => s.id === id)) continue; const s = await one(id, 'image'); if (s) f.refs.push(s); }
-  const ic = ins.cast;
-  if (ic && typeof ic === 'object' && castOn(tool) && !f.cast.chars.length && !f.cast.scene.length) {
-    const chars = [], scene = [];
-    for (const x of (Array.isArray(ic.chars) ? ic.chars : []).slice(0, CAST.chars)) {
-      if (!x || typeof x !== 'object') continue;
-      const ch = { id: ++UID, name: String(x.name || '').slice(0, 24), main: x.main === true, imgs: [] };
-      for (const id of (Array.isArray(x.imgs) ? x.imgs : []).slice(0, CAST.per_char)) { const s = await one(id, 'image'); if (s) ch.imgs.push(s); }
-      if (ch.imgs.length) chars.push(ch);
+  const want = castOn(tool) && !f.cast.length ? castIn(ins.cast) : [];
+  if (want.length) {
+    const got = await Promise.all(want.map(async (x) => ({ ...x, imgs: (await Promise.all(x.ids.slice(0, x.kind === 'c' ? CAST.per_char : 1).map((id) => one(id, 'image')))).filter(Boolean) })));
+    if (!f.cast.length) {   // intanto può averne aggiunte altre chi è davanti alla pagina
+      for (const x of got) {
+        if (!x.imgs.length || many(f.cast, x.kind) >= (x.kind === 'c' ? CAST.chars : pMax())) continue;
+        const n = tidyName(x.name);
+        f.cast.push({ id: ++UID, kind: x.kind, name: nameErr(tool, null, n) ? freeName(f.cast) : n, set: x.set, imgs: x.imgs });
+      }
     }
-    for (const id of (Array.isArray(ic.scene) ? ic.scene : []).slice(0, CAST.scene)) { const s = await one(id, 'image'); if (s) scene.push(s); }
-    if (!f.cast.chars.length && !f.cast.scene.length) { f.cast.chars = chars; f.cast.scene = scene; }
   }
   return gone;
 }
@@ -988,7 +995,7 @@ async function start(tool) {
 function started(tool, job, body) {
   known(job.id);
   // i file adesso sono del lavoro: il modulo si svuota (il testo resta), la casella si rispunta a ogni video.
-  // Personaggi e ambientazione restano: le loro foto servono anche al prossimo video (fino a 24 ore dal caricamento)
+  // Le foto di riferimento restano: servono anche al prossimo video (fino a 24 ore dal caricamento)
   const rec = jobsRec();
   const f = form(tool);
   rec[job.id] = { tool, model: body.model, params: body.params, prompt: f.prompt.trim(), look: { ...f.look }, lookC: { ...f.lookC }, inputs: body.inputs, at: Date.now() };
@@ -1015,7 +1022,7 @@ function askConsent(missingList) {
     obs.observe(m, { attributes: true, attributeFilter: ['hidden'] });
     // Video, Foto e audio chiedono l'avviso generale sui contenuti AI; Trasforma le sue quattro regole
     const genOnly = missingList.every((v) => String(v).startsWith('studio-gen'));
-    // personaggi e ambientazione: le regole sulle persone vere senza quelle sul video di partenza (Trasforma)
+    // foto di riferimento: le regole sulle persone vere senza quelle sul video di partenza (Trasforma)
     const people = !genOnly && !missingList.some((v) => String(v).startsWith('studio-video'));
     $('#trm-t').textContent = t('tr.cons.t');
     $('#trm-s').textContent = t(genOnly ? 'tr.cons.g.s' : people ? 's.cons.r.s' : 'tr.cons.s');
@@ -1188,14 +1195,16 @@ export function hideFailed(id) {
   store.set('localStorage', HID, h);
   note('list');
 }
+// i file di un lavoro partito da qui: con le foto di riferimento sono { chars, photos, scene }
+const insOf = (rec) => { const i = rec.inputs || {}; return Array.isArray(i.chars) || Array.isArray(i.scene) ? { cast: i } : i; };
 // «Rifai»: il modulo torna com'era per quel lavoro (raw = il risultato in Libreria). Nel browser da cui è partito si sa tutto per 24 ore: testo e Aspetto
-// separati, e le foto dei personaggi, che si rimettono se ci sono ancora. Altrimenti lo si dice: senza le loro foto uscirebbe un'altra persona
+// separati, e le foto di riferimento, che si rimettono se ci sono ancora. Altrimenti lo si dice: senza le sue foto uscirebbe un'altra persona
 export async function remake(tool, raw) {
-  const f = form(tool), rec = jobsRec()[raw.job] || {}, ins = rec.inputs || {}, refs = Array.isArray(ins.chars) || Array.isArray(ins.scene);
+  const f = form(tool), rec = jobsRec()[raw.job] || {}, ins = insOf(rec), refs = !!ins.cast;
   slotsOf(f).forEach(dropSlot);
-  Object.assign(f, { model: raw.model || f.model, params: { ...(raw.params || {}) }, prompt: String(rec.prompt || raw.prompt || f.prompt), look: rec.look || {}, lookC: rec.lookC || {}, cast: { chars: [], scene: [] } });
+  Object.assign(f, { model: raw.model || f.model, params: { ...(raw.params || {}) }, prompt: String(rec.prompt || raw.prompt || f.prompt), look: rec.look || {}, lookC: rec.lookC || {}, cast: [] });
   V.restored[tool] = true;
-  const back = refs ? putBack(tool, { cast: ins }) : 0;
+  const back = refs ? putBack(tool, { cast: ins.cast }) : 0;
   changed(tool);
   if (refs ? await back : raw.share && raw.share.locked) toast(t('s.cast.again'));
 }
@@ -1205,10 +1214,9 @@ export async function restoreJob(id, go) {
   if (!rec || !TOOLS[rec.tool]) return;
   const f = form(rec.tool);
   slotsOf(f).forEach(dropSlot);
-  Object.assign(f, { model: rec.model || '', params: rec.params || {}, prompt: rec.prompt || '', look: rec.look || {}, lookC: rec.lookC || {}, video: null, image: null, refs: [], rights: false, cast: { chars: [], scene: [] } });
+  Object.assign(f, { model: rec.model || '', params: rec.params || {}, prompt: rec.prompt || '', look: rec.look || {}, lookC: rec.lookC || {}, video: null, image: null, refs: [], rights: false, cast: [] });
   V.restored[rec.tool] = true;
-  // con i personaggi i file del lavoro sono { chars, scene }
-  const ins = rec.inputs || {}, back = putBack(rec.tool, Array.isArray(ins.chars) || Array.isArray(ins.scene) ? { cast: ins } : ins);
+  const back = putBack(rec.tool, insOf(rec));
   go(rec.tool);
   if (await back) toast(t('tr.e.input_gone'));
   saveForms();

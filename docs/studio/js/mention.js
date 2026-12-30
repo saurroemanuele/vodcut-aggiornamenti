@@ -83,7 +83,7 @@ function tile(x, { said, out, warn }) {
   const why = bad ? bad.err || t('js.err') : '';
   return `<span class="hat-t${bad ? ' bad' : ''}${w ? ' warn' : ''}${x.imgs.length > 1 ? ' stk' : ''}${out.has(low(x.name)) ? ' out' : ''}${open ? ' on' : ''}${fresh}" data-k="${id}">`
     + `<button type="button" class="hat-b" data-mt="${id}" aria-haspopup="dialog" aria-expanded="${open}" aria-label="${esc(t(who ? 's.ref.tile.c' : 's.ref.tile.p', { name: x.name }))}"${why ? ` title="${esc(why)}"` : ''}>${s.url ? `<img src="${esc(s.url)}" alt="" draggable="false">` : `<span class="hat-0">${ic('foto', 18)}</span>`}`
-    + `${x.imgs.some(loading) ? `<i class="rg-w" role="status" aria-label="${esc(t('s.up.check'))}"></i>` : ''}${bad || w ? `<i class="rg-x">${ic('info', 13)}</i>` : ''}${who ? `<i class="hat-k">${ic('user', 10, 2.2)}</i>` : ''}<span class="hat-c${said.has(x.id) ? ' in' : ''}"><i aria-hidden="true">@</i>${esc(x.name)}</span></button>`
+    + `${x.imgs.some(loading) ? `<i class="rg-w" role="status" aria-label="${esc(t('s.up.check'))}"></i>` : ''}${bad || w ? `<i class="rg-x">${ic('info', 13)}</i>` : ''}${who ? `<i class="hat-k">${ic('user', 10, 2.2)}</i>` : ''}<span class="hat-c${said.has(x.id) ? ' in' : ''}${W.isAuto(x) ? ' hat-n' : ''}"><i aria-hidden="true">@</i>${esc(x.name)}</span></button>`
     + `<button type="button" class="hat-x" data-mtx="${id}" aria-label="${esc(t('s.at.del.s'))}" title="${esc(t('s.at.del.s'))}">${ic('x', 10, 2.6)}</button></span>`;
 }
 // di nuovo solo quello che è cambiato; le immagini già a schermo restano le stesse, se no lampeggiano
@@ -128,8 +128,10 @@ export function tip(tool) {
   if (!live(tool) || !W.hasCast(tool)) return '';
   const x = W.unsaid(tool)[0], gone = x ? null : lost(tool, W.form(tool).prompt)[0];
   if (!x && !gone) return '';
-  const name = x ? '@' + x.name : W.form(tool).prompt.slice(gone.a, gone.b);
-  return `<span>${esc(t(x ? 's.ref.off' : 's.ref.gone', { name })).replace(esc(name), `<b>${esc(name)}</b>`)}</span>${x ? `<button type="button" data-mins="${x.id}">${esc(t('s.ref.ins'))}</button>` : ''}`;
+  const name = x ? '@' + x.name : W.form(tool).prompt.slice(gone.a, gone.b), [a, z] = t(x ? 's.ref.off' : 's.ref.gone', { name: '\0' }).split('\0').map(esc);
+  // tre pezzi: il nome, «non è nel testo» (tip-r) e la domanda (tip-q). Nella Home, se non c'è posto, spariscono da destra (fitTip in bar.js)
+  const q = x ? z.search(/\s?:/) : -1, rest = q < 0 ? z : `<span class="tip-r">${z.slice(0, q)}</span><span class="tip-q">${z.slice(q)}</span>`;
+  return `<span class="tip-t">${a}<b>${esc(name)}</b>${rest}</span>${x ? `<button type="button" data-mins="${x.id}">${esc(t('s.ref.ins'))}</button>` : ''}`;
 }
 export const hintHtml = (tool) => (live(tool) && W.hasCast(tool) ? `<span class="hat-h">${tip(tool)}</span>` : '');
 

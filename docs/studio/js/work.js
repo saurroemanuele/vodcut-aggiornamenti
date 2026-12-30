@@ -154,6 +154,7 @@ function keepModels(who, list) {
 }
 export function load(tool) {
   const who = D.user ? D.user.id : '';
+  if (tool) V.want = tool;   // la Home chiede l'elenco due volte, la prima senza dire per cosa: quando arriva si riprende il modulo di chi l'ha chiesto per ultimo
   if ((!V.models || V.mFor !== who || V.mOld) && !V.mBusy) {
     if (!V.models || V.mFor !== who) {
       const c = oldModels(who);
@@ -165,7 +166,7 @@ export function load(tool) {
     const at = V.plan, run = V.mRun, old = () => run !== V.mRun;   // old: intanto si è usciti o entrati, questa risposta è di prima
     G.models().then((list) => { if (old()) return; V.models = list; V.mFor = who; V.mErr = null; V.mOld = V.moved = !!at && at !== V.plan; if (!V.mOld) keepModels(who, list); })
       .catch((e) => { if (!old()) V.mErr = e; })
-      .finally(() => { if (old()) return; V.mBusy = false; if (tool) restoreForm(tool); note('models'); if (V.moved && !V.mErr) load(tool); else if (tool) requote(tool); });
+      .finally(() => { if (old()) return; const k = V.want; V.mBusy = false; if (k) restoreForm(k); note('models'); if (V.moved && !V.mErr) load(k); else if (k) requote(k); });
   } else if (tool && V.models) { restoreForm(tool); requote(tool); }
   // dopo un errore non si riprova a ogni ridisegno (la pagina chiamava il server di continuo e l'errore non si vedeva mai): solo dopo
   // 20 secondi, oppure con «Riprova»
@@ -659,7 +660,7 @@ export const room = (tool) => Math.max(0, Math.min(pMax() - many(form(tool).cast
 // (foto1, foto2…) vanno bene: il modello riceve solo il numero della foto
 const AUTO = LANG === 'en' || LANG === 'fr' ? 'photo' : 'foto', AUTO_RE = /^(foto|photo)\s?\d{1,2}$/iu;
 const NAME_RE = /^\p{L}[\p{L}\p{N} '’.-]{0,23}$/u;
-const NAME_TOKEN = /^(image|immagine|imagen|element|elemento|character|personaggio|video|audio|foto|photo)\s*\d*$/iu;
+const NAME_TOKEN = /^(image|immagine|imagen|figure|element|elemento|character|personaggio|video|audio|foto|photo)\s*\d*$/iu;
 const tidyName = (v) => String(v || '').trim().replace(/^@+/, '').trim().replace(/\s+/g, ' ');
 const lowN = (s) => String(s).toLocaleLowerCase('it');
 export const isAuto = (x) => AUTO_RE.test(x.name);
@@ -673,14 +674,13 @@ export function nameErr(tool, x, v) {
 // dove sono i nomi in un testo, come li trova il server: il nome intero, prima i più lunghi; un personaggio anche senza la @, le altre foto solo con la @
 const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function marks(tool, v) {
-  const out = [];
-  for (const x of form(tool).cast.slice().sort((a, b) => b.name.length - a.name.length)) {
-    const re = new RegExp(`(?<![\\p{L}\\p{N}_@])@${x.kind === 'c' ? '?' : ''}${reEsc(x.name).replace(/ /g, '\\s+')}(?![\\p{L}\\p{N}_])`, 'giu');
-    let m;
-    while ((m = re.exec(v))) {
-      const a = m.index, b = a + m[0].length;
-      if (!out.some((o) => a < o.b && b > o.a)) out.push({ a, b, x });
-    }
+  const out = [], c = form(tool).cast.slice().sort((a, b) => b.name.length - a.name.length)
+    .map((x) => [x, new RegExp(`(?<![\\p{L}\\p{N}_@])@${x.kind === 'c' ? '?' : ''}${reEsc(x.name).replace(/ /g, '\\s+')}(?![\\p{L}\\p{N}_])`, 'giu')]);
+  // un nome trovato diventa un vuoto lungo uguale (il segnaposto del server): così si vede anche quello attaccato, «@foto2@foto1»
+  let s = String(v || ''), was = null;
+  for (let n = 0; n < c.length && was !== s; n++) {
+    was = s;
+    for (const [x, re] of c) s = s.replace(re, (m, a) => { out.push({ a, b: a + m.length, x }); return '\0'.repeat(m.length); });
   }
   return out.sort((p, q) => p.a - q.a);
 }

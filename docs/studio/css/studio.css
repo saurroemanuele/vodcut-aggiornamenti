@@ -2609,9 +2609,10 @@ html.nf-prh .cmp textarea#pr { min-height: calc(var(--nf-prh) - 2px); }   /* gro
 .hat-zi { flex: none; width: 40px; height: 40px; display: grid; place-items: center; color: var(--accl); }
 .hat-zt { flex: 1; min-width: 0; }
 .hat-zt b { display: block; font-size: 13.5px; line-height: 1.3; font-weight: 600; letter-spacing: -.005em; color: var(--ink); }
-.hat-zt small { display: block; margin-top: 1px; font-size: 12px; line-height: 1.35; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hat-zt small { margin-top: 1px; font-size: 12px; line-height: 1.3; color: var(--mut); overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }   /* due righe ci stanno: su un telefono piccolo e nella colonna di un tablet servono */
+.hat-zt .z-pc { display: -webkit-box; }
 .hat-zt .z-tel { display: none; }
-@media (hover: none) { .hat-zt .z-tel { display: block; } .hat-zt .z-pc { display: none; } }   /* col dito non si trascina e non si incolla: lì si dice che foto servono */
+@media (hover: none) { .hat-zt .z-tel { display: -webkit-box; } .hat-zt .z-pc { display: none; } }   /* col dito non si trascina e non si incolla: lì si dice che foto servono */
 .hat-zd { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13.5px; font-weight: 600; color: #A9CBFF; opacity: 0; transition: opacity .15s var(--ease); }
 .drag > .hatw .hat-zd { opacity: 1; }
 .drag > .hatw :is(.hat-zi, .hat-zt) { opacity: 0; }
@@ -2637,6 +2638,9 @@ html.nf-prh .cmp textarea#pr { min-height: calc(var(--nf-prh) - 2px); }   /* gro
 .hat-c.in { color: #A9CBFF; }
 .hat-c.in i { color: rgba(169, 203, 255, .75); }
 .win-pr .hat-c { padding: 18px 6px 5px; font-size: 11.5px; }
+/* in inglese e francese il nome automatico è «@photo12», più largo di «@foto12»: lettere un filo più strette, così il numero si legge sempre */
+:is(html:lang(en), html:lang(fr)) .hat-n { letter-spacing: -.045em; }
+:is(html:lang(en), html:lang(fr)) .cmp .hat-n { padding-right: 1px; padding-left: 3px; font-size: 10px; }
 /* personaggio: il segno in alto a sinistra. Foto che il modello scelto lascia fuori: velata */
 .hat-k { position: absolute; left: 4px; top: 4px; z-index: 1; width: 17px; height: 17px; display: grid; place-items: center; border-radius: 6px; color: #DCE4F2; background: rgba(7, 9, 14, .62); }
 .hat-t.out .hat-b img { opacity: .32; }
@@ -2657,20 +2661,24 @@ html.nf-prh .cmp textarea#pr { min-height: calc(var(--nf-prh) - 2px); }   /* gro
 .hat-h + .num { flex: none; }
 .tp-s .win-pr:has(.hat-h) textarea { min-height: 104px; }
 /* nella Home lo stesso consiglio è nella riga accanto a Genera: «Inserisci» è solo testo */
+.tp-t, .tip-t { min-width: 0; overflow-wrap: anywhere; }
+.tip.s1 .tip-q, .tip.s2 :is(.tip-q, .tip-r) { display: none; }
 .tip button { position: relative; flex: none; font: inherit; font-weight: 600; color: #A9CBFF; white-space: nowrap; }
 .tip button:hover { color: #fff; }
 .tip button::after { content: ''; position: absolute; inset: -11px -8px; }
+.tp-0 { visibility: hidden; }   /* con le foto la riga c'è sempre: quando arriva il prezzo la barra non cresce sotto il dito */
 /* la casella dei diritti sta attaccata alle foto di cui parla */
 .tp-s .ps-ck { padding-top: 0; }
 .cmp .hatw:not(:empty) + .mnw textarea, .tp-s .win-pr .hatw:not(:empty) + .mnw textarea { padding-top: 12px; }
 .home-q .cmp.drag, .home-q .cmp.drag:focus-within { box-shadow: inset 0 0 0 1.5px rgba(91, 151, 255, .55), 0 30px 60px -34px rgba(0, 0, 0, .8); }
 .win-pr.drag, .win-pr.drag:focus-within { box-shadow: inset 0 0 0 1.5px rgba(91, 151, 255, .55); }
 @media (hover: none) { .hat-x { opacity: 1; transform: none; } }
+/* col dito la × si prende anche poco fuori, verso la sua foto: a destra c'è già la foto dopo */
+@media (pointer: coarse) { .hat-x::after { content: ''; position: absolute; inset: -8px -4px -10px -12px; } }
 
-/* pannello di una foto: vetro scuro, angoli 14 px; nella Home sopra la barra, nelle pagine sotto la miniatura */
+/* pannello di una foto, pieno come gli altri menu (sotto c'è del testo); nella Home sopra la barra, nelle pagine sotto la miniatura */
 .mnc { position: fixed; z-index: 86; left: 0; top: 0; width: 276px; max-width: calc(100vw - 24px); padding: 10px; border-radius: 14px;
-  background: rgba(14, 18, 26, .82); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .09), inset 0 1px 0 rgba(255, 255, 255, .05), 0 22px 50px -18px rgba(0, 0, 0, .8);
+  background: #0D1017; box-shadow: 0 22px 50px -18px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .09);
   opacity: 0; transform: translateY(-4px); transition: opacity .16s var(--ease), transform .2s var(--ease); }
 .mnc[hidden] { display: none; }
 .mnc.open { opacity: 1; transform: none; }
@@ -2703,8 +2711,7 @@ html.nf-prh .cmp textarea#pr { min-height: calc(var(--nf-prh) - 2px); }   /* gro
 
 /* lista delle menzioni sotto la @ */
 .mnl { position: fixed; z-index: 87; left: 0; top: 0; width: 264px; max-width: calc(100vw - 20px); max-height: 252px; overflow: auto; overscroll-behavior: contain; padding: 5px; border-radius: 12px;
-  background: rgba(14, 18, 26, .86); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .09), inset 0 1px 0 rgba(255, 255, 255, .05), 0 18px 44px -16px rgba(0, 0, 0, .8);
+  background: #0D1017; box-shadow: 0 18px 44px -16px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .09);
   opacity: 0; transform: translateY(-3px); transition: opacity .14s var(--ease), transform .18s var(--ease); }
 .mnl[hidden] { display: none; }
 .mnl.open { opacity: 1; transform: none; }
@@ -2734,9 +2741,16 @@ html.nf-prh .cmp textarea#pr { min-height: calc(var(--nf-prh) - 2px); }   /* gro
 @media (max-width: 760px) {
   .cmp .hatw { --ht: 48px; padding: 13px 14px 0; }
   .cmp .hat-c { padding: 14px 2px 4px 4px; font-size: 10px; letter-spacing: -.015em; }   /* «@foto12» ci sta tutto */
-  .mnc { width: min(300px, calc(100vw - 24px)); }
+  .mnc { width: min(300px, calc(100vw - 24px)); padding: 8px; }   /* più basso: nella Home deve stare sopra la barra */
+  .mnc-k, .mnc-v { margin-bottom: 8px; }
+  .mnc-v, .mnc-a { height: 48px; }
+  .mnc-i { width: 48px; height: 48px; }
+  .mnc-s { margin: 7px 3px 8px; }
   .mnc-n input { font-size: 16px; }   /* sotto i 16 px il telefono ingrandisce la pagina quando si scrive */
   .cmp .hatw:not(:empty) + .mnw textarea { padding-top: 10px; }
+  :is(html:lang(en), html:lang(fr)) .cmp .hat-n { font-size: 9.5px; }
+  .cmp-f .tp-n { min-width: 0; max-width: 100%; }
+  .cmp .tip .tip-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* una riga sola: la barra resta alta uguale */
 }
 @media (prefers-reduced-motion: reduce) {
   .mnc, .mnl, .hat-a, .hat-z, .hat-zd, .hat-b, .hat-b::after, .hat-x, .mnl-o { transition: none; }
@@ -2844,6 +2858,8 @@ body[data-r="home"] .fbk { --fbk-bg: #0D1017; }
   /* l'avviso (es. «Conferma di avere i diritti») sta prima di Genera, che resta sempre in fondo a destra */
   .home-q .cmp-f .tp-n { order: 1; flex: 1000 1 120px; min-width: 0; max-width: max-content; }   /* prende lo spazio che resta; se è poco va su due righe */
   .home-q .cmp-f .gw { order: 2; }
+  /* mai più di due righe: con più righe la barra si alzerebbe mentre si scrive (un errore invece si legge tutto) */
+  .home-q .tp-n:not(.err) :is(.tp-t, .tip-t) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   body[data-r="home"] .ph { display: flex; align-items: center; top: -74px; left: 0; right: 0; width: auto; height: 74px; margin: 0; padding: 10px 30px 0 max(30px, calc((100% - 1152px) / 2 + 30px)); overflow: visible; clip: auto; pointer-events: none; }
   body[data-r="home"] .ph h1 { font-family: 'Host Grotesk', 'Geist', sans-serif; font-size: 24px; font-weight: 650; letter-spacing: -.03em; }
   /* gli avvisi escono in alto, come sul telefono: in basso coprirebbero la barra e i suoi pannelli */

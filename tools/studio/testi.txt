@@ -1538,7 +1538,7 @@ s.how.ba = Prima e dopo ||| Before and after ||| Avant et après ||| Vorher und 
 s.go.login = Accedi per generare ||| Sign in to generate ||| Connecte-toi pour générer ||| Anmelden zum Generieren ||| Entre para gerar ||| Inicia sesión para generar
 s.go.why = Perché? ||| Why? ||| Pourquoi ? ||| Warum? ||| Por quê? ||| ¿Por qué?
 s.go.more = Ricarica ||| Top up ||| Recharger ||| Aufladen ||| Recarregar ||| Recargar
-s.go.rights = Conferma di avere i diritti sui file ||| Confirm you have the rights to the files ||| Confirme que tu as les droits sur les fichiers ||| Bestätige, dass du die Rechte an den Dateien hast ||| Confirme que você tem os direitos dos arquivos ||| Confirma que tienes los derechos de los archivos
+s.go.rights = Conferma di avere i diritti sui file ||| Confirm you have the rights to the files ||| Confirme tes droits sur les fichiers ||| Bestätige deine Nutzungsrechte ||| Confirme seus direitos sobre os arquivos ||| Confirma tus derechos sobre los archivos
 s.del.q = Eliminare questo risultato? ||| Delete this result? ||| Supprimer ce résultat ? ||| Dieses Ergebnis löschen? ||| Excluir este resultado? ||| ¿Eliminar este resultado?
 s.del.done = Eliminato ||| Deleted ||| Supprimé ||| Gelöscht ||| Excluído ||| Eliminado
 

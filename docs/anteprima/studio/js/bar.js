@@ -540,6 +540,19 @@ export function fitRow() {
   rowRaf = 0;
   const c = $('.home-q .cmp');
   if (!c) return;
+  fitCtl(c);
+  fitTip(c);
+}
+// il consiglio sulle foto: la frase intera se ci sta (una riga sul telefono, due sul computer), poi senza la domanda, poi solo il nome e «Inserisci»
+function fitTip(c) {
+  const n = $('.tp-n.tip', c), x = n && $('.tip-t', n);
+  if (!x || !$('.tip-r', x)) return;
+  const over = () => x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 2;
+  n.classList.remove('s1', 's2');
+  if (over()) n.classList.add('s1');
+  if (over()) n.classList.add('s2');
+}
+function fitCtl(c) {
   c.classList.remove('sq1', 'sq2');
   c.classList.toggle('bnat', !phone());   // bnat = misure naturali: quelle che contano per la larghezza minima
   if (phone() || folded()) return;

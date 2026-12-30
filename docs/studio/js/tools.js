@@ -212,8 +212,10 @@ function footInner(tool, home) {
   const ai = !home && W.spec(tool).label === true ? t('tr.label.note') : '';
   const red = !!g.err && !g.info;
   const tip = home && !noteTxt && (!g.need || g.wait) ? MN.tip(tool) : '';   // nella Home il consiglio sulle foto sta qui, quando non c'è altro da dire
-  const nt = noteTxt ? `<p class="tp-n${red ? ' err' : ''}"${red ? ' role="alert"' : ''}>${ic('info', 13)}${esc(noteTxt)}</p>` : tip ? `<p class="tp-n tip">${ic('info', 13)}${tip}</p>` : '';
-  return `${left}<span class="sp"></span>${btn}${nt || (ai ? `<p class="tp-n">${ic('info', 13)}${esc(ai)}</p>` : '')}`;
+  const nt = noteTxt ? `<p class="tp-n${red ? ' err' : ''}"${red ? ' role="alert"' : ''}>${ic('info', 13)}<span class="tp-t">${esc(noteTxt)}</span></p>` : tip ? `<p class="tp-n tip">${ic('info', 13)}${tip}</p>` : '';
+  // con le foto la riga resta anche quando non dice niente: se comparisse e sparisse, la barra si muoverebbe mentre si tocca
+  const row = nt || (home && W.castOn(tool) && W.hasCast(tool) ? `<p class="tp-n tp-0" aria-hidden="true">${ic('info', 13)}&nbsp;</p>` : '');
+  return `${left}<span class="sp"></span>${btn}${row || (ai ? `<p class="tp-n">${ic('info', 13)}${esc(ai)}</p>` : '')}`;
 }
 let goIdle = null;   // «Genera» si spegne mentre parte e mentre arriva il prezzo: riacceso riprende il fuoco, se intanto non si è fatto altro (still in ui.js)
 export function paintFoot(tool) {
