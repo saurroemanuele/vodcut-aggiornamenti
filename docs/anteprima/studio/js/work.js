@@ -154,6 +154,12 @@ function oldModels(who) {
 function keepModels(who, list) {
   if (Array.isArray(list) && list.length) store.set('localStorage', MK, { v: 1, who, lang: LANG, at: Date.now(), list });
 }
+// in questo strumento c'è già qualcosa di scritto o di caricato, anche nella bozza dell'altra volta
+export function begun(tool) {
+  if (V.models) restoreForm(tool);
+  const f = form(tool);
+  return !!(f.prompt.trim() || slotsOf(f).length);
+}
 export function load(tool) {
   const who = D.user ? D.user.id : '';
   if (tool) V.want = tool;   // la Home chiede l'elenco due volte, la prima senza dire per cosa: quando arriva si riprende il modulo di chi l'ha chiesto per ultimo
@@ -190,6 +196,8 @@ export function planMoved(tool) {
   load(tool);
 }
 const shut = (x) => (V.moved ? (RANK[V.plan] || 0) < (RANK[x.minPlan] ?? 1) : !!x.locked);
+// nessun modello di questo strumento è compreso nel piano: i video per chi è gratis
+export const shutAll = (tool) => { const l = toolModels(tool).filter((m) => !m.soon); return !!l.length && l.every(shut); };
 
 // ------------------------------------------------------------ modelli e regole del modello scelto
 export const mById = (id) => (V.models || []).find((m) => m.id === id) || null;

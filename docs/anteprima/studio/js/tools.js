@@ -573,14 +573,24 @@ function again() {
   if (!W.V.mErr) { mTry = 0; return; }   // anche con l'elenco dell'altra volta già davanti (work.js, oldModels)
   mT = setTimeout(askModels, mTry < 4 ? 3000 * 2 ** mTry++ : 30e3);
 }
+// Chi non ha un piano crea solo immagini: per lui la barra della Home parte da lì, non dai video che non può usare (lo dice l'elenco del server). Vale
+// finché non sceglie un tipo o non comincia a scrivere; appena ha un piano si torna a Video
+let hkSet = false;
+function startKind() {
+  if (hkSet || !W.V.models || (S.hk !== 'crea' && S.hk !== 'foto') || W.begun(S.hk)) return false;
+  const k = D.user && W.shutAll('crea') && !W.shutAll('foto') ? 'foto' : 'crea', moved = k !== S.hk;
+  S.hk = k;
+  return moved;
+}
 function onWork(e) {
-  const tool = e.tool, c = cur();
   if (e.part === 'models') {
     again();
+    const moved = startKind();
     if (isTool(S.r)) paintLeft(S.r);
-    else if (S.r === 'home') paintComposer();
+    else if (S.r === 'home') { paintComposer(); if (moved) setTimeout(() => W.load(S.hk)); }   // dopo: chi ci ha chiamato sta ancora leggendo l'elenco
     return;
   }
+  const tool = e.tool, c = cur();
   if (e.part === 'list') return;
   if (!tool || tool !== c) { if (e.part === 'go' && !tool) paintFoot(c); return; }
   if (e.part === 'go') { paintFoot(tool); if (W.REFS[tool]) { MN.paintTray(tool); paintNotes(tool); paintRights(tool); } return; }
@@ -627,6 +637,7 @@ function pickFile(tool, name) {
 }
 export function click(x, d, e) {
   if (d.hk && WK.includes(d.hk)) {
+    hkSet = true;
     S.hk = d.hk;
     paintComposer();
     W.load(S.hk);
