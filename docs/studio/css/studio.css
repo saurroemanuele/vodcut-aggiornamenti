@@ -2668,6 +2668,10 @@ html.nf-prh .cmp textarea#pr { min-height: calc(var(--nf-prh) - 2px); }   /* gro
 .tp-s .win-pr:has(.hat-h) textarea { min-height: 104px; }
 /* nella Home lo stesso consiglio è nella riga accanto a Genera: «Inserisci» è solo testo */
 .tip-t, .cmp > .hatw:has(.hat-t) ~ .cmp-f .tp-t { min-width: 0; overflow-wrap: anywhere; }   /* solo con le foto, che possono avere nomi lunghi: senza, l'avviso va a capo fra una parola e l'altra */
+/* «… usa 7 foto su 10. Fuori: …»: con tanti nomi alzerebbe la barra, e le foto fuori sono già spente nella fila. Sul telefono senza i nomi */
+.nt-l { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.nt-c { display: none; }
+@media (max-width: 760px) { .nt-l { display: none; } .nt-c { display: block; } }
 .tip.s1 .tip-q, .tip.s2 :is(.tip-q, .tip-r) { display: none; }
 .tip button { position: relative; flex: none; font: inherit; font-weight: 600; color: #A9CBFF; white-space: nowrap; }
 .tip button:hover { color: #fff; }

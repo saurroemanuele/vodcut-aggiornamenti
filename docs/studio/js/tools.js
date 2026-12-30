@@ -211,11 +211,12 @@ function footInner(tool, home) {
   if (more) left = `<span class="bar-row">${left}${more}</span>`;
   // con le foto, nella Home: quello che manca si sa già mentre arriva il prezzo. Se la frase cambiasse quando arriva, la riga lampeggerebbe
   const said = W.form(tool).prompt.trim().length > 2, ask = home && said && W.refMode(tool) && !W.rightsOk(tool);
-  const noteTxt = g.err && typeof g.err === 'string' ? g.err : home && g.need && !g.wait && !g.hint && !g.stale ? g.need : ask && g.wait ? t('s.go.rights') : home ? trimmed(tool) : '';
+  const few = home ? trimmed(tool) : '';
+  const noteTxt = g.err && typeof g.err === 'string' ? g.err : home && g.need && !g.wait && !g.hint && !g.stale ? g.need : ask && g.wait ? t('s.go.rights') : few;
   const ai = !home && W.spec(tool).label === true ? t('tr.label.note') : '';
   const red = !!g.err && !g.info;
   const tip = home && said && !ask && !noteTxt && (!g.need || g.wait) ? MN.tip(tool) : '';   // nella Home il consiglio sulle foto sta qui, quando non c'è altro da dire
-  const nt = noteTxt ? `<p class="tp-n${red ? ' err' : ''}"${red ? ' role="alert"' : ''}>${ic('info', 13)}<span class="tp-t">${esc(noteTxt)}</span></p>` : tip ? `<p class="tp-n tip">${ic('info', 13)}${tip}</p>` : '';
+  const nt = noteTxt ? `<p class="tp-n${red ? ' err' : ''}"${red ? ' role="alert"' : ''}>${ic('info', 13)}${few && noteTxt === few ? `<span class="tp-t nt-l" title="${esc(few)}">${esc(few)}</span><span class="tp-t nt-c">${esc(trimmed(tool, true))}</span>` : `<span class="tp-t">${esc(noteTxt)}</span>`}</p>` : tip ? `<p class="tp-n tip">${ic('info', 13)}${tip}</p>` : '';
   // con le foto la riga resta anche quando non dice niente: se comparisse e sparisse, la barra si muoverebbe mentre si tocca
   const row = nt || (home && W.castOn(tool) && W.hasCast(tool) ? `<p class="tp-n tp-0" aria-hidden="true">${ic('info', 13)}&nbsp;</p>` : '');
   return `${left}<span class="sp"></span>${btn}${row || (ai ? `<p class="tp-n">${ic('info', 13)}${esc(ai)}</p>` : '')}`;
@@ -336,10 +337,10 @@ function textLeft(tool) {
 // ------------------------------------------------------------ foto di riferimento (Video e Foto): la fila sta nella casella del testo (mention.js),
 // qui le righe sotto la casella e quello che cambia quando le foto cambiano
 // il modello scelto ne prende meno: quante ne usa, e quali foto e personaggi restano fuori (dal preventivo, che conta solo quelle pronte)
-function trimmed(tool) {
+function trimmed(tool, short) {
   const m = W.model(tool), q = W.refMode(tool) ? W.quoteNow(tool) : null, a = Number(q && q.cast && q.cast.images) || 0, c = W.form(tool).cast, b = W.castSlots(c).filter((s) => s.status === 'ready').length;
   if (!m || !a || a >= b) return '';
-  const out = W.leftOut(tool), l = c.filter((x) => out.has(x.id));
+  const out = W.leftOut(tool), l = short ? [] : c.filter((x) => out.has(x.id));
   return t(l.length ? 's.cast.trim.n' : 's.cast.trim', { model: m.name, a, b, names: l.map((x) => '@' + x.name).join(', ') });
 }
 function notesHtml(tool) {

@@ -162,7 +162,12 @@ export const hintHtml = (tool) => { const h = tip(tool); return h || (live(tool)
 // how: 'pick', 'drop', 'paste'. Con una sola, scelta o trascinata, si apre il suo pannello; incollando si resta nel testo
 export function add(tool, files, how) {
   if (!W.V.models) { toast(t('tr.go.wait')); return; }
-  if (!W.castOn(tool)) { toast(t('s.ref.soon')); return; }
+  // foto ancora chiuse per questo account: lo si dice a chi lascia una foto. Chi lascia nella Home un video di solito ne vuole le clip: gli si dice dove
+  if (!W.castOn(tool)) {
+    const has = (k) => files.some((f) => String(f.type).startsWith(k + '/') || G.mimeOf(f, k));
+    if (has('image')) toast(t('s.ref.soon')); else if (S.r === 'home' && has('video')) toast(t('s.ref.vid'));
+    return;
+  }
   if (!W.canPick(tool)) return;
   const p = how === 'pick' && pend && pend.tool === tool ? pend : null, xs = W.addRefs(tool, files, p && p.name), ta = box_();
   pend = null;
