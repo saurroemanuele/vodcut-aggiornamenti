@@ -169,11 +169,11 @@ video[data-da].on { opacity: 1; }
 .mod-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #mod { justify-content: flex-end; } #mod .mod-n { flex: 0 1 auto; }
 .mod .i { color: var(--mut); }
-.piat { display: flex; gap: 22px; color: var(--mut); font-weight: 500; font-size: var(--s); }
+.piat { display: flex; gap: 20px; color: var(--mut); font-weight: 500; font-size: var(--s); white-space: nowrap; }
 .piat span { display: flex; align-items: center; gap: 8px; transition: color .25s; }
 .piat span.on { color: #fff; }
-.avv { margin-left: auto; padding-right: 6px; font-size: var(--s); color: var(--mut); text-align: right; }
-.avv.err { margin-left: 0; text-align: left; color: #fff; font-weight: 500; }
+.avv { margin-left: auto; padding-left: 14px; padding-right: 6px; font-size: var(--s); color: var(--mut); text-align: right; }
+.avv.err { margin-left: 0; padding-left: 0; text-align: left; color: #fff; font-weight: 500; }
 .rig:has(.err) .piat { display: none; }   /* l'avviso prende il posto dei siti */
 
 /* scorrendo resta una riga sola, nello stesso posto */

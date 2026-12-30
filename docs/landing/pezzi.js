@@ -6,7 +6,7 @@ import { signedIn } from '../studio/js/session.js';
 import { esc, ic, fmt, mlogo, M, I, DSC, cookieA } from '../studio/js/ui.js';
 import { SOURCES, PLAT, platLogo } from '../studio/js/clip-link.js';
 import { titleHtml, panelLink, panelSrc, extLink } from '../studio/js/vetrina.js';
-import { setPublic, salePlans, offerForPlan, offPrice, offHours, offSum, yearMonth, yearGain, clipHour, D } from '../studio/js/data.js';
+import { setPublic, salePlans, offerForPlan, offPrice, offHours, offSum, yearMonth, yearGain, clipHour, ytHour, D } from '../studio/js/data.js';
 import { shows, news, TOOLS } from './dati.js';
 
 export const L = '/landing/media/';
@@ -135,6 +135,7 @@ function note() {
   const h = offHours(), pk = D.packs.map((p) => p.price).filter((x) => x > 0), out = [];
   if (h) out.push(`<span class="so">${esc(t('lp.pi.ore', { n: h.hours }))}</span>`);
   if (pk.length) out.push(`<span>${esc(t('lp.pi.ric', { p: eur(Math.min(...pk)) }))}</span>`);
+  if (CFG.yt) out.push(`<span>${esc(t('lp.pi.ora', { n: fmt(clipHour()), y: fmt(ytHour()) }))}</span>`);
   out.push(`<span>${esc(t('lp.pi.iva'))}</span>`, `<a href="${esc(CFG.links.studio)}#piani">${esc(t('hc.go.piani'))}</a>`);
   return out.join(' ');
 }
@@ -162,7 +163,7 @@ const tela = (d) => { const r = rows(d, 'video')[0]; return r && r.f.p ? `<img c
 const PEN = '<path d="M4.4 6.6h9.4M4.4 12h6M4.4 17.4h3.8"/><path class="f" d="m10.9 16.9 7-7 2.3 2.3-7 7-2.9.6Z"/><path d="m10.9 16.9 7-7a1.63 1.63 0 0 1 2.3 2.3l-7 7-2.9.6Z"/>';
 const icons = () => [['crea', PEN], ...['s-clip', 's-video', 's-img', 's-voce', 's-ig', 'arrow', 'chev', 'upload', 'x', 'globe', 'copy'].map((k) => [k, I[k]]), ['play', '<path class="p" d="M8.4 5.6v12.8c0 .5.55.8.97.53l10-6.4a.63.63 0 0 0 0-1.06l-10-6.4a.63.63 0 0 0-.97.53Z"/>'], ['stop', '<rect class="p" x="7" y="7" width="10" height="10" rx="1.8"/>'], ['torna', '<path d="M4 9h10a5.5 5.5 0 0 1 0 11H9"/><path d="M8 5 4 9l4 4"/>']]
   .map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${d}</symbol>`).join('');
-const plats = () => SOURCES.map((p) => `<span data-p="${p}">${platLogo(p, 16)}${p === 'drive' ? 'Google Drive' : esc(PLAT[p])}</span>`).join('');
+const plats = () => SOURCES.map((p) => `<span data-p="${p}">${platLogo(p, 16)}${esc(PLAT[p])}</span>`).join('');
 const pickHtml = (m) => (m ? `${mlogo(m.l)}<span class="mod-n">${esc(m.n)}</span>` : '<span class="mod-n"></span>');
 
 // solo quello che serve agli script nella pagina, nella forma in cui arriva dal server: così le risposte fresche ne prendono il posto

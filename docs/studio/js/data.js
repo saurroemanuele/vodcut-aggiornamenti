@@ -306,3 +306,6 @@ const CLIP_HOUR = 150;
 let clipFn = () => 0;
 export const setClipHour = (f) => { clipFn = f; };
 export const clipHour = () => Number(clipFn()) || D.clipHour || CLIP_HOUR;
+// un'ora di un video di YouTube costa di più, perché scaricarlo si paga (billing_config webclip_yt_credits_per_hour): se cambia là si cambia qui.
+// Il prezzo di un video vero lo dice sempre il server
+export const ytHour = () => 240;

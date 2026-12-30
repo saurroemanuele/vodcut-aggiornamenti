@@ -447,7 +447,8 @@ async function estimate(url, quiet) {
 export const retryLink = () => { if (C.link.url && !C.estBusy) estimate(C.link.url); };
 // saldo, crediti all'ora e chi non ha mai pagato: li dicono la stima, l'elenco e il caricamento
 function money(r) {
-  if (num(r.perHour)) C.perHour = num(r.perHour);
+  // quello di YouTube vale solo per quel video (il prezzo è già nella stima): non deve restare per i file e per le ore dei piani
+  if (num(r.perHour) && (r.platform || (r.job || {}).platform) !== 'youtube') C.perHour = num(r.perHour);
   if (C.file && C.est && !C.est.cost) C.est.cost = costOf(C.est.duration);      // il file era già letto, mancava solo il prezzo
   if (!signedIn()) return;
   if (num(r.balance) != null) C.balance = num(r.balance);

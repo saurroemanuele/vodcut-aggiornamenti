@@ -566,6 +566,8 @@ export function canPick(tool) {
   const g = gate(tool);
   if (g.kind === 'locked') { unlock(tool, g.plan).act(); return false; }
   if (g.kind !== 'ok' && g.kind !== 'paused') { toast(g.kind === 'soon' ? t('tr.go.soon') : t('js.err')); return false; }
+  // senza un piano le immagini si creano solo da testo (gen_free): con una foto serve un piano, e si vede prima di caricarla
+  if (REFS[tool] && (model(tool) || {}).minPlan === 'free' && (RANK[V.plan] || 0) < 1) { unlock(tool, 'starter').act(); return false; }
   if (pauseOn()) { openPause(); return false; }
   return true;
 }

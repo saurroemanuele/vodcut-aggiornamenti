@@ -399,6 +399,7 @@ pl.r.cr = Crediti al mese ||| Credits a month ||| Crédits par mois ||| Credits 
 pl.r.n = Video da {s} secondi in {r}, foto in {f}. ||| {s}-second videos at {r}, photos at {f}. ||| Vidéos de {s} secondes en {r}, photos en {f}. ||| Videos mit {s} Sekunden in {r}, Fotos in {f}. ||| Vídeos de {s} segundos em {r}, fotos em {f}. ||| Vídeos de {s} segundos en {r}, fotos en {f}.
 pl.r.h = Ore di video in clip ||| Hours of video into clips ||| Heures de vidéo en clips ||| Stunden Video zu Clips ||| Horas de vídeo em clipes ||| Horas de vídeo en clips
 pl.r.hs = {n} crediti all’ora ||| {n} credits per hour ||| {n} crédits par heure ||| {n} Credits pro Stunde ||| {n} créditos por hora ||| {n} créditos por hora
+pl.r.hy = {n} crediti all’ora, {y} da YouTube ||| {n} credits per hour, {y} from YouTube ||| {n} crédits par heure, {y} depuis YouTube ||| {n} Credits pro Stunde, {y} von YouTube ||| {n} créditos por hora, {y} do YouTube ||| {n} créditos por hora, {y} desde YouTube
 pl.r.open = Generazioni insieme ||| Generations at once ||| Générations en même temps ||| Generierungen gleichzeitig ||| Gerações ao mesmo tempo ||| Generaciones a la vez
 pl.faq = Domande ||| Questions ||| Questions ||| Fragen ||| Perguntas ||| Preguntas
 pl.qp.q = Come posso pagare? ||| How can I pay? ||| Comment puis-je payer ? ||| Wie kann ich bezahlen? ||| Como posso pagar? ||| ¿Cómo puedo pagar?

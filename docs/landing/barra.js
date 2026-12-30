@@ -7,7 +7,7 @@ import { esc, mlogo, fmt } from '../studio/js/ui.js';
 import { hit } from '../studio/js/session.js';
 import { readLink } from '../studio/js/clip-link.js';
 import { pack, unpack } from '../studio/js/pacco.js';
-import { clipHour } from '../studio/js/data.js';
+import { clipHour, ytHour } from '../studio/js/data.js';
 import { openMenu, closeMenu } from './menu.js';
 import { NAME } from './pezzi.js';
 import { TEL, FINE } from './base.js';
@@ -203,14 +203,19 @@ function setText(v, typed) {
 }
 
 // ------------------------------------------------------------ il link di un video
-const PLAT = [['twitch', /twitch\.tv/i], ['kick', /kick\.com/i], ['drive', /(drive|docs)\.google\.com/i]];
 // finché YouTube è in pausa lo si dice qui: aprire Studio per sentirselo dire là è un giro a vuoto
 const YT = /(^|[^\w-])(youtube\.com|youtu\.be|youtube-nocookie\.com)([^\w.-]|$)/i;
+const PLAT = [['youtube', YT], ['twitch', /twitch\.tv/i], ['kick', /kick\.com/i], ['drive', /(drive|docs)\.google\.com/i]];
 const read = (s) => (!CFG.yt && YT.test(s) ? { url: '', err: 'lp.b.yt' } : readLink(s));
 const LIKE = /^(https?:\/\/|www\.)?[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/|\?|$)/i;   // somiglia a un indirizzo: se non è di quelli buoni si dice subito
 // la frase accanto al link ha sempre il suo posto: cambiando non sposta niente
 function tell(s, strong) { if (SAY.textContent !== s) SAY.textContent = s; SAY.classList.toggle('err', !!strong); V.setAttribute('aria-invalid', !!strong); }
-export const cost = () => { if (!SAY.classList.contains('err')) tell(t('lp.b.costo', { n: fmt(clipHour()) })); };
+// quanto costa un'ora: YouTube di più, quindi finché il link non c'è si dice da quanto si parte
+export const cost = () => {
+  if (SAY.classList.contains('err')) return;
+  const yt = CFG.yt && YT.test(S.link), seen = yt || !!readLink(S.link).url;
+  tell(t(CFG.yt && !seen ? 'lp.b.costod' : 'lp.b.costo', { n: fmt(yt ? ytHour() : clipHour()) }));
+};
 function linkSeen() {
   S.link = V.value.trim();
   const r = read(S.link), p = (PLAT.find(([, re]) => re.test(S.link)) || [])[0];

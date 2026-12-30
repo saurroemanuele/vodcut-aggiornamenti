@@ -19,7 +19,7 @@
 import { t, $, $$, nfmt, eur, dfmt, leftHtml, toast, errText, on, CFG, LANG, LOCALE, cdn } from './core.js';
 import { esc, ic, mlogo, M, RM, phone, stepFree, spare } from './ui.js';
 import { apHold } from './kit.js';
-import { D, isPaid, planOf, salePlans, allLevels, myLevel, upPlan, yearMonth, yearGain, offerForPlan, offPrice, offSum, offHours, cents, subNow, refresh, waitForChange, clipHour } from './data.js';
+import { D, isPaid, planOf, salePlans, allLevels, myLevel, upPlan, yearMonth, yearGain, offerForPlan, offPrice, offSum, offHours, cents, subNow, refresh, waitForChange, clipHour, ytHour } from './data.js';
 import { fn, hit, counts, preview, framed } from './session.js';
 import * as G from './gen.js';
 import { SIZE, costOf } from './conti.js';
@@ -409,7 +409,7 @@ function cmpParts(ps, vs) {
     top: `<tr><td></td>${ps.map((p, i) => `<th scope="col" data-i="${i}"><b>${esc(p.name)}</b><span>${vs[p.id].mm}<i> ${esc(t('pay.per_month'))}</i></span></th>`).join('')}</tr>`,
     cr: row('', t('pl.r.cr'), '', n(1)),
     mo: MODELS ? costs().map((c) => row(mlogo(c.m), c.m.name, sub(nfmt(c.c)), n(c.c))).join('') : CMP.map(([id, , , , x]) => row('<i class="wm"></i>', x || KNOWN[id], sub('000'), ps.map(() => '0'), true)).join(''),
-    etc: `${row(`<span class="wm">${ic('s-clip', 18)}</span>`, t('pl.r.h'), t('pl.r.hs', { n: nfmt(h) }), n(h))}${open.every((x) => x > 0) && new Set(open).size > 1 ? row('', t('pl.r.open'), '', open.map(nfmt)) : ''}`,
+    etc: `${row(`<span class="wm">${ic('s-clip', 18)}</span>`, t('pl.r.h'), CFG.yt ? t('pl.r.hy', { n: nfmt(h), y: nfmt(ytHour()) }) : t('pl.r.hs', { n: nfmt(h) }), n(h))}${open.every((x) => x > 0) && new Set(open).size > 1 ? row('', t('pl.r.open'), '', open.map(nfmt)) : ''}`,
   };
 }
 // le ricariche, dalla più piccola. id: 'o:' offerta, 'p:' ricarica. Un'offerta prende il posto della ricarica con gli stessi crediti, che diventa il
