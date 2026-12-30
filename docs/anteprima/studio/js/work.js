@@ -49,7 +49,7 @@ let UID = 0;
 const note = (part, tool) => emit('work', { part, tool: tool || '' });
 
 export function form(id) {
-  if (!F[id]) F[id] = { model: '', params: {}, prompt: '', look: {}, lookC: {}, video: null, image: null, refs: [], rights: false, cast: [] };
+  if (!F[id]) F[id] = { model: '', params: {}, prompt: '', look: {}, lookC: {}, video: null, image: null, refs: [], rights: false, cast: [], gone: [] };
   return F[id];
 }
 const qOf = (id) => (Q[id] || (Q[id] = { q: null, key: '', err: null, busy: false, seq: 0, t: 0, goErr: null, sending: false }));
@@ -110,7 +110,7 @@ function saveForms() {
     if (was[id] && !V.restored[id] && !(f && f.prompt)) { out[id] = was[id]; continue; }
     if (!f) continue;
     out[id] = { model: f.model, params: f.params, prompt: f.prompt, look: f.look, lookC: f.lookC, video: rid(f.video), image: rid(f.image), refs: f.refs.map(rid).filter(Boolean),
-      cast: packCast(f),
+      cast: packCast(f), gone: f.gone.length ? f.gone : undefined,
       share: f.share || null, n: f.n === 2 ? 2 : 1 };
   }
   store.set('sessionStorage', SS, { u: D.user ? D.user.id : '', f: out });
@@ -132,6 +132,7 @@ export function reset() {
   const stay = sessionLost();
   for (const id of IDS) if (F[id]) {
     slotsOf(F[id]).forEach(dropSlot);
+    keepNames(F[id], F[id].cast);
     if (stay) Object.assign(F[id], { video: null, image: null, refs: [], rights: false, cast: [] }); else delete F[id];
   }
   for (const id of Object.keys(Q)) delete Q[id];
@@ -640,6 +641,7 @@ export function removeSlot(tool, s) {
   if (f.image === s) f.image = null;
   f.refs = f.refs.filter((x) => x !== s);
   f.cast.forEach((x) => { x.imgs = x.imgs.filter((y) => y !== s); });
+  keepNames(f, f.cast.filter((x) => !x.imgs.length));
   f.cast = f.cast.filter((x) => x.imgs.length);
   saveForms();
   changed(tool);
@@ -684,13 +686,35 @@ export function marks(tool, v) {
   }
   return out.sort((p, q) => p.a - q.a);
 }
+// i nomi delle foto tolte: chi li ha lasciati nel testo lo deve sapere
+function keepNames(f, xs) {
+  for (const x of xs) if (!f.gone.some((n) => lowN(n) === lowN(x.name))) f.gone.push(x.name);
+  f.gone = f.gone.slice(-20);
+}
+// nomi con la @ che nessuna foto ha: quelli delle foto tolte e, se ce ne sono altre, quelli che dà la pagina (foto2)
+export function orphans(tool, v) {
+  const f = form(tool), s = String(v || ''), all = marks(tool, s), out = [], names = f.gone.map((n) => reEsc(n).replace(/ /g, '\\s+'));
+  if (f.cast.length) names.push('(?:foto|photo)\\s?\\d{1,2}');
+  if (!names.length) return out;
+  for (const m of s.matchAll(new RegExp(`(?<![\\p{L}\\p{N}_@])@(?:${names.sort((a, b) => b.length - a.length).join('|')})(?![\\p{L}\\p{N}_])`, 'giu'))) {
+    const a = m.index, b = a + m[0].length;
+    if (!all.some((o) => a < o.b && b > o.a)) out.push({ a, b, no: true });
+  }
+  return out;
+}
 export const named = (tool) => new Set(marks(tool, fullPrompt(tool)).map((m) => m.x.id));
 // le foto (non i personaggi, che ci sono sempre) che il testo non spiega ancora
 export const unsaid = (tool) => { const n = named(tool); return form(tool).cast.filter((x) => x.kind === 'p' && !n.has(x.id)); };
+// qui vanno solo foto: un video, un PDF o altro non entra, e lo si dice con le parole giuste
+function photosOnly(files) {
+  const ok = files.filter((f) => G.mimeOf(f, 'image'));
+  if (ok.length < files.length) toast(t('s.ref.type'));
+  return ok;
+}
 // foto nuove: ognuna entra con un nome suo (foto1, foto2…; la prima con quello chiesto, se è libero), poi la si tocca per dire cos'è. Restituisce quelle entrate
-export function addRefs(tool, files, name) {
+export function addRefs(tool, list, name) {
   if (!castOn(tool)) return [];
-  const c = form(tool).cast, was = hasCast(tool), n = room(tool), out = [];
+  const files = photosOnly(list), c = form(tool).cast, was = hasCast(tool), n = room(tool), out = [];
   if (files.length > n) {
     const m = refModel(tool), full = refTotal(tool) - count(tool) <= pMax() - many(c, 'p');
     toast(full ? t('s.ref.full', { model: m ? m.name : '', max: refTotal(tool), n: files.length - n }) : t('tr.e.photos_many', { max: pMax() }));
@@ -705,10 +729,10 @@ export function addRefs(tool, files, name) {
   return out;
 }
 // un'altra vista dello stesso personaggio (di lato, a figura intera)
-function addViews(tool, id, files) {
+function addViews(tool, id, list) {
   const x = refOf(tool, id);
   if (!x || !castOn(tool)) return;
-  const max = views(tool), n = Math.max(0, Math.min(max - x.imgs.length, refTotal(tool) - count(tool))), m = refModel(tool);
+  const files = photosOnly(list), max = views(tool), n = Math.max(0, Math.min(max - x.imgs.length, refTotal(tool) - count(tool))), m = refModel(tool);
   if (files.length > n) toast(max - x.imgs.length <= n ? t('s.cast.max.photos', { max }) : t('s.ref.full', { model: m ? m.name : '', max: refTotal(tool), n: files.length - n }));
   for (const file of files.slice(0, n)) upload(tool, 'r:' + id, file);
 }
@@ -746,6 +770,7 @@ export function removeRef(tool, id) {
   const f = form(tool), x = refOf(tool, id);
   if (!x) return;
   x.imgs.forEach(dropSlot);
+  keepNames(f, [x]);
   f.cast = f.cast.filter((y) => y !== x);
   saveForms();
   changed(tool);
@@ -802,6 +827,7 @@ function restoreForm(tool) {
   if (x.look && typeof x.look === 'object') f.look = x.look;
   if (x.lookC && typeof x.lookC === 'object') f.lookC = x.lookC;
   if (typeof x.prompt === 'string' && !f.prompt) f.prompt = x.prompt;
+  if (Array.isArray(x.gone)) f.gone = x.gone.filter((n) => typeof n === 'string').slice(-20);
   if (x.share && typeof x.share === 'object' && !f.share) f.share = { public: x.share.public === true && !noPub(), protect: x.share.protect === true };
   if (x.n === 2 && runsOn(tool) && !f.n) f.n = 2;
   putBack(tool, { video: x.video, image: x.image, refs: x.refs, cast: x.cast });
@@ -854,6 +880,7 @@ async function refill(tool, ins) {
   const want = castOn(tool) && !f.cast.length ? castIn(ins.cast) : [];
   if (want.length) {
     const got = await Promise.all(want.map(async (x) => ({ ...x, imgs: (await Promise.all(x.ids.slice(0, x.kind === 'c' ? CAST.per_char : 1).map((id) => one(id, 'image')))).filter(Boolean) })));
+    keepNames(f, got.filter((x) => !x.imgs.length && x.name).map((x) => ({ name: tidyName(x.name) })));
     if (!f.cast.length) {   // intanto può averne aggiunte altre chi è davanti alla pagina
       for (const x of got) {
         if (!x.imgs.length || many(f.cast, x.kind) >= (x.kind === 'c' ? CAST.chars : pMax())) continue;
@@ -1202,7 +1229,7 @@ const insOf = (rec) => { const i = rec.inputs || {}; return Array.isArray(i.char
 export async function remake(tool, raw) {
   const f = form(tool), rec = jobsRec()[raw.job] || {}, ins = insOf(rec), refs = !!ins.cast;
   slotsOf(f).forEach(dropSlot);
-  Object.assign(f, { model: raw.model || f.model, params: { ...(raw.params || {}) }, prompt: String(rec.prompt || raw.prompt || f.prompt), look: rec.look || {}, lookC: rec.lookC || {}, cast: [] });
+  Object.assign(f, { model: raw.model || f.model, params: { ...(raw.params || {}) }, prompt: String(rec.prompt || raw.prompt || f.prompt), look: rec.look || {}, lookC: rec.lookC || {}, cast: [], gone: [] });
   V.restored[tool] = true;
   const back = refs ? putBack(tool, { cast: ins.cast }) : 0;
   changed(tool);
@@ -1214,7 +1241,7 @@ export async function restoreJob(id, go) {
   if (!rec || !TOOLS[rec.tool]) return;
   const f = form(rec.tool);
   slotsOf(f).forEach(dropSlot);
-  Object.assign(f, { model: rec.model || '', params: rec.params || {}, prompt: rec.prompt || '', look: rec.look || {}, lookC: rec.lookC || {}, video: null, image: null, refs: [], rights: false, cast: [] });
+  Object.assign(f, { model: rec.model || '', params: rec.params || {}, prompt: rec.prompt || '', look: rec.look || {}, lookC: rec.lookC || {}, video: null, image: null, refs: [], rights: false, cast: [], gone: [] });
   V.restored[rec.tool] = true;
   const back = putBack(rec.tool, insOf(rec));
   go(rec.tool);

@@ -2670,6 +2670,7 @@ html.nf-prh .cmp textarea#pr { min-height: calc(var(--nf-prh) - 2px); }   /* gro
 /* la casella dei diritti sta attaccata alle foto di cui parla */
 .tp-s .ps-ck { padding-top: 0; }
 .cmp .hatw:not(:empty) + .mnw textarea, .tp-s .win-pr .hatw:not(:empty) + .mnw textarea { padding-top: 12px; }
+.tp-s .win-pr .hatw:not(:empty) + .mnw { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12px); mask-image: linear-gradient(180deg, transparent 0, #000 12px); }   /* testo lungo che scorre: sfuma sotto le miniature, come nella Home */
 .home-q .cmp.drag, .home-q .cmp.drag:focus-within { box-shadow: inset 0 0 0 1.5px rgba(91, 151, 255, .55), 0 30px 60px -34px rgba(0, 0, 0, .8); }
 .win-pr.drag, .win-pr.drag:focus-within { box-shadow: inset 0 0 0 1.5px rgba(91, 151, 255, .55); }
 @media (hover: none) { .hat-x { opacity: 1; transform: none; } }

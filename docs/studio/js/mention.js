@@ -125,15 +125,15 @@ export function paintHello(txt) {
 // la prima foto che il testo non spiega ancora, col suo nome da mettere con un tocco (o un nome rimasto senza la sua foto); '' = tutto a posto.
 // Nelle pagine sta sotto il testo, in una riga sempre sua; nella Home accanto a Genera (tools.js)
 export function tip(tool) {
-  if (!live(tool) || !W.hasCast(tool)) return '';
-  const x = W.unsaid(tool)[0], gone = x ? null : lost(tool, W.form(tool).prompt)[0];
+  if (!live(tool)) return '';
+  const x = W.unsaid(tool)[0], gone = x ? null : W.orphans(tool, W.form(tool).prompt)[0];
   if (!x && !gone) return '';
   const name = x ? '@' + x.name : W.form(tool).prompt.slice(gone.a, gone.b), [a, z] = t(x ? 's.ref.off' : 's.ref.gone', { name: '\0' }).split('\0').map(esc);
   // tre pezzi: il nome, «non è nel testo» (tip-r) e la domanda (tip-q). Nella Home, se non c'è posto, spariscono da destra (fitTip in bar.js)
   const q = x ? z.search(/\s?:/) : -1, rest = q < 0 ? z : `<span class="tip-r">${z.slice(0, q)}</span><span class="tip-q">${z.slice(q)}</span>`;
   return `<span class="tip-t">${a}<b>${esc(name)}</b>${rest}</span>${x ? `<button type="button" data-mins="${x.id}">${esc(t('s.ref.ins'))}</button>` : ''}`;
 }
-export const hintHtml = (tool) => (live(tool) && W.hasCast(tool) ? `<span class="hat-h">${tip(tool)}</span>` : '');
+export const hintHtml = (tool) => { const h = tip(tool); return h || (live(tool) && W.hasCast(tool)) ? `<span class="hat-h">${h}</span>` : ''; };
 
 // ------------------------------------------------------------ foto che arrivano: scelte col «+», trascinate, incollate
 // how: 'pick', 'drop', 'paste'. Con una sola, scelta o trascinata, si apre il suo pannello; incollando si resta nel testo
@@ -141,15 +141,13 @@ export function add(tool, files, how) {
   if (!W.V.models) { toast(t('tr.go.wait')); return; }
   if (!W.castOn(tool)) { toast(t('s.ref.soon')); return; }
   if (!W.canPick(tool)) return;
-  const ok = files.filter((f) => G.mimeOf(f, 'image'));
-  if (ok.length < files.length) toast(G.errMsg({ code: 'in_type' }));
-  const p = how === 'pick' && pend && pend.tool === tool ? pend : null, xs = W.addRefs(tool, ok, p && p.name), ta = box_();
+  const p = how === 'pick' && pend && pend.tool === tool ? pend : null, xs = W.addRefs(tool, files, p && p.name), ta = box_();
   pend = null;
   if (!xs.length) return;
   if (S.r === 'home') openBar();   // telefono: la barra si apre, così si vedono i nomi e il testo dove usarli
   if (!p) { if (how !== 'paste' && xs.length === 1) openPanel(String(xs[0].id)); return; }
   // chiesta dalla lista con la @ sola: al suo posto va il nome che ha preso la foto (quello scritto dopo la @ è già nel testo)
-  if (!p.name && ta && ta.value[p.at] === '@') replaceRange(ta, p.at, p.at + 1, '@' + xs[0].name + (/^\s/.test(ta.value.slice(p.at + 1)) ? '' : ' '));
+  if (!p.name && ta && ta.value[p.at] === '@') putName(ta, p.at, p.at + 1, xs[0].name);
 }
 const pics = (dt) => {
   let l = Array.from((dt && dt.files) || []);
@@ -318,7 +316,7 @@ function put(x) {
   const ta = box_();
   if (!ta || !x) return;
   const v = ta.value, a = seen.has(ta) ? ta.selectionStart : v.length, b = seen.has(ta) ? ta.selectionEnd : v.length, pre = v.slice(0, a);
-  replaceRange(ta, a, b, (pre && !/\s$/.test(pre) ? ' ' : '') + '@' + x.name + (/^[\s.,;:!?)]/.test(v.slice(b)) ? '' : ' '));
+  putName(ta, a, b, x.name, pre && !/\s$/.test(pre) ? ' ' : '');
 }
 
 // ------------------------------------------------------------ 3. la lista delle foto dopo una @
@@ -440,13 +438,20 @@ function replaceRange(ta, a, b, txt) {
     ta.dispatchEvent(new Event('input', { bubbles: true }));
   }
 }
+// @nome al posto di [a, b]. La lista non si riapre su questo nome e, se dopo c'è già uno spazio, il cursore lo supera: si continua a scrivere
+function putName(ta, a, b, name, pre = '') {
+  const at = a + pre.length, end = at + name.length + 1;
+  L.dis = { ta, at };
+  replaceRange(ta, a, b, pre + '@' + name + (/^[\s.,;:!?)]/.test(ta.value.slice(b)) ? '' : ' '));
+  if (/\s/.test(ta.value[end] || '') && ta.value[end] !== '\n' && ta.selectionStart === end) ta.setSelectionRange(end + 1, end + 1);
+}
 function pick(i) {
   const o = L.items[i], ta = L.ta;
   if (!o || !ta) return;
   const tool = cur(), at = L.at, end = ta.selectionStart, n = o.add ? o.name : o.as || o.n;
   closeList();
   // «Nuova foto @giacca»: il nome resta nel testo, poi si sceglie la foto. Con la @ sola il nome arriva insieme alla foto
-  if (n) replaceRange(ta, at, end, '@' + n + (/^\s/.test(ta.value.slice(end)) ? '' : ' '));
+  if (n) putName(ta, at, end, n);
   if (o.as) rename(tool, o.x.id, o.as);
   if (o.add) { pend = { tool, name: o.name, at }; API.pick(tool, 'hnew'); }
 }
@@ -515,13 +520,7 @@ function measureInset(cs) {
 const RO = typeof ResizeObserver === 'function' ? new ResizeObserver((es) => es.forEach((e) => syncOne(e.target.closest('.mnw')))) : null;
 const watched = new WeakSet();
 export function sync() { $$('.mnw').forEach(syncOne); }
-// un nome automatico (foto2) che non è di nessuna foto: quella foto è stata tolta
-const GONE = /(?<![\p{L}\p{N}_@])@(?:foto|photo)\s?\d{1,2}(?![\p{L}\p{N}_])/giu;
-function lost(tool, v) {
-  const ms = W.marks(tool, v);
-  return [...v.matchAll(GONE)].map((m) => ({ a: m.index, b: m.index + m[0].length, no: true })).filter((o) => !ms.some((x) => o.a < x.b && o.b > x.a));
-}
-const spans = (tool, v) => W.marks(tool, v).concat(lost(tool, v)).sort((p, q) => p.a - q.a);
+const spans = (tool, v) => W.marks(tool, v).concat(W.orphans(tool, v)).sort((p, q) => p.a - q.a);
 function mirrorHtml(v, rs) {
   let out = '', at = 0;
   for (const { a, b, no } of rs) { out += esc(v.slice(at, a)) + `<mark class="mn-h${no ? ' no' : ''}">${esc(v.slice(a, b))}</mark>`; at = b; }

@@ -309,7 +309,7 @@ const prbHtml = (tool) => MN.hintHtml(tool) + countHtml(tool);
 // la casella cresce con il testo fino a meta' schermo circa, poi scorre
 function grow(ta) {
   if (!ta) return;
-  if (ta.id === 'wpr' && W.REFS[S.r]) ta.rows = W.hasCast(S.r) ? 4 : 6;   // con le foto sotto il testo c'è una riga in più: la casella resta alta uguale
+  if (ta.id === 'wpr' && W.REFS[S.r]) ta.rows = $('#tpup .hat-h') ? 4 : 6;   // con le foto sotto il testo c'è una riga in più: la casella resta alta uguale
   ta.style.height = 'auto';
   const max = ta.id === 'pr' ? DK.prMax(ta) : Math.max(220, Math.round(innerHeight * 0.6));
   const h = ta.scrollHeight + 2;
