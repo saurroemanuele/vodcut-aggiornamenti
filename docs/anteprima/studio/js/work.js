@@ -430,8 +430,10 @@ export function missing(tool) {
 const kChars = (tool) => (byChars(tool) ? Math.max(1, Math.ceil(form(tool).prompt.trim().length / 1000)) : 0);
 // quando le foto sono più di quante ne prende il modello conta anche quali sono nel testo (entrano prima loro), non ogni lettera scritta
 const tight = (tool) => refMode(tool) && (count(tool) > refTotal(tool) || form(tool).cast.length > 7);
-const qKey = (tool) => JSON.stringify([model(tool) && model(tool).id, modeOf(tool), params(tool), inputsBody(tool), kChars(tool), longCr(tool), tight(tool) ? [...named(tool)].sort() : 0]);
-const goKey = (tool) => qKey(tool) + '|' + fullPrompt(tool) + '|' + (SH.on ? JSON.stringify(share(tool)) : '');
+// il prezzo guarda le foto e non i loro nomi: dato un nome, il preventivo resta buono e Genera non si spegne
+const inKey = (tool) => { const o = inputsBody(tool); return refMode(tool) ? [o.chars.map((x) => x.imgs), o.photos ? o.photos.map((x) => x.img) : o.scene] : o; };
+const qKey = (tool) => JSON.stringify([model(tool) && model(tool).id, modeOf(tool), params(tool), inKey(tool), kChars(tool), longCr(tool), tight(tool) ? [...named(tool)].sort() : 0]);
+const goKey = (tool) => qKey(tool) + '|' + fullPrompt(tool) + '|' + (refMode(tool) ? form(tool).cast.map((x) => x.name).join('|') : '') + '|' + (SH.on ? JSON.stringify(share(tool)) : '');
 export function requote(tool) {
   const s = qOf(tool);
   clearTimeout(s.t);
@@ -441,10 +443,12 @@ export function requote(tool) {
   if (s.q && s.key === key && !s.err) return;
   s.busy = true;
   s.t = setTimeout(async () => {
-    const my = ++s.seq, m = model(tool);
+    const my = ++s.seq, m = model(tool), who = refMode(tool) ? new Map(form(tool).cast.map((x) => [lowN(x.name), x.id])) : null;
     try {
       const r = await G.quote({ model: m.id, mode: modeOf(tool), params: params(tool), inputs: inputsBody(tool), ...(byChars(tool) || refMode(tool) || longCr(tool) ? { prompt: fullPrompt(tool) } : {}) });
       if (my !== s.seq) return;
+      // chi resta fuori il server lo dice per nome: si tiene chi è, perché intanto il nome può cambiare
+      if (who && r.cast) r.out = new Set([].concat(r.cast.unused || [], r.cast.left || []).map((n) => who.get(lowN(n))).filter((id) => id != null));
       s.q = r; s.key = key; s.err = null; s.bad = 0;
       s.last = { m: m.id, cr: r.credits };
       if ('paused' in r) setPause(r.paused);
@@ -467,6 +471,8 @@ function dropGone(tool, key) {
 }
 // il preventivo valido per quello che c'è adesso nel modulo (null se non c'è o è vecchio)
 export function quoteNow(tool) { const s = qOf(tool); return s.q && s.key === qKey(tool) ? s.q : null; }
+// gli id delle foto e dei personaggi che il modello scelto lascia fuori
+export const leftOut = (tool) => { const q = refMode(tool) ? quoteNow(tool) : null; return (q && q.out) || new Set(); };
 // crediti cambiati (pagamento, lavoro finito): il prossimo preventivo si chiede di nuovo, così «ti servono crediti» non resta vecchio
 export function invalidate(tool) { const s = Q[tool]; if (s) { s.q = null; s.key = ''; } }
 
@@ -479,6 +485,9 @@ export function needFaces(tool) {
   if (TOOLS[tool].k !== 'v2v') return true;
   return usedSlots(tool).some((s) => s.people && s.people !== 'none');
 }
+// la casella dei diritti ha due frasi, quella lunga dice anche che chi si vede è d'accordo: una spunta data alla corta non vale per la lunga
+export function setRights(tool, on) { form(tool).rights = on && (needFaces(tool) ? 'both' : 'files'); }
+export const rightsOk = (tool) => { const r = form(tool).rights; return needFaces(tool) ? r === 'both' : !!r; };
 
 // ------------------------------------------------------------ pulsante Genera: cosa dice, quanto costa, cosa fa
 // testo oltre il limite: niente si taglia da solo, si dice quanto ne accetta il modello scelto
@@ -533,12 +542,12 @@ export function goState(tool) {
   if (isText(tool)) {
     if (f.prompt.trim().length < 3) return { cost: q.credits * n, need: t('tr.go.prompt.' + TOOLS[tool].k), off: true, hint: 'p', at: 'text' };
     if (f.prompt.length > promptMax(tool)) return { cost: q.credits * n, need: overMsg(tool), off: true, at: 'text' };
-    if (refMode(tool) && !f.rights) return { cost: q.credits * n, need: t('s.go.rights'), off: true, at: 'rights' };
+    if (refMode(tool) && !rightsOk(tool)) return { cost: q.credits * n, need: t('s.go.rights'), off: true, at: 'rights' };
     return { cost: q.credits * n, act: () => start(tool), err: goErr };
   }
   if (promptMin(tool) > 0 && f.prompt.trim().length < Math.max(3, promptMin(tool))) return { cost: q.credits * n, need: t('tr.go.prompt'), off: true, hint: 'p', at: 'text' };
   if (f.prompt.length > promptMax(tool)) return { cost: q.credits * n, need: overMsg(tool), off: true, at: 'text' };
-  if (!f.rights) return { cost: q.credits * n, need: t('s.go.rights'), off: true, at: 'rights' };
+  if (!rightsOk(tool)) return { cost: q.credits * n, need: t('s.go.rights'), off: true, at: 'rights' };
   return { cost: q.credits * n, act: () => start(tool), err: goErr };
 }
 
@@ -566,6 +575,7 @@ export function addFiles(tool, name, list) {
   if (name === 'refs' && !refsSpec(tool)) return;
   let files = list;
   if (name.startsWith('r:')) { addViews(tool, name.slice(2), files); return; }
+  if (name.startsWith('w:')) { const one = photosOnly(files)[0]; if (one) upload(tool, name, one); return; }
   if (name === 'refs') {
     const room = refsMax(tool) - f.refs.length;
     if (room <= 0) { toast(t('tr.e.refs_max', { max: refsMax(tool) })); return; }
@@ -591,6 +601,8 @@ async function upload(tool, name, file) {
   const s = { uid: ++UID, kind, status: 'up', pct: 0, url: '', err: '', tag: '', meta: null, people: null, id: '', w: 0, h: 0, exp: '', ctrl: new AbortController() };
   if (name === 'refs') f.refs.push(s);
   else if (name.startsWith('r:')) { const x = refOf(tool, name.slice(2)); if (!x) return; x.imgs.push(s); }
+  // «Cambia foto»: la nuova prende il posto di quella che c'era; nome, tipo e testo restano
+  else if (name.startsWith('w:')) { const [, id, u] = name.split(':'), x = refOf(tool, id), i = x ? x.imgs.findIndex((y) => String(y.uid) === u) : -1; if (i < 0) return; dropSlot(x.imgs[i]); x.imgs[i] = s; }
   else { if (f[name]) dropSlot(f[name]); f[name] = s; }
   changed(tool);
   const bad = (msg, tag) => { if (!alive(tool, s)) return; s.status = 'bad'; s.err = msg; s.tag = tag || ''; changed(tool); };
@@ -657,32 +669,59 @@ export const refModel = (tool) => { const ms = refModels(tool), id = form(tool).
 const refSpec = (tool) => { const m = refModel(tool); return (m && (m.params[REFS[tool]].input || {}).cast) || {}; };
 export const refTotal = (tool) => Math.max(1, Number(refSpec(tool).total) || 16);
 export const views = (tool) => Math.max(1, Math.min(CAST.per_char, Number(refSpec(tool).per_char) || CAST.per_char));
-export const room = (tool) => Math.max(0, Math.min(pMax() - many(form(tool).cast, 'p'), refTotal(tool) - count(tool)));
+// quante foto ci stanno in tutto adesso: quelle dei personaggi più al massimo 10 altre, mai oltre quelle del modello; Kling conta anche i posti,
+// uno per personaggio e uno per foto (refSlots)
+export const cap = (tool) => {
+  const c = form(tool).cast, k = many(c, 'c'), own = count(tool) - many(c, 'p'), slots = Number((refModel(tool) || {}).refSlots) || Infinity;
+  return Math.min(refTotal(tool), own + Math.min(pMax(), Math.max(0, slots - k)));
+};
+export const room = (tool) => Math.max(0, cap(tool) - count(tool));
+// perché adesso non se ne possono aggiungere ('' = si può): quelle salvate stanno tornando, o ci sono già tutte
+export function noRoom(tool) {
+  if (BACK[tool]) return t('tr.go.need.wait');
+  if (room(tool)) return '';
+  const m = refModel(tool), max = cap(tool);
+  return max < refTotal(tool) ? t('tr.e.photos_many', { max: max - count(tool) + many(form(tool).cast, 'p') }) : t('s.ref.max', { model: m ? m.name : '', max });
+}
 // i nomi, come il server (readCast): una lettera all'inizio, al massimo 24 caratteri, niente nomi che sembrano segnaposto. Quelli che dà la pagina
 // (foto1, foto2…) vanno bene: il modello riceve solo il numero della foto
 const AUTO = LANG === 'en' || LANG === 'fr' ? 'photo' : 'foto', AUTO_RE = /^(foto|photo)\s?\d{1,2}$/iu;
 const NAME_RE = /^\p{L}[\p{L}\p{N} '’.-]{0,23}$/u;
 const NAME_TOKEN = /^(image|immagine|imagen|figure|element|elemento|character|personaggio|video|audio|foto|photo)\s*\d*$/iu;
-const tidyName = (v) => String(v || '').trim().replace(/^@+/, '').trim().replace(/\s+/g, ' ');
+// il punto o il trattino in fondo sono della frase, non del nome
+export const tidyName = (v) => String(v || '').trim().replace(/^@+/, '').replace(/[\s.'’-]+$/u, '').trim().replace(/\s+/g, ' ');
 const lowN = (s) => String(s).toLocaleLowerCase('it');
 export const isAuto = (x) => AUTO_RE.test(x.name);
-const freeName = (c) => { for (let n = 1; ; n++) if (!c.some((x) => lowN(x.name).replace(/\s/g, '') === AUTO + n)) return AUTO + n; };
+// il numero è nuovo anche se la foto di prima ha preso il nome in un'altra lingua: «foto1» e «photo1» insieme si confondono
+const freeName = (c) => { for (let n = 1; ; n++) if (!c.some((x) => isAuto(x) && Number(x.name.replace(/\D/g, '')) === n)) return AUTO + n; };
 export function nameErr(tool, x, v) {
   const n = tidyName(v);
   if (!n) return 'empty';
-  if (!NAME_RE.test(n) || (NAME_TOKEN.test(n) && !AUTO_RE.test(n))) return 'bad';
+  if (!NAME_RE.test(n)) return 'bad';
+  if (NAME_TOKEN.test(n) && !AUTO_RE.test(n)) return 'word';
   return form(tool).cast.some((y) => y !== x && lowN(y.name) === lowN(n)) ? 'twice' : '';
 }
 // dove sono i nomi in un testo, come li trova il server: il nome intero, prima i più lunghi; un personaggio anche senza la @, le altre foto solo con la @
-const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
+// i punti dove c'è src, mai attaccato a una parola. La lettera prima si guarda a parte e non con un lookbehind: Safari prima della 16.4 non lo
+// conosce e si fermerebbe tutto Studio
+const GLUED = /[\p{L}\p{N}_@]$/u;
+function finds(s, src) {
+  const re = new RegExp(`${src}(?![\\p{L}\\p{N}_])`, 'giu'), out = [];
+  for (let m; (m = re.exec(s)); ) {
+    const a = m.index;
+    if (a && GLUED.test(s.slice(Math.max(0, a - 2), a))) re.lastIndex = a + (s.codePointAt(a) > 0xffff ? 2 : 1);
+    else out.push([a, a + m[0].length]);
+  }
+  return out;
+}
 export function marks(tool, v) {
-  const out = [], c = form(tool).cast.slice().sort((a, b) => b.name.length - a.name.length)
-    .map((x) => [x, new RegExp(`(?<![\\p{L}\\p{N}_@])@${x.kind === 'c' ? '?' : ''}${reEsc(x.name).replace(/ /g, '\\s+')}(?![\\p{L}\\p{N}_])`, 'giu')]);
+  const out = [], c = form(tool).cast.slice().sort((a, b) => b.name.length - a.name.length).map((x) => [x, `@${x.kind === 'c' ? '?' : ''}${reEsc(x.name)}`]);
   // un nome trovato diventa un vuoto lungo uguale (il segnaposto del server): così si vede anche quello attaccato, «@foto2@foto1»
   let s = String(v || ''), was = null;
   for (let n = 0; n < c.length && was !== s; n++) {
     was = s;
-    for (const [x, re] of c) s = s.replace(re, (m, a) => { out.push({ a, b: a + m.length, x }); return '\0'.repeat(m.length); });
+    for (const [x, src] of c) for (const [a, b] of finds(s, src)) { out.push({ a, b, x }); s = s.slice(0, a) + '\0'.repeat(b - a) + s.slice(b); }
   }
   return out.sort((p, q) => p.a - q.a);
 }
@@ -693,14 +732,11 @@ function keepNames(f, xs) {
 }
 // nomi con la @ che nessuna foto ha: quelli delle foto tolte e, se ce ne sono altre, quelli che dà la pagina (foto2)
 export function orphans(tool, v) {
-  const f = form(tool), s = String(v || ''), all = marks(tool, s), out = [], names = f.gone.map((n) => reEsc(n).replace(/ /g, '\\s+'));
+  const f = form(tool), s = String(v || ''), names = f.gone.map(reEsc);
   if (f.cast.length) names.push('(?:foto|photo)\\s?\\d{1,2}');
-  if (!names.length) return out;
-  for (const m of s.matchAll(new RegExp(`(?<![\\p{L}\\p{N}_@])@(?:${names.sort((a, b) => b.length - a.length).join('|')})(?![\\p{L}\\p{N}_])`, 'giu'))) {
-    const a = m.index, b = a + m[0].length;
-    if (!all.some((o) => a < o.b && b > o.a)) out.push({ a, b, no: true });
-  }
-  return out;
+  if (!names.length) return [];
+  const all = marks(tool, s);
+  return finds(s, `@(?:${names.sort((a, b) => b.length - a.length).join('|')})`).filter(([a, b]) => !all.some((o) => a < o.b && b > o.a)).map(([a, b]) => ({ a, b, no: true }));
 }
 export const named = (tool) => new Set(marks(tool, fullPrompt(tool)).map((m) => m.x.id));
 // le foto (non i personaggi, che ci sono sempre) che il testo non spiega ancora
@@ -714,17 +750,16 @@ function photosOnly(files) {
 // foto nuove: ognuna entra con un nome suo (foto1, foto2…; la prima con quello chiesto, se è libero), poi la si tocca per dire cos'è. Restituisce quelle entrate
 export function addRefs(tool, list, name) {
   if (!castOn(tool)) return [];
+  if (BACK[tool]) { toast(noRoom(tool)); return []; }   // entrando adesso prenderebbero il posto di quelle salvate
   const files = photosOnly(list), c = form(tool).cast, was = hasCast(tool), n = room(tool), out = [];
-  if (files.length > n) {
-    const m = refModel(tool), full = refTotal(tool) - count(tool) <= pMax() - many(c, 'p');
-    toast(full ? t('s.ref.full', { model: m ? m.name : '', max: refTotal(tool), n: files.length - n }) : t('tr.e.photos_many', { max: pMax() }));
-  }
   for (const file of files.slice(0, n)) {
     const x = { id: ++UID, kind: 'p', name: name && !out.length && !nameErr(tool, null, name) ? tidyName(name) : freeName(c), set: false, imgs: [] };
     c.push(x);
     out.push(x);
     upload(tool, 'r:' + x.id, file);
   }
+  // le altre restano fuori: la stessa frase del «+» pieno, se il posto manca solo alle foto (un personaggio ci starebbe ancora)
+  if (files.length > n) { const m = refModel(tool); toast(cap(tool) < refTotal(tool) ? noRoom(tool) : t('s.ref.full', { model: m ? m.name : '', max: cap(tool), n: files.length - n })); }
   if (!was && out.length) castStarted(tool);
   return out;
 }
@@ -736,10 +771,12 @@ function addViews(tool, id, list) {
   if (files.length > n) toast(max - x.imgs.length <= n ? t('s.cast.max.photos', { max }) : t('s.ref.full', { model: m ? m.name : '', max: refTotal(tool), n: files.length - n }));
   for (const file of files.slice(0, n)) upload(tool, 'r:' + id, file);
 }
-// una foto dove si vede una persona sola è un personaggio, finché non lo decide chi la guarda
+// una foto dove si vede una persona sola è un personaggio, finché non lo decide chi la guarda; cambiata la foto si riguarda
 function guess(tool, s) {
   const c = form(tool).cast, x = c.find((y) => y.imgs[0] === s);
-  if (x && x.kind === 'p' && !x.set && s.people === 'one' && many(c, 'c') < CAST.chars) x.kind = 'c';
+  if (!x || x.set) return;
+  if (x.kind === 'p' && s.people === 'one' && many(c, 'c') < CAST.chars && (G.refs() > 1 || !isAuto(x))) x.kind = 'c';   // un server di prima non vuole un personaggio che si chiama foto1
+  else if (x.kind === 'c' && s.people !== 'one' && x.imgs.length === 1 && many(c, 'p') < pMax()) x.kind = 'p';
 }
 export function setKind(tool, id, k) {
   const c = form(tool).cast, x = refOf(tool, id);
@@ -748,10 +785,16 @@ export function setKind(tool, id, k) {
     if (k === 'c' && many(c, 'c') >= CAST.chars) { toast(t('s.cast.max.chars', { max: CAST.chars })); return false; }
     if (k === 'p' && many(c, 'p') + x.imgs.length > pMax()) { toast(t('tr.e.photos_many', { max: pMax() })); return false; }
     x.kind = k;
-    // solo un personaggio ha più viste: diventato una foto qualsiasi, le altre sono foto per conto loro
-    if (k === 'p') x.imgs.splice(1).forEach((s, i) => c.splice(c.indexOf(x) + 1 + i, 0, { id: ++UID, kind: 'p', name: freeName(c), set: true, imgs: [s] }));
+    // solo un personaggio ha più viste: diventato una foto qualsiasi, le altre sono foto per conto loro. Se cambia idea tornano sue quelle rimaste
+    // com'erano: mai rinominate, mai toccate, mai scritte nel testo
+    if (k === 'p') x.imgs.splice(1).forEach((s, i) => c.splice(c.indexOf(x) + 1 + i, 0, { id: ++UID, kind: 'p', name: freeName(c), set: true, of: x.id, imgs: [s] }));
+    else {
+      const said = named(tool);
+      c.filter((y) => y.of === x.id && y.kind === 'p' && isAuto(y) && !said.has(y.id)).slice(0, Math.max(0, views(tool) - x.imgs.length)).forEach((y) => { x.imgs.push(...y.imgs); c.splice(c.indexOf(y), 1); });
+    }
   }
   x.set = true;
+  x.of = 0;
   changed(tool);
   return true;
 }
@@ -830,7 +873,8 @@ function restoreForm(tool) {
   if (Array.isArray(x.gone)) f.gone = x.gone.filter((n) => typeof n === 'string').slice(-20);
   if (x.share && typeof x.share === 'object' && !f.share) f.share = { public: x.share.public === true && !noPub(), protect: x.share.protect === true };
   if (x.n === 2 && runsOn(tool) && !f.n) f.n = 2;
-  putBack(tool, { video: x.video, image: x.image, refs: x.refs, cast: x.cast });
+  putBack(tool, { video: x.video, image: x.image, refs: x.refs, cast: x.cast })
+    .then((n) => { if (n) toast(t(!REFS[tool] ? 'tr.e.input_gone' : n > 1 ? 's.cast.olds' : 's.cast.old')); });   // quelle che non ci sono più non spariscono in silenzio
   note('form', tool);
 }
 // quello che arriva con un link (arrivo.js): modello, impostazioni e frase prendono il posto di quelli di prima, il resto (file, aspetto) rimane.
@@ -956,7 +1000,7 @@ async function start(tool) {
   const gk = goKey(tool), l0 = LOST.find((l) => l.gk === gk && l.tool === tool && D.user && l.u === D.user.id), key = l0 ? l0.key : newKey(), n = runs(tool), had = l0 ? l0.had : seenNow();
   const body = { model: m.id, mode: modeOf(tool), params: params(tool), inputs: inputsBody(tool), prompt: fullPrompt(tool), credits: q.credits, key };
   // una sola casella: «ho il diritto di usare questi file e chi si vede mi ha dato il permesso»
-  if (!text || refMode(tool)) body.declare = { rights: true, faces: !!(needFaces(tool) && f.rights) };
+  if (!text || refMode(tool)) body.declare = { rights: true, faces: needFaces(tool) && rightsOk(tool) };
   if (SH.on) { const sh = share(tool); body.share = { public: !!sh.public && !usesFiles(tool), protect: !!sh.protect }; }
   const found = () => { LOST = LOST.filter((l) => l !== l0); };
   // il secondo risultato: stesso lavoro con un'altra chiave (non è un doppione). Se il server lo rifiuta il primo resta partito: si dice perché e non si
@@ -1125,9 +1169,24 @@ export async function freshLib(force) {
   for (let k = 0; k < 3 && V.lib === 'ok' && V.more && V.assets.length < had; k++) await loadLib(false, true);
 }
 document.addEventListener('error', (e) => {
-  const x = e.target;
-  if (CFG.sb && x && (x.tagName === 'IMG' || x.tagName === 'VIDEO') && String(x.currentSrc || x.src || '').startsWith(CFG.sb + '/storage/v1/object/sign/')) freshLib(true);
+  const x = e.target, src = x && (x.tagName === 'IMG' || x.tagName === 'VIDEO') ? String(x.currentSrc || x.src || '') : '';
+  if (!CFG.sb || !src.startsWith(CFG.sb + '/storage/v1/object/sign/')) return;
+  freshLib(true);
+  freshSlot(src.split('#')[0]);
 }, true);
+// lo stesso per i file del modulo: quelli ripresi dopo una ricarica hanno un link che dura un'ora, il file 24. Una volta ogni 5 minuti per file
+async function freshSlot(src) {
+  for (const tool of Object.keys(F)) {
+    for (const s of slotsOf(F[tool])) {
+      if (s.url !== src || s.status !== 'ready' || Date.now() - (s.asked || 0) < 5 * 60e3) continue;
+      s.asked = Date.now();
+      try {
+        const i = (await G.getInput(s.id)).input || {};
+        if (i.url && alive(tool, s)) { s.url = i.url; note('slots', tool); }
+      } catch (err) { /* resta com'è */ }
+    }
+  }
+}
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') freshLib(false); });
 setInterval(() => { if (document.visibilityState === 'visible') freshLib(false); }, 5 * 60e3);
 async function loadJobs() {
@@ -1229,7 +1288,7 @@ const insOf = (rec) => { const i = rec.inputs || {}; return Array.isArray(i.char
 export async function remake(tool, raw) {
   const f = form(tool), rec = jobsRec()[raw.job] || {}, ins = insOf(rec), refs = !!ins.cast;
   slotsOf(f).forEach(dropSlot);
-  Object.assign(f, { model: raw.model || f.model, params: { ...(raw.params || {}) }, prompt: String(rec.prompt || raw.prompt || f.prompt), look: rec.look || {}, lookC: rec.lookC || {}, cast: [], gone: [] });
+  Object.assign(f, { model: raw.model || f.model, params: { ...(raw.params || {}) }, prompt: String(rec.prompt || raw.prompt || f.prompt), look: rec.look || {}, lookC: rec.lookC || {}, rights: false, cast: [], gone: [] });
   V.restored[tool] = true;
   const back = refs ? putBack(tool, { cast: ins.cast }) : 0;
   changed(tool);

@@ -15,7 +15,6 @@ import * as W from './work.js';
 let API = {};
 const TAS = ['pr', 'wpr'];   // caselle con i nomi
 const cur = () => (S.r === 'home' ? S.hk : S.r);
-const tidy = (v) => String(v || '').trim().replace(/^@+/, '').trim().replace(/\s+/g, ' ');
 const low = (s) => String(s).toLocaleLowerCase('it');
 const isTa = (x) => !!x && x.tagName === 'TEXTAREA' && TAS.includes(x.id);
 const box_ = () => $(S.r === 'home' ? '#pr' : '#wpr');
@@ -28,7 +27,7 @@ const live = (tool) => tool === cur() && !!W.REFS[tool] && W.castOn(tool);
 export function init(api) {
   API = api;
   document.addEventListener('keydown', onKeyCap, true);   // in cattura: prima di Esc e Invio di studio.js
-  document.addEventListener('input', (e) => { if (isTa(e.target)) { syncOne(e.target.closest('.mnw')); upd(); } });
+  document.addEventListener('input', (e) => { if (isTa(e.target) && !ren) { wrote = performance.now(); cut = /^delete/.test(e.inputType || ''); syncOne(e.target.closest('.mnw')); upd(true); } });
   document.addEventListener('paste', onPaste);
   document.addEventListener('selectionchange', () => { const a = document.activeElement; if (isTa(a)) seen.add(a); if (L.open || isTa(a)) upd(); });
   document.addEventListener('keyup', (e) => { if (isTa(e.target) && /^(Arrow|Home|End|Page)/.test(e.key)) upd(); });
@@ -39,12 +38,19 @@ export function init(api) {
     if (L.open && e.target.id !== 'mnl') placeList();   // se scorre la lista stessa resta dove l'hai portata
     if (P) anchorPanel();
   }, true);
-  // fuori dal pannello o dalla lista: si chiudono (un'altra miniatura apre il suo pannello col clic)
+  // fuori dal pannello o dalla lista: si chiudono (un'altra miniatura apre il suo pannello col clic). Il pannello dopo il clic e non alla pressione:
+  // chiudendosi scrive il nome e ridisegna la fila, e il clic di chi ha premuto lì (+, ×, diritti) andrebbe perso. Genera invece deve già partire
+  // col nome nuovo. Se il clic non arriva (il dito scorre, o in Safari ha toccato un punto vuoto) si chiude lo stesso
   document.addEventListener('pointerdown', (e) => {
     const x = e.target;
-    if (P && !(x.closest && x.closest('#mnc, [data-mt]'))) closePanel(false);
+    onTile = !!(x.closest && x.closest('[data-mt]'));
+    late = P && !onTile && !(x.closest && x.closest('#mnc')) ? ++press : 0;
     if (L.open && !(x.closest && x.closest('#mnl')) && x !== L.ta) closeList();
   }, true);
+  const shut = (n) => { if (n && n === late) closePanel(false); };
+  document.addEventListener('click', (e) => { if (late && e.target.closest && e.target.closest('.go')) shut(late); else if (late) setTimeout(shut, 0, late); }, true);
+  document.addEventListener('pointercancel', () => { if (late) setTimeout(shut, 0, late); }, true);
+  document.addEventListener('pointerup', () => { if (late) setTimeout(shut, 400, late); }, true);
   document.addEventListener('cancel', (e) => { if (e.target && e.target.id === 'fin') pend = null; }, true);
   addEventListener('resize', () => { closeList(); anchorPanel(); sync(); });
   const v = window.visualViewport;   // la tastiera del telefono accorcia solo questa
@@ -53,6 +59,7 @@ export function init(api) {
   on('work', (e) => {
     if (!e || e.part === 'list') return;
     if (e.part === 'slots' && P) paintPanel();
+    if (e.part === 'slots') tell(cur());
     sync();
   });
 }
@@ -62,8 +69,6 @@ export function init(api) {
 const solo = (h) => S.r === 'home' && !!h && !h.includes('class="hat-t');
 export const trayHtml = (tool) => { const h = trayIn(tool); return `<div class="hatw${solo(h) ? ' hat-1' : ''}" id="hatw">${h}</div>`; };
 const shown = new Set();   // miniature già mostrate: l'entrata morbida solo la prima volta
-// quelle che il modello scelto non fa entrare, per nome (preventivo del server)
-const outside = (tool) => { const q = W.quoteNow(tool), l = q && q.cast && q.cast.left; return new Set((Array.isArray(l) ? l : []).map(low)); };
 function trayIn(tool) {
   if (!live(tool)) return '';
   const c = W.form(tool).cast, home = S.r === 'home';
@@ -71,20 +76,21 @@ function trayIn(tool) {
   if (!c.length && !home) {
     return `<button type="button" class="hat-z" data-up="hnew"><span class="hat-zi">${ic('plus', 18, 2)}</span><span class="hat-zt"><b>${esc(t('s.at.add'))}</b><small class="z-pc">${esc(t('s.ref.how'))}</small><small class="z-tel">${esc(t('s.ref.what'))}</small></span><b class="hat-zd" aria-hidden="true">${esc(t('s.ref.drop'))}</b></button>`;
   }
-  const st = { said: W.named(tool), out: outside(tool), warn: new Set(W.castIssues(tool).map((x) => x.s)) }, free = W.room(tool) > 0;
-  const add = `<button type="button" class="hat-a" data-up="hnew" ${free ? '' : 'disabled'} aria-label="${esc(t('s.at.add'))}" title="${esc(t('s.at.add'))}">${free ? ic('plus', 18, 2) : ''}${c.length ? `<small class="num">${W.count(tool)}/${W.refTotal(tool)}</small>` : ''}</button>`;
-  const ck = home && c.length ? `<label class="ck hat-ck"><input type="checkbox" id="rights" ${W.form(tool).rights ? 'checked' : ''}><span class="ckb">${ic('check', 11, 2.6)}</span><span>${esc(t(W.needFaces(tool) ? 'tr.dec.both' : 'tr.dec.rights'))}</span></label>` : '';
+  const st = { said: W.named(tool), out: W.leftOut(tool), iss: W.castIssues(tool), tool }, free = W.room(tool) > 0;
+  const add = `<button type="button" class="hat-a" data-up="hnew" ${free ? '' : 'aria-disabled="true"'} aria-label="${esc(t('s.at.add'))}" title="${esc(t('s.at.add'))}">${free ? ic('plus', 18, 2) : ''}${c.length ? `<small class="num">${W.count(tool)}/${W.cap(tool)}</small>` : ''}</button>`;
+  const ck = home && c.length ? `<label class="ck hat-ck"><input type="checkbox" id="rights" ${W.rightsOk(tool) ? 'checked' : ''}><span class="ckb">${ic('check', 11, 2.6)}</span>${rightsTxt(tool)}</label>` : '';
   return `<div class="hat" role="group" aria-label="${esc(t('s.ref.tray'))}">${add}${c.map((x) => tile(x, st)).join('')}</div>${ck}`;
 }
+// la frase accanto alla spunta si allunga quando in una foto si vede qualcuno: il posto è sempre quello della lunga, se no la barra si alzerebbe da sola
+export const rightsTxt = (tool) => `<span class="ck-t" data-w="${esc(t('tr.dec.both'))}"><span>${esc(t(W.needFaces(tool) ? 'tr.dec.both' : 'tr.dec.rights'))}</span></span>`;
 const loading = (s) => s.status === 'up' || s.status === 'check';
-function tile(x, { said, out, warn }) {
-  const id = String(x.id), fresh = shown.has(id) ? '' : ' fresh', s = x.imgs[0], bad = x.imgs.find((y) => y.status === 'bad'), w = !bad && x.imgs.some((y) => warn.has(y)), who = x.kind === 'c', open = !!P && P.id === id;
+function tile(x, { said, out, iss, tool }) {
+  const id = String(x.id), fresh = shown.has(id) ? '' : ' fresh', s = x.imgs[0], no = wrong(tool, x, iss), bad = !!no && no.s.status === 'bad', w = !!no && !bad, who = x.kind === 'c', open = !!P && P.id === id;
   shown.add(id);
-  const why = bad ? bad.err || t('js.err') : '';
-  return `<span class="hat-t${bad ? ' bad' : ''}${w ? ' warn' : ''}${x.imgs.length > 1 ? ' stk' : ''}${out.has(low(x.name)) ? ' out' : ''}${open ? ' on' : ''}${fresh}" data-k="${id}">`
-    + `<button type="button" class="hat-b" data-mt="${id}" aria-haspopup="dialog" aria-expanded="${open}" aria-label="${esc(t(who ? 's.ref.tile.c' : 's.ref.tile.p', { name: x.name }))}"${why ? ` title="${esc(why)}"` : ''}>${s.url ? `<img src="${esc(s.url)}" alt="" draggable="false">` : `<span class="hat-0">${ic('foto', 18)}</span>`}`
+  return `<span class="hat-t${bad ? ' bad' : ''}${w ? ' warn' : ''}${x.imgs.length > 1 ? ' stk' : ''}${out.has(x.id) ? ' out' : ''}${open ? ' on' : ''}${fresh}" data-k="${id}">`
+    + `<button type="button" class="hat-b" data-mt="${id}" aria-haspopup="dialog" aria-expanded="${open}" aria-label="${esc(t(who ? 's.ref.tile.c' : 's.ref.tile.p', { name: x.name }) + (no ? '. ' + no.why : ''))}"${no ? ` title="${esc(no.why)}"` : ''}>${s.url ? `<img src="${esc(s.url)}" alt="" draggable="false">` : `<span class="hat-0">${ic('foto', 18)}</span>`}`
     + `${x.imgs.some(loading) ? `<i class="rg-w" role="status" aria-label="${esc(t('s.up.check'))}"></i>` : ''}${bad || w ? `<i class="rg-x">${ic('info', 13)}</i>` : ''}${who ? `<i class="hat-k">${ic('user', 10, 2.2)}</i>` : ''}<span class="hat-c${said.has(x.id) ? ' in' : ''}${W.isAuto(x) ? ' hat-n' : ''}"><i aria-hidden="true">@</i>${esc(x.name)}</span></button>`
-    + `<button type="button" class="hat-x" data-mtx="${id}" aria-label="${esc(t('s.at.del.s'))}" title="${esc(t('s.at.del.s'))}">${ic('x', 10, 2.6)}</button></span>`;
+    + `<button type="button" class="hat-x" data-mtx="${id}" aria-label="@${esc(x.name)}: ${esc(t('s.at.del.s'))}" title="${esc(t('s.at.del.s'))}">${ic('x', 10, 2.6)}</button></span>`;
 }
 // di nuovo solo quello che è cambiato; le immagini già a schermo restano le stesse, se no lampeggiano
 function redraw(b, html) {
@@ -94,6 +100,23 @@ function redraw(b, html) {
   $$('img', b).forEach((i) => { const o = old.get(i.src); if (o) i.replaceWith(o); });
   b.__h = html;
   return true;
+}
+// perché una foto non va, col suo nome, a chi usa un lettore di schermo: a schermo lo dicono il bordo della miniatura e la riga sotto il testo.
+// Una riga nascosta sempre sua: quelle a schermo si ridisegnano di continuo e la stessa frase verrebbe ripetuta
+let told = '';
+function tell(tool) {
+  const iss = live(tool) ? W.castIssues(tool) : [], x = live(tool) ? W.form(tool).cast.find((y) => wrong(tool, y, iss)) : null, now = x ? `@${x.name}: ${wrong(tool, x, iss).why}` : '';
+  if (now === told) return;
+  told = now;
+  let b = $('#mnsay');
+  if (!b) {
+    if (!now) return;
+    b = document.createElement('p');
+    b.id = 'mnsay'; b.className = 'sr';
+    b.setAttribute('role', 'alert');
+    document.body.append(b);
+  }
+  b.textContent = x && P && P.id === String(x.id) ? '' : now;   // col pannello aperto lo dice già lui
 }
 // foto aggiunte, tolte, controllate, nominate: solo la fila (il testo e il resto restano dove sono)
 export function paintTray(tool) {
@@ -126,7 +149,7 @@ export function paintHello(txt) {
 // Nelle pagine sta sotto il testo, in una riga sempre sua; nella Home accanto a Genera (tools.js)
 export function tip(tool) {
   if (!live(tool)) return '';
-  const x = W.unsaid(tool)[0], gone = x ? null : W.orphans(tool, W.form(tool).prompt)[0];
+  const iss = W.castIssues(tool), x = W.unsaid(tool).find((y) => !wrong(tool, y, iss)), gone = x ? null : W.orphans(tool, W.form(tool).prompt)[0];   // una foto che non va prima si cambia
   if (!x && !gone) return '';
   const name = x ? '@' + x.name : W.form(tool).prompt.slice(gone.a, gone.b), [a, z] = t(x ? 's.ref.off' : 's.ref.gone', { name: '\0' }).split('\0').map(esc);
   // tre pezzi: il nome, «non è nel testo» (tip-r) e la domanda (tip-q). Nella Home, se non c'è posto, spariscono da destra (fitTip in bar.js)
@@ -160,11 +183,12 @@ const over = () => S.win || !!$('.modal:not([hidden]), .nfob, body.sh-open');   
 function onPaste(e) {
   const tool = cur(), a = document.activeElement, dt = e.clipboardData;
   if (e.defaultPrevented || !dt || !W.REFS[tool] || !box_() || over()) return;
-  if (a && !isTa(a) && a.matches('input:not([type="checkbox"]), textarea, select, [contenteditable]')) return;   // si sta scrivendo altrove
+  const naming = !!a && a.id === 'mncn';   // si sta dando il nome a una foto: un'immagine incollata lì è la prossima, e si passa al suo nome
+  if (a && !isTa(a) && !naming && a.matches('input:not([type="checkbox"]), textarea, select, [contenteditable]')) return;   // si sta scrivendo altrove
   const fs = pics(dt);
   if (!fs.length || !bare(dt.getData('text/plain').trim(), fs)) return;
   e.preventDefault();
-  add(tool, fs, 'paste');
+  add(tool, fs, naming ? 'drop' : 'paste');
 }
 // dove si lascia una foto trascinata sulla pagina: la casella del testo
 export const dropBox = () => { const tool = cur(), ta = W.REFS[tool] && !over() ? box_() : null; return ta ? ta.closest('.cmp, .win-pr') : null; };
@@ -175,7 +199,11 @@ function remove(tool, id) {
 }
 // clic dalla pagina (studio.js → tools.js): miniatura, la sua ×, «Inserisci»
 export function click(x, d, e) {
-  if (d.up === 'hnew') pend = null;   // «+» premuto a mano: niente nome rimasto da una @ di prima
+  if (d.up === 'hnew') {
+    pend = null;   // «+» premuto a mano: niente nome rimasto da una @ di prima
+    const no = live(cur()) ? W.noRoom(cur()) : '';
+    if (no) { toast(no); return true; }
+  }
   if (d.mt) { if (P && P.id === d.mt) { if (!e || !(e.detail > 1)) closePanel(false); } else openPanel(d.mt); return true; }
   if (d.mtx) { remove(cur(), d.mtx); return true; }
   if (d.mins) { put(W.refOf(cur(), d.mins)); return true; }
@@ -184,6 +212,9 @@ export function click(x, d, e) {
 
 // ------------------------------------------------------------ 2. il pannello di una foto
 let P = null;      // { tool, id }
+let late = 0, press = 0;   // premuto fuori dal pannello (il numero della pressione): si chiude dopo il clic
+let onTile = false;   // premuto su una miniatura: ci pensa il clic. In Safari un pulsante non prende il fuoco, che va a quello che lo contiene
+let ren = false;   // il nome sta cambiando nel testo: il fuoco passa un attimo dalla casella
 let pend = null;   // la prossima foto è stata chiesta dalla lista: { tool, name, at }
 function panelEl() {
   let p = $('#mnc');
@@ -200,7 +231,7 @@ function panelEl() {
   p.addEventListener('change', (e) => e.stopPropagation());
   p.addEventListener('focusout', (e) => {
     const to = e.relatedTarget;
-    if (P && to && !p.contains(to) && !(to.closest && to.closest('[data-mt]'))) closePanel(false);
+    if (P && !late && !onTile && !ren && to && !p.contains(to) && !(to.closest && to.closest('[data-mt]'))) closePanel(false);
   });
   return p;
 }
@@ -208,32 +239,35 @@ function panelEl() {
 function skeleton(x) {
   return `<div class="seg mnc-k" role="group" data-seg="mnc" aria-label="${esc(t('s.at.kind'))}"><span class="sth" aria-hidden="true"></span>`
     + `<button type="button" data-mk="c">${ic('user', 14)}${esc(t('s.at.char'))}</button><button type="button" data-mk="p">${ic('foto', 14)}${esc(t('tr.t2i.short'))}</button></div>`
-    + `<div class="mnc-v"></div><label class="mnc-n"><span aria-hidden="true">@</span><input type="text" id="mncn" value="${esc(x.name)}" maxlength="24" aria-label="${esc(t('s.ref.name'))}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>`
-    + `<p class="mnc-s"></p><button type="button" class="mnc-p" data-mput="1"><span></span></button><p class="mnc-e" role="alert"></p>`;
+    + `<div class="mnc-v"></div><label class="mnc-n"><span aria-hidden="true">@</span><input type="text" id="mncn" value="${esc(x.name)}" maxlength="24" aria-label="${esc(t('s.ref.name'))}" aria-describedby="mncs" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>`
+    + `<p class="mnc-s" id="mncs" role="status"></p><button type="button" class="mnc-p"><span></span></button>`;
 }
 function viewsHtml(tool, x) {
   const warn = new Set(W.castIssues(tool).map((i) => i.s)), more = x.imgs.length > 1, free = x.kind === 'c' && x.imgs.length < W.views(tool);
-  return x.imgs.map((s) => `<span class="mnc-i${s.status === 'bad' ? ' bad' : ''}${warn.has(s) ? ' warn' : ''}">${s.url ? `<img src="${esc(s.url)}" alt="" draggable="false">` : ic('foto', 18)}${loading(s) ? '<i class="rg-w"></i>' : ''}${s.status === 'bad' || warn.has(s) ? `<i class="rg-x">${ic('info', 13)}</i>` : ''}${more ? `<button type="button" class="hat-x" data-mrm="${s.uid}" aria-label="${esc(t('s.at.del.s'))}">${ic('x', 10, 2.6)}</button>` : ''}</span>`).join('')
+  return x.imgs.map((s) => `<span class="mnc-i${s.status === 'bad' ? ' bad' : ''}${warn.has(s) ? ' warn' : ''}">${s.url ? `<img src="${esc(s.url)}" alt="" draggable="false">` : ic('foto', 18)}${loading(s) ? '<i class="rg-w"></i>' : ''}${s.status === 'bad' || warn.has(s) ? `<i class="rg-x">${ic('info', 13)}</i>` : ''}${loading(s) ? '' : `<button type="button" class="mnc-c" data-msw="${s.uid}" aria-label="${esc(t('prof.photo_change'))}" title="${esc(t('prof.photo_change'))}"><i>${ic('retry', 15)}</i></button>`}${more ? `<button type="button" class="hat-x" data-mrm="${s.uid}" aria-label="${esc(t('s.at.del.s'))}">${ic('x', 10, 2.6)}</button>` : ''}</span>`).join('')
     + (free ? `<button type="button" class="mnc-a" data-mang="1">${ic('plus', 15, 2)}<small>${esc(t('s.cast.angle.s'))}</small></button>` : '');
 }
-function errOf(tool, x, e) {
-  if (e === 'bad') return t('s.cast.name.bad');
-  if (e === 'twice') return t('s.ref.twice');
-  const bad = x.imgs.find((s) => s.status === 'bad');
-  if (bad) return bad.err || t('js.err');
-  const iss = W.castIssues(tool).find((i) => x.imgs.includes(i.s)), m = W.model(tool);
-  return iss ? t('s.cast.img', { model: m ? m.name : '', why: t('tr.e.' + iss.code, { min: iss.min, max: iss.max }) }) : '';
+// la foto che non va (rifiutata, o di misure che il modello non prende) e perché
+function wrong(tool, x, iss = W.castIssues(tool)) {
+  const bad = x.imgs.find((s) => s.status === 'bad'), i = bad ? null : iss.find((y) => x.imgs.includes(y.s)), m = i && W.model(tool);
+  return bad ? { s: bad, why: bad.err || t('js.err') } : i ? { s: i.s, why: t('s.cast.img', { model: m ? m.name : '', why: t('tr.e.' + i.code, { min: i.min, max: i.max }) }) } : null;
 }
+const NAME_NO = { bad: 's.cast.name.bad', word: 's.ref.name.no', twice: 's.ref.twice' };
 function paintPanel() {
   const p = $('#mnc'), x = P && W.refOf(P.tool, P.id);
   if (!P || !p) return;
   if (!x) { closePanel(false, true); return; }
-  const isC = x.kind === 'c', v = tidy($('#mncn', p).value), e = W.nameErr(P.tool, x, v), say = (s, txt) => { const b = $(s, p); if (b.textContent !== txt) b.textContent = txt; };
+  const isC = x.kind === 'c', v = W.tidyName($('#mncn', p).value), e = W.nameErr(P.tool, x, v), no = wrong(P.tool, x), err = NAME_NO[e] ? t(NAME_NO[e]) : no ? no.why : '', say = (s, txt) => { const b = $(s, p); if (b.textContent !== txt) b.textContent = txt; };
   $$('[data-mk]', p).forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.mk === 'c') === isC)));
-  redraw($('.mnc-v', p), viewsHtml(P.tool, x));
-  say('.mnc-s', t(isC ? (P.tool === 'foto' ? 's.ref.c.s.i' : 's.ref.c.s') : 's.ref.p.s'));
-  say('.mnc-p span', t('s.ref.put', { name: '@' + (e ? x.name : v) }));
-  say('.mnc-e', errOf(P.tool, x, e));
+  // le viste ridisegnate col fuoco dentro (foto cambiata, vista aggiunta o tolta): il fuoco resta lì, o Esc e Tab non saprebbero più del pannello
+  const vs = $('.mnc-v', p), a = document.activeElement, had = vs.contains(a) ? (a.dataset.mang ? '[data-mang]' : a.dataset.mrm ? '[data-mrm]' : '[data-msw]') : '';
+  if (redraw(vs, viewsHtml(P.tool, x)) && had && !vs.contains(document.activeElement)) ($(had, vs) || $('button', vs) || p).focus({ preventScroll: true });
+  // la riga sotto il nome spiega a cosa serve, o cosa non va: sta sempre allo stesso posto. Con una foto che non va il pulsante serve a cambiarla
+  say('.mnc-s', err || t(isC ? (P.tool === 'foto' ? 's.ref.c.s.i' : 's.ref.c.s') : 's.ref.p.s'));
+  $('.mnc-s', p).classList.toggle('err', !!err);
+  $('#mncn', p).setAttribute('aria-invalid', String(!!NAME_NO[e]));
+  say('.mnc-p span', no ? t('prof.photo_change') : t('s.ref.put', { name: '@' + (e ? x.name : v) }));
+  $('.mnc-p', p).dataset.mgo = no ? no.s.uid : '';
   glideAll();
   anchorPanel();
 }
@@ -243,10 +277,14 @@ function openPanel(id) {
   if (P) closePanel(false);
   closeList();
   const p = panelEl();
+  late = 0; onTile = false;
   P = { tool, id: String(id) };
   p.classList.remove('open');
   p.innerHTML = skeleton(x);
   p.setAttribute('aria-label', t('s.at.panel'));
+  // lasciata sulla pagina con la colonna scorsa: prima si vede la sua miniatura, se no il pannello si aprirebbe lontano da lei
+  const b = $(sel(id));
+  if (b && S.r !== 'home') b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   p.hidden = false;
   paintPanel();
   void p.offsetWidth;
@@ -260,17 +298,27 @@ function commit() {
   const i = $('#mncn'), e = P && i ? rename(P.tool, P.id, i.value) : '';
   return e === 'empty' ? '' : e;
 }
-// il nome cambia anche nella casella che si ha davanti; il cursore resta sulla stessa parola
+// il nome cambia anche nella casella che si ha davanti (se è di quello strumento: con «indietro» la pagina è già un'altra); il cursore resta sulla stessa parola
 function rename(tool, id, v) {
-  const ta = box_(), x = W.refOf(tool, id), ms = ta && x ? W.marks(tool, ta.value).filter((m) => m.x === x) : [], e = W.rename(tool, id, v), now = W.form(tool).prompt;
+  const ta = tool === cur() ? box_() : null, x = W.refOf(tool, id), ms = ta && x ? W.marks(tool, ta.value).filter((m) => m.x === x) : [], e = W.rename(tool, id, v), now = W.form(tool).prompt;
   if (e || !ta || ta.value === now) return e;
   const to = (c) => ms.reduce((s, m) => (m.b <= c ? s + (ta.value[m.a] === '@' ? 1 : 0) + x.name.length - (m.b - m.a) : s), c), a = to(ta.selectionStart), b = to(ta.selectionEnd);
-  ta.value = now;
+  // scritto come se fosse battuto, così Ctrl+Z torna ancora indietro: serve il fuoco nella casella, che poi torna dov'era. Col dito aprirebbe la tastiera
+  // e con la barra chiusa la aprirebbe: lì si cambia e basta
+  if (ms.length && !touchy() && !(S.r === 'home' && folded())) {
+    const at = document.activeElement, from = ms[0].a, end = ms[ms.length - 1].b;
+    ren = true;
+    replaceRange(ta, from, end, now.slice(from, now.length - (ta.value.length - end)));
+    if (at === document.body || !at) ta.blur(); else if (at !== ta) at.focus({ preventScroll: true });
+    ren = false;
+  }
+  if (ta.value !== now) ta.value = now;
   ta.setSelectionRange(a, b);
   API.typed(tool);
   return '';
 }
 export function closePanel(back, drop) {
+  late = 0;
   if (!P) return;
   if (!drop) commit();
   const id = P ? P.id : '', p = $('#mnc');
@@ -303,24 +351,28 @@ function anchorPanel() {
 function onPanelClick(e) {
   e.stopPropagation();
   const b = e.target.closest('button'), tool = P && P.tool, x = P && W.refOf(tool, P.id);
+  // col dito: il nome che ha dato la pagina si seleziona al primo tocco, così si scrive subito il proprio
+  if (x && !P.sel && e.target.id === 'mncn' && touchy() && W.isAuto(x)) { P.sel = true; e.target.select(); }
   if (!b || !x) return;
-  const d = b.dataset;
+  const d = b.dataset, swap = d.msw || d.mgo;
+  if (swap) { API.pick(tool, `w:${x.id}:${swap}`); return; }
   if (d.mk) { commit(); if (!W.setKind(tool, x.id, d.mk)) paintPanel(); return; }
   if (d.mang) { API.pick(tool, 'r:' + x.id); return; }
   if (d.mrm) { const s = x.imgs.find((y) => String(y.uid) === d.mrm); if (s) W.removeSlot(tool, s); return; }
-  if (d.mput) { if (commit()) return; closePanel(false, true); put(x); }
+  if (d.mgo === '') { if (commit()) return; closePanel(false, true); put(x); }
 }
-// @nome nel testo, dove stava il cursore (in fondo se non ci si è mai scritto)
+// @nome nel testo, dove stava il cursore (in fondo se non ci si è mai scritto). Con del testo selezionato si aggiunge dopo: col pannello aperto la
+// selezione non si vede, e prendendo il suo posto cancellerebbe quello che uno ha scritto
 const seen = new WeakSet();
 function put(x) {
   const ta = box_();
   if (!ta || !x) return;
-  const v = ta.value, a = seen.has(ta) ? ta.selectionStart : v.length, b = seen.has(ta) ? ta.selectionEnd : v.length, pre = v.slice(0, a);
-  putName(ta, a, b, x.name, pre && !/\s$/.test(pre) ? ' ' : '');
+  const a = seen.has(ta) ? ta.selectionEnd : ta.value.length, pre = ta.value.slice(0, a);
+  putName(ta, a, a, x.name, pre && !/\s$/.test(pre) ? ' ' : '');
 }
 
 // ------------------------------------------------------------ 3. la lista delle foto dopo una @
-const L = { open: false, ta: null, at: -1, tok: '', items: [], i: 0, dis: null };
+const L = { open: false, ta: null, at: -1, tok: '', items: [], i: 0, by: '', dis: null };   // by = la voce scelta con le frecce o col puntatore
 function listEl() {
   let l = $('#mnl');
   if (l) return l;
@@ -349,26 +401,39 @@ function listEl() {
   l.addEventListener('pointermove', (e) => { const o = e.target.closest('[data-mi]'); if (o && +o.dataset.mi !== L.i) setActive(+o.dataset.mi); });
   return l;
 }
-function upd() {
+let wrote = 0, cut = false, here = null;   // l'ultima lettera scritta (o cancellata: cut) e la @ messa adesso: { ta, at, end }
+const kOf = (o) => (o.add ? '+' : (o.as ? 'as:' : 'n:') + o.x.id);
+// typed = si sta scrivendo. La lista si apre solo così: passando su un nome con le frecce o col clic non deve uscire, né fermare le frecce
+function upd(typed) {
   const ta = document.activeElement;
   if (!isTa(ta)) { closeList(); return; }
   const tool = cur();
   if (!W.REFS[tool] || !W.castOn(tool) || ta.selectionStart !== ta.selectionEnd) { closeList(); return; }
   const m = /(?:^|[^\p{L}\p{N}_@])@([\p{L}\p{N}'’.-]{0,24})$/u.exec(ta.value.slice(0, ta.selectionStart));
-  if (!m) { L.dis = null; closeList(); return; }
-  const at = ta.selectionStart - m[1].length - 1, tok = m[1], q = low(tok);
+  if (!m) { L.dis = here = null; closeList(); return; }
+  const at = ta.selectionStart - m[1].length - 1, tok = m[1], q = low(tok), now = typed || performance.now() - wrote < 120;   // su certi telefoni il cursore si sposta un attimo dopo la lettera
+  if (!now && !L.open) return;
+  if (now && !tok && !cut) here = { ta, at, end: 0 };
+  const own = !!here && here.ta === ta && here.at === at && (now || ta.selectionStart <= here.end);
+  if (own && now) here.end = ta.selectionStart;
+  // dentro una parola già scritta («@don|na») scegliendo ne resterebbe un pezzo. Con la @ messa adesso davanti a una parola («Ecco @|scena») invece serve
+  if (!own && /[\p{L}\p{N}_]/u.test(ta.value[ta.selectionStart] || '')) { closeList(); return; }
   if (L.dis && L.dis.ta === ta && L.dis.at === at) { closeList(); return; }   // chiusa con Esc su questa @
   const all = W.form(tool).cast.map((x) => ({ x, n: x.name }));
   const hit = (n) => low(n).startsWith(q) ? 0 : low(n).split(/[\s'’.-]+/).some((w) => w.startsWith(q)) ? 1 : 2;
   const items = all.filter((o) => !q || hit(o.n) < 2).sort((a, b) => hit(a.n) - hit(b.n));
   // un nome nuovo: lo può prendere una foto che ha ancora quello automatico, o la prossima
-  const nice = tok.length > 1 && !W.nameErr(tool, null, tok) ? tok : '';
+  // («@giacca.» è la fine della frase; «@fo» è l'inizio di foto1, che c'è già)
+  const nice = tok.length > 1 && W.tidyName(tok) === tok && !all.some((o) => !hit(o.n)) && !W.nameErr(tool, null, tok) ? tok : '';
   if (nice) all.filter((o) => W.isAuto(o.x)).forEach((o) => items.push({ x: o.x, as: nice }));
   if (W.room(tool) > 0 && (nice || !q)) items.push({ add: true, name: nice });
-  if (!items.length) { closeList(); return; }
+  // niente da scegliere, anche quando il nome è scritto per intero ed è l'unico: la lista coprirebbe i comandi e Invio non andrebbe a capo
+  if (!items.length || (items.length === 1 && items[0].n && low(items[0].n) === q)) { closeList(); return; }
   const same = L.open && L.ta === ta && L.at === at;
-  // «Nuova foto» non è mai già scelta mentre si scrive un nome: Invio deve poter andare a capo
-  Object.assign(L, { ta, at, tok, items, i: same && L.i >= 0 && L.i < items.length ? L.i : items[0].add && q ? -1 : 0 });
+  if (!same) L.by = '';
+  // già scelta è solo una foto che si chiama così: «Usa il nome» e «Nuova foto» si scelgono apposta, Invio deve poter andare a capo
+  const mine = L.by ? items.findIndex((o) => kOf(o) === L.by) : -1;
+  Object.assign(L, { ta, at, tok, items, i: mine >= 0 ? mine : items[0].n || !q ? 0 : -1 });
   paintList();
 }
 function hiName(n, tok) {
@@ -379,7 +444,7 @@ function rowHtml(o, i) {
   const pic = o.add ? `<span class="mnl-p add">${ic('plus', 13, 2.2)}</span>` : `<span class="mnl-p">${s ? `<img src="${esc(s.url)}" alt="">` : ic('foto', 13)}</span>`;
   const lab = o.add ? (o.name ? t('s.ref.new', { name: o.name }) : t('s.at.add')) : o.as ? t('s.at.name.as', { name: o.as }) : '';
   const txt = lab ? `<span class="mnl-t">${esc(lab)}</span>` : `<span class="mnl-t"><i aria-hidden="true">@</i>${hiName(o.n, L.tok)}</span>${o.x.kind === 'c' ? `<span class="mnl-s" title="${esc(t('s.at.char'))}">${ic('user', 13)}</span>` : ''}`;
-  return `<div class="mnl-o${o.add ? ' add' : ''}" role="option" id="mnl-${i}" data-mi="${i}" aria-selected="${i === L.i}">${pic}${txt}</div>`;
+  return `<div class="mnl-o${o.add ? ' add' : ''}" role="option" id="mnl-${i}" data-mi="${i}" aria-selected="${i === L.i}"${o.as ? ` aria-label="${esc(lab)} (@${esc(o.x.name)})"` : ''}>${pic}${txt}</div>`;
 }
 const activeId = () => { if (!L.ta) return; if (L.i < 0) L.ta.removeAttribute('aria-activedescendant'); else L.ta.setAttribute('aria-activedescendant', 'mnl-' + L.i); };
 function paintList() {
@@ -399,6 +464,7 @@ function paintList() {
 }
 function setActive(i) {
   L.i = i < 0 ? L.items.length - 1 : i % L.items.length;
+  L.by = kOf(L.items[L.i]);
   $$('#mnl [data-mi]').forEach((o) => o.setAttribute('aria-selected', String(+o.dataset.mi === L.i)));
   const o = $('#mnl-' + L.i);
   if (o) o.scrollIntoView({ block: 'nearest' });
@@ -460,8 +526,16 @@ function pick(i) {
 function onKeyCap(e) {
   if (e.isComposing || e.keyCode === 229) return;
   const p = $('#mnc'), tg = e.target, d = (tg && tg.dataset) || {};
-  if (P && p && (p.contains(tg) || d.mt === P.id)) {
+  if (P && p && (p.contains(tg) || d.mt === P.id || tg === document.body)) {
     if (e.key === 'Escape') { stop(e); closePanel(true, true); return; }
+    // Tab gira dentro il pannello e le cifre non cambiano pagina, come nel pannello delle impostazioni (bar.js)
+    if (e.key === 'Tab') {
+      const f = $$('button, input', p).filter((x) => x.offsetParent), i = f.indexOf(document.activeElement);
+      stop(e);
+      f[i < 0 ? (e.shiftKey ? f.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus({ preventScroll: true });
+      return;
+    }
+    if (/^[0-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) e.stopPropagation();
     if (e.key === 'Enter' && tg.id === 'mncn') {
       stop(e);
       if (commit()) return;   // il nome non va: il pannello resta aperto e dice perché

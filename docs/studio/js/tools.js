@@ -45,7 +45,8 @@ function dropFiles() {
   };
   document.addEventListener('dragstart', () => { inner = true; }, true);
   document.addEventListener('dragend', () => { inner = false; light(null); }, true);
-  document.addEventListener('dragover', (e) => { if (!files(e)) return; const s = where(e); if (s) e.preventDefault(); light(s); });
+  // si accende solo se il file verrà preso: chi non ha ancora le foto di riferimento, lasciandolo, legge che arrivano presto
+  document.addEventListener('dragover', (e) => { if (!files(e)) return; const s = where(e); if (s) e.preventDefault(); light(s && (s.dataset.up || W.castOn(cur())) ? s : null); });
   document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) { clearTimeout(off); off = setTimeout(() => light(null), 400); } });   // uscita dalla finestra
   document.addEventListener('drop', (e) => {
     const s = files(e) ? where(e) : null, list = s && isTool(cur()) ? Array.from(e.dataTransfer.files || []) : [];
@@ -208,10 +209,12 @@ function footInner(tool, home) {
   let left = home ? `<span class="cmp-q${AUD.includes(tool) ? ' cq-a' : ''}${W.form(tool).prompt.trim() ? '' : ' cq-0'}">${AUD.includes(tool) ? audSeg(tool) : ''}${quick(tool)}</span>` : say ? `<span class="meta need ${g.err && !g.cost ? 'err' : ''}">${esc(g.need)}</span>` : `<span class="meta"><span class="num">${esc(summary(tool))}</span></span>`;
   const more = home ? '' : B.moreBtn(tool);
   if (more) left = `<span class="bar-row">${left}${more}</span>`;
-  const noteTxt = g.err && typeof g.err === 'string' ? g.err : home && g.need && !g.wait && !g.hint && !g.stale ? g.need : home ? trimmed(tool) : '';
+  // con le foto, nella Home: quello che manca si sa già mentre arriva il prezzo. Se la frase cambiasse quando arriva, la riga lampeggerebbe
+  const said = W.form(tool).prompt.trim().length > 2, ask = home && said && W.refMode(tool) && !W.rightsOk(tool);
+  const noteTxt = g.err && typeof g.err === 'string' ? g.err : home && g.need && !g.wait && !g.hint && !g.stale ? g.need : ask && g.wait ? t('s.go.rights') : home ? trimmed(tool) : '';
   const ai = !home && W.spec(tool).label === true ? t('tr.label.note') : '';
   const red = !!g.err && !g.info;
-  const tip = home && !noteTxt && (!g.need || g.wait) ? MN.tip(tool) : '';   // nella Home il consiglio sulle foto sta qui, quando non c'è altro da dire
+  const tip = home && said && !ask && !noteTxt && (!g.need || g.wait) ? MN.tip(tool) : '';   // nella Home il consiglio sulle foto sta qui, quando non c'è altro da dire
   const nt = noteTxt ? `<p class="tp-n${red ? ' err' : ''}"${red ? ' role="alert"' : ''}>${ic('info', 13)}<span class="tp-t">${esc(noteTxt)}</span></p>` : tip ? `<p class="tp-n tip">${ic('info', 13)}${tip}</p>` : '';
   // con le foto la riga resta anche quando non dice niente: se comparisse e sparisse, la barra si muoverebbe mentre si tocca
   const row = nt || (home && W.castOn(tool) && W.hasCast(tool) ? `<p class="tp-n tp-0" aria-hidden="true">${ic('info', 13)}&nbsp;</p>` : '');
@@ -312,7 +315,9 @@ function grow(ta) {
   if (ta.id === 'wpr' && W.REFS[S.r]) ta.rows = $('#tpup .hat-h') ? 4 : 6;   // con le foto sotto il testo c'è una riga in più: la casella resta alta uguale
   ta.style.height = 'auto';
   const max = ta.id === 'pr' ? DK.prMax(ta) : Math.max(220, Math.round(innerHeight * 0.6));
-  const h = ta.scrollHeight + 2;
+  let h = ta.scrollHeight + 2;
+  // vuota, la casella è alta come la sua frase d'invito, che su uno schermo stretto prende più righe: la prima lettera non deve accorciarla
+  if (ta.id === 'pr') { const k = ta.clientWidth + '|' + ta.rows; if (!ta.value) ta.h0 = [k, h]; else if (ta.h0 && ta.h0[0] === k) h = Math.max(h, ta.h0[1]); }
   ta.style.height = Math.min(h, max) + 'px';
   ta.style.overflowY = h > max ? 'auto' : 'hidden';
 }
@@ -330,12 +335,12 @@ function textLeft(tool) {
 
 // ------------------------------------------------------------ foto di riferimento (Video e Foto): la fila sta nella casella del testo (mention.js),
 // qui le righe sotto la casella e quello che cambia quando le foto cambiano
-// il modello scelto ne prende meno: quante ne usa e quali altre foto restano fuori (dal preventivo)
+// il modello scelto ne prende meno: quante ne usa, e quali foto e personaggi restano fuori (dal preventivo, che conta solo quelle pronte)
 function trimmed(tool) {
-  const m = W.model(tool), q = W.refMode(tool) ? W.quoteNow(tool) : null, c = q && q.cast, n = Number(c && c.trimmed) || 0, a = Number(c && c.images) || 0;
-  if (!m || !n || !a) return '';
-  const l = Array.isArray(c.left) ? c.left : [];
-  return t(l.length ? 's.cast.trim.n' : 's.cast.trim', { model: m.name, a, b: a + n, names: l.map((x) => '@' + x).join(', ') });
+  const m = W.model(tool), q = W.refMode(tool) ? W.quoteNow(tool) : null, a = Number(q && q.cast && q.cast.images) || 0, c = W.form(tool).cast, b = W.castSlots(c).filter((s) => s.status === 'ready').length;
+  if (!m || !a || a >= b) return '';
+  const out = W.leftOut(tool), l = c.filter((x) => out.has(x.id));
+  return t(l.length ? 's.cast.trim.n' : 's.cast.trim', { model: m.name, a, b, names: l.map((x) => '@' + x.name).join(', ') });
 }
 function notesHtml(tool) {
   if (!W.refMode(tool)) return '';
@@ -343,7 +348,7 @@ function notesHtml(tool) {
   if (bad) out.push(['err', bad.err || t('js.err')]);
   if (iss) out.push(['err', t('s.cast.img', { model: m ? m.name : '', why: t('tr.e.' + iss.code, { min: iss.min, max: iss.max }) })]);
   if (few) out.push(['warn', few]);
-  if (m && pi) out.push(['', t(m.refRate.free ? 's.cast.rate.free' : 's.cast.rate', { n: nfmt(pi), free: m.refRate.free, model: m.name })]);
+  if (m && pi) out.push(['', t((m.refRate.free ? 's.cast.rate.free' : 's.cast.rate') + (pi === 1 ? '1' : ''), { n: nfmt(pi), free: m.refRate.free, model: m.name })]);
   return out.map(([k, x]) => `<p class="cst-n ${k}">${ic('info', 13)}<span>${esc(x)}</span></p>`).join('');
 }
 function paintNotes(tool) { const b = $('#castnote'); if (b && S.r === tool) b.innerHTML = notesHtml(tool); }
@@ -374,6 +379,9 @@ function paintRefs(tool) {
     paintHint(tool);
     paintNotes(tool);
     grow($('#wpr'));
+  } else {   // con la prima foto (o tolta l'ultima) il testo cambia larghezza: l'altezza si rifà subito, se no la barra farebbe un saltino
+    const ta = $('#pr');
+    if (ta && !(ta.getAnimations && ta.getAnimations().length)) B.fitPr(ta);
   }
   MN.sync();
 }
@@ -425,8 +433,7 @@ function modelsHtml(tool) {
   return `<div class="ps"><div class="pl">${esc(t('s.model'))}</div>${ms.map((x) => { const on = m && m.id === x.id, ps = W.perSec(x); return `<button type="button" class="mo ${on ? 'on' : ''}" data-mo="${esc(x.id)}" aria-pressed="${on}"><span class="rd"></span>${mlogo(x)}<span class="mo-t"><span class="mo-h"><b>${esc(x.name)}</b>${ps ? `<em class="num">${esc(t(ps === 1 ? 's.p.s1' : 's.p.s', { n: nfmt(ps) }))}</em>` : ''}</span><small>${esc(mDesc(x, tool))}</small></span></button>`; }).join('')}</div>`;
 }
 function rightsHtml(tool) {
-  const f = W.form(tool);
-  return `<label class="ck"><input type="checkbox" id="rights" ${f.rights ? 'checked' : ''}><span class="ckb">${ic('check', 12, 2.6)}</span><span>${esc(t(W.needFaces(tool) ? 'tr.dec.both' : 'tr.dec.rights'))}</span></label>`;
+  return `<label class="ck"><input type="checkbox" id="rights" ${W.rightsOk(tool) ? 'checked' : ''}><span class="ckb">${ic('check', 12, 2.6)}</span>${W.REFS[tool] ? MN.rightsTxt(tool) : `<span>${esc(t(W.needFaces(tool) ? 'tr.dec.both' : 'tr.dec.rights'))}</span>`}</label>`;
 }
 function trLeft(tool) {
   const k = W.TOOLS[tool].k, f = W.form(tool), need = W.promptMin(tool) > 0;
@@ -474,7 +481,7 @@ function useIdea(i) {
   const f = W.form(r);
   f.prompt = x;
   W.saveSoon();
-  if (W.TOOLS[r].mode === 'tts') W.requote(r);
+  W.requote(r);   // con le foto, col testo lungo e con la voce il prezzo dipende anche dal testo
   const ta = $(S.r === 'home' ? '#pr' : '#wpr');
   if (!ta) return;
   ta.value = f.prompt;
@@ -617,7 +624,7 @@ export function input(x) {
   return false;
 }
 export function change(x) {
-  if (x.id === 'rights') { const tool = cur(); if (isTool(tool)) { W.form(tool).rights = x.checked; paintFoot(tool); } return true; }
+  if (x.id === 'rights') { const tool = cur(); if (isTool(tool)) { W.setRights(tool, x.checked); paintFoot(tool); } return true; }
   if (x.id === 'fin' && pick) {
     const files = Array.from(x.files || []), p = pick;
     pick = null; x.value = '';
