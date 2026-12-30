@@ -130,7 +130,7 @@ const MAKE = [['neon', 'p8', 'youtube', 'solid'], ['gaming', 'g2', 'twitch', 'so
 function makeScene(i) {
   const m = MAKE[i], l = chanLook(m[0], m[2], m[3]), own = W.videoOwn();
   // solo titolo e canale, in alto: sotto c'è scritto cosa si fa da qui
-  return { ...(own ? W.sceneOf(m[0], own) : W.ourScene(l, m[1])), look: { ...l, subs: { ...l.subs, on: false } }, spot: 0.32 };
+  return { ...(own && own.img ? W.sceneOf(m[0], own) : W.ourScene(l, m[1])), look: { ...l, subs: { ...l.subs, on: false } }, spot: 0.32 };
 }
 export const fills = () => K.can('look') && !K.fullStyles();
 export function fill(wall, c) {

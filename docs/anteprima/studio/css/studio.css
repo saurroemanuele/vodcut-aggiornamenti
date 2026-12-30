@@ -2690,6 +2690,20 @@ html.nf-prh .cmp textarea#pr { min-height: calc(var(--nf-prh) - 2px); }   /* gro
 @media (pointer: coarse) { .hat-x::after { content: ''; position: absolute; inset: -8px -4px -3px -3px; } html.nf-tiny .home-q .hat-x::after { content: none; }
   .cmp .hat { margin-top: -12px; padding-top: 12px; } }   /* la fila scorre di lato e taglia quello che esce in alto: senza, metà di quella zona non si toccherebbe */
 
+/* × che toglie il testo, e per qualche secondo la freccia che lo rimette (tools.js). Nella Home sta nell'angolo in alto a destra della barra, appena dentro
+   l'arco che la ridimensiona; nelle pagine nell'angolo della casella. Il testo le lascia sempre il posto: comparendo non sposta niente */
+.prx { position: absolute; z-index: 4; top: 10px; right: 12px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; color: var(--mut); opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s, color .15s, background-color .15s; }
+.prx:not([data-prx=""]) { opacity: 1; visibility: visible; transition: opacity .15s, color .15s, background-color .15s; }
+.prx[data-prx="back"] { color: #A9CBFF; }
+.prx:hover { color: var(--ink); background: rgba(255, 255, 255, .07); }
+@media (pointer: coarse) { .prx::after { content: ''; position: absolute; inset: -3px -3px -9px -11px; } }   /* il dito la prende anche appena fuori, ma non verso la maniglia */
+.win-pr { position: relative; }
+.tp-s .win-pr textarea:is(#wpr, #tp) { padding-right: 48px; }
+.home-q .prx { top: 12px; right: 14px; }
+.home-q .cmp .hatw:is(:empty, .hat-1) + .mnw textarea#pr { padding-right: 52px; }
+@media (min-width: 761px) and (min-height: 561px) { .home-q .hatw:not(:empty):not(.hat-1) { padding-right: 54px; } }
+.home-q.on .hatw:not(:empty):not(.hat-1) { padding-right: 54px; }
+
 /* pannello di una foto, pieno come gli altri menu (sotto c'è del testo); nella Home sopra la barra, nelle pagine sotto la miniatura */
 .mnc { position: fixed; z-index: 86; left: 0; top: 0; width: 276px; max-width: calc(100vw - 24px); padding: 10px; border-radius: 14px;
   background: #0D1017; box-shadow: 0 22px 50px -18px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .09);
@@ -2986,7 +3000,6 @@ body[data-r="home"] #mxh { transition: opacity .2s ease; }
   .home-q .bgrip:hover span, .home-q .bgrip.on span, :where(html:not(.nf-tch)) .home-q .bgrip:focus-visible span { width: 28px; height: 28px; }
   .home-q .cmp-f { padding: 4px 10px 10px; }
   .home-q.on .cmp-f .gcost { padding-left: 4px; }
-  .home-q.on .hatw:not(.hat-1) { padding-right: 36px; }   /* la × dell'ultima foto non finisce sotto la maniglia */
   .home-q .cmp-f .dd { padding: 0 7px; }
   .home-q .cmp-f .dd + .dd { margin-left: 7px; }
   .home-q .cmp-f .dd + .dd::before { left: -4px; }
@@ -3024,8 +3037,9 @@ body[data-r="home"] #mxh { transition: opacity .2s ease; }
   .home-q:not(.on) :is(.hat-t, .hat-a) { width: 38px; height: 38px; }
   .home-q:not(.on) .hat-a:not([aria-disabled="true"]) small { display: none; }
   .home-q:not(.on) .mnw { flex: 1 1 50%; min-width: 0; -webkit-mask-image: none; mask-image: none; }   /* 50%: con meno starebbe sulla riga dei comandi */
-  .home-q:not(.on) .cmp textarea#pr { min-height: 0 !important; padding: 18px 18px 6px !important; overflow: hidden !important; }   /* alta come con il «+» accanto: passando ad Audio la barra non si muove */
-  .home-q:not(.on) .cmp .hatw:not(:empty) + .mnw textarea#pr { padding: 17px 18px 5px 12px !important; }
+  .home-q:not(.on) .cmp textarea#pr { min-height: 0 !important; padding: 18px 46px 6px 18px !important; overflow: hidden !important; }   /* alta come con il «+» accanto: passando ad Audio la barra non si muove */
+  .home-q:not(.on) .cmp .hatw:not(:empty) + .mnw textarea#pr { padding: 17px 46px 5px 12px !important; }
+  .home-q:not(.on) .prx { top: 14px; right: 11px; }
   .home-q:not(.on) .cmp-f { flex: 1 0 100%; min-width: 0; flex-wrap: nowrap; gap: 4px; min-height: 0; padding: 3px 10px 10px; }
   .home-q:not(.on) .cmp-q { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; }
   .home-q:not(.on) .cmp-q .dd { padding: 0 5px; }
@@ -3079,7 +3093,7 @@ body[data-r="home"] #mxh { transition: opacity .2s ease; }
   .home-q:not(.on) .mnw { flex: 1; min-width: 0; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); }
   .home-q:not(.on) .cmp-f { flex: none; flex-wrap: nowrap; min-height: 0; padding: 0 7px 0 4px; }
   .home-q:not(.on) .cmp textarea#pr { height: 24px !important; min-height: 0 !important; padding: 0 0 0 16px !important; overflow: hidden !important; white-space: pre; }
-  .home-q:not(.on) .cmp-f .sp, .home-q:not(.on) .tp-n, .home-q:not(.on) .bgrip, .home-q:not(.on) .hat-c, .home-q:not(.on) .hat-x, .home-q:not(.on) .hat-ck, .home-q:not(.on) .hat-t:nth-of-type(n+4) { display: none; }
+  .home-q:not(.on) .prx, .home-q:not(.on) .cmp-f .sp, .home-q:not(.on) .tp-n, .home-q:not(.on) .bgrip, .home-q:not(.on) .hat-c, .home-q:not(.on) .hat-x, .home-q:not(.on) .hat-ck, .home-q:not(.on) .hat-t:nth-of-type(n+4) { display: none; }
   .home-q:not(.on) :is(.hat-t, .hat-a) { width: 34px; height: 34px; }
   .home-q:not(.on) .hat-a:not([aria-disabled="true"]) small { display: none; }
   .home-q:not(.on) .cmp-q.cq-0 ~ .gw .gcost { display: none; }

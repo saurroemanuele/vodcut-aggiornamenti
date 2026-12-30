@@ -16,12 +16,12 @@ let old = '';                     // l'ultima modifica non riuscita già letta s
 const FROM = {};                  // versioni delle clip quando è partito il cambio per tutte: quelle salite sono già rifatte
 export const allFrom = (x) => !!FROM[x];                       // il cambio per tutte l'ha fatto partire questa scheda
 export const settled = (x, n) => { if (!n) delete FROM[x]; };
-const job = () => K.jobOf(id), cover = (j) => K.wide(K.coverOf(j));
+const job = () => K.jobOf(id), cover = (j) => K.wide(K.coverOf(j)), real = (j) => K.stillOf(j.url, K.coverOf(j));
 const noTitle = (c) => !c.hook && c.left != null && c.left < 3;      // tolto dalla persona: resta tolto anche con un altro stile
 const clipOwn = (j, c) => ({ img: c.base, flat: true, kind: K.kindOf(j, c), auto: c.auto, ...K.marks(c), hook: c.hook, title: K.typedOf(c) || noTitle(c) ? '' : c.name, kw: c.kw });
-// come usciranno le clip di questo lavoro: la copertina del video (o una nostra immagine) col suo formato e il suo stile
+// come usciranno le clip di questo lavoro: un fotogramma del video (o una nostra immagine) col suo formato e il suo stile
 function sceneFor(j) {
-  const cov = cover(j), look = j.look || K.seenLook('auto');
+  const cov = real(j), look = j.look || K.seenLook('auto');
   return { ...W.sceneOf(look.id === 'mio' ? 'auto' : look.id, cov ? { img: cov, title: j.title, kind: '' } : null, j.mode || 'auto'), look };
 }
 // lo stile in piccolo accanto al nome: sopra un fotogramma della clip migliore, se c'è
@@ -128,7 +128,7 @@ function runHtml(j) {
 }
 // la copertina non si ridisegna: cambiano il numero, la fase e il filo
 let runKey = '';
-const runSig = (j) => [j.id, K.stageOf(j), j.status === 'queued', cover(j), C.cancelling === id, C.fails > 1, K.can('look')].join('|');
+const runSig = (j) => [j.id, K.stageOf(j), j.status === 'queued', cover(j), real(j), C.cancelling === id, C.fails > 1, K.can('look')].join('|');
 function tick(j) {
   const pct = Math.round(j.progress * 100), n = $('#cppc');
   if (!n) return;

@@ -28,6 +28,7 @@ export function init(api) {
   on('work', (e) => onWork(e || {}));
   dropFiles();
   const mact = $('#mact'); if (mact) mact.addEventListener('click', whyNot);
+  document.addEventListener('mousedown', (e) => { if (e.target.closest && e.target.closest('.prx')) e.preventDefault(); });   // il fuoco resta dov'è: con la tastiera del telefono aperta, resta aperta
   document.addEventListener('visibilitychange', askModels);
   addEventListener('online', askModels);
   MN.init({ pick: pickFile, typed: promptChanged });   // foto di riferimento nella casella del testo, menzioni @ e nomi in blu (mention.js)
@@ -244,7 +245,7 @@ export function paintFoot(tool) {
 // La scheda è appoggiata in basso: con la frase cresce verso l'alto e il pulsante resta dov'è
 let whyOf = '';
 function mactHtml(tool) {
-  const { g, btn } = goBits(tool), err = !g.err || g.info ? '' : typeof g.err === 'string' ? g.err : g.need || '', why = !err && whyOf && whyOf === tool + g.need ? g.need : '';
+  const { g, btn } = goBits(tool), err = !g.err || g.info ? '' : typeof g.err === 'string' ? g.err : g.need || '', why = !err && (g.tell || (whyOf && whyOf === tool + g.need)) ? g.need : '';
   return (err || why ? `<p class="mw${err ? ' err' : ''}" role="${err ? 'alert' : 'status'}">${esc(err || why)}</p>` : '') + btn;
 }
 function whyNot() {
@@ -284,7 +285,7 @@ export function composer() {
   const rail = HG.map((x) => { const lab = esc(t(x.l)); return `<button type="button" class="kb" data-hk="${x.g === 'audio' ? lastAud : x.hk}" aria-pressed="${x.g === g}" aria-label="${lab}" title="${lab}">${ic(x.ic, 16)}</button>`; }).join('');
   return `<div class="cmpw"><div class="kr" role="group" aria-label="${esc(t('home.modes'))}">${rail}</div><div class="cmp">${MN.trayHtml(k)}
     ${MN.box(`<textarea id="pr" rows="2" aria-label="${esc(t('tr.prompt.' + W.TOOLS[k].k))}" placeholder="${esc(ph(k))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>`)}
-    <div class="cmp-f" id="cf" data-ctx="cf">${footInner(k, true)}</div>${B.grip()}</div></div>`;
+    ${prxHtml(k)}<div class="cmp-f" id="cf" data-ctx="cf">${footInner(k, true)}</div>${B.grip()}</div></div>`;
 }
 function paintComposer() {
   const c = $('.cmpw');
@@ -303,6 +304,52 @@ function paintComposer() {
 // diventa rosso e Genera dice quanti caratteri accetta. Il contatore compare quando il testo si avvicina al limite (la voce sempre),
 // con i crediti in piu' del testo lungo (oltre 2.000 caratteri, come il server)
 const PASTE_MAX = 20000;
+// La × in alto a destra toglie il testo con un tocco; le foto restano. Per qualche secondo al suo posto c'è «Rimetti il testo»: un tocco per sbaglio
+// non fa perdere una frase lunga. Sta sempre nello stesso punto e la casella le lascia sempre il posto (studio.css), così comparendo non sposta niente
+const UNDO = '<svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5 4 9.5 8.5 14M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg>';
+const GONE_MS = 8000, MOUSE = matchMedia('(hover: hover) and (pointer: fine)');
+let gone = null, goneT = 0;   // il testo appena tolto: { tool, text, at }
+const promptTa = () => (S.r === 'home' ? $('#pr') : $('#wpr') || $('#tp'));
+const prxNow = (tool) => (W.form(tool).prompt ? 'x' : gone && gone.tool === tool ? 'back' : '');
+const prxLab = (k) => t(k === 'back' ? 's.pr.back' : 's.pr.clear');
+const prxIc = (k) => (k === 'back' ? UNDO : ic('x', 16, 1.9));
+const prxHtml = (tool) => { const k = prxNow(tool), l = esc(prxLab(k)); return `<button type="button" class="prx" data-prx="${k}" aria-label="${l}" title="${l}">${prxIc(k)}</button>`; };
+function paintPrx(tool) {
+  const b = $('.prx'), k = prxNow(tool);
+  if (!b || b.dataset.prx === k) return;
+  b.dataset.prx = k;
+  if (!k) return;   // sparendo resta com'era
+  b.innerHTML = prxIc(k);
+  b.title = prxLab(k);
+  b.setAttribute('aria-label', b.title);
+}
+function writePrompt(tool, ta, v) {
+  const go = () => {
+    // col mouse si scrive come farebbe la persona, così anche Ctrl+Z funziona. Col dito no: si aprirebbe la tastiera
+    if (MOUSE.matches) { ta.focus({ preventScroll: true }); ta.select(); try { document.execCommand(v ? 'insertText' : 'delete', false, v); } catch (e) { /* si fa a mano qui sotto */ } }
+    if (ta.value === v && W.form(tool).prompt === v) return;
+    ta.value = W.form(tool).prompt = v;
+    W.saveSoon();
+    W.requote(tool);
+    promptChanged(tool);
+  };
+  if (S.r === 'home') B.smooth(ta, go); else go();
+}
+function tapPrx(tool) {
+  const ta = promptTa(), k = prxNow(tool);
+  if (!ta || !k) return;
+  if (k === 'back') {
+    if (Date.now() - gone.at < 400) return;   // il secondo colpo di un doppio clic
+    const { text } = gone;
+    gone = null;
+    writePrompt(tool, ta, text);
+    return;
+  }
+  gone = { tool, text: ta.value, at: Date.now() };
+  clearTimeout(goneT);
+  goneT = setTimeout(() => { gone = null; const c = cur(); if (isTool(c)) paintPrx(c); }, GONE_MS);
+  writePrompt(tool, ta, '');
+}
 function countHtml(tool) {
   const n = W.form(tool).prompt.length, max = W.promptMax(tool), x = W.longCr(tool);
   if (W.TOOLS[tool].mode !== 'tts' && n < Math.min(1500, max * 0.7) && n <= max) return '';
@@ -324,7 +371,7 @@ function grow(ta) {
 }
 function promptBox(tool) {
   const f = W.form(tool), refs = !!W.REFS[tool];
-  return `<div class="ps"><div class="win-pr">${refs ? MN.trayHtml(tool) : ''}${MN.box(`<textarea id="wpr" rows="6" aria-label="${esc(t('tr.prompt.' + W.TOOLS[tool].k))}" placeholder="${esc(ph(tool))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>`)}
+  return `<div class="ps"><div class="win-pr">${refs ? MN.trayHtml(tool) : ''}${MN.box(`<textarea id="wpr" rows="6" aria-label="${esc(t('tr.prompt.' + W.TOOLS[tool].k))}" placeholder="${esc(ph(tool))}" maxlength="${PASTE_MAX}">${esc(f.prompt)}</textarea>${prxHtml(tool)}`)}
     <div class="pr-b" id="tpup">${prbHtml(tool)}</div></div>${refs ? `<div id="castnote">${notesHtml(tool)}</div>` : ''}</div>`;
 }
 // quello che decide modello e scelte: finché è uguale, aggiungendo o togliendo foto non si ridisegnano
@@ -441,7 +488,7 @@ function trLeft(tool) {
   return `<div id="tpm">${modelsHtml(tool)}</div>
     <div class="ps"><div class="tp-sl" id="tps">${slotsHtml(tool)}</div></div>
     <div id="winset">${winSet(tool)}</div>
-    <div class="ps"><div class="pl">${esc(t(need ? 'tr.prompt.req' : 'tr.prompt.opt'))}</div><div class="win-pr"><textarea id="tp" rows="3" maxlength="${PASTE_MAX}" aria-label="${esc(t(need ? 'tr.prompt.req' : 'tr.prompt.opt'))}" placeholder="${esc(t('tr.ph.' + k))}">${esc(f.prompt)}</textarea><div class="pr-b" id="tpup">${prbHtml(tool)}</div></div></div>
+    <div class="ps"><div class="pl">${esc(t(need ? 'tr.prompt.req' : 'tr.prompt.opt'))}</div><div class="win-pr"><textarea id="tp" rows="3" maxlength="${PASTE_MAX}" aria-label="${esc(t(need ? 'tr.prompt.req' : 'tr.prompt.opt'))}" placeholder="${esc(t('tr.ph.' + k))}">${esc(f.prompt)}</textarea>${prxHtml(tool)}<div class="pr-b" id="tpup">${prbHtml(tool)}</div></div></div>
     <div class="ps" id="tprights">${rightsHtml(tool)}</div>`;
 }
 function leftHtml(tool) { return TEXT.includes(tool) ? textLeft(tool) : trLeft(tool); }
@@ -555,8 +602,9 @@ function paintCount(tool) {
   if (c) { if (h) c.outerHTML = h; else c.remove(); } else if (h) b.insertAdjacentHTML('beforeend', h);
 }
 function promptChanged(tool) {
-  const ta = S.r === 'home' ? $('#pr') : $('#wpr') || $('#tp');
+  const ta = promptTa();
   paintCount(tool);
+  paintPrx(tool);
   if (W.REFS[tool]) paintHint(tool);
   grow(ta);
   MN.sync();
@@ -596,6 +644,7 @@ export function click(x, d, e) {
   }
   if (!isTool(S.r) && S.r !== 'home') return false;
   const tool = cur();
+  if (d.prx != null) { if (isTool(tool)) tapPrx(tool); return true; }
   if (d.up) { e.preventDefault(); if (d.again) { const s = W.slotsOf(W.form(tool)).find((z) => String(z.uid) === d.again); if (s) W.removeSlot(tool, s); } pickFile(tool, d.up); return true; }
   if (d.rm) { const s = W.slotsOf(W.form(tool)).find((z) => String(z.uid) === d.rm); if (s) W.removeSlot(tool, s); return true; }
   if (d.mo) { W.setModel(tool, d.mo); paintLeft(tool); API.refocus(`[data-mo="${d.mo}"]`); return true; }

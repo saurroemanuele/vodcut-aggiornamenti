@@ -157,8 +157,8 @@ function scene(as) {
   if (!c || !E) return { look: lookOf('classico'), kind: 'podcast', words: [] };
   const l = E.look || lookNow(j, c), kind = as || kindNow(j, c), moved = !!E.layout || kind !== kindNow(j, c);
   const say = as ? phrase(j, c).trim() || W.shortTitle(c.name, 60) : E.on && tab !== 'parole' ? E.text.trim() : '';
-  // col formato cambiato (o senza fotogramma pulito) si usa la copertina del video, tagliata nel formato giusto
-  const flat = !moved && !!c.base, img = flat ? c.base : K.wide(K.coverOf(j));
+  // col formato cambiato (o senza fotogramma pulito) si usa un fotogramma del video, tagliato nel formato giusto; la copertina solo se non ce n'è uno
+  const flat = !moved && !!c.base, real = K.stillOf(j.url, K.coverOf(j)), img = flat ? c.base : real || K.wide(K.coverOf(j));
   return { ...W.clipScene({ ...l, hook: { ...l.hook, on: !!say } }, { img, kind, auto: moved && kind === 'gaming' ? 'gaming' : c.auto, ...(moved ? {} : K.marks(c)), hook: say, title: say && nameOf(j, c), kw: c.kw, words: pvWords(l, kind) }), hook: say, flat };
 }
 function setSee(v) {

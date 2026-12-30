@@ -59,8 +59,8 @@ const HANG = /\s(?:[\p{Ll}’']{1,3}|\S+’|senza|come|quando|perché|della|dell
 const isTitle = (s) => (s.match(/\p{L}{3,}/gu) || []).length > 1 && !/\d{4}[-_. ]?\d{2}[-_. ]?\d{2}/.test(s);
 
 // ------------------------------------------------------------ una scena: immagine, tipo di video e scritte
-// la copertina del video scelto nel primo passo (niente se ancora non c'è)
-export const videoOwn = () => (C.est ? { img: K.wide(C.est.thumb), title: C.est.title, by: C.est.channel, kind: C.est.kind } : null);
+// un fotogramma del video scelto nel primo passo (niente se ancora non c'è): mai la miniatura, che quasi sempre è una grafica
+export const videoOwn = () => (C.est ? { img: K.stillOf(C.file ? '' : C.link.url, C.est.thumb), title: C.est.title, by: C.est.channel, kind: C.est.kind } : null);
 // own = copertina del video scelto; mode = formato: nel primo passo quello scelto, nelle altre pagine quello del lavoro o nessuno
 export function sceneOf(id, own, mode = C.mode) {
   const look = K.seenLook(id), auto = look.auto, my = K.mineOf(id), game = my ? K.gameStyle(my) : id === 'gaming';

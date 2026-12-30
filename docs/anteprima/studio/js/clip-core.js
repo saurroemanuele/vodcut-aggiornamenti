@@ -422,6 +422,7 @@ async function estimate(url, quiet) {
   C.estBusy = true;
   if (!quiet) C.est = null;
   C.estErr = C.estWhy = '';
+  if (ytId(url)) stillOf(url);      // arriva mentre si legge il video: le anteprime cambiano una volta sola
   up();
   try {
     const r = signedIn() ? await call({ op: 'estimate', url }, { ms: 90e3 }) : await call({ op: 'peek', url }, { auth: false, ms: 90e3, name: 'webclip-pub' });
@@ -712,6 +713,44 @@ export function wide(u) {
 // la misura piccola è già in 16:9: per le miniature, e dove le strisce si vedrebbero finché non arriva quella grande
 export const small = (u) => String(u || '').replace(/(ytimg\.com\/vi\/[\w-]{11}\/)hqdefault\.jpg$/, '$1mqdefault.jpg');
 export const noBars = (u) => small(wide(u));
+// Sotto i template non va la miniatura: su YouTube quasi sempre è una grafica con le scritte grandi, e lo stile non si capisce. YouTube tiene anche tre
+// fotogrammi veri, a un quarto, a metà e a tre quarti del video: si guardano in piccolo, si sceglie quello che si legge bene (di solito quello a metà) e si
+// prende grande. '' = non c'è ancora, o YouTube non ne ha (una diretta in corso): restano le nostre clip. Twitch, Kick, Drive e i file danno già un fotogramma
+const STILL = {};
+const ytId = (u) => (String(u || '').match(/(?:[?&]v=|ytimg\.com\/vi(?:_webp)?\/)([\w-]{11})/) || [])[1] || '';
+const shot = (src, read) => new Promise((ok) => {
+  const im = new Image();
+  im.referrerPolicy = 'no-referrer';
+  if (read) im.crossOrigin = 'anonymous';
+  im.onload = () => ok(im.naturalWidth > 130 ? im : null);      // se non esiste arriva un riquadrino grigio
+  im.onerror = () => ok(null);
+  im.src = src;
+});
+// quanto si legge: il contrasto di una copia minuscola. Un fotogramma quasi nero, quasi bianco o tutto uguale (una dissolvenza, una schermata piena) vale poco
+function clear(im) {
+  try {
+    const c = document.createElement('canvas'), w = c.width = 48, h = c.height = 27, x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(im, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data, n = w * h;
+    let s = 0, q = 0;
+    for (let i = 0; i < d.length; i += 4) { const v = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; s += v; q += v * v; }
+    const m = s / n, dev = Math.sqrt(Math.max(0, q / n - m * m));
+    return m > 26 && m < 232 ? dev : dev / 4;
+  } catch (e) { return 30; }
+}
+async function findStill(id) {
+  const at = (k, n) => `https://i.ytimg.com/vi/${id}/${k}${n}.jpg`;
+  const l = (await Promise.all([2, 1, 3].map((n) => shot(at('mq', n), true).then((im) => im && { n, v: clear(im) })))).filter(Boolean);
+  const n = (l.find((x) => x.v >= 24) || l.slice().sort((a, b) => b.v - a.v)[0] || { n: 2 }).n;
+  for (const k of ['maxres', 'sd', 'hq', 'mq']) { const im = await shot(at(k, n)); if (im) return im.src; }
+  return '';
+}
+export function stillOf(url, thumb) {
+  const id = ytId(url) || ytId(thumb);
+  if (!id) return wide(thumb);
+  if (STILL[id] == null) { STILL[id] = ''; findStill(id).then((src) => { STILL[id] = src; if (src) up(); }); }
+  return STILL[id];
+}
 function keepCover(id, img) {
   if (!img || !(THUMB.test(img) || img.startsWith('data:image/jpeg;base64,'))) return;
   const ids = Object.keys(COV);

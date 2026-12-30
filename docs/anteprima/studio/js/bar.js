@@ -578,7 +578,7 @@ export function fitPr(ta) {
 const saveSize = () => { keep(HK, H); keep(WK, W0); };
 // larghezza chiesta: vicino al bordo la barra torna piena e segue la finestra
 const setW = (c, w) => { const f = fullW(c); applyW(w >= f - 10 ? 0 : Math.max(Math.min(NEED, f), w)); };
-function smooth(ta, fn) {
+export function smooth(ta, fn) {
   const c = barOf(ta), h0 = ta.offsetHeight, w0 = c.offsetWidth;
   if (ta.getAnimations) for (const a of [...ta.getAnimations(), ...boxOf(c).getAnimations()]) a.cancel();   // la misura d'arrivo si prende ferma
   fn();

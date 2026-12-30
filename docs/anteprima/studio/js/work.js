@@ -9,6 +9,7 @@ import { openModal, closeModal, openAuth, openPlans, confirmBox } from './modals
 import * as G from './gen.js';
 import { sessionLost } from './session.js';
 import { askAfterGen } from './feedback.js';
+import * as K from './clip-core.js';
 
 // strumento → modo di gen. models: null = tutti i modelli del server con quel modo (tolti quelli di Trasforma)
 export const TOOLS = {
@@ -503,14 +504,35 @@ function unlock(tool, min) {
 }
 // chi non è mai entrato crea l'account, chi ha la sessione scaduta rientra e riprende
 const signIn = (tool) => openAuth(sessionLost() ? 'login' : 'sign', '#' + tool);
+// Nella casella c'è solo il link di un video (o il link con due parole): i modelli i link non li aprono, uscirebbe un video a caso e i crediti sarebbero
+// spesi. Si propone il Clipping, col link già dentro. Per la voce solo se c'è il link e basta: una frase da leggere può contenerne uno
+const URLS = /(?:https?:\/\/|www\.)\S+|\b(?:m\.)?(?:youtu\.be|youtube\.com|twitch\.tv|kick\.com|drive\.google\.com)\/\S+/gi;
+export function onlyLink(tool) {
+  if (!isText(tool)) return null;
+  const s = form(tool).prompt.trim(), l = s.match(URLS);
+  if (!l) return null;
+  const rest = s.replace(URLS, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), bare = rest.length < 3;
+  if (!bare && (rest.length > 60 || TOOLS[tool].mode === 'tts')) return null;
+  const url = l.map((x) => K.readLink(x).url).find(Boolean) || '';
+  return url || bare ? { url } : null;
+}
+function toClip(tool, url) {
+  // un file che si sta caricando nel Clipping non si butta per un link: si va a vedere quello, e il link resta qui
+  if (!(K.C.file && K.C.file.state === 'up')) { K.putLink(url); form(tool).prompt = ''; saveSoon(); }
+  location.hash = '#clip';
+}
 // { need: frase al posto del riepilogo, cost, dim: il prezzo è l'ultimo che si sapeva, act, off, wait, err, more,
-//   at: dove si sistema quello che manca (text, cast, files, rights), per portarci chi tocca il pulsante spento sul telefono }
+//   at: dove si sistema quello che manca (text, cast, files, rights), per portarci chi tocca il pulsante spento sul telefono,
+//   tell: la frase si legge sempre, anche sul telefono }
 export function goState(tool) {
   const g = gate(tool), n = runs(tool), s = qOf(tool);
   // chi può generare vede sempre un prezzo accanto a «Genera», anche quando è spento: l'ultimo di quel modello, più chiaro, o un trattino finché non si
   // sa. Così il pulsante non cambia mai misura. Senza l'elenco dei modelli lo dice il piano
   const can = g.kind === 'ok' || g.kind === 'paused' || (!V.models && !!D.acct && !!RANK[D.acct.plan]), slot = can ? { hold: true, dim: true } : {};
   const last = s.last && s.last.cr != null && s.last.m === (model(tool) || {}).id ? { cost: s.last.cr * n, dim: true } : slot;
+  // prima di tutto il resto: per fare le clip non servono né un modello né lo stesso piano
+  const lk = onlyLink(tool);
+  if (lk) return lk.url ? { need: t('s.go.link'), label: t('s.go.clip'), act: () => toClip(tool, lk.url), tell: true } : { need: t('s.go.url'), off: true, at: 'text', tell: true, ...last };
   if (g.kind === 'guest') return { label: t('s.go.login'), act: () => signIn(tool) };
   if (g.kind === 'wait') return { need: t('tr.go.wait'), off: true, wait: true, ...slot };
   if (g.kind === 'err') return { need: V.mErr.net ? t('js.offline') : t('tr.go.paused'), off: true, ...slot };
